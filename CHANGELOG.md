@@ -12,7 +12,7 @@
 
 ### 拆出去的东西
 
-- **设定集独立成另一个仓库**。角色图鉴、立绘、剧情原文不再跟着游戏发。游戏里的 `/catalog.html` 入口已整体移除，`public/catalog.*`、`public/assets/portraits/`、`scripts/build-catalog.mjs` 一并删掉。想看设定集请到它自己的仓库。
+- **设定集独立成另一个仓库**。角色图鉴、立绘、剧情原文不再跟着游戏发。游戏里的 `/catalog.html` 入口已整体移除，`public/catalog.*`、`public/assets/portraits/`、`scripts/build-catalog.mjs` 一并删掉。设定集只作者自己保留，**不对外共享**。
 - 也就是说：这个包**不含**设定集素材，运行时也不再引用它。
 
 ### 这一版修掉的问题

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>更新说明（给鱼鱼看的）</title>
+    <!-- 脚本必须外置：服务端 CSP 是 script-src 'self'，内联 <script> 一律不执行。 -->
+    <script src="/devlog.js"></script>
+    <link rel="stylesheet" href="/feedback.css" />
+  </head>
+  <body>
+    <header>
+      <h1>更新说明</h1>
+      <a class="hint" href="/feedback.html">← 回意见箱</a>
+      <span class="spacer"></span>
+      <span class="hint" id="headHint">这里写的每一句，她都查得到</span>
+      <button id="btnReload" type="button">重新加载</button>
+    </header>
+    <main>
+      <section id="board">
+        <form id="composer" autocomplete="off">
+          <div class="composer-row">
+            <select id="fKind">
+              <option value="fix">修好了</option>
+              <option value="add">新加的</option>
+              <option value="change">改了</option>
+              <option value="note">说一句</option>
+            </select>
+            <input id="fTitle" type="text" maxlength="40" placeholder="标题：她一眼能看懂的那种（如「低阶地点不会再冒出三阶怪」）" />
+          </div>
+          <textarea id="fText" maxlength="300" placeholder="展开一句：她下次玩会感觉到什么。别写「优化了 XX 逻辑」这种她看不懂的。"></textarea>
+          <div class="composer-row">
+            <input id="fFeedback" type="text" placeholder="可选：她提的那条 id（fb:xxx），填了她那边会标成「你提的那条」" />
+            <button class="primary" type="submit">写下来</button>
+          </div>
+        </form>
+        <div id="boardInner"><p class="empty">正在载入…</p></div>
+      </section>
+    </main>
+    <div id="status">
+      <span id="statusText">正在载入…</span>
+      <span class="spacer"></span>
+      <span id="statusExtra"></span>
+    </div>
+    <div id="toast" hidden></div>
+  </body>
+</html>

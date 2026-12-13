@@ -1,0 +1,244 @@
+{
+  "version": "storybook-v5",
+  "canvas": {
+    "width": 600,
+    "height": 800
+  },
+  "objects": [
+    {
+      "id": "bed",
+      "name": "单人床",
+      "bounds": {
+        "x": 0,
+        "y": 318,
+        "width": 240,
+        "height": 472
+      },
+      "standPoint": {
+        "x": 252,
+        "y": 706
+      },
+      "actions": [
+        "sleep",
+        "wake"
+      ],
+      "stateFields": [
+        "activity"
+      ]
+    },
+    {
+      "id": "fridge",
+      "name": "魔法储冰柜",
+      "bounds": {
+        "x": 352,
+        "y": 298,
+        "width": 214,
+        "height": 284
+      },
+      "standPoint": {
+        "x": 330,
+        "y": 620
+      },
+      "actions": [
+        "fridge"
+      ],
+      "stateFields": [
+        "kitchen.items",
+        "kitchen.total"
+      ]
+    },
+    {
+      "id": "desk",
+      "name": "书桌和木凳",
+      "bounds": {
+        "x": 446,
+        "y": 610,
+        "width": 154,
+        "height": 190
+      },
+      "standPoint": {
+        "x": 430,
+        "y": 720
+      },
+      "actions": [],
+      "stateFields": [
+        "activity"
+      ]
+    },
+    {
+      "id": "diary",
+      "name": "日记本",
+      "bounds": {
+        "x": 468,
+        "y": 652,
+        "width": 84,
+        "height": 52
+      },
+      "standPoint": {
+        "x": 430,
+        "y": 720
+      },
+      "actions": [
+        "diary"
+      ],
+      "stateFields": []
+    },
+    {
+      "id": "album",
+      "name": "旅行相册",
+      "bounds": {
+        "x": 552,
+        "y": 630,
+        "width": 48,
+        "height": 48
+      },
+      "standPoint": {
+        "x": 430,
+        "y": 720
+      },
+      "actions": [
+        "album"
+      ],
+      "stateFields": [
+        "photos"
+      ]
+    },
+    {
+      "id": "curtain",
+      "name": "窗户与窗帘",
+      "bounds": {
+        "x": 40,
+        "y": 32,
+        "width": 196,
+        "height": 254
+      },
+      "standPoint": {
+        "x": 262,
+        "y": 520
+      },
+      "actions": [
+        "curtain"
+      ],
+      "stateFields": [
+        "weather",
+        "furnishings.curtainClosed"
+      ]
+    },
+    {
+      "id": "shelf",
+      "name": "窗下小书架",
+      "bounds": {
+        "x": 36,
+        "y": 282,
+        "width": 200,
+        "height": 52
+      },
+      "standPoint": {
+        "x": 214,
+        "y": 404
+      },
+      "actions": [],
+      "stateFields": []
+    }
+  ],
+  "fridgeDoor": {
+    "x": 362,
+    "y": 400,
+    "width": 200,
+    "height": 86
+  },
+  "foodGrid": {
+    "x": 392,
+    "y": 432,
+    "columns": 3,
+    "columnStep": 54,
+    "rowStep": 28
+  },
+  "walkable": [
+    {
+      "x": 230,
+      "y": 700
+    },
+    {
+      "x": 310,
+      "y": 660
+    },
+    {
+      "x": 340,
+      "y": 730
+    },
+    {
+      "x": 240,
+      "y": 756
+    }
+  ],
+  "walkPath": [
+    {
+      "x": 250,
+      "y": 700
+    },
+    {
+      "x": 300,
+      "y": 660
+    },
+    {
+      "x": 330,
+      "y": 720
+    },
+    {
+      "x": 290,
+      "y": 752
+    }
+  ],
+  "idle": {
+    "x": 268,
+    "y": 708
+  },
+  "rest": {
+    "x": 250,
+    "y": 730
+  },
+  "note": {
+    "x": 470,
+    "y": 604,
+    "scale": 0.5
+  },
+  "window": {
+    "leftPane": {
+      "x1": 72,
+      "x2": 120,
+      "archBase": 100,
+      "bottom": 232
+    },
+    "rightPane": {
+      "x1": 128,
+      "x2": 186,
+      "archBase": 100,
+      "bottom": 232
+    },
+    "lamp": {
+      "x": 232,
+      "y": 354
+    }
+  },
+  "appearance": {
+    "artVersion": "parchment-v6",
+    "palette": [
+      "暖米羊皮纸",
+      "浅蜂蜜木色",
+      "鲸鱼蓝"
+    ],
+    "details": [
+      "鲸鱼刺绣枕头",
+      "藏青编织毯",
+      "铜油灯",
+      "橡木魔法储冰柜",
+      "鲸鱼纹圆毡"
+    ],
+    "zones": [
+      "左侧靠窗休息区",
+      "右侧储冰柜与书桌生活区",
+      "中央圆毡活动区"
+    ]
+  }
+}

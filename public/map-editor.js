@@ -1,0 +1,1596 @@
+/* 采集点地图编辑器
+ * 用户 m15542：我指定坐标、名称、采集点等级、掉落属性（可多选），
+ * 你根据我选的属性确定掉落素材和怪物类型。
+ *
+ * 2026-11-13 用户 m02458：
+ *   ①「没有可选 4 阶的选项」→ 阶位加到四阶，数据也补到四阶（旧数据只有 1~3 阶的怪）
+ *   ②「属性按照排列分组」→ 元素 / 生物 / 植物 / 矿物 / 造物 / 地带
+ *   ③「素材和怪物分 2 列」→ 预览区左素材右怪物
+ *   ④「加一个重新加载和保存到服务器」→ /api/map-load /api/map-save，落 state/map-drafts.json
+ *
+ * 数据来自 /map-editor-data.json（由 game/_p_editorData2.mjs 从核心模块 dump）。
+ * 脚本必须是外部文件：服务端 CSP 是 script-src 'self'，内联 <script> 不执行。
+ */
+(function () {
+  "use strict";
+
+  var DATA = null;
+  var cityId = "salin";
+  var selected = null;
+  var draft = {}; // cityId -> [spot]（本轮内存里的改动）
+  var drag = null;
+  var dirty = false;
+
+  /* ---------- 「你动过哪些字段」的记录 ----------
+   * 用户 m00305：「我保存后，你要校验再应用」；m00340：「顺便地图编辑器也改成这样」。
+   *
+   * 为什么必须有这个：草稿是整条 spot 的快照。11-14 存下的草稿里带着
+   * kind / actionLabel / desc / own 这些**这个编辑器根本没有输入框**的字段，
+   * 而源码在 11-16/11-17 后来改过它们。只比「草稿 vs 源码」根本分不清
+   * 哪处是你改的、哪处是源码自己改的，硬写回会把源码改动盖回旧值（实测误伤 20 多处）。
+   *
+   * 所以这里逐字段打点：{ "城id/点id": ["label", "minutes", ...] }。
+   * 校验器（scripts/apply-map.mjs）只写这里面列出的字段，别的全不听草稿的。
+   *
+   * touched 会跟着草稿一起存到服务器，重新加载后接着用 —— 不是一次性的。 */
+  var touched = {};
+  /* 载入时算出的「草稿和源码不一样、但还没被认领」的字段（见 uiDiffs）。
+   * 点「认领」按钮才写进 touched。 */
+  var LEGACY = [];
+  /* 载入那一刻源码长什么样（来自 /api/map-baseline）。
+   * 只用来在校验报告里提示「你保存之后源码也动过这个字段」，不参与决定写不写。 */
+  var BASELINE = {};
+  /* 老草稿（11-14 那份）保存**当时**源码的样子（来自 /api/map-legacy）。
+   * 只给「认领旧草稿」用：三方比对之后才能说清哪处差异是你改的、
+   * 哪处是源码后来自己变的。没有它就只能瞎猜，会把源码改动盖回旧值。 */
+  var LEGACYBASE = {};
+
+  function markAt(k, keys) {
+    if (!k) return;
+    var cur = touched[k] || (touched[k] = []);
+    (keys || []).forEach(function (x) {
+      if (cur.indexOf(x) < 0) cur.push(x);
+    });
+  }
+  function mark(s, keys) {
+    if (!s || !s.id) return;
+    markAt(cityId + "/" + s.id, keys);
+  }
+
+  /* 属性分组 —— 用户 m02458 第 2 条「属性按照排列分组，属性（冰火水元素暗光类）/
+   * 生物类（鱼兽龙果草）/ 素材类（毛肉矿骨）类似这样，你可以分类我看下」。
+   * 39 个标签每个只落一组，不重不漏。
+   * 用户 m02656「硫和甜分类错了」：硫磺是矿物（不是元素）、甜是风味（不是植物），
+   * 所以硫移到矿物组，甜单独成「风味」组。 */
+  /* 地形（单选）—— 用户 m05364 让加的 13 种地形，用户 m06176「额外配置的地带你没加」：
+   * 第一行那个下拉太隐蔽，这里也摆成一组胶囊，点一下就换地形，和下拉双向同步。 */
+  var TERRAIN_LIST = [
+    { id: "forest", label: "森林" },
+    { id: "field", label: "田野" },
+    { id: "mountain", label: "山地" },
+    { id: "cliff", label: "悬崖" },
+    { id: "cave", label: "洞穴" },
+    { id: "mine", label: "矿洞" },
+    { id: "ruins", label: "遗迹" },
+    { id: "dungeon", label: "地下城" },
+    { id: "lake", label: "湖泊" },
+    { id: "river", label: "河流" },
+    { id: "spring", label: "泉眼" },
+    { id: "marsh", label: "沼泽" },
+    { id: "sea", label: "海洋" },
+  ];
+
+  /* ---------- 等级 → 阶位 / 危险 / 时长 / 轮次（用户 m03259 第 3 条） ----------
+   * 原话：「1-6阶改成填等级 Lv.1-100 你根据等级自动算是几阶，难度是多少，
+   * 时长多少，战斗多少轮（你可以设计一套模板，额外加一点随机量），是否有boss我手动选」。
+   *
+   * 所以阶位不再直接选，改成填等级，其余三项按这套模板算出来（只读展示）。
+   * 「额外加一点随机量」用**按点 id 的稳定散列**做抖动，不是每次渲染都 Math.random ——
+   * 否则同一份草稿每刷一次数值都在变，保存下来的到底是哪一版说不清。
+   */
+  // 20 级一档，和核心 `levels.mjs` 的 tierOfLevel 同口径（用户 m04007「19级还是一阶吧，
+  // 20才是二阶」）：1~19→1、20~39→2、40~59→3、60~79→4、80~99→5、100→6。
+  // 原来写的是 [15,30,48,66,84,100]（按点数分布拍的），19 级被算成二阶、还会把三阶怪放进窗口。
+  var LEVEL_TIER_EDGES = [19, 39, 59, 79, 99, 100];
+  // 每阶轮次模板（现状实测：T1=1、T2=1~2、T3=3、T4=4、T5=4、T6=5）
+  var BATTLES_BY_TIER = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 5 };
+
+  function clampLevel(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) return 1;
+    return Math.max(1, Math.min(100, n));
+  }
+  function tierOfLevel(lv) {
+    var n = clampLevel(lv);
+    for (var i = 0; i < LEVEL_TIER_EDGES.length; i += 1) {
+      if (n <= LEVEL_TIER_EDGES[i]) return i + 1;
+    }
+    return 6;
+  }
+  /* 老数据只有 tier 没有 level：显示时取该阶中点，仅作输入框初值。
+   * 他不改等级就不会回写 —— 现有 danger/时长/轮次一个都不动。 */
+  function levelOfTier(tier) {
+    var t = Math.max(1, Math.min(6, Number(tier) || 1));
+    var lo = t === 1 ? 1 : LEVEL_TIER_EDGES[t - 2] + 1;
+    return Math.round((lo + LEVEL_TIER_EDGES[t - 1]) / 2);
+  }
+  /* 稳定抖动：同一个点每次算同一串数，不同点之间有差异 */
+  function jitterOf(id, salt) {
+    var s = String(id || "") + "|" + salt;
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i += 1) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 1000) / 1000;
+  }
+  /* 一套模板：等级 → { tier, danger, minutes:[min,max], battles }
+   *  - 危险：100×(lv/100)^0.9 起步，抖动 ±4，夹在 2~100（对得上现状 T6=96~100）
+   *  - 时长：底 15 分钟 + 每级 1.45，跨度 12 + 每级 0.4（对得上 T6 的 140~200）
+   *  - 轮次：按阶查表；二阶多数 1 场、少数 2 场（跟现状 T2 的 1~2 一致）
+   */
+  function templateOfLevel(lv, id) {
+    var n = clampLevel(lv);
+    var tier = tierOfLevel(n);
+    var j1 = jitterOf(id, "danger");
+    var j2 = jitterOf(id, "min");
+    var j3 = jitterOf(id, "battles");
+    var danger = Math.round(100 * Math.pow(n / 100, 0.9) + (j1 - 0.5) * 8);
+    danger = Math.max(2, Math.min(100, danger));
+    var base = Math.max(5, Math.round(15 + n * 1.45 + (j2 - 0.5) * 6));
+    var span = Math.round(12 + n * 0.4 + j2 * 4);
+    var battles = BATTLES_BY_TIER[tier] || 1;
+    if (tier === 2 && j3 > 0.6) battles = 1;
+    return { tier: tier, danger: danger, minutes: [base, base + span], battles: battles };
+  }
+  /* 该点当前的等级（草稿里有就用，没有就按阶位中点推） */
+  function levelOfSpot(s) {
+    if (!s) return 1;
+    if (s.level != null && s.level !== "") return clampLevel(s.level);
+    return levelOfTier(s.tier);
+  }
+
+  /* 素材类型那排的显示分组（2026-11-29 用户 m04146「把相同类型的放到一起，比如图2
+   * 红框属于一类植物的，蓝色是动物类素材排序也放到一起」）。
+   * 源头 `core/taxonomy.mjs` 的 MATERIAL_KINDS 是按「最早加的先后」排的，27 类里植物、
+   * 动物、矿物是岔开的；这里只改**编辑器里的显示顺序**，词表本身一个字没动。
+   * 同一条指令的前半句是「旧版的属性都移除」——原来那六组掉落标签（元素/生物/植物/
+   * 矿物/造物/风味）整块删了，地形那排挪进 #taxFilters 第一排。 */
+  var KIND_GROUPS = [
+    { name: "植物", kinds: ["木", "草", "叶", "果", "菌", "种", "花"] },
+    { name: "动物", kinds: ["鱼", "肉", "羽", "壳", "骨", "皮", "角", "蛋", "爪", "毛", "鳞", "丝"] },
+    { name: "矿物", kinds: ["砂石", "矿石", "金属", "盐", "晶体", "宝石"] },
+    { name: "液体", kinds: ["液体"] },
+    { name: "其他", kinds: ["其他"] },
+  ];
+  /* 词表里有、分组里没列的一律补在末尾，不会漏项 */
+  function groupedKinds(list) {
+    var out = [];
+    KIND_GROUPS.forEach(function (g) {
+      g.kinds.forEach(function (k) {
+        if (list.indexOf(k) >= 0) out.push(k);
+      });
+    });
+    list.forEach(function (k) {
+      if (out.indexOf(k) < 0) out.push(k);
+    });
+    return out;
+  }
+  function kindGroupOf(k) {
+    for (var i = 0; i < KIND_GROUPS.length; i += 1) if (KIND_GROUPS[i].kinds.indexOf(k) >= 0) return i;
+    return KIND_GROUPS.length;
+  }
+
+  var TERRAIN_LABEL = {};
+  TERRAIN_LIST.forEach(function (t) {
+    TERRAIN_LABEL[t.id] = t.label;
+  });
+
+  /* 2026-11-18 用户 m04420 第 2 条：「编辑器的属性类型你还没有换成最新的那些 元素属性，
+   * 怪物类型，素材类型，扩展类型，地形那几个新改的」。
+   * 地形那排一直是最新的 13 种；这次补的是另外四个维度 —— 元素 / 素材类型 / 扩展 / 怪物族。
+   * 词表从 /map-editor-data.json 的 taxonomy 读（源头 game/src/core/taxonomy.mjs），
+   * 不再在编辑器里抄一份（抄的那份就是旧「元素/生物/植物/矿物/造物/风味」六大类的来源）。
+   * 这里的勾选**只筛预览**，不改采集点的 env/own —— 掉落的玩法真源仍是那 40 个标签。 */
+  /* 地形那排要画在 #taxFilters 里（用户 m04146「把地形移上去」），但它改的是
+   * **当前选中点**的 terrain，所以这里记一份当前点；没选中点时那一排不画。 */
+  var CURRENT_SPOT = null;
+
+  var TAX_FILTER = { elements: [], kinds: [], exts: [], families: [] };
+
+  function taxData() {
+    return (DATA && DATA.taxonomy) || null;
+  }
+
+  function taxPill(group, value, on) {
+    var b = el("button", on ? "on" : "");
+    b.dataset.taxGroup = group;
+    b.dataset.taxValue = value;
+    b.append(document.createTextNode(value));
+    b.onclick = function () {
+      var arr = TAX_FILTER[group];
+      var i = arr.indexOf(value);
+      if (i >= 0) arr.splice(i, 1);
+      else arr.push(value);
+      b.classList.toggle("on");
+      renderTaxFilters();
+      renderPreview();
+      renderList();
+    };
+    return b;
+  }
+
+  function renderTaxFilters() {
+    var box = $("taxFilters");
+    if (!box) return;
+    box.textContent = "";
+
+    /* 第一排：地形（单选，直接改这个点的 s.terrain）——用户 m04146「把地形移上去」。
+     * 原来它画在下面「掉落属性」那块里，那块已经整块删掉。 */
+    var s = CURRENT_SPOT;
+    if (s) {
+      var terrRow = el("div", "tagGroup");
+      terrRow.append(el("b", "", "地形"));
+      var terrPills = el("div", "tagPills");
+      TERRAIN_LIST.forEach(function (t) {
+        var on = (s.terrain || "forest") === t.id;
+        var b = el("button", on ? "on" : "");
+        b.dataset.terrain = t.id;
+        b.append(document.createTextNode(t.label));
+        b.onclick = function () {
+          s.terrain = t.id;
+          mark(s, ["terrain"]);
+          touch();
+          renderForm();
+          renderPreview();
+          renderList();
+        };
+        terrPills.append(b);
+      });
+      terrRow.append(terrPills);
+      box.append(terrRow);
+    }
+
+    var t = taxData();
+    if (!t) {
+      box.append(el("div", "hint", "这份 map-editor-data.json 还没有分类词表，重跑一次 game/_p_editorData2.mjs。"));
+      return;
+    }
+    var rows = [
+      ["元素", "elements", t.elements || []],
+      ["素材类型", "kinds", t.kinds || []],
+      ["扩展", "exts", t.exts || []],
+      ["怪物类型", "families", t.monsterFamilies || []],
+    ];
+    rows.forEach(function (r) {
+      var row = el("div", "tagGroup");
+      row.append(el("b", "", r[0]));
+      var pills = el("div", "tagPills");
+      if (r[1] === "kinds") {
+        /* 用户 m04146：同类的排在一起，组与组之间留一小段空白（.taxSep） */
+        var last = -1;
+        groupedKinds(r[2]).forEach(function (v) {
+          var gi = kindGroupOf(v);
+          if (last >= 0 && gi !== last) pills.append(el("span", "taxSep"));
+          last = gi;
+          pills.append(taxPill(r[1], v, TAX_FILTER[r[1]].indexOf(v) >= 0));
+        });
+      } else {
+        r[2].forEach(function (v) {
+          pills.append(taxPill(r[1], v, TAX_FILTER[r[1]].indexOf(v) >= 0));
+        });
+      }
+      row.append(pills);
+      box.append(row);
+    });
+    var picked =
+      TAX_FILTER.elements.length + TAX_FILTER.kinds.length + TAX_FILTER.exts.length + TAX_FILTER.families.length;
+    if (picked) {
+      var sum = el("div", "hint");
+      sum.append(document.createTextNode("已筛 " + picked + " 项（只筛预览，不改采集点数据）"));
+      var clear = el("button", "", "清空筛选");
+      clear.style.marginLeft = "6px";
+      clear.onclick = function () {
+        TAX_FILTER.elements = [];
+        TAX_FILTER.kinds = [];
+        TAX_FILTER.exts = [];
+        TAX_FILTER.families = [];
+        renderTaxFilters();
+        renderPreview();
+        renderList();
+      };
+      sum.append(clear);
+      box.append(sum);
+    }
+  }
+
+  /* 一个素材是否命中当前的三层筛选。
+   *
+   * 2026-11-29 用户 m03944 原话：「这几种不是and类型，素材和扩展是并行的，扩展是高阶素材，
+   * 元素是额外，如果没有特定元素的就使用无元素属性的 / 如果有对应元素的就显示对应元素的素材，
+   * 没有就显示无属性的，多个元素也是或判断不是与判断 / 元素针对怪物的元素属性也是一样的」
+   * ⇒ 三条改法：
+   *   ① 素材类型 与 扩展 是**并行的两条轴**：两边都勾就取并集（命中任一边即可），不是交集；
+   *   ② 元素是**额外属性**：勾了元素只收这一族，但**没标元素的素材（通用料）照样留着**；
+   *   ③ 同一行里多个值一直是「或」（已是 some/indexOf 语义，这里保持）。
+   * 原来的写法是三个维度一律求交，勾「矿石 + 金属」会一个都不剩 —— 那就是用户说的 and 错。 */
+  function taxHit(m) {
+    var t = TAX_FILTER;
+    var wantEl = t.elements.length;
+    var wantKind = t.kinds.length;
+    var wantExt = t.exts.length;
+    if (!wantEl && !wantKind && !wantExt) return true;
+
+    // ② 元素：有元素就必须命中其中任意一个；完全没标的（无元素/通用）不排除
+    if (wantEl) {
+      var els = m.elements || [];
+      if (els.length && !els.some(function (x) { return t.elements.indexOf(x) >= 0; })) return false;
+    }
+
+    // ① 类型 ✕ 扩展：并集
+    if (wantKind && wantExt) {
+      var byKind = t.kinds.indexOf(m.matKind || "") >= 0;
+      var byExt = (m.exts || []).some(function (x) { return t.exts.indexOf(x) >= 0; });
+      if (!byKind && !byExt) return false;
+    } else if (wantKind) {
+      if (t.kinds.indexOf(m.matKind || "") < 0) return false;
+    } else if (wantExt) {
+      if (!(m.exts || []).some(function (x) { return t.exts.indexOf(x) >= 0; })) return false;
+    }
+    return true;
+  }
+
+  function terrainLabel(id) {
+    return TERRAIN_LABEL[id] || TERRAIN_LABEL.forest;
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function round(v) {
+    return Math.round(v * 10) / 10;
+  }
+
+  /* ---------- 数据索引 ---------- */
+  var MAT_BY_ID = {};
+  var MAT_BY_TIER = {};
+  var TIER_COUNT = {};
+  var TAG_COUNT = {}; // tier -> { tag: n }
+  var TIER_RANGE = [1, 2, 3, 4];
+
+  function index() {
+    DATA.materials.forEach(function (m) {
+      MAT_BY_ID[m.id] = m;
+      (MAT_BY_TIER[m.tier] || (MAT_BY_TIER[m.tier] = [])).push(m);
+      TIER_COUNT[m.tier] = (TIER_COUNT[m.tier] || 0) + 1;
+      var c = TAG_COUNT[m.tier] || (TAG_COUNT[m.tier] = {});
+      (m.tags || []).forEach(function (t) {
+        c[t] = (c[t] || 0) + 1;
+      });
+    });
+  }
+  function matInfo(id) {
+    return MAT_BY_ID[id] || null;
+  }
+
+  /* ---------- 掉落推导（照抄后端 alchemy.mjs 的 placePool） ----------
+   * 只有跟游戏里同一套算法，预览才对得上真实掉落。
+   */
+  function tagWeight(tier, tag) {
+    var total = TIER_COUNT[tier] || 1;
+    var n = (TAG_COUNT[tier] || {})[tag] || 1;
+    return Math.log(1 + total / n);
+  }
+
+  /* 按选中的属性挑本阶素材 —— 命中越多、标签越稀有的越靠前。 */
+  function ownList(spot) {
+    var tags = spot.env || [];
+    var t = Number(spot.tier) || 1;
+    var pool = MAT_BY_TIER[t] || [];
+    var prior = {};
+    (spot.own || []).forEach(function (o) {
+      if (Array.isArray(o)) prior[o[0]] = o[1];
+      else if (o && o.id) prior[o.id] = o.weight;
+    });
+    var scored = [];
+    pool.forEach(function (m) {
+      var score = 0;
+      var hits = 0;
+      (m.tags || []).forEach(function (tg) {
+        if (tags.indexOf(tg) < 0) return;
+        score += tagWeight(t, tg) * 3;
+        hits++;
+      });
+      if (!hits) return;
+      // 命中数加成：同时「海+盐」的潮汐盐要压过只命中「甜」的橙子
+      scored.push({ m: m, score: score * (1 + 0.5 * (hits - 1)) + (prior[m.id] || 0) * 0.5 + m.value / 100 });
+    });
+    scored.sort(function (a, b) {
+      return b.score - a.score;
+    });
+    var top = scored.slice(0, Math.max(3, Math.min(10, scored.length)));
+    var max = top.length ? top[0].score : 1;
+    return top.map(function (s) {
+      return {
+        id: s.m.id,
+        label: s.m.label,
+        tier: s.m.tier,
+        weight: Math.max(1, Math.round((s.score / max) * 9)),
+      };
+    });
+  }
+
+  /* 低阶：拿本阶那批素材的标签画像去低阶池里找相似的（后端 placePool 同款）。 */
+  function lowList(spot, own) {
+    var t = Number(spot.tier) || 1;
+    var out = {};
+    if (t < 2) return out;
+    var profile = {};
+    own.forEach(function (o) {
+      var m = matInfo(o.id);
+      if (!m) return;
+      (m.tags || []).forEach(function (tg) {
+        profile[tg] = (profile[tg] || 0) + 1;
+      });
+    });
+    for (var low = 1; low < t; low++) {
+      var pool = MAT_BY_TIER[low] || [];
+      if (!pool.length) continue;
+      var scored = [];
+      pool.forEach(function (m) {
+        var score = 0;
+        (m.tags || []).forEach(function (tg) {
+          var n = profile[tg];
+          if (!n) return;
+          score += Math.log(1 + n) * tagWeight(low, tg);
+        });
+        if (score > 0) scored.push({ m: m, score: score });
+      });
+      scored.sort(function (a, b) {
+        return b.score - a.score;
+      });
+      var keep = scored.slice(0, Math.max(3, Math.min(14, scored.length)));
+      var max = keep.length ? keep[0].score : 1;
+      if (!keep.length) continue;
+      out[low] = keep.map(function (s) {
+        return {
+          id: s.m.id,
+          label: s.m.label,
+          tier: low,
+          weight: Math.max(1, Math.round((s.score / max) * 8)),
+        };
+      });
+    }
+    return out;
+  }
+
+  /* 怪物 —— 必须和游戏里 combat.mjs 的 poolFor 一模一样，否则编辑器上看到的和真打到的不是一回事。
+   * 顺序：①出没地表写了本点、属性命中 ≥2  ②写了本点、命中 1
+   *       ③没写本点但命中 ≥2（最多补 2 只）  ④命中 1 的补满
+   * 阶位窗口：一阶点最多碰二阶，其余上下各一阶。
+   */
+
+  /* 地形 → 该地形能出现的环境标签（用户 m05364：雪山上不能刷出低地哥布林）。
+   * 怪只要有任意一个标签命中地形标签，就算「这一带的」；一个都不命中就剔掉。
+   * 地形是硬约束 —— 比属性命中优先，先按地形筛一遍再走后面的匹配。 */
+  var TERRAIN_TAGS = {
+    forest: ["木", "菌", "草", "果", "羽", "树脂", "药", "花", "谷", "皮"],
+    field: ["谷", "草", "花", "土", "甜", "蛋", "毛"],
+    mountain: ["冰", "石", "矿", "风", "晶", "骨", "毛", "硫", "龙"],
+    cliff: ["石", "矿", "风", "盐", "羽", "晶", "硫", "骨"],
+    cave: ["矿", "菌", "酸", "石", "灵"],
+    mine: ["矿", "石", "机", "火", "晶", "硫"],
+    ruins: ["石", "灵", "光", "骨", "魔", "机"],
+    dungeon: ["魔", "灵", "火", "矿", "星辉", "骨"],
+    lake: ["水", "鱼", "珍珠", "灵", "菌", "草"],
+    river: ["水", "鱼", "草", "石"],
+    spring: ["水", "魔", "灵", "鱼", "冰"],
+    marsh: ["水", "草", "菌", "魔", "骨"],
+    sea: ["海", "水", "鱼", "盐", "风", "珍珠", "星"],
+  };
+  function terrainOK(e, terrain) {
+    // 首选：这只怪现在实际出没的地点都是哪些地形（构建数据时由 ENEMIES 的出没地反查好的）。
+    // 冰霜哥布林只写在雪山点上 ⇒ terrains = ["mountain","spring"]，放到海边就会被剔掉。
+    // 这样「雪山上不出现低地哥布林」是照现状推出来的，不是我拍脑袋给每种地形配一串标签。
+    if (e.terrains && e.terrains.length) return e.terrains.indexOf(terrain) >= 0;
+    // 兜底：老数据没有 terrains 时按原生属性猜
+    var allow = TERRAIN_TAGS[terrain];
+    if (!allow || !allow.length) return true;
+    var env = (e.env || []).length ? e.env : (e.tags || []).map(function (t) { return t.tag || t; });
+    return env.some(function (tag) {
+      return allow.indexOf(tag) >= 0;
+    });
+  }
+
+  /* 用户 m03944：「元素针对怪物的元素属性也是一样的」—— 怪物表里没有 elements 字段，
+   * 只有 tags（草/菌/木/魔/光/火/冰/风/星/海…）。这里把能对上 11 元素词表的标签映射过去，
+   * 一个都对不上的（兽/石/机/草…）算「无元素」，勾了元素也照样留着 —— 和素材那条同一条规则。 */
+  var TAG_ELEMENT = {
+    火: "烈焰",
+    冰: "冰霜",
+    风: "风暴",
+    光: "神圣",
+    魔: "奥术",
+    灵: "灵魂",
+    星: "星辰",
+    星辉: "星辰",
+    海: "海洋",
+    水: "海洋",
+    龙: "巨龙",
+    暗: "暗影",
+    暗影: "暗影",
+    空间: "空间",
+    虚空: "空间",
+  };
+  function foeElements(e) {
+    var out = [];
+    (e.tags || []).forEach(function (t) {
+      var k = typeof t === "string" ? t : t.tag;
+      var els = TAG_ELEMENT[k];
+      if (els && out.indexOf(els) < 0) out.push(els);
+    });
+    return out;
+  }
+
+  function foeList(spot) {
+    var tags = spot.env || [];
+    var tier = Math.max(1, Math.min(6, Number(spot.tier) || 1));
+    var hits = function (e) {
+      return (e.tags || []).filter(function (t) {
+        return tags.indexOf(t.tag) >= 0;
+      }).length;
+    };
+    var inWindow = function (e) {
+      var et = e.tier || 1;
+      if (tier === 1) return et <= 2;
+      return Math.abs(et - tier) <= 1;
+    };
+    var terrain = spot.terrain || "forest";
+    // 2026-11-17 与 combat.mjs 的 poolFor 对齐：
+    //   · listed（作者亲手写进这张表的）—— 地形只当排序偏好，命中了排前面，但不清掉；
+    //   · 补足用的那批 —— 按地形硬筛，筛不够再退回全体（绝不留空池）。
+    // 这样编辑器预览和游戏里真正抽到的怪是同一套规则，不会「预览说没有、出门就遇上」。
+    var tOK = function (e) {
+      return terrainOK(e, terrain) ? 1 : 0;
+    };
+    var win = (DATA.enemies || []).filter(inWindow);
+    var fit = win.filter(function (e) {
+      return tOK(e) === 1;
+    });
+    var near = fit.length >= 3 ? fit : win;
+    var listed = win.filter(function (e) {
+      return (e.places || []).indexOf(spot.id) >= 0;
+    });
+    var out = [];
+    var add = function (e) {
+      if (e && out.indexOf(e) < 0 && out.length < 4) out.push(e);
+    };
+    var byHits = function (a, b) {
+      return tOK(b) - tOK(a) || hits(b) - hits(a) || Math.abs((a.tier || 1) - tier) - Math.abs((b.tier || 1) - tier);
+    };
+    listed
+      .filter(function (e) {
+        return hits(e) >= 2;
+      })
+      .sort(byHits)
+      .forEach(add);
+    listed
+      .filter(function (e) {
+        return hits(e) === 1;
+      })
+      .sort(byHits)
+      .forEach(add);
+    var extra = 0;
+    if (out.length < 3) {
+      near
+        .filter(function (e) {
+          return hits(e) >= 2 && out.indexOf(e) < 0;
+        })
+        .sort(byHits)
+        .forEach(function (e) {
+          if (out.length < 3 && extra < 2) {
+            add(e);
+            extra++;
+          }
+        });
+    }
+    if (out.length < 3) {
+      near
+        .filter(function (e) {
+          return hits(e) === 1 && out.indexOf(e) < 0;
+        })
+        .sort(byHits)
+        .forEach(function (e) {
+          if (out.length < 3) add(e);
+        });
+    }
+    // 与 combat.mjs 第 ⑤ 步一致：不足 3 只就按 byHits 补满，不留残池。
+    if (out.length < 3) {
+      near
+        .filter(function (e) {
+          return out.indexOf(e) < 0;
+        })
+        .sort(byHits)
+        .forEach(function (e) {
+          if (out.length < 3) add(e);
+        });
+    }
+    if (!out.length) win.slice(0, 3).forEach(add);
+    return out;
+  }
+
+  /* ---------- 城市 / 列表 ---------- */
+  function cities() {
+    return DATA.cities;
+  }
+  function curCity() {
+    return cities().filter(function (c) {
+      return c.id === cityId;
+    })[0];
+  }
+  function spots() {
+    if (!draft[cityId]) {
+      draft[cityId] = JSON.parse(JSON.stringify(curCity().spots || []));
+    }
+    return draft[cityId];
+  }
+  function curSpot() {
+    return spots().filter(function (s) {
+      return s.id === selected;
+    })[0];
+  }
+  function touch() {
+    dirty = true;
+    renderStatus();
+  }
+
+  function renderCities() {
+    var box = $("cities");
+    box.textContent = "";
+    cities().forEach(function (c) {
+      var b = el("button", c.id === cityId ? "on" : "", c.label);
+      b.dataset.city = c.id;
+      b.onclick = function () {
+        cityId = c.id;
+        selected = null;
+        renderCities();
+        renderList();
+        renderMap();
+        renderForm();
+      };
+      box.append(b);
+    });
+  }
+
+  function renderList() {
+    var box = $("spotList");
+    box.textContent = "";
+    spots().forEach(function (s) {
+      var row = el("div", "spot-row" + (s.id === selected ? " on" : ""));
+      row.dataset.spot = s.id;
+      /* 列表里显示「Lv.N」而不是「TN」：等级是现在唯一的手填值，阶位由它算出来（m03259） */
+      var lvShown = s.level != null ? clampLevel(s.level) : levelOfTier(s.tier || 1);
+      row.append(el("span", "nm", s.label || s.id), el("span", "tier", "Lv." + lvShown));
+      row.onclick = function () {
+        selected = s.id;
+        renderList();
+        renderMap();
+        renderForm();
+      };
+      box.append(row);
+    });
+  }
+
+  /* ---------- 地图 ---------- */
+  function renderMap() {
+    var c = curCity();
+    var art = $("art");
+    if (art.dataset.city !== c.id) {
+      art.src = c.image;
+      art.dataset.city = c.id;
+    }
+    var wrap = $("mapwrap");
+    Array.prototype.forEach.call(wrap.querySelectorAll(".pin"), function (p) {
+      p.remove();
+    });
+    spots().forEach(function (s) {
+      var pin = el("div", "pin" + (s.id === selected ? " on" : "") + (s.x > 82 ? " flip" : ""));
+      pin.dataset.spot = s.id;
+      pin.style.left = s.x + "%";
+      pin.style.top = s.y + "%";
+      pin.append(el("span", "tag", s.label || s.id));
+      wrap.append(pin);
+    });
+  }
+
+  function bindMap() {
+    var wrap = $("mapwrap");
+    wrap.addEventListener("pointerdown", function (e) {
+      var pin = e.target.closest(".pin");
+      var rect = wrap.getBoundingClientRect();
+      if (pin) {
+        selected = pin.dataset.spot;
+        drag = { id: selected, rect: rect };
+        renderList();
+        renderForm();
+      } else if (e.target === $("art")) {
+        var x = ((e.clientX - rect.left) / rect.width) * 100;
+        var y = ((e.clientY - rect.top) / rect.height) * 100;
+        addSpot(round(x), round(y));
+        return;
+      } else {
+        return;
+      }
+      renderMap();
+      wrap.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    wrap.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var s = spots().filter(function (x) {
+        return x.id === drag.id;
+      })[0];
+      if (!s) return;
+      var r = drag.rect;
+      s.x = round(((e.clientX - r.left) / r.width) * 100);
+      s.y = round(((e.clientY - r.top) / r.height) * 100);
+      mark(s, ["xy"]);
+      var pin = wrap.querySelector('.pin[data-spot="' + s.id + '"]');
+      if (pin) {
+        pin.style.left = s.x + "%";
+        pin.style.top = s.y + "%";
+        pin.classList.toggle("flip", s.x > 82);
+      }
+      $("fX").value = s.x;
+      $("fY").value = s.y;
+      touch();
+    });
+    wrap.addEventListener("pointerup", function () {
+      drag = null;
+    });
+    wrap.addEventListener("pointercancel", function () {
+      drag = null;
+    });
+  }
+
+  function addSpot(x, y) {
+    var list = spots();
+    var n = 1;
+    var id;
+    do {
+      id = "spot" + n++;
+    } while (
+      list.some(function (s) {
+        return s.id === id;
+      })
+    );
+    var spot = {
+      id: id,
+      label: "新采集点 " + (list.length + 1),
+      x: x,
+      y: y,
+      tier: 1,
+      env: [],
+      own: [],
+      danger: 10,
+      safe: false,
+      minutes: [20, 35],
+      kind: "field",
+      actionLabel: "采集",
+      desc: "",
+    };
+    list.push(spot);
+    selected = id;
+    touch();
+    renderList();
+    renderMap();
+    renderForm();
+  }
+
+  /* ---------- 表单 ---------- */
+  function renderForm() {
+    var s = curSpot();
+    var f = $("form");
+    if (!s) {
+      f.style.opacity = "0.5";
+      ["fLabel", "fId", "fX", "fY", "fDanger", "fMin", "fMax", "fBattles", "fLevel"].forEach(function (k) {
+        if ($(k)) $(k).value = "";
+      });
+      if ($("fTierLabel")) $("fTierLabel").textContent = "—";
+      if ($("fBoss")) $("fBoss").checked = false;
+      CURRENT_SPOT = null;
+      if ($("tags")) $("tags").textContent = "";
+      renderTaxFilters();
+      $("pvOwn").textContent = "";
+      $("pvLow").textContent = "";
+      $("pvFoe").textContent = "";
+      $("pvNote").textContent = "先点左侧一个采集点，或在图上空白处点一下新建。";
+      renderStatus();
+      return;
+    }
+    f.style.opacity = "1";
+    $("fLabel").value = s.label || "";
+    $("fId").value = s.id || "";
+    $("fX").value = s.x;
+    $("fY").value = s.y;
+    /* 用户 m03259：阶位不再直接选，改成填等级 Lv.1~100，其余四项按模板算。
+     * 老点没有 level 字段 → 用该阶中点当初值（只是显示，不改就不回写）。 */
+    var lv = typeof levelOfSpot === "function" ? levelOfSpot(s) : levelOfTier(s.tier);
+    if ($("fLevel")) $("fLevel").value = lv;
+    /* 2026-12-01 用户 m02397：界面不再说「第几阶」，危险度/时长/轮次一律按这个等级推算。 */
+    if ($("fTierLabel")) $("fTierLabel").textContent = "按 Lv." + lv + " 推算";
+    /* 用户 m06434「这2个重复了」：第一行的「地形」下拉已删除，地形只留下面那排胶囊。
+     * 这里不再回填下拉，改成由 renderTags() 里的胶囊自己点亮。 */
+    if ($("fTerrain")) $("fTerrain").value = s.terrain || "forest";
+    $("fDanger").value = s.danger != null ? s.danger : s.safe ? 5 : 20;
+    $("fMin").value = (s.minutes || [20, 35])[0];
+    $("fMax").value = (s.minutes || [20, 35])[1];
+    /* 用户 m02603「地图编辑器要加上可以配置战斗轮次和是否有boss」
+     * 用户 m03259 追加：轮次也按等级模板算，输入框转只读展示（boss 仍手动勾） */
+    if ($("fBattles")) $("fBattles").value = s.battles != null ? s.battles : "";
+    if ($("fBoss")) $("fBoss").checked = !!s.boss;
+
+    renderTags(s);
+    /* 2026-11-29 用户 m04146「把地形移上去」：地形那排现在由 renderTaxFilters 画在
+     * 分类筛选的第一排，所以每次切点/换地形都要重画它。 */
+    CURRENT_SPOT = s;
+    renderTaxFilters();
+    renderPreview();
+    renderStatus();
+  }
+
+  /* 2026-11-29 用户 m04146「旧版的属性都移除」：这块原来画「地形」+ 六组掉落标签
+   * （元素 / 生物 / 植物 / 矿物 / 造物 / 风味）。地形已挪进 #taxFilters 第一排
+   * （见 renderTaxFilters），六组旧标签整块删掉、#tags 容器也从 html 里拿掉了，
+   * 所以这里只留个空壳给旧调用点，避免别处还喊着 renderTags()。 */
+  function renderTags() {}
+
+  function normOwn(spot) {
+    var raw = spot.own || [];
+    if (!raw.length) return ownList(spot);
+    return raw
+      .map(function (o) {
+        if (Array.isArray(o)) {
+          var m = matInfo(o[0]);
+          return m ? { id: m.id, label: m.label, tier: m.tier, weight: o[1] } : null;
+        }
+        return o && o.id ? o : null;
+      })
+      .filter(Boolean);
+  }
+  function packOwn(list) {
+    return list.map(function (o) {
+      return [o.id, o.weight];
+    });
+  }
+
+  function renderPreview() {
+    var s = curSpot();
+    if (!s) return;
+    // 用户 m04420 第 2 条：分类筛选只筛预览里的素材/怪物，不改采集点数据。
+    var taxOn =
+      TAX_FILTER.elements.length + TAX_FILTER.kinds.length + TAX_FILTER.exts.length > 0;
+    var famOn = TAX_FILTER.families.length > 0;
+    var own = normOwn(s).filter(function (o) {
+      if (!taxOn) return true;
+      var m = matInfo(o.id);
+      return m ? taxHit(m) : true;
+    });
+
+    var ul = $("pvOwn");
+    ul.textContent = "";
+    if (!own.length) {
+      var picked = (s.env || []).length;
+      ul.append(
+        el("li", "muted", picked ? "这一阶没有符合这些属性的素材，换个属性或升阶" : "还没选属性"),
+      );
+    }
+    own.forEach(function (o) {
+      var li = el("li", "", o.label);
+      li.append(el("i", "", " ×" + o.weight));
+      ul.append(li);
+    });
+
+    var ul2 = $("pvLow");
+    ul2.textContent = "";
+    var lows = lowList(s, own);
+    var tiers = Object.keys(lows)
+      .map(Number)
+      .sort(function (a, b) {
+        return b - a;
+      });
+    if (!tiers.length) ul2.append(el("li", "muted", "一阶图只掉本阶"));
+    // 四阶图的低阶池能有三十多种，全铺出来会把右栏撑爆 —— 每阶只列前 8 个
+    tiers.forEach(function (t) {
+      var list = lows[t];
+      list.slice(0, 8).forEach(function (x) {
+        ul2.append(el("li", "", x.label + "（" + t + "阶）"));
+      });
+      if (list.length > 8) ul2.append(el("li", "muted", "…" + (list.length - 8) + " 种"));
+    });
+
+    var ul3 = $("pvFoe");
+    ul3.textContent = "";
+    var foes = foeList(s);
+    // 用户 m04420 第 2 条：勾了「怪物类型」就只留这一族的怪。
+    var foesAll = foes;
+    if (famOn) {
+      foes = foes.filter(function (e) {
+        return TAX_FILTER.families.indexOf(e.type || "") >= 0;
+      });
+    }
+    /* 用户 m03944：元素对怪物同一条规则 —— 勾了就只留这一族，没标元素的照样留。 */
+    var elOn = TAX_FILTER.elements.length > 0;
+    if (elOn) {
+      foes = foes.filter(function (e) {
+        var els = foeElements(e);
+        if (!els.length) return true;
+        return els.some(function (x) {
+          return TAX_FILTER.elements.indexOf(x) >= 0;
+        });
+      });
+    }
+    if (!foes.length) {
+      ul3.append(
+        el("li", "muted", famOn ? "这一族在这块地形里不刷" : elOn ? "这块地形里没有这类元素的怪" : "按现有关联找不到怪"),
+      );
+    }
+    foes.forEach(function (e) {
+      /* 用户 m04886「还有怪物类型的补充」：把族类露出来 ——
+       * 一是让他按「这一带刷的是哪一族」判断合不合理，
+       * 二是以后要给「对魔族伤害提高」这类装备找落点时，这里能直接看到有哪些族。 */
+      var li = el("li", "", e.label + "（" + (e.tier || 1) + "阶" + (e.type ? "·" + e.type : "") + "）");
+      if (e.type) li.dataset.type = e.type;
+      ul3.append(li);
+    });
+
+    var taxNote = "";
+    if (taxOn) {
+      var bits = [];
+      if (TAX_FILTER.elements.length) bits.push("元素 " + TAX_FILTER.elements.join("/"));
+      if (TAX_FILTER.kinds.length) bits.push("类型 " + TAX_FILTER.kinds.join("/"));
+      if (TAX_FILTER.exts.length) bits.push("扩展 " + TAX_FILTER.exts.join("/"));
+      taxNote =
+        " 已按 " +
+        bits.join("、") +
+        " 筛过" +
+        (elOn || famOn ? "素材（本阶 " + own.length + " 种）与怪物（" + foes.length + " 只）" : "素材（本阶 " + own.length + " 种）") +
+        "。";
+    }
+    $("pvNote").textContent =
+      "地形：" + terrainLabel(s.terrain) + "（决定会刷哪一族怪） · 本阶按选中的属性挑素材，低阶再按这批素材的属性找相似的。" +
+      (foesAll.length ? " 本点会遇到的族：" + uniqueJoin(foesAll.map(function (e) { return e.type; })) + "。" : "") +
+      taxNote +
+      (own.length ? "" : (taxOn ? " 换成别的分类试试。" : " 先勾几个属性看看。"));
+  }
+
+  function uniqueJoin(arr) {
+    var seen = {};
+    var out = [];
+    (arr || []).forEach(function (x) {
+      if (!x || seen[x]) return;
+      seen[x] = 1;
+      out.push(x);
+    });
+    return out.length ? out.join("、") : "（未分类）";
+  }
+
+  function renderStatus() {
+    var s = curSpot();
+    $("status").textContent =
+      (curCity() ? curCity().label : "") +
+      " · 共 " +
+      spots().length +
+      " 个采集点" +
+      (s ? " ｜ 当前：" + (s.label || s.id) : "") +
+      (dirty ? " ｜ 有未保存的改动" : "");
+    $("status").className = dirty ? "dirty" : "";
+  }
+
+  function bindForm() {
+    /* onText(id, fn, touchedKey)：改完顺带在 touched 里记一笔。
+     * touchedKey 是校验器认的字段名，和它写源码时用的字段保持一致。 */
+    function onText(id, fn, touchedKey) {
+      if (!$(id)) return; /* 元素可能已被删（如 fTerrain），别让绑定直接抛错 */
+      $(id).addEventListener("change", function () {
+        var s = curSpot();
+        if (!s) return;
+        fn(s, $(id).value);
+        mark(s, [touchedKey]);
+        touch();
+        if (id === "fLabel") renderList();
+        renderMap();
+        renderForm();
+      });
+    }
+    onText("fLabel", function (s, v) {
+      s.label = v.trim();
+    }, "label");
+    onText("fId", function (s, v) {
+      var nv = v.trim().replace(/[^\w-]/g, "");
+      if (!nv || nv === s.id) return;
+      /* id 就是 touched 的键名，改名时把已记的记录一起挪过去，
+       * 否则旧键会留成一条「谁都不认识」的孤儿记录。 */
+      var oldKey = cityId + "/" + s.id;
+      var newKey = cityId + "/" + nv;
+      if (touched[oldKey]) {
+        touched[newKey] = (touched[newKey] || []).concat(touched[oldKey]);
+        delete touched[oldKey];
+      }
+      s.id = nv;
+    }, "id");
+    /* 用户 m03259：填等级 → 自动算阶位 / 危险 / 时长 / 战斗轮次。
+     * 四个字段一起标脏（它们都随等级变），boss 仍由他自己勾。 */
+    onText("fLevel", function (s, v) {
+      var lv = clampLevel(v);
+      var tpl = templateOfLevel(lv, s.id);
+      s.level = lv;
+      s.tier = tpl.tier;
+      s.danger = tpl.danger;
+      s.safe = tpl.danger < 10;
+      s.minutes = tpl.minutes;
+      s.battles = tpl.battles;
+      s.own = packOwn(ownList(s));
+      mark(s, ["level", "tier", "danger", "minutes", "battles"]);
+    }, "level");
+    onText("fTerrain", function (s, v) {
+      s.terrain = v || "forest";
+    }, "terrain");
+    onText("fX", function (s, v) {
+      s.x = round(Number(v) || 0);
+    }, "xy");
+    onText("fY", function (s, v) {
+      s.y = round(Number(v) || 0);
+    }, "xy");
+    onText("fDanger", function (s, v) {
+      s.danger = Number(v) || 0;
+      s.safe = s.danger < 10;
+    }, "danger");
+    onText("fMin", function (s, v) {
+      s.minutes = [Number(v) || 0, (s.minutes || [20, 35])[1]];
+    }, "minutes");
+    onText("fMax", function (s, v) {
+      s.minutes = [(s.minutes || [20, 35])[0], Number(v) || 0];
+    }, "minutes");
+
+    /* 用户 m02603：战斗轮次 + 是否有 boss。留空 = 按阶位缺省（1/2/3/4/4/5）。 */
+    onText("fBattles", function (s, v) {
+      var n = Number(v);
+      if (!v || !isFinite(n) || n <= 0) delete s.battles;
+      else s.battles = Math.max(1, Math.min(6, Math.round(n)));
+    }, "battles");
+    if ($("fBoss")) {
+      $("fBoss").addEventListener("change", function () {
+        var s = curSpot();
+        if (!s) return;
+        s.boss = $("fBoss").checked;
+        mark(s, ["boss"]);
+        touch();
+        renderForm();
+        renderPreview();
+      });
+    }
+
+    $("btnDel").onclick = function () {
+      var s = curSpot();
+      if (!s) return;
+      if (!confirm("删掉「" + (s.label || s.id) + "」？")) return;
+      var list = spots();
+      list.splice(list.indexOf(s), 1);
+      selected = null;
+      touch();
+      renderList();
+      renderMap();
+      renderForm();
+    };
+    $("btnDup").onclick = function () {
+      var s = curSpot();
+      if (!s) return;
+      var list = spots();
+      var copy = JSON.parse(JSON.stringify(s));
+      var n = 2;
+      var id;
+      do {
+        id = s.id + "_" + n++;
+      } while (
+        list.some(function (x) {
+          return x.id === id;
+        })
+      );
+      copy.id = id;
+      copy.label = (s.label || s.id) + "（副本）";
+      copy.x = round(Math.min(99, s.x + 3));
+      copy.y = round(Math.min(99, s.y + 3));
+      list.push(copy);
+      selected = id;
+      touch();
+      renderList();
+      renderMap();
+      renderForm();
+    };
+  }
+
+  /* ---------- 存取 ---------- */
+  function allCities() {
+    var out = {};
+    cities().forEach(function (c) {
+      var local = draft[c.id];
+      var list = local ? JSON.parse(JSON.stringify(local)) : JSON.parse(JSON.stringify(c.spots || []));
+      list.forEach(function (s) {
+        s.own = packOwn(normOwn(s));
+      });
+      out[c.id] = list;
+    });
+    return out;
+  }
+  function dump() {
+    return JSON.stringify({ version: 1, cities: allCities(), touched: touched }, null, 2);
+  }
+
+  /* ---------- 旧草稿的改动怎么认领 ----------
+   * 2026-11-14 存下的那份草稿里有过改动（改时长、改危险度…），但那时候还没有
+   * 「保存 → 校验 → 写回」这条链，所以它们从没进过源码。现在 touched 是空的，
+   * 一保存就会被当成「你没有意图」，那些活就白干了。
+   *
+   * 所以载入时先算一遍：**草稿和现在源码不一样、且这个字段编辑器能改**的，
+   * 列成「可认领的改动」，等人点一下才承认。不自动认 —— 因为源码在这期间也可能
+   * 自己变过，自动认会把源码改动盖回去（这就是 touched 存在的理由）。
+   *
+   * 只比编辑器有输入框的字段：label / tier / terrain / battles / boss / minutes /
+   * danger / xy / env。own 和 safe 是派生值，跟着 env/tier/danger 走，不单独列。 */
+  /* 取某个字段在「点」上的值。基线（/api/map-baseline）和旧基线（/api/map-legacy）
+   * 形状一样，都跟草稿的 spot 对齐，所以一个取值器够用。 */
+  function valOf(s, f) {
+    if (!s) return undefined;
+    if (f === "xy") return [Number(s.x), Number(s.y)];
+    if (f === "minutes") return [Number((s.minutes || [])[0]), Number((s.minutes || [])[1])];
+    if (f === "tier" || f === "battles" || f === "danger") return s[f] == null ? null : Number(s[f]);
+    if (f === "boss") return s[f] == null ? null : !!s[f];
+    if (f === "env") return s.env || null;
+    return s[f];
+  }
+  function same(a, b) {
+    return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+  }
+
+  function uiDiffs() {
+    var out = [];
+    if (!Object.keys(BASELINE).length) return out;
+    var hasOld = Object.keys(LEGACYBASE).length > 0;
+    Object.keys(draft).forEach(function (cid) {
+      var base = BASELINE[cid] || [];
+      var old = LEGACYBASE[cid] || [];
+      var byId = {};
+      base.forEach(function (b) {
+        if (b && b.id) byId[b.id] = b;
+      });
+      var oldById = {};
+      old.forEach(function (b) {
+        if (b && b.id) oldById[b.id] = b;
+      });
+      (draft[cid] || []).forEach(function (s) {
+        var b = byId[s.id];
+        if (!b) return; // 新点，另说
+        var o = oldById[s.id] || null;
+        var t = touched[cid + "/" + s.id] || [];
+        var diff = [];
+        var detail = [];
+        /* 草稿比源码旧的时候，有些字段压根没存（11-14 那份没有 terrain / battles / boss）。
+         * 这种「草稿里根本没有」不能算改动 —— 算进去会把源码后来加的这个值抹成 undefined。
+         * 只有「草稿里有值，且和源码不一样」才是真改过。 */
+        function cmp(key, draftRaw) {
+          if (t.indexOf(key) >= 0) return; // 已经记过了
+          if (draftRaw === undefined || draftRaw === null) return; // 草稿没存这个字段
+          var dv = valOf(s, key);
+          var sv = valOf(b, key);
+          if (same(dv, sv)) return;
+          /* 三方比对：草稿 / 老草稿当时的源码 / 现在的源码。
+           *   user     → 草稿和老源码不同、老源码等于现在源码：确实是你改的，可以认领
+           *   src      → 草稿和老源码一样、现在源码变了：源码后来自己改的，绝不能认领
+           *   absent   → 草稿存的时候源码里压根没这个字段：分不清，也不认领
+           *   conflict → 两边都改过：列出来但默认不认，得你看一眼 */
+          var ov = o ? valOf(o, key) : undefined;
+          var verdict = "unknown";
+          if (o) {
+            if (same(dv, ov)) verdict = "src";
+            else if (ov === null || ov === undefined) verdict = "absent";
+            else if (same(ov, sv)) verdict = "user";
+            else verdict = "conflict";
+          }
+          diff.push(key);
+          detail.push({ f: key, draft: dv, src: sv, old: ov, verdict: verdict });
+        }
+        cmp("label", s.label);
+        cmp("tier", s.tier);
+        cmp("terrain", s.terrain);
+        cmp("battles", s.battles);
+        cmp("boss", s.boss);
+        cmp("minutes", s.minutes);
+        cmp("danger", s.danger);
+        cmp("xy", s.x != null && s.y != null ? 1 : undefined);
+        cmp("env", s.env);
+        if (diff.length) {
+          var adopt = detail.filter(function (d) {
+            return d.verdict === "user";
+          }).map(function (d) {
+            return d.f;
+          });
+          out.push({
+            key: cid + "/" + s.id,
+            cid: cid,
+            id: s.id,
+            label: s.label || s.id,
+            fields: diff,
+            detail: detail,
+            adopt: adopt,
+            hasOld: hasOld,
+          });
+        }
+      });
+    });
+    return out;
+  }
+
+  /* 能认领的字段总数（只有 verdict=user 的才算） */
+  function adoptCount() {
+    var n = 0;
+    LEGACY.forEach(function (x) {
+      n += (x.adopt || []).length;
+    });
+    return n;
+  }
+
+  function renderAdoptBar() {
+    var btn = $("btnAdopt");
+    if (!btn) return;
+    var n = adoptCount();
+    var total = 0;
+    LEGACY.forEach(function (x) {
+      total += x.fields.length;
+    });
+    if (!n) {
+      btn.hidden = true;
+      btn.dataset.n = "0";
+      renderAdoptPanel(total);
+      return;
+    }
+    btn.hidden = false;
+    btn.dataset.n = String(n);
+    btn.textContent = "认领旧草稿的改动（" + n + " 处）";
+    btn.title = LEGACY.map(function (x) {
+      return x.key + "：" + x.fields.join("/");
+    }).join("\n");
+    renderAdoptPanel(total);
+  }
+
+  /* 认领区的明细：哪处能认、哪处是我后来改的（不能认）、哪处冲突要你看。
+   * 用户 m00340 要的就是这个「别拿我的旧快照盖我新改的东西」。 */
+  function renderAdoptPanel(totalDiff) {
+    var box = $("adoptInfo");
+    if (!box) return;
+    if (!LEGACY.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    var nUser = adoptCount();
+    var lines = [];
+    LEGACY.forEach(function (x) {
+      (x.detail || []).forEach(function (d) {
+        var tag =
+          d.verdict === "user"
+            ? "✔ 你改的"
+            : d.verdict === "src"
+              ? "— 源码后来改的"
+              : d.verdict === "absent"
+                ? "? 当时源码没这个值"
+                : d.verdict === "conflict"
+                  ? "! 两边都改过"
+                  : "? 分不清";
+        lines.push(
+          '<li class="v-' +
+            d.verdict +
+            '"><b>' +
+            esc(x.key) +
+            "." +
+            esc(d.f) +
+            "</b> " +
+            tag +
+            "：草稿 " +
+            esc(JSON.stringify(d.draft)) +
+            " ｜ 现在源码 " +
+            esc(JSON.stringify(d.src)) +
+            (d.old !== undefined && d.old !== null
+              ? " ｜ 草稿保存时源码 " + esc(JSON.stringify(d.old))
+              : "") +
+            "</li>",
+        );
+      });
+    });
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="adopt-head">旧草稿和现在的源码有 <b>' +
+      totalDiff +
+      "</b> 处不一样，其中 <b>" +
+      nUser +
+      "</b> 处判定为你改的（能认领）。" +
+      (Object.keys(LEGACYBASE).length
+        ? ""
+        : "（没有 11-14 快照，分不清哪处是源码后来改的 —— 别认领，先跑 scripts/make-legacy-baseline.mjs）") +
+      "</div><ul>" +
+      lines.join("") +
+      "</ul>";
+  }
+
+  function loadFromServer() {
+    return fetch("/api/map-load", { cache: "no-store" })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (res) {
+        var d = res && res.drafts;
+        draft = {};
+        touched = {};
+        var n = 0;
+        if (d && d.cities) {
+          Object.keys(d.cities).forEach(function (cid) {
+            var list = d.cities[cid];
+            if (Array.isArray(list) && list.length) {
+              draft[cid] = mergeFresh(cid, list);
+              n += list.length;
+            }
+          });
+        }
+        /* 上次存下的「你动过哪些字段」要接着用 —— 不然一重新加载，
+         * 之前改过的字段就再也不会被写回了（变成「草稿里有、但没人认领」）。 */
+        if (d && d.touched && typeof d.touched === "object") {
+          Object.keys(d.touched).forEach(function (k) {
+            if (Array.isArray(d.touched[k])) touched[k] = d.touched[k].slice();
+          });
+        }
+        dirty = false;
+        return n;
+      });
+  }
+
+  /* 草稿是「用户摆好的那些点」，但它可能比核心数据旧 ——
+   * 比如 2026-11-17 才加的 battles / boss 两字段，早期存下的草稿里根本没有，
+   * 于是选中点位时「战斗轮次 / 有 boss」永远是空的，和后端对不上。
+   * 修法：按 id 合并 —— 草稿里有的（坐标、掉落权重…）以草稿为准，
+   * 草稿里缺的从最新 map-editor-data.json 补，不动用户已经摆好的位置。 */
+  function mergeFresh(cid, list) {
+    var fresh = {};
+    var c = cities().filter(function (x) {
+      return x.id === cid;
+    })[0];
+    ((c && c.spots) || []).forEach(function (s) {
+      fresh[s.id] = s;
+    });
+    return list.map(function (s) {
+      var f = fresh[s.id];
+      if (!f) return s;
+      var out = {};
+      Object.keys(f).forEach(function (k) {
+        out[k] = s[k] !== undefined ? s[k] : f[k];
+      });
+      Object.keys(s).forEach(function (k) {
+        if (out[k] === undefined) out[k] = s[k];
+      });
+      return out;
+    });
+  }
+
+  function saveToServer() {
+    var body = JSON.stringify({
+      drafts: {
+        cities: allCities(),
+        /* 「你动过哪些字段」+「载入时源码的样子」一起存。
+         * 只有这两样齐了，校验器（scripts/apply-map.mjs）才能只写你改过的字段，
+         * 而不是拿整条草稿把源码盖一遍。 */
+        touched: touched,
+        baseline: Object.keys(BASELINE).length ? BASELINE : takeBaselineSnapshot(),
+      },
+    });
+    $("status").textContent = "正在保存…";
+    return fetch("/api/map-save", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: body,
+    })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || "保存失败");
+        dirty = false;
+        $("status").textContent = "已保存到服务器（" + res.saved.cities + " 城 / " + res.saved.spots + " 个点 / 记下你改过 " + countTouched() + " 个字段）";
+        $("status").className = "";
+        setTimeout(renderStatus, 2500);
+      })
+      .catch(function (e) {
+        $("status").textContent = "保存失败：" + ((e && e.message) || e);
+        $("status").className = "dirty";
+      });
+  }
+
+  function countTouched() {
+    var n = 0;
+    Object.keys(touched).forEach(function (k) {
+      n += (touched[k] || []).length;
+    });
+    return n;
+  }
+
+  /* 基线只当提示用（校验器会说「你保存之后源码也动过这个字段」）。
+   * 正常走 /api/map-baseline；拿不到就退回用载入时的编辑器数据凑一份，
+   * 免得因为基线缺席把保存整个卡住。 */
+  function takeBaselineSnapshot() {
+    var out = {};
+    cities().forEach(function (c) {
+      out[c.id] = JSON.parse(JSON.stringify(c.spots || []));
+    });
+    return out;
+  }
+
+  function stamp() {
+    var d = new Date();
+    function p(n) {
+      return (n < 10 ? "0" : "") + n;
+    }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  window.__dumpForTest = function () {
+    return dump();
+  };
+  window.__stateForTest = function () {
+    return { cityId: cityId, selected: selected, dirty: dirty, cities: cities().length };
+  };
+  window.__legacyForTest = function () {
+    return LEGACY;
+  };
+  window.__touchedForTest = function () {
+    return touched;
+  };
+
+  function bindButtons() {
+    $("btnSave").onclick = function () {
+      saveToServer();
+    };
+    $("btnReload").onclick = function () {
+      if (dirty && !confirm("有未保存的改动，重新加载会丢掉，继续？")) return;
+      loadFromServer().then(function (n) {
+        selected = null;
+        renderCities();
+        renderList();
+        renderMap();
+        renderForm();
+        $("status").textContent = n ? "已从服务器载入 " + n + " 个采集点" : "服务器上还没有草稿，显示的是默认数据";
+      });
+    };
+    $("btnAdopt").onclick = function () {
+      if (!LEGACY.length) return;
+      var n = 0;
+      LEGACY.forEach(function (x) {
+        var take = x.adopt || [];
+        if (!take.length) return;
+        markAt(x.key, take);
+        n += take.length;
+      });
+      LEGACY = [];
+      renderAdoptBar();
+      touch();
+      $("status").textContent =
+        "已认领 " + n + " 处 —— 现在点「保存到服务器」，之后我就能校验并按你改的写回源码";
+      $("status").className = "dirty";
+    };
+    $("btnExport").onclick = function () {
+      var blob = new Blob([dump()], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "map-spots-" + stamp() + ".json";
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+      }, 2000);
+      $("status").textContent = "已导出 map-spots-" + stamp() + ".json";
+    };
+  }
+
+  /* ---------- 启动 ---------- */
+  function boot() {
+    fetch("/map-editor-data.json", { cache: "no-store" })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        DATA = d;
+        index();
+        /* 载入那一刻源码的真相（服务端从 PLACES / AREA_MAPS / DANGER 现算）。
+         * 拿不到不算失败 —— 校验器自己会重新 import 源码，基线只是给提示用的。 */
+        return fetch("/api/map-baseline", { cache: "no-store" })
+          .then(function (r) {
+            return r.json();
+          })
+          .then(function (res) {
+            if (res && res.ok && res.baseline) BASELINE = res.baseline;
+          })
+          .catch(function () {})
+          .then(function () {
+            /* 老草稿保存当时源码的样子 —— 只给「认领」用的三方比对基准。 */
+            return fetch("/api/map-legacy", { cache: "no-store" })
+              .then(function (r) {
+                return r.json();
+              })
+              .then(function (res) {
+                if (res && res.ok && res.legacy && res.legacy.cities) LEGACYBASE = res.legacy.cities;
+              })
+              .catch(function () {});
+          });
+      })
+      .then(function () {
+        return loadFromServer();
+      })
+      .then(function () {
+        LEGACY = uiDiffs();
+        renderCities();
+        renderList();
+        renderMap();
+        renderTaxFilters();
+        renderForm();
+        renderAdoptBar();
+        if (LEGACY.length) {
+          var n = 0;
+          LEGACY.forEach(function (x) {
+            n += x.fields.length;
+          });
+          var au = adoptCount();
+          $("status").textContent = au
+            ? au +
+              " 处改动在草稿里、判定是你改的（另有 " +
+              (n - au) +
+              " 处是我后来改的，不认）—— 点右上「认领旧草稿的改动」记下来再保存"
+            : n + " 处差异都是源码后来自己变的，没有要认领的";
+          $("status").className = au ? "dirty" : "";
+        }
+      })
+      .catch(function (e) {
+        document.body.append(el("pre", "", "数据加载失败：" + (e && e.message)));
+      });
+    bindMap();
+    bindForm();
+    bindButtons();
+    document.addEventListener("pointerdown", function (e) {
+      if (
+        !e.target.closest("#mapwrap") &&
+        !e.target.closest("#spotList") &&
+        !e.target.closest("#form") &&
+        !e.target.closest("header")
+      ) {
+        selected = null;
+        renderList();
+        renderMap();
+        renderForm();
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

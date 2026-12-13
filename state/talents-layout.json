@@ -1,0 +1,388 @@
+{
+ "version": 1,
+ "schema": 1,
+ "generatedAt": 1795402066019,
+ "slotsPerBranch": 8,
+ "branches": [
+  {
+   "key": "combat",
+   "label": "战斗",
+   "desc": "近身与远程的底子。挨得住、打得穿，越打越狠。",
+   "rows": [
+    {
+     "id": "t_combo",
+     "label": "连击",
+     "branch": "combat",
+     "row": 2,
+     "icon": "talent-t_combo",
+     "note": "",
+     "desc": "同一场里越打越顺。每连续命中一次 +6% 伤害，最多叠 3 层。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_armorbreak",
+     "label": "破甲",
+     "branch": "combat",
+     "row": 1,
+     "icon": "talent-t_armorbreak",
+     "note": "",
+     "desc": "看准甲缝下手。无视目标 10% 防御。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_counter",
+     "label": "反击",
+     "branch": "combat",
+     "row": 4,
+     "icon": "talent-t_counter",
+     "note": "限定物理伤害",
+     "desc": "挨打之后回一手。25% 概率反打 30% 伤害。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_rage",
+     "label": "狂战士",
+     "branch": "combat",
+     "row": 5,
+     "icon": "talent-t_rage",
+     "note": "",
+     "desc": "按照当前生命值消耗量增加物攻数值，最高30%",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_laststand",
+     "label": "最后意志",
+     "branch": "combat",
+     "row": 6,
+     "icon": "talent-t_laststand",
+     "note": "一轮战斗一次，再次受到伤害就寄",
+     "desc": "受到致死一击时只是把血降低到1点，并且下次物理攻击伤害增加+50%",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_dualwield",
+     "label": "双持",
+     "branch": "combat",
+     "row": 3,
+     "icon": "talent-t_dualwield",
+     "note": "一回合可以攻击2次，副手算50%伤害，技能看双武器合计加成，副手也只计算50%",
+     "desc": "两把单手武器一起用（副手不再只能是盾）。双手武器仍然占两手。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "combat_slot7",
+     "label": "战意沸腾",
+     "branch": "combat",
+     "row": 0,
+     "icon": "talent-combat_slot7",
+     "note": "",
+     "desc": "每场战斗开始时回复5%体力",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "combat_slot8",
+     "label": "泰坦之握",
+     "branch": "combat",
+     "row": 7,
+     "icon": "talent-combat_slot8",
+     "note": "加成和双持一样",
+     "desc": "可以双持双手武器",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    }
+   ]
+  },
+  {
+   "key": "magic",
+   "label": "魔法",
+   "desc": "元素与奥术的亲和。魔力更厚，放得更狠，也省得更久。",
+   "rows": [
+    {
+     "id": "t_resonance",
+     "label": "元素共鸣",
+     "branch": "magic",
+     "row": 2,
+     "icon": "talent-t_resonance",
+     "note": "",
+     "desc": "连着放同属性的法术会共鸣。同属性连发 +8% 伤害。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_manapool",
+     "label": "魔力涌流",
+     "branch": "magic",
+     "row": 0,
+     "icon": "talent-t_manapool",
+     "note": "",
+     "desc": "魔力量本身更厚。魔力上限 +15%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_dualattr",
+     "label": "战斗法师",
+     "branch": "magic",
+     "row": 4,
+     "icon": "talent-t_dualattr",
+     "note": "",
+     "desc": "「战技·魔法」复合技能 +12% 伤害。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_fastcast",
+     "label": "魔力爆发",
+     "branch": "magic",
+     "row": 3,
+     "icon": "talent-t_fastcast",
+     "note": "",
+     "desc": "释放魔法时 10% 概率再释放一轮。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_convert",
+     "label": "元素附魔",
+     "branch": "magic",
+     "row": 5,
+     "icon": "talent-t_convert",
+     "note": "",
+     "desc": "「战技·魔法」复合技能，魔攻加成效果提升 20%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "magic_slot6",
+     "label": "魔法精通",
+     "branch": "magic",
+     "row": 1,
+     "icon": "talent-magic_slot6",
+     "note": "",
+     "desc": "释放魔法时，魔力消耗减少 15%。",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "magic_slot7",
+     "label": "双重施法",
+     "branch": "magic",
+     "row": 6,
+     "icon": "talent-magic_slot7",
+     "note": "一轮战斗，3战+Boss这种一轮，你改下描述",
+     "desc": "一轮一次，一次释放2次魔法，魔力消耗增加 50%",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "magic_slot8",
+     "label": "魔导大师",
+     "branch": "magic",
+     "row": 7,
+     "icon": "talent-magic_slot8",
+     "note": "",
+     "desc": "按照当前魔力剩余量增加魔攻数值，最高30%",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    }
+   ]
+  },
+  {
+   "key": "alchemy",
+   "label": "炼金",
+   "desc": "开锅的手感。成功率、品质、省料，还有多出来的那一份。",
+   "rows": [
+    {
+     "id": "t_success",
+     "label": "稳手",
+     "branch": "alchemy",
+     "row": 2,
+     "icon": "talent-t_success",
+     "note": "",
+     "desc": "手稳。炸锅概率再低 5%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_quality",
+     "label": "火候",
+     "branch": "alchemy",
+     "row": 3,
+     "icon": "talent-t_quality",
+     "note": "",
+     "desc": "对火候的直觉。品质分 +20%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_saving",
+     "label": "省料",
+     "branch": "alchemy",
+     "row": 5,
+     "icon": "talent-t_saving",
+     "note": "描述改下，2个及以上才触发，15%少一份物品素材，并且需要有提示触发省料",
+     "desc": "一次炼成多个物品时，15% 概率少扣一份材料。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_extra",
+     "label": "余量",
+     "branch": "alchemy",
+     "row": 6,
+     "icon": "talent-t_extra",
+     "note": "只针对消耗品，药水，卷轴，食物这些",
+     "desc": "锅底总会多留一点。10% 概率多出一件。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_exp",
+     "label": "心得",
+     "branch": "alchemy",
+     "row": 1,
+     "icon": "talent-t_exp",
+     "note": "",
+     "desc": "每锅都记下来。炼金经验 +10%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "alchemy_slot6",
+     "label": "眼神",
+     "branch": "alchemy",
+     "row": 0,
+     "icon": "talent-alchemy_slot6",
+     "note": "每个素材都有概率触发",
+     "desc": "采集时10%概率多获取一件",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "alchemy_slot7",
+     "label": "口才",
+     "branch": "alchemy",
+     "row": 4,
+     "icon": "talent-alchemy_slot7",
+     "note": "",
+     "desc": "卖出时销售额+15%，买入售价减少10%",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "alchemy_slot8",
+     "label": "等价",
+     "branch": "alchemy",
+     "row": 7,
+     "icon": "talent-alchemy_slot8",
+     "note": "如果洗点自动失效",
+     "desc": "获取贤者之石配方",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    }
+   ]
+  },
+  {
+   "key": "travel",
+   "label": "旅行",
+   "desc": "路上的功夫。走得快、背得多、扎营能缓过来（生活类也归这里）。",
+   "rows": [
+    {
+     "id": "t_route",
+     "label": "熟路",
+     "branch": "travel",
+     "row": 1,
+     "icon": "talent-t_route",
+     "note": "必须去过一次",
+     "desc": "路走熟了。行程时间 −20%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_gather",
+     "label": "眼力",
+     "branch": "travel",
+     "row": 3,
+     "icon": "talent-t_gather",
+     "note": "",
+     "desc": "看得见别人看不见的。每趟多采一件。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_carry",
+     "label": "负重",
+     "branch": "travel",
+     "row": 4,
+     "icon": "talent-t_carry",
+     "note": "",
+     "desc": "背得更多。额外掉落概率 +20%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_night",
+     "label": "夜行",
+     "branch": "travel",
+     "row": 5,
+     "icon": "talent-t_night",
+     "note": "",
+     "desc": "夜里也不怕。夜行额外耗精力 −34%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "t_camp",
+     "label": "野营",
+     "branch": "travel",
+     "row": 6,
+     "icon": "talent-t_camp",
+     "note": "",
+     "desc": "扎营能缓过来。野外休息时按上限 8% 回血回蓝（用户 m03419「野外扎营恢复速度提升」）。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
+    },
+    {
+     "id": "travel_slot6",
+     "label": "狩猎",
+     "branch": "travel",
+     "row": 0,
+     "icon": "talent-travel_slot6",
+     "note": "",
+     "desc": "战斗胜利后经验提升10%",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "travel_slot7",
+     "label": "空军",
+     "branch": "travel",
+     "row": 7,
+     "icon": "talent-travel_slot7",
+     "note": "素材，图纸，装备，垃圾，还有任务触发，比如xxx的戒指，交还获取报酬",
+     "desc": "钓鱼5%概率钓到奇怪的东西",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    },
+    {
+     "id": "travel_slot8",
+     "label": "休息",
+     "branch": "travel",
+     "row": 2,
+     "icon": "talent-travel_slot8",
+     "note": "",
+     "desc": "在旅社休息效果提升50%",
+     "placeholder": true,
+     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+    }
+   ]
+  }
+ ]
+}

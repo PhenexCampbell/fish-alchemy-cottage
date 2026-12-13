@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>区域地图编辑器</title>
+    <!-- 脚本必须外置：服务端 CSP 是 script-src 'self'，内联 <script> 一律不执行。 -->
+    <script src="/region-editor.js" defer></script>
+    <style>
+      :root {
+        --ink: #4a3f2f;
+        --muted: #8c7b63;
+        --line: #d8c9b0;
+        --paper: #fbf6ec;
+        --accent: #7f9b6a;
+        --hot: #d4553b;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        font: 13px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+      header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: #fffaf0;
+      }
+      header h1 { font-size: 14px; margin: 0; font-weight: 600; }
+      header .spacer { flex: 1 1 auto; }
+      header button, .btn {
+        font: inherit;
+        padding: 5px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      header button:hover, .btn:hover { background: #f2e9d8; }
+      header button.primary { background: var(--accent); border-color: #6d8859; color: #fff; }
+      header button.danger { color: var(--hot); border-color: #e0b3a8; }
+      #hint { color: var(--muted); font-size: 12px; }
+
+      main { flex: 1 1 auto; display: flex; min-height: 0; }
+
+      #side {
+        flex: 0 0 260px;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: #fffdf8;
+      }
+      #levels { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+      #levels button {
+        flex: 1 1 auto;
+        font: inherit;
+        padding: 5px 6px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        cursor: pointer;
+      }
+      #levels button.on { background: var(--accent); border-color: #6d8859; color: #fff; }
+      #tabs, #nations { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+      #nations button {
+        font: inherit;
+        padding: 5px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        cursor: pointer;
+      }
+      #nations button.on { background: var(--accent); border-color: #6d8859; color: #fff; }
+      #nations button.blank { color: #b04a33; border-style: dashed; }
+      #listHead { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+      #listHead .muted { flex: 1 1 auto; font-size: 12px; white-space: nowrap; }
+      #listHead button { flex: 0 0 auto; font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: #fff; cursor: pointer; }
+      #list { flex: 1 1 auto; overflow-y: auto; padding: 6px 8px; }
+      .row {
+        display: flex; align-items: baseline; gap: 6px;
+        padding: 5px 7px; border-radius: 7px; cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .row:hover { background: #f5eddd; }
+      .row.on { background: #e8f0e0; border-color: #b7c9a6; }
+      .row .nm { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .row .tier { font-size: 11px; color: var(--muted); }
+      .row .dot { width: 8px; height: 8px; border-radius: 50%; background: #cfc3ad; flex: 0 0 auto; }
+      .row.new .dot { background: var(--accent); }
+      .row.edited .dot { background: #d9a13b; }
+
+      #stage { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      /* 全境图是 16:9 的横幅，容器偏竖 —— 宽度吃满后上下会剩白，居中放看着是「摆正了」
+         而不是「图没加载完」。 */
+      #mapScroll {
+        flex: 1 1 auto; overflow: auto; padding: 10px; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: #f4eee1;
+      }
+      /* inline-block 让 #mapwrap 跟着图片尺寸收缩，热区按百分比定位才不会偏。
+         尺寸由 JS 算（fit 可用区域 × 缩放），别用 max-width/max-height 百分比 ——
+         那会让图和容器脱钩，1280 宽下只剩一半大还多一条横向滚动条。 */
+      #mapwrap { position: relative; display: inline-block; line-height: 0; }
+      #art { display: block; width: 100%; height: auto; border-radius: 10px; user-select: none; }
+      #mapwrap.placing { cursor: crosshair; }
+      /* 还没底图的城：给一块灰格子先摆点（坐标是百分比，图放进来位置就对了） */
+      #mapwrap.blank {
+        background-image:
+          linear-gradient(90deg, #e8e0d0 1px, transparent 1px),
+          linear-gradient(#e8e0d0 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-color: #f7f2e6;
+        border-radius: 10px;
+        border: 1px dashed #cbbfa6;
+      }
+      #mapwrap.blank::before {
+        content: "还没有底图 —— 先在格子上摆点，写完印象描述我来画";
+        position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+        font-size: 13px; color: #a2916f; line-height: 1.4; white-space: nowrap;
+      }
+      #mapwrap.placing #art { outline: 2px dashed var(--accent); outline-offset: -2px; }
+      .pin {
+        position: absolute;
+        width: 0; height: 0;
+        line-height: 1.2;
+      }
+      .pin i {
+        position: absolute;
+        left: -7px; top: -7px;
+        width: 14px; height: 14px;
+        border-radius: 50%;
+        border: 2px solid #2f7bd6;
+        background: rgba(255, 255, 255, 0.85);
+        cursor: move;
+        display: block;
+      }
+      .pin span {
+        position: absolute;
+        left: 9px; top: -9px;
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: #2f7bd6;
+        color: #fff;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      /* 靠右边的点，标签翻到左边，否则标签伸出图外会撑出横向滚动条 */
+      .pin.flip span { left: auto; right: 9px; }
+      .pin.city i { border-color: #8a5cc2; background: rgba(255,255,255,.9); }
+      .pin.city span { background: #8a5cc2; }
+      .pin.on i { border-color: var(--hot); background: var(--hot); }
+      .pin.on span { background: var(--hot); }
+      .pin.unmapped i { border-style: dashed; opacity: .6; }
+      #mapNote { padding: 6px 12px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); background: #fffaf0; }
+
+      /* 窄屏（<1500）把左右两栏收窄，把宽度让给地图 —— 不然 1280 下中间只剩 660，
+         图铺不满看着像没加载完。1920 全屏不受影响。 */
+      @media (max-width: 1500px) {
+        #side { flex: 0 0 212px; }
+        #panel { flex: 0 0 300px; }
+        #tabs button { padding: 4px 8px; font-size: 12px; }
+      }
+
+      #panel {
+        flex: 0 0 360px;
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: #fffdf8;
+      }
+      #panelHead { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+      #panelHead strong { flex: 1 1 auto; }
+      #form { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px; }
+      .f { margin-bottom: 10px; }
+      .f label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+      .f input[type="text"], .f input[type="number"], .f textarea, .f select {
+        width: 100%;
+        font: inherit;
+        padding: 5px 8px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .f textarea { min-height: 68px; resize: vertical; line-height: 1.5; }
+      .f .pair { display: flex; gap: 6px; }
+      .f .pair > * { flex: 1 1 auto; }
+      .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+      .tags label {
+        display: inline-flex; align-items: center; gap: 3px;
+        padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px;
+        background: #fff; font-size: 12px; cursor: pointer; margin: 0; color: var(--ink);
+      }
+      .tags input { margin: 0; }
+      .tags label.on { background: #e8f0e0; border-color: #b7c9a6; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .warn { color: #b04a33; }
+      #panelFoot { padding: 8px 12px; border-top: 1px solid var(--line); display: flex; gap: 6px; flex-wrap: wrap; }
+      #status { padding: 4px 12px 8px; font-size: 12px; color: var(--muted); min-height: 20px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>区域地图编辑器</h1>
+      <span id="hint">左栏选城 → 图上点一下加点 → 右边填名字/阶位/掉落标签/印象描述 → 保存</span>
+      <span class="spacer"></span>
+      <button id="btnPlace" type="button">＋ 加点</button>
+      <button id="btnFit" type="button">铺满</button>
+      <button id="btnSave" class="primary" type="button">保存到服务器</button>
+      <button id="btnExport" type="button">导出 JSON</button>
+      <button id="btnReload" type="button">重新载入</button>
+    </header>
+
+    <main>
+      <div id="side">
+        <div id="nations"></div>
+        <div id="listHead">
+          <span class="muted" id="listHeadText">南方海角 · 城镇</span>
+          <button id="btnDel" class="btn danger" type="button">删掉选中</button>
+        </div>
+        <div id="list"></div>
+      </div>
+
+      <div id="stage">
+        <div id="mapScroll"><div id="mapwrap"><img id="art" alt="" /></div></div>
+        <div id="mapNote"></div>
+      </div>
+
+      <div id="panel">
+        <div id="panelHead">
+          <strong id="panelTitle">没选点</strong>
+          <span id="panelKind" class="muted"></span>
+        </div>
+        <div id="form">
+          <div class="f">
+            <label>名字（显示在图上的，随机的，想换直接改）</label>
+            <input id="fLabel" type="text" placeholder="比如 苔石滩" />
+          </div>
+          <div class="f">
+            <label>id（跟名字配好自动生成，不用管）</label>
+            <input id="fId" type="text" placeholder="自动" readonly />
+          </div>
+          <div class="f">
+            <label>坐标（百分比，0~100；拖动图上的点会自动更新）</label>
+            <div class="pair">
+              <input id="fX" type="number" step="0.1" min="0" max="100" placeholder="x" />
+              <input id="fY" type="number" step="0.1" min="0" max="100" placeholder="y" />
+            </div>
+          </div>
+          <div class="f">
+            <label>标签画在点的上方？</label>
+            <select id="fLabelTop">
+              <option value="">不，画在下方</option>
+              <option value="1">是，画在上方</option>
+            </select>
+          </div>
+          <div class="f">
+            <label id="fDescLabel">城镇印象（这座城长什么样，我按这个画城区和周边）</label>
+            <textarea id="fDesc" placeholder="比如：靠近湖的城镇，码头是石阶一直下到水里，屋子上半层都刷成蓝的。远处能看见雪山。"></textarea>
+          </div>
+          <div class="f">
+            <label>底图文件名（我画好新图放进去，填这个名字就换上了）</label>
+            <input id="fArt" type="text" placeholder="city-mosstone-area.webp" />
+            <p id="fArtNote" class="muted"></p>
+          </div>
+          <div class="f">
+            <label>备注 / 想让我注意的事</label>
+            <textarea id="fNote" placeholder="比如：这个点应该能走到隔壁那座城"></textarea>
+          </div>
+        </div>
+        <div id="panelFoot">
+          <button id="btnApply" class="btn primary" type="button">应用改动</button>
+          <button id="btnReset" class="btn" type="button">撤销这个点的改动</button>
+        </div>
+        <div id="status"></div>
+      </div>
+    </main>
+  </body>
+</html>

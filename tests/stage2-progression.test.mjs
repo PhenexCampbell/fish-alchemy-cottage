@@ -1,0 +1,485 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { initial, apply, publicWorld } from "../src/core/world.mjs";
+import * as WS from "../src/core/workshop.mjs";
+import * as A from "../src/core/alchemy.mjs";
+import * as achievementsModule from "../src/core/achievements.mjs";
+import { achievementPanel, claimAchievement } from "../src/core/achievements.mjs";
+import { shopRule } from "../src/core/city.mjs";
+import { chainById, blankProgress } from "../src/core/quests.mjs";
+import { RECIPE_SOURCE } from "../src/core/progress.mjs";
+import * as levelsModule from "../src/core/levels.mjs";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const actor = { owner: true, system: false };
+const now = Date.UTC(2026, 10, 24, 8);
+function world() {
+  const w = initial(now);
+  w.levels.alchemy.level = 100;
+  w.levels.battle.level = 50;
+  return w;
+}
+function cmd(w, type, args = {}) {
+  const events = [];
+  const snapshot = structuredClone(w);
+  try { apply(w, { type, args }, actor, now, events); }
+  catch (e) { Object.assign(w, snapshot); throw e; }
+  return events;
+}
+function put(w, recipeId, score = 100) {
+  const r = A.recipe(recipeId);
+  assert.ok(r, recipeId);
+  const q = A.qualityOf(score);
+  const uid = `test-${w.workshop.goods.length}-${recipeId}`;
+  w.workshop.goods.push({ uid, recipeId, label: r[1], category: r[2], score, quality: q.key, qualityLabel: q.label, value: A.priceOf(r[4], score), craftedAt: now });
+  return uid;
+}
+function allowAll(w) {
+  // 这是内容事务测试，不是升级考试；只绕过配方学习成本，实际 brew 仍做阶位/材料校验。
+  w.workshop.known = A.RECIPES.map((r) => r[0]);
+}
+const goodsMap = (goods) => new Map(goods.map((g) => [g.uid, g]));
+const effectOf = (id) => A.effectsOf({ hand: id }, goodsMap([{ uid: id, recipeId: id, score: 100 }]), [], []);
+function fillMaterials(w, recipeId, count = 1) {
+  for (const [slot, n] of A.recipe(recipeId)[3]) {
+    const m = A.material(slot);
+    assert.ok(m, `${recipeId}不存在素材槽 ${slot}`);
+    w.workshop.materials[m[0]] = (w.workshop.materials[m[0]] || 0) + n * count;
+  }
+}
+function selectedFor(w, recipeId, count = 1) {
+  return A.recipe(recipeId)[3].flatMap(([slot, n]) => {
+    const id = A.material(slot)[0];
+    return Array(n * count).fill(id);
+  });
+}
+
+test("六阶普通与专属武器都缩到同一量级，专属保留明显区间优势", () => {
+  // 2026-12-06 用户 m00636：「比如武器x0.85 权重，四叶草权重是1.05类似这样，修改一下武器的基础伤害」
+  // ⇒ 三类武器各乘自己的权重，断言跟着权重走，不再写死原始区间。
+  const wN = A.WEAPON_BAND_WEIGHT.normal;
+  const wC = A.WEAPON_BAND_WEIGHT.clover;
+  const wW = A.WEAPON_BAND_WEIGHT.witch;
+  for (const [id, min, max, w] of [
+    ["gear_iron_axe", 15, 25, wN],
+    ["clover_sword_agate", 135, 210, wC],
+    ["witch6_star_06", 2925, 4500, wW],
+  ]) {
+    const e = { gear: effectOf(id).hand };
+    // 权重乘进去会带零点几的取整误差，允许 ±1。
+    assert.ok(Math.abs(Math.round(e.gear.damageMin / 1.7 / w) - min) <= 1, `${id}（100分品质倍率1.7，权重${w}）`);
+    assert.ok(Math.abs(Math.round(e.gear.damageMax / 1.7 / w) - max) <= 1, id);
+  }
+  const normal = effectOf("gear_titan_axe").hand;
+  const signature = effectOf("witch6_holy_26").hand;
+  assert.ok(signature.damageMin > normal.damageMax * 1.5);
+  assert.ok(signature.atk > normal.atk * 2);
+});
+
+test("共享部件与四叶草任务的先素坯后赋色是两条可独立完成的阶段", () => {
+  const w = world(); allowAll(w);
+  w.workshop.known.push("clover_sword");
+  w.workshop.materials = { mithril4: 10, wood1: 10, herb1: 10, water1: 10 };
+  fillMaterials(w, "clover_sword");
+  const base = WS.craft(w, { recipeId: "clover_sword", count: 1, picked: selectedFor(w, "clover_sword"), slipMul: 1 }, now, []);
+  assert.equal(base.quality, "fine");
+  assert.ok(w.workshop.goods.some((g) => g.recipeId === "clover_sword"));
+  assert.equal(A.recipeComponents("clover_sword").length, 0);
+  assert.equal(A.recipeComponents("clover_sword_agate").length, 3);
+  assert.equal(A.CLOVER_VARIANT_ROWS.filter((r) => /^clover_sword_(agate|amber|jade|aqua|fluor|obsidian|diamond)$/.test(r[0])).length, 7);
+});
+
+test("四叶草部件按UID消耗、颜色来自宝石、失败不吞部件、终身计数保留", () => {
+  const w = world(); allowAll(w);
+  w.workshop.materials = { mithril4: 8, wood1: 8 };
+  const blade = put(w, "clover_sword", 100);
+  const handle = put(w, "part_handle", 100);
+  const gem = put(w, "part_gem_agate", 100);
+  w.workshop.known.push("clover_sword_agate");
+  const r = A.recipe("clover_sword_agate");
+  fillMaterials(w, "clover_sword_agate");
+  const before = structuredClone(w.workshop.materials);
+  const made = WS.craft(w, { recipeId: "clover_sword_agate", count: 1, picked: selectedFor(w, "clover_sword_agate"), componentUids: [blade, handle, gem], slipMul: 1 }, now, []);
+  assert.notEqual(made.quality, "fail");
+  const good = w.workshop.goods.find((g) => !["clover_sword", "part_handle", "part_gem_agate"].includes(g.recipeId));
+  assert.equal(good.tint, "agate");
+  assert.equal(good.recipeId, "clover_sword_agate");
+  assert.equal(w.workshop.materials.herb2 || 0, 0, "赋色药料应被消耗");
+  assert.equal(w.workshop.materials.ore3 || 0, 0, "赋色属性料应被消耗");
+  // 成就计数改读 counters（2026-11-24 重做）：老的 brewSucceeded/brewFailed 不再写入。
+  assert.equal(w.achievements.counters.brew || 0, 1);
+  assert.equal(w.achievements.counters.craftClover || 0, 1, "四叶草成品单独计一条制作线");
+  for (const id of [blade, handle, gem]) assert.ok(!w.workshop.goods.some((g) => g.uid === id));
+
+  const ids = [put(w, "clover_sword"), put(w, "part_handle"), put(w, "part_gem_agate")];
+  w.workshop.materials = structuredClone(before);
+  const failed = WS.craft(w, { recipeId: "clover_sword_agate", count: 1, picked: selectedFor(w, "clover_sword_agate"), componentUids: ids, forceSlip: true }, now, []);
+  assert.equal(failed.quality, "fail");
+  assert.equal(w.achievements.counters.brewFail || 0, 1);
+  assert.equal(w.achievements.counters.brew, 1, "失败不该增加成功计数");
+  for (const id of ids) assert.ok(w.workshop.goods.some((g) => g.uid === id));
+});
+
+test("卷轴消耗对应墨水，缺墨水在扣素材前整体拒绝", () => {
+  const w = world(); allowAll(w);
+  w.workshop.materials = {};
+  fillMaterials(w, "scroll_magic", 2);
+  const before = structuredClone(w.workshop.materials);
+  assert.throws(() => cmd(w, "alchemy_brew", { recipeId: "scroll_magic", count: 1, picked: selectedFor(w, "scroll_magic"), slipMul: 1 }), /缺少.*墨水|炼金墨水|墨水/);
+  assert.deepEqual(w.workshop.materials, before);
+  const ink = put(w, A.SCROLL_INK.scroll_magic);
+  cmd(w, "alchemy_brew", { recipeId: "scroll_magic", count: 1, picked: selectedFor(w, "scroll_magic"), componentUids: [ink], slipMul: 1 });
+  assert.ok(w.workshop.goods.some((g) => g.recipeId === "scroll_magic"));
+  assert.ok(!w.workshop.goods.some((g) => g.uid === ink));
+});
+
+// 成就（2026-11-24 两次重做）：口径已从「裸字段」改成「单调计数器 counters」，
+// 又从「六组 35 条散条」改成「四分类 19 条线 × 7 档阶梯」（用户 m04487）。
+// 旧断言要跟着改：
+//   ① id 从 smith_parts → part_5 → **craftPart_lv1**（阶梯化后 id = `<key>_lv<档>`）；
+//      奖励配方 2026-11-24 从孤儿 part_blade3 换成 part_gem_agate（见 achievements.mjs 孤儿审计注释）；
+//   ② 素材满 99 不再 throw，而是把装不下的部分折金币 —— 领奖不该是又一场会失败的交易；
+//   ③ 进度由 bump()/syncCounters() 推，不再看 achievements.brewSucceeded；
+//   ④ 每档都带基础金币（Lv1 = 40），所以「重复配方折 60 金」现在是 40 + 60 = 100。
+test("成就只领取一次；旧配方折金币，素材满99折金币不改档崩溃", () => {
+  const w = world();
+  w.workshop.known.push("part_gem_agate");
+  w.workshop.crafted = { part_blade3: 5 };
+  // 造档：老存档没有 counters，靠 syncCounters 从 crafted 回填 craftPart=5。
+  w.achievements = { version: 1, gathered: 0, brewSucceeded: 0, brewFailed: 0, claimed: {} };
+  w.workshop.gold = 0;
+  const list = achievementPanel(w);
+  const lv1 = list.find((x) => x.id === "craftPart_lv1");
+  assert.ok(lv1, "craftPart_lv1 应在成就表里");
+  assert.equal(w.achievements.counters.craftPart, 5, "syncCounters 应从 crafted 回填部件总数");
+  assert.equal(lv1.progress, 1, "当前档位只显示到本档门槛，完整总数留在 counters");
+  assert.equal(lv1.claimable, true);
+  const first = claimAchievement(w, "craftPart_lv1", now, []);
+  // 当前 craftPart Lv.1 发 40 金币 + 魔石 ×3；不再发玛瑙图纸。
+  assert.equal(first.reward.gold, 40, "本档基础 40 金");
+  assert.equal(first.reward.count, 3, "魔石应发 3 件");
+  assert.equal(w.workshop.materials.magic3, 3);
+  assert.equal(w.workshop.gold, 40);
+
+  const gold = w.workshop.gold;
+  assert.throws(() => claimAchievement(w, "craftPart_lv1", now, []), /已经领/);
+  assert.equal(w.workshop.gold, gold, "重复领取不能改存档");
+
+  // 素材满 99：溢出的部分按 12 金/件折金币，绝不 throw、也绝不改一半就停。
+  w.achievements.counters.gather = 200;
+  w.workshop.materials.herb1 = 99;
+  w.workshop.materials.herb2 = 97;
+  const gainBefore = w.workshop.gold;
+  const r = claimAchievement(w, "gather_lv2", now, []);
+  assert.equal(w.workshop.materials.herb2, 99, "只能塞到 99");
+  assert.equal(r.reward.count, 2, "塞进去 2 件");
+  assert.equal(r.reward.materialOverflowGold, 36, "剩下 3 件折 36 金");
+  assert.equal(w.workshop.gold, gainBefore + 100 + 36, "本档 100 金 + 溢出折 36 金");
+});
+
+test("成就计数用单调计数器，不会因为历史被裁剪而倒退", () => {
+  const w = world();
+  // 卖出记 60 条就被裁，用 sales.length 当进度会卡在 60 不动。
+  w.workshop.sales = new Array(60).fill(null).map((_, i) => ({ uid: `s${i}`, at: i }));
+  w.achievements.counters.sell = 50;
+  const { bump } = achievementsModule;
+  bump(w, "sell", 1);
+  assert.equal(w.achievements.counters.sell, 51, "计数器只增，不跟数组长度走");
+  // 未知 key 直接报错，避免写了个没人读的计数器还以为在统计。
+  assert.throws(() => bump(w, "no_such_counter"), /没有这个计数项/);
+  // 计数器永不被 syncCounters 覆盖成更小的值（老存档回填时也一样）。
+  w.achievements.counters.gather = 500;
+  w.workshop.gained = { herb1: 3 };
+  achievementPanel(w);
+  assert.equal(w.achievements.counters.gather, 500, "回填只能抬不能压");
+});
+
+test("同种账目的数量变化也会刷新成就回填缓存", () => {
+  const w = world();
+  w.workshop.crafted = { gear_ironsword: 12, potion_heal: 15 };
+  w.city.visits = { salin: 10 };
+  w.achievements.counters.craftGear = 7;
+  w.achievements.counters.craftPotion = 9;
+  w.achievements.counters.cityVisit = 6;
+  achievementPanel(w);
+  assert.equal(w.achievements.counters.craftGear, 12);
+  assert.equal(w.achievements.counters.craftPotion, 15);
+  assert.equal(w.achievements.counters.cityVisit, 10);
+  // 同一个存档对象再读一次仍保留缓存，且不会重复累加。
+  achievementPanel(w);
+  assert.equal(w.achievements.counters.craftGear, 12);
+  assert.equal(w.achievements.counters.craftPotion, 15);
+});
+
+test("技能树专属配方不能通过通用学习入口绕过炼金点", () => {
+  const w = world();
+  assert.equal(RECIPE_SOURCE.potion_heal?.source, "tree");
+  w.workshop.known = w.workshop.known.filter((id) => id !== "potion_heal");
+  const gold = w.workshop.gold;
+  assert.throws(() => cmd(w, "learn_recipe", { recipeId: "potion_heal" }), /炼金技法树/);
+  assert.equal(w.workshop.gold, gold);
+  assert.equal(w.workshop.known.includes("potion_heal"), false);
+});
+
+test("任务链按真实顺序提供下一阶配方，魔女四阶至六阶连续可达", () => {
+  for (const chainId of ["clover", "witch"]) {
+    const w = world(); allowAll(w);
+    w.workshop.quests[chainId] = blankProgress();
+    w.workshop.quests[chainId].accepted = true;
+    const chain = chainById(chainId);
+    const rewards = [];
+    for (const stage of chain.stages) {
+      const candidates = [...A.RECIPES, ...A.CLOVER_VARIANT_ROWS].filter((r) => stage.need.test({ recipeId: r[0] }));
+      assert.ok(candidates.length, `${stage.id}没有可交内容`);
+      if (stage.need.source === "goods") {
+        for (let i = 0; i < stage.need.count; i++) put(w, candidates[i % candidates.length][0]);
+      } else {
+        for (let i = 0; i < stage.need.count; i++) {
+          const id = candidates[i % candidates.length][0];
+          w.workshop.crafted[id] = (w.workshop.crafted[id] || 0) + 1;
+        }
+      }
+      const knownBefore = new Set(w.workshop.known);
+      WS.questTurnIn(w, { chainId }, now, []);
+      rewards.push(...(stage.reward.recipes || []));
+      if (stage.need.source !== "goods") assert.ok(w.workshop.goods.length === 0, "制成里程碑不能吞库存");
+      assert.ok([...knownBefore].every((id) => w.workshop.known.includes(id)));
+    }
+    assert.equal(w.workshop.quests[chainId].done.length, chain.stages.length);
+    assert.ok(rewards.every((id) => A.recipe(id)));
+  }
+  const stages = chainById("witch").stages;
+  for (let i = 1; i < stages.length - 1; i++) {
+    const prior = new Set(stages.slice(0, i).flatMap((s) => s.reward.recipes || []));
+    const candidates = A.RECIPES.filter((r) => stages[i].need.test({ recipeId: r[0] }));
+    assert.ok(candidates.some((r) => prior.has(r[0]) || stages[i].need.test({ recipeId: "witch4_fire_01" })), `${stages[i].id}所需图纸必须已可获得`);
+  }
+});
+
+test("四类商店统一城市规则，技能不再售卖或作为委托奖励", () => {
+  const w = world();
+  for (const list of [WS.shop(w, now), WS.smith(w, now), WS.stall(w, now)]) {
+    assert.ok(list.every((it) => it.kind !== "skill"));
+    assert.ok(list.every((it) => !String(it.recipeId || "").startsWith("witch") && !String(it.recipeId || "").startsWith("clover")));
+  }
+  // 2026-11-27 用户「撤掉」：任务链奖励的部件不再在铁匠铺上架。
+  // 隔离规则 = RECIPE_SOURCE 是 quest/achievement 的东西，任何商店都不该出现。
+  assert.ok(!WS.smith(w, now).some((it) => it.recipeId === "part_handle"));
+  assert.ok(!A.weeklyCommissionFor("2026-W48", A.RECIPES.map((r) => r[0]), 6, "salin", [], 6, A.RECIPE_SOURCE)?.skillId);
+  const none = shopRule("salin", "guild");
+  const configured = A.shopFor("2026-11-24", { rule: { ...none, recipes: 0, materials: 0, limited: 0, gear: 0 }, source: A.RECIPE_SOURCE });
+  assert.deepEqual(configured, []);
+});
+
+test("炼金经验：首炼只给一次 ×10，之后按品质加成（2026-11-27 用户拍板）", () => {
+  const { cumExpFor, ALCHEMY_QUALITY_EXP, ALCHEMY_FIRST_CRAFT_MULT } = levelsModule;
+  const gainOf = (w) => cumExpFor(w.levels.alchemy.level) + (w.levels.alchemy.exp || 0);
+  const craftOnce = (w) => {
+    for (const [slot, n] of A.recipe("potion_heal")[3]) {
+      w.workshop.materials[slot] = Math.max(w.workshop.materials[slot] || 0, n);
+    }
+    const before = gainOf(w);
+    WS.craft(w, { recipeId: "potion_heal", picked: A.recipe("potion_heal")[3].flatMap(([s, n]) => Array(n).fill(s)) }, now, []);
+    const good = w.workshop.goods.at(-1);
+    return { quality: good?.quality, gained: gainOf(w) - before };
+  };
+  const fresh = () => {
+    const w = world();
+    w.levels.alchemy.level = 1;
+    w.levels.alchemy.exp = 0;
+    w.workshop.crafted = {};
+    w.levels.alchemy.level = 1;
+    return w;
+  };
+  // 首炼：找到第一次「非失败」的炼成，经验应等于 品质倍率 × 30 × 10。
+  let first = null;
+  for (let i = 0; i < 200 && !first; i += 1) {
+    const w = fresh();
+    const r = craftOnce(w);
+    if (r.quality && r.quality !== "fail") first = r;
+  }
+  assert.ok(first, "应能炼出非失败产物");
+  const perBrew = 30 * (ALCHEMY_QUALITY_EXP[first.quality] ?? 1);
+  assert.equal(first.gained, Math.round(perBrew * ALCHEMY_FIRST_CRAFT_MULT), `首炼应 ×${ALCHEMY_FIRST_CRAFT_MULT}`);
+
+  // 老存档：该配方炼过 ⇒ 不再给首炼奖励，只按品质给。
+  let repeat = null;
+  for (let i = 0; i < 200 && !repeat; i += 1) {
+    const w = fresh();
+    w.workshop.crafted = { potion_heal: 50 };
+    const r = craftOnce(w);
+    if (r.quality && r.quality !== "fail") repeat = r;
+  }
+  assert.ok(repeat, "应能炼出非失败产物");
+  assert.equal(repeat.gained, Math.round(30 * (ALCHEMY_QUALITY_EXP[repeat.quality] ?? 1)), "已炼过的配方不给首炼奖励");
+  // 品质倍率必须真的分档（优良 > 普通，精品 > 优良）。
+  assert.ok(ALCHEMY_QUALITY_EXP.fine > ALCHEMY_QUALITY_EXP.good);
+  assert.ok(ALCHEMY_QUALITY_EXP.good > ALCHEMY_QUALITY_EXP.plain);
+  assert.equal(ALCHEMY_QUALITY_EXP.fail, 0.5);
+});
+
+test("任务链与成就专属的配方不会出现在任何商店（四路隔离铁律）", () => {
+  const w = world();
+  const chains = ["clover", "witch"];
+  const questIds = [];
+  for (const chainId of chains) {
+    const chain = chainById(chainId);
+    for (const stage of chain?.stages || []) questIds.push(...(stage.reward?.recipes || []));
+  }
+  assert.ok(questIds.length >= 14, `任务链发图纸数量异常：${questIds.length}`);
+  for (const id of questIds) {
+    assert.equal(RECIPE_SOURCE[id]?.source, "quest", `${id} 应标为 quest 来源`);
+  }
+  // 四路实测：小卖部 / 铁匠铺 / 集市 都不能出现它们。
+  const shops = [WS.shop(w, now), WS.smith(w, now), WS.stall(w, now)];
+  for (const list of shops) {
+    for (const it of list) {
+      const src = RECIPE_SOURCE[it.recipeId]?.source;
+      assert.ok(src !== "quest" && src !== "achievement", `商店不该出现 ${it.recipeId}（${src}）`);
+    }
+  }
+  // 任务链专属的部件也不能通过通用学习入口绕过去。
+  w.workshop.known = w.workshop.known.filter((id) => id !== "part_handle");
+  assert.throws(() => WS.learn(w, { recipeId: "part_handle" }, now, []), /委托给|花钱学不到/);
+});
+
+test("旧低阶金属锭、三类墨水和配方槽都有真实下游", () => {
+  for (const id of ["ingot_iron", "ingot_steel", "ingot_mithril", "ingot_adamant", "ingot_stariron", "ingot_abyss"]) {
+    assert.ok(A.recipe(id), `${id}不存在`);
+    // 2026-11-24 修：锭不再是「槽位」（锭是成品，不住在 MATERIALS 里，写进槽位会让
+    // brew() 的 material() 查不到 ⇒ 13 个部件全都炼不出来）。现在由 effect.ingotPart
+    // 声明，recipeComponents() 翻成 role:"ingot" 的共享部件槽，按 uid 从 goods 里取。
+    assert.ok(
+      A.RECIPES.some((r) => r[5]?.ingotPart === id),
+      `${id}没有配方消耗`,
+    );
+    assert.ok(
+      A.RECIPES.some((r) => A.recipeComponents(r[0]).some((c) => c.role === "ingot" && c.recipeId === id)),
+      `${id}没有翻成部件槽`,
+    );
+  }
+  // 回归护栏：任何一个部件的锭槽都必须能在 REC 里查到中文名（否则界面会念 ingot_xxx）。
+  for (const r of A.RECIPES) {
+    for (const c of A.recipeComponents(r[0])) {
+      if (c.role !== "ingot") continue;
+      assert.ok(A.recipe(c.recipeId)?.[1], `${r[0]}的锭槽没有中文名：${c.recipeId}`);
+      assert.ok(Number(c.count) > 0, `${r[0]}的锭数量错误`);
+    }
+  }
+  for (const id of ["potion_ink_magic", "potion_ink_crystal", "potion_ink_dragon"]) assert.ok(Object.values(A.SCROLL_INK).includes(id), `${id}未接卷轴`);
+  for (const r of A.RECIPES) {
+    for (const [slot, count] of r[3]) {
+      assert.ok(A.material(slot)?.[0] || A.recipe(slot), `${r[0]}槽位不存在：${slot}`);
+      assert.ok(Number.isFinite(count) && count > 0, `${r[0]}数量错误`);
+    }
+    const tier = A.recipeTier(r[0]);
+    assert.ok(tier >= 1 && tier <= 6, `${r[0]}阶位错误`);
+    assert.ok(r[1] && A.describeEffect(r[5]), `${r[0]}缺名称或说明`);
+    const icon = fileURLToPath(new URL(`../public/assets/good-${r[0]}.webp`, import.meta.url));
+    assert.ok(existsSync(icon), `${r[0]}缺图标`);
+  }
+});
+
+test("锭能为部件投料：炼锭 -> 拿锭炼部件 -> 部件进武器", () => {  const w = world(); allowAll(w);
+  w.workshop.materials = { ore2: 8, scrap1: 8, wood1: 8, silk2: 8, core3: 8 };
+  w.workshop.known.push("ingot_bronze", "part_handle");
+  const ingot = WS.craft(w, { recipeId: "ingot_bronze", picked: ["ore2", "ore2", "scrap1"] }, now, []);
+  assert.ok(ingot, "青铜锭应能炼成");
+  assert.ok(w.workshop.goods.some((g) => g.uid === ingot.uid), "锭进 goods");
+  assert.equal(w.workshop.materials.ingot_bronze, undefined, "锭不进 materials");
+  const part = WS.craft(
+    w,
+    { recipeId: "part_handle", picked: ["wood1", "wood1", "silk2"], componentUids: [ingot.uid] },
+    now,
+    [],
+  );
+  assert.ok(part, "★ 用锭应能炼成武器把手（这条以前一直是绿的但功能是坏的）");
+  assert.ok(!w.workshop.goods.some((g) => g.uid === ingot.uid), "锭炼成后从 goods 里消失");
+  // 缺锭要明确拒绝，并且不许先扣基础素材。
+  const before = structuredClone(w.workshop.materials);
+  assert.throws(
+    () => WS.craft(w, { recipeId: "part_handle", picked: ["wood1", "wood1", "silk2"], componentUids: [] }, now, []),
+    /缺少部件/,
+  );
+  assert.deepEqual(w.workshop.materials, before, "缺锭失败不该吞掉基础素材");
+});
+
+test("每一阶都有普通纯法杖与普通近战主手（2026-11-24 补 T5/T6）", () => {
+  // 背景：T5/T6 原来一把纯 staff 都没有（T5 是 hybrid×2+melee×1、T6 是 hybrid×3+melee×1），
+  // 而 hybrid 技能的 requires 只认 hybrid ⇒ 纯法系到这两阶没有自己的主手升级线。
+  const isPlain = (id) => !/^(clover_|witch[456]_)/.test(id);
+  const byTier = {};
+  for (const r of A.RECIPES) {
+    const e = r[5] || {};
+    if (e.slot !== "hand" || !isPlain(r[0])) continue;
+    const kind = A.weaponKindOf({ ...e, recipeId: r[0] });
+    const t = A.recipeTier(r[0]);
+    byTier[t] = byTier[t] || {};
+    byTier[t][kind] = (byTier[t][kind] || 0) + 1;
+  }
+  for (const t of [1, 2, 3, 4, 5, 6]) {
+    assert.ok((byTier[t]?.staff || 0) >= 1, `T${t} 没有普通纯法杖：${JSON.stringify(byTier[t])}`);
+    assert.ok((byTier[t]?.melee || 0) >= 1, `T${t} 没有普通近战主手：${JSON.stringify(byTier[t])}`);
+  }
+  // 这两把是 2026-11-24 补的，兵种/握持必须显式登记（不能靠 atk/mag 兜底）。
+  for (const id of ["gear_ether_staff", "gear_worldbranch"]) {
+    const r = A.recipe(id);
+    assert.ok(r, `${id} 不存在`);
+    assert.equal(A.weaponKindOf({ ...r[5], recipeId: id }), "staff", `${id} 该是纯法杖`);
+    assert.equal(A.weaponGripOf(id), "two", `${id} 该是双手`);
+    assert.ok(r[5].damageMax > 0, `${id} 该有伤害区间`);
+    assert.ok(A.recipeDesc(id).length > 0, `${id} 缺描述`);
+  }
+});
+
+test("飞空艇八件套：四阶 / 任务专属 / 四店不卖 / 八段发图纸 / 集齐航程减半（2026-11-29）", () => {
+  // 背景（用户 m03036 抓出来的）：上一版八件标「S 阶」，材料却是坠星核/世界树的树皮/
+  // 神魂玉这些六阶料，按 recipeTier 算实际是 EX，且只在 Lv.84+ 的六阶点采得到。
+  // 改成 M 版：八件全吃三阶料，做出来是四阶；图纸只走任务链，八件炼成过航程减半。
+  const parts = A.SHIP_PARTS;
+  assert.equal(parts.length, 8, "八件套应有 8 个部件");
+  for (const id of parts) {
+    const r = A.recipe(id);
+    assert.ok(r, `${id} 不存在`);
+    assert.equal(A.recipeTier(id), 4, `${id} 该是四阶（M）`);
+    assert.equal(RECIPE_SOURCE[id]?.source, "quest", `${id} 该是任务专属，不许商店卖`);
+    for (const [want] of r[3]) {
+      assert.ok(
+        A.MATERIALS.some((m) => m[0] === want && m[2] <= 3),
+        `${id} 的槽位「${want}」不该是高阶料`,
+      );
+    }
+  }
+  const ctx = { known: [...parts], city: "salin", alchemyTier: 6, battleTier: 6, source: RECIPE_SOURCE, rule: {} };
+  for (const fn of [A.shopFor, A.stallFor, A.smithFor, A.recipeShopFor]) {
+    const items = fn("2026-11-29", ctx);
+    assert.ok(!items.some((it) => parts.includes(it.id || it.recipeId)), `${fn.name} 在卖飞空艇部件`);
+  }
+  const chain = chainById("airship");
+  assert.ok(chain, "没有「自己的飞空艇」这条任务链");
+  assert.equal(chain.stages.length, 8, "八段：一件一段");
+  const w = world();
+  assert.equal(WS.hasOwnAirship(w), false, "空档不该有自己的飞空艇");
+  WS.questAccept(w, { chainId: "airship" }, now);
+  assert.ok(w.workshop.known.includes("ship_core4"), "接取时该先给动力炉图纸");
+  chain.stages.forEach((st, i) => {
+    const needId = parts[i];
+    w.workshop.crafted[needId] = (w.workshop.crafted[needId] || 0) + 1;
+    WS.questTurnIn(w, { chainId: "airship" }, now + i * 1000, []);
+  });
+  assert.equal(WS.hasOwnAirship(w), true, "八件都炼成过才算装好");
+  assert.ok(w.workshop.known.includes("ship_lamp4"), "最后一件的图纸要发全");
+  // 航程减半：自己的船 45 分钟，别人的班次还是 90 分钟（码头面板在 public.inn.airship）。
+  const pub = publicWorld(w, now);
+  assert.equal(pub.inn.airship.own, true);
+  assert.equal(pub.inn.airship.ms, 45 * 60000);
+  const w2 = world();
+  assert.equal(publicWorld(w2, now).inn.airship.own, false);
+  assert.equal(publicWorld(w2, now).inn.airship.ms, 90 * 60000);
+  // 真的飞一趟：任务的 returnAt 必须是 45 分钟以后。
+  const ev = [];
+  apply(w, { type: "travel_city", args: { city: "frostgate", airship: true } }, actor, now, ev);
+  assert.equal(w.travel.current.returnAt - now, 45 * 60000, "自己的飞空艇该是 45 分钟");
+  assert.equal(w.travel.current.place.actionLabel, "开自己的飞空艇");
+});

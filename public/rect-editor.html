@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>城区热区对点</title>
+<style>
+  :root{
+    --ink:#3d2f22; --sub:#8a7358; --line:#e3d7c4; --bg:#faf6ee; --card:#fffdf8;
+    --accent:#b8763a; --ok:#2f7d4f; --bad:#b23b3b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:14px/1.5 "Microsoft YaHei","Segoe UI",system-ui,sans-serif}
+  #app{display:flex;height:100vh;overflow:hidden}
+
+  /* ---------- 左侧栏 ---------- */
+  #side{width:300px;flex:none;display:flex;flex-direction:column;
+    border-right:1px solid var(--line);background:var(--card)}
+  #side header{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+  #side h1{margin:0 0 2px;font-size:15px;font-weight:700;letter-spacing:.02em}
+  #side .hint{margin:0;font-size:11.5px;color:var(--sub);line-height:1.55}
+  #cities{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  #cities button{flex:1 1 auto;padding:6px 10px;font-size:12.5px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--sub);
+    font-family:inherit;transition:.12s}
+  #cities button:hover{border-color:var(--accent);color:var(--ink)}
+  #cities button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+  #tools{display:flex;flex-direction:column;gap:6px;padding:10px 12px;
+    border-bottom:1px solid var(--line)}
+  #tools .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #tools button{padding:7px 8px;font-size:12.5px;cursor:pointer;border-radius:8px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit}
+  #tools button:hover{border-color:var(--accent)}
+  #tools button.wide{grid-column:1 / -1;background:#f4ece0}
+  #tools button.go{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+  #tools button.go:hover{border-color:#256b41}
+
+  #list{flex:1;overflow-y:auto;padding:8px 8px 40px}
+  .row{display:flex;align-items:center;gap:6px;padding:6px 6px;border-radius:8px;
+    cursor:pointer;border:1px solid transparent}
+  .row:hover{background:#f6efe3}
+  .row.on{background:#f1e4d0;border-color:var(--accent)}
+  .sw{width:12px;height:12px;border-radius:3px;flex:none}
+  .row .idx{width:16px;font-size:11px;color:var(--sub);flex:none;text-align:right}
+  .row input.name{flex:1;min-width:0;border:0;background:transparent;font:inherit;
+    color:inherit;padding:2px 3px;border-radius:5px}
+  .row input.name:focus{background:#fff;outline:1px solid var(--accent)}
+  .row .del{flex:none;border:0;background:transparent;color:#c9b9a2;cursor:pointer;
+    font-size:15px;line-height:1;padding:2px 4px;border-radius:5px}
+  .row .del:hover{color:var(--bad);background:#f8ecec}
+
+  #selbox{padding:10px 12px;border-top:1px solid var(--line);background:#f6efe3;font-size:12px}
+  #selbox .t{font-weight:700;margin-bottom:6px}
+  #selbox .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  #selbox label{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+  #selbox input{width:100%;padding:4px 5px;border:1px solid var(--line);border-radius:6px;
+    font:inherit;font-size:12px;background:#fff}
+  #selbox input#idIn{grid-column:1 / -1}
+  #selbox .empty{color:var(--sub)}
+
+  /* ---------- 右侧画布 ---------- */
+  #main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  #bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;
+    border-bottom:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--sub)}
+  #bar .state{margin-left:auto;font-variant-numeric:tabular-nums}
+  #bar .state.warn{color:var(--bad)}
+  #stage{flex:1;overflow:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center}
+  #mapwrap{position:relative;width:100%;max-width:1600px;user-select:none;
+    box-shadow:0 2px 14px rgba(90,70,45,.18);border-radius:4px;overflow:hidden;
+    cursor:crosshair;flex:none}  #mapwrap img{display:block;width:100%;height:auto;pointer-events:none}
+  #grid{position:absolute;inset:0;pointer-events:none;display:none}
+  #grid.on{display:block}
+  #grid .v,#grid .h{position:absolute;background:rgba(210,60,40,.18)}
+  #grid .v.maj,#grid .h.maj{background:rgba(210,60,40,.45)}
+  #grid .v{top:0;bottom:0;width:1px}
+  #grid .h{left:0;right:0;height:1px}
+  .rect{position:absolute;border:2px solid;background:rgba(120,90,60,.10);
+    cursor:move;border-radius:2px}
+  .rect.on{border-width:2.5px;box-shadow:0 0 0 2px rgba(255,255,255,.7) inset}
+  .rect .tag{position:absolute;left:0;top:0;transform:translateY(-100%);
+    font-size:12px;font-weight:700;padding:1px 4px;border-radius:4px 4px 0 0;
+    color:#fff;white-space:nowrap;pointer-events:none;max-width:260px;overflow:hidden;
+    text-overflow:ellipsis}
+  .rect .hnd{position:absolute;right:-6px;bottom:-6px;width:13px;height:13px;
+    background:#fff;border:2px solid;border-radius:3px;cursor:nwse-resize}
+  .rect .num{position:absolute;right:2px;top:1px;font-size:10px;font-weight:700;
+    color:#fff;background:rgba(0,0,0,.32);padding:0 3px;border-radius:3px;pointer-events:none}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:rgba(50,40,30,.92);color:#fff;padding:8px 16px;border-radius:9px;
+    font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <header>
+      <h1>城区热区对点</h1>
+      <p class="hint">在图上拖出方框 → 改名字。<b>空格处拖 = 新建</b>，框内拖 = 移动，右下角小方块 = 改大小。<br>方向键微调（Shift 加速），Delete 删除。对不准就点<b>「放大」</b>（1×→1.5×→2×→3×），页面会出横向滚动条。</p>
+    </header>
+    <div id="cities"></div>
+    <div id="tools">
+      <div class="two">
+        <button id="btnGrid">网格 开</button>
+        <button id="btnZoom">放大 1.0×</button>
+      </div>
+      <div class="two">
+        <button id="btnSave" class="go">保存到服务器</button>
+        <button id="btnReload">重新载入</button>
+      </div>
+      <button id="btnExport" class="wide">导出 JSON（备份用）</button>
+    </div>
+    <div id="list"></div>
+    <div id="selbox"><div class="empty">没选中任何方框</div></div>
+  </aside>
+
+  <main id="main">
+    <div id="bar">
+      <span id="cityName">—</span>
+      <span id="tip">拖动方框调整位置</span>
+      <span class="state" id="state"></span>
+    </div>
+    <div id="stage">
+      <div id="mapwrap">
+        <img id="art" alt="">
+        <div id="grid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script src="/rect-editor.js"></script>
+</body>
+</html>

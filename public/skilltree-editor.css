@@ -1,0 +1,486 @@
+/* 技能树编辑器（2026-11-19 用户 m01884）。配色跟工房其他编辑器一致。 */
+:root {
+  --ink: #4a3f2f;
+  --muted: #8c7b63;
+  --line: #d8c9b0;
+  --paper: #fbf6ec;
+  --accent: #7f9b6a;
+  --accent-dark: #6d8859;
+  --warn: #c08a3e;
+  --bad: #b5482f;
+  --cell: 74px;
+  /* 2026-11-20 用户 m04611「加一个半列的效果这样可以交替排版」：
+     格距从 118 拉到 150，半格 75 才放得下 74 的格子。 */
+  --gapx: 150px;
+  --gapy: 96px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 13px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── 顶栏 ── */
+header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fffaf0;
+}
+header h1 { font-size: 14px; margin: 0 6px 0 0; font-weight: 600; white-space: nowrap; }
+header .spacer { flex: 1 1 auto; }
+header button {
+  font: inherit;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+header button:hover { background: #f2e9d8; }
+header button.primary { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+header button.primary:hover { background: var(--accent-dark); }
+header button:disabled { opacity: 0.45; cursor: default; }
+#headHint { font-size: 11.5px; color: var(--muted); }
+
+/* 分类页签 */
+#gtabs { display: flex; gap: 4px; }
+#gtabs button {
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+#gtabs button.on { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+#gtabs button .n { font-size: 11px; opacity: 0.75; margin-left: 4px; }
+
+/* ── 主体 ── */
+main { flex: 1 1 auto; display: flex; min-height: 0; }
+
+#board {
+  flex: 1 1 auto;
+  overflow: auto;
+  min-width: 0;
+  background:
+    repeating-linear-gradient(0deg, #f4ecdc 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, #f4ecdc 0 1px, transparent 1px 24px),
+    var(--paper);
+}
+#boardInner { position: relative; padding: 24px 32px 60px; }
+
+/* 真实格距的网格层（2026-11-20 用户 m04215）：
+   以前只有背景那层 24px 装饰细格，跟格子（118×96）对不上，空行看不出。
+   现在按 GAPX/GAPY 画线 + 左侧行号，空的位置一眼可见。 */
+.gridlayer { position: absolute; inset: 0; pointer-events: none; }
+.gridline { position: absolute; }
+.gridline.h { height: 0; border-top: 1px dashed #e2d6c0; }
+.gridline.v { width: 0; border-left: 1px dashed #e2d6c0; }
+/* 半格虚线（用户 m04611「加一个半列的效果这样可以交替排版」）：画浅一格，只当参考 */
+.gridline.v.half { border-left-style: dotted; border-left-color: #efe6d4; }
+.rownum {
+  position: absolute;
+  left: 0;
+  width: 20px;
+  text-align: right;
+  font-size: 10px;
+  color: #b9ab92;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 列头：可改名（双击）、可整列拖动 */
+.colhead {
+  cursor: grab;
+  user-select: none;
+  padding: 1px 3px;
+  border-radius: 6px;
+  transition: background 0.12s, color 0.12s;
+}
+.colhead:hover { background: #f3ead8; color: var(--ink); }
+.colhead.dragging { opacity: 0.4; cursor: grabbing; }
+.colhead.changed { color: var(--warn); background: #fdf4e0; }
+
+/* 末尾加一列 */
+.addcol {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.addcol:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+/* 整列拖拽时的落点框 */
+.dropmark.col { border-color: var(--accent-dark); background: rgba(127, 155, 106, 0.22); }
+
+/* 系（列）标题 */
+.colhead {
+  position: absolute;
+  top: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  width: var(--cell);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 阶位分隔线 */
+.tierline {
+  position: absolute;
+  height: 0;
+  border-top: 1px dashed #d6c8b0;
+  pointer-events: none;
+}
+.tierline span {
+  position: absolute;
+  left: 0;
+  top: -9px;
+  font-size: 10.5px;
+  color: var(--muted);
+  background: var(--paper);
+  padding: 0 4px;
+}
+
+/* 格子 */
+.cellwrap { position: absolute; }
+.cell {
+  position: relative;
+  width: var(--cell);
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.12s, border-color 0.12s, transform 0.06s;
+}
+.cell:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(120, 100, 60, 0.16); }
+.cell:active { cursor: grabbing; }
+.cell.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(127, 155, 106, 0.35); }
+/* 多选（用户 m04663「能不能加一个多选一起拖拽」）：跟单选区分开，用实底色 + 双色描边 */
+.cell.multi {
+  border-color: var(--accent-dark);
+  background: #eef4e6;
+  box-shadow: 0 0 0 2px rgba(109, 136, 89, 0.45);
+}
+.cell.multi::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-dark);
+}
+.cell.dragging { opacity: 0.35; }
+.cell.changed { border-color: var(--warn); background: #fdf4e0; }
+.cell.changed.on { border-color: var(--warn); box-shadow: 0 0 0 2px rgba(192, 138, 62, 0.4); }
+.cell img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #f4eee0;
+  pointer-events: none;
+}
+.cell .nm {
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cell .tierkey {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 0 9px 0 8px;
+  background: #cfd9bf;
+  color: #3f5136;
+  pointer-events: none;
+}
+/* 阶位配色（跟游戏里 item-card 的六色一致） */
+.cell[data-tier="1"] .tierkey { background: #6d9b6a; color: #fff; }
+.cell[data-tier="2"] .tierkey { background: #5b86b8; color: #fff; }
+.cell[data-tier="3"] .tierkey { background: #8a6bb0; color: #fff; }
+.cell[data-tier="4"] .tierkey { background: #c9a227; color: #fff; }
+.cell[data-tier="5"] .tierkey { background: #d97b2f; color: #fff; }
+.cell[data-tier="6"] .tierkey { background: #c0463e; color: #fff; }
+.cell .flag {
+  font-size: 9.5px;
+  color: var(--warn);
+  line-height: 1;
+  pointer-events: none;
+}
+.cell .flag.bad { color: var(--bad); }
+
+/* 连边（SVG 覆盖层） */
+#edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+#edges path { fill: none; stroke: #b9ac94; stroke-width: 1.6; }
+#edges path.hi { stroke: var(--accent); stroke-width: 2.4; }
+#edges path.dim { stroke: #ddd3c1; }
+
+/* 落点提示 */
+.cell.off {
+  opacity: 0.34;
+  filter: grayscale(1);
+}
+.cell.off .nm {
+  text-decoration: line-through;
+}
+
+.dropmark {
+  position: absolute;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  background: rgba(127, 155, 106, 0.12);
+  pointer-events: none;
+}
+/* 多选批量拖拽时的整批落点（用户 m04663「能不能加一个多选一起拖拽」） */
+.dropmark.ghost {
+  border-style: dotted;
+  border-color: var(--accent-dark);
+  background: rgba(127, 155, 106, 0.07);
+}
+
+/* ── 右栏 ── */
+#side {
+  flex: 0 0 372px;
+  border-left: 1px solid var(--line);
+  background: #fffdf8;
+  overflow-y: auto;
+  min-height: 0;
+}
+/* 仓库区（2026-11-20 用户 m04955）：
+   「这边加个仓库区，移出树的技能放这边，切换树类型后，又可以拖出来，这样就完成了换树功能」
+   用户 m05209「仓库区单独做一个，用图标，这样节省位置，不然太多了占用属性栏」：
+   ⇒ 从右栏挪出来，夹在画布和属性栏之间，只出 40px 图标（名字放 title / 悬停提示）。
+
+   2026-11-22 用户 m02510：「这边超过后会变成一列，应该是滚动条占用了UI这边可以改成4列+滚动条的UI宽度」
+   ⇒ 原来固定 116px，内容区 clientWidth 只有 100 —— 减去左右各 8px 内边距只剩 84，
+     连两个 44px 图标 + 6px 间距（=94）都放不下，所以永远只有 1 列，纵向能拉到 44 行。
+     现在按「4 列 + 滚动条」反算宽度：44×4 + 6×3 = 194（内容）＋ 8×2（内边距）＝ 210
+     ＋ 15（滚动条）＝ 225（offsetWidth）＋ 1（左边框）＝ **226px**。
+     `scrollbar-gutter: stable` 保证条目少、没滚动条时也预留这条 15px，
+     不会出现「有时 4 列有时 4 列变宽」的抖动。 */
+#warehouse {
+  flex: 0 0 auto;
+  width: 226px;
+  border-left: 1px solid var(--line);
+  background: #fdf8ee;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#warehouse h2 { font-size: 12px; margin: 10px 8px 6px; font-weight: 600; }
+#warehouse h2 .hint { font-weight: 400; }
+#whList {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+}
+.wh-item {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--line); border-radius: 9px;
+  background: #fffdf6; cursor: grab; user-select: none;
+}
+.wh-item:hover { border-color: var(--accent); background: #f4f9ec; }
+.wh-item:active { cursor: grabbing; }
+.wh-item img { width: 34px; height: 34px; border-radius: 7px; background: #f4eee0; display: block; pointer-events: none; }
+.wh-empty { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+
+/* 选中条（多选后挑目标分类用） */
+#selBar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 7px 14px; border-bottom: 1px solid var(--line); background: #f2f7ea;
+}
+#selBar[hidden] { display: none; }
+#selBar b { font-weight: 600; }
+#selBar label { display: flex; align-items: center; gap: 5px; font-size: 12.5px; }
+#selBar select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+#inspector { padding: 14px 16px 40px; }
+#inspector .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+.fhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.fhead img { width: 44px; height: 44px; border-radius: 8px; background: #f4eee0; }
+.fhead h2 { font-size: 15px; margin: 0; font-weight: 600; }
+.fhead .id { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+.fhead .spacer { flex: 1 1 auto; }
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  margin: 0 0 12px;
+  background: #fffdf8;
+}
+fieldset > legend { font-size: 12px; color: var(--muted); padding: 0 6px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 12px; }
+label.fld { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+label.fld > span { white-space: nowrap; }
+label.fld input, label.fld select, label.fld textarea {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+}
+label.fld textarea { resize: vertical; min-height: 48px; line-height: 1.55; }
+label.fld.chk { flex-direction: row; align-items: center; gap: 6px; }
+label.fld.chk input { width: auto; }
+.hint { color: var(--muted); font-size: 11.5px; }
+.hint.warn { color: var(--warn); }
+.hint.bad { color: var(--bad); }
+
+/* 前置条件那几条 rules */
+.rule {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+.rule.on { border-color: var(--accent); background: #f6faf1; }
+.rule .rh { display: flex; align-items: center; gap: 7px; }
+.rule .rh input[type="checkbox"] { width: auto; margin: 0; }
+.rule .rh b { font-size: 12.5px; font-weight: 600; }
+.rule .rh .spacer { flex: 1 1 auto; }
+.rule .rb { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; }
+.rule .rb.hide { display: none; }
+
+.picks { display: flex; flex-wrap: wrap; gap: 5px; }
+.picks .pick {
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  color: var(--ink);
+}
+.picks .pick.on { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+
+.rowline { display: flex; gap: 6px; align-items: center; }
+.rowline > select, .rowline > input { flex: 1 1 0; min-width: 0; }
+.mini {
+  font: inherit;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.mini:hover { background: #f2e9d8; }
+.mini.bad:hover { background: #f6ded8; color: var(--bad); border-color: var(--bad); }
+
+/* 摘要 */
+.summary {
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: #f7f1e2;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+.summary b { color: var(--accent-dark); }
+
+/* 图标选择 */
+#iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 5px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+#iconGrid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #f4eee0;
+  padding: 2px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+#iconGrid img.on { border-color: var(--accent); background: #eef5e6; }
+
+/* ── 底栏 ── */
+#status {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-top: 1px solid var(--line);
+  background: #fffaf0;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#status .spacer { flex: 1 1 auto; }
+#status .err { color: var(--bad); }
+#status .ok { color: var(--accent-dark); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  background: rgba(74, 63, 47, 0.94);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  max-width: 70vw;
+  z-index: 99;
+}
+#toast.bad { background: rgba(181, 72, 47, 0.95); }

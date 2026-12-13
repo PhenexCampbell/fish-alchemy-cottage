@@ -1,0 +1,7190 @@
+:root {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #4a6072;
+  background: #f5efe4;
+  font-synthesis: none;
+  --green: #5f7a94;
+  --line: #e7ddcd;
+  --paper: #fffaf0;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 620px;
+  margin: auto;
+  padding: 20px 18px 28px;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: 2px;
+  margin: 0 0 6px;
+}
+h2 {
+  font-size: 18px;
+  margin: 0;
+}
+p {
+  line-height: 1.6;
+}
+header,
+.chat-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  margin-bottom: 14px;
+}
+header p {
+  font-size: 13px;
+  color: #8394a5;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: #526d84;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  min-height: 42px;
+  touch-action: manipulation;
+}
+button:hover {
+  background: #f0e6d7;
+}
+button:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+button[aria-pressed="true"] {
+  background: #e6e7df;
+  border-color: #99aec4;
+}
+input {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #fffdf6;
+  border-radius: 12px;
+  padding: 12px;
+  color: #40566b;
+}
+#game {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 8px 32px #6b70571c;
+  background: #eaddc9;
+}
+#game canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.loading {
+  position: absolute;
+  inset: 40% 0;
+  text-align: center;
+}
+.room-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #86927c;
+  padding: 12px 2px;
+  flex-wrap: wrap;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.actions button {
+  background: var(--green);
+  color: #fff9e8;
+  border: 0;
+  padding: 16px 3px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+/* 状态条（用户 m14267 → m05744 改版）：HP / MP / SP 一行，精力 / 饱食 / 心情一行。
+   用户 m05744 第 2 条：「HP/MP/SP 使用 战斗经验那种 UI 样式，HP 进度条 100/100」
+   ⇒ 每条都是一颗和等级条同款的胶囊：左名字、中间细进度条、右边 100/100。
+   用户 m16880「下面6个把最外面的椭圆框去掉，只保留6个独立椭圆框」：
+   原来每行还套着一层带底色的圆角大框（.vitals 自己的 border + background + padding），
+   六个胶囊外面因此多了一层「总框」。去掉它，只留每颗胶囊自己的 999px 椭圆。 */
+.vitals {
+  display: grid;
+  /* 用户 m03354：HP 以后会有四位数，三列并排太挤 —— 改一行两条、三行，
+     左右两列正好对齐上面 .level-bar 那两颗经验胶囊（各占一半）。 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 左右列间距取 6px，和上面 .level-bar 两颗经验胶囊之间的 gap 一致，
+     这样两条列的分界线、右边缘才能和它们真正对齐（用户 m03354「对齐上面2个经验的宽度」）。 */
+  column-gap: 6px;
+  row-gap: 5px;
+  background: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  /* 用户 m01886「把第二第三行的间距拉小 和 第一第二行一样」：
+     行距全部交给 .scene-stack 的 gap（5px），这里一律不再加 margin。
+     原来这里 5px、.is-life 又写 7px，于是「等级条↔HP 行」= 5px，
+     「HP 行↔精力行」= 5+5 = 10px，两段看着不一样宽。 */
+  margin: 0;
+}
+/* 六条状态现在合成一个网格（用户 m03354），行距一律交给 .scene-stack 的 gap。 */
+/* 一颗胶囊 = 和 .level-item 同一套长相，只是把进度条拉长填满中间的空白。 */
+.vitals label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffaf0;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #4a5f70;
+  font-weight: 600;
+  /* 用户 m05744 第 3 条截图里「精力」「心情」被挤成竖排两行 ——
+     三列等分时中文词刚好差一点点，给名字和数值都禁止折行，让进度条自己缩。 */
+  white-space: nowrap;
+}
+.vitals label > meter {
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 6px;
+  appearance: none;
+}
+.vitals label > span {
+  flex: 0 0 auto;
+  /* 用户 m03354「后面 HP 会有 4 位数」：给数值留一个固定宽（够放 1234/1234），
+     短数值右对齐。否则左边三格被「1234/1234」占掉一截、右边三格只有「94」，
+     同一行两根进度条长度就不一样，看着参差。 */
+  min-width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  font-size: 11px;
+  color: #8796a5;
+}
+.vitals meter::-webkit-meter-bar {
+  background: #e7ddcd;
+  border: 0;
+  border-radius: 999px;
+}
+.vitals meter::-webkit-meter-optimum-value {
+  background: #7e98af;
+  border-radius: 999px;
+}
+/* HP 用暖红、MP 用蓝紫、SP 用橙，三条一眼能分清是哪条在掉。
+   用户 m03354 把六条并成一个网格（HP/精力、MP/饱食、SP/心情 交替排），
+   所以颜色**必须按类选**，不能再靠 nth-child —— 否则新顺序下颜色会整套错位。 */
+.vitals .v-hp meter::-webkit-meter-optimum-value {
+  background: #b4574e;
+}
+.vitals .v-mp meter::-webkit-meter-optimum-value {
+  background: #5a6f9e;
+}
+.vitals .v-sp meter::-webkit-meter-optimum-value {
+  background: #c08a44;
+}
+/* 生活那三条（精力/饱食/心情）用同一套胶囊，颜色区分开。 */
+.vitals .v-energy meter::-webkit-meter-optimum-value {
+  background: #6f9e6a;
+}
+.vitals .v-hunger meter::-webkit-meter-optimum-value {
+  background: #c9a227;
+}
+.vitals .v-mood meter::-webkit-meter-optimum-value {
+  background: #a8789e;
+}
+/* 工具条和动作条之间要留出间距 —— 两条 grid 紧挨着会贴在一起（实测 0px），
+   圆角一碰就像是按钮粘成一块了。用户 2026-11-08「图1间距大一点」。 */
+.tools {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+/* 动作条 / 工具条按场景分：客厅 living / 工房 workshop / 后院 yard / 工会 guild。
+   这四条规则放在按钮样式之前，避免被后面的 display 覆盖。 */
+.actions [data-room="workshop"],
+.tools [data-room="workshop"],
+.actions [data-room="yard"],
+.tools [data-room="yard"],
+.actions [data-room="guild"],
+.tools [data-room="guild"] {
+  display: none;
+}
+body.in-workshop .actions [data-room="living"],
+body.in-workshop .tools [data-room="living"],
+body.in-workshop .actions [data-room="yard"],
+body.in-workshop .tools [data-room="yard"],
+body.in-workshop .actions [data-room="guild"],
+body.in-workshop .tools [data-room="guild"] {
+  display: none;
+}
+body.in-yard .actions [data-room="living"],
+body.in-yard .tools [data-room="living"],
+body.in-yard .actions [data-room="workshop"],
+body.in-yard .tools [data-room="workshop"],
+body.in-yard .actions [data-room="guild"],
+body.in-yard .tools [data-room="guild"] {
+  display: none;
+}
+body.in-guild .actions [data-room="living"],
+body.in-guild .tools [data-room="living"],
+body.in-guild .actions [data-room="workshop"],
+body.in-guild .tools [data-room="workshop"],
+body.in-guild .actions [data-room="yard"],
+body.in-guild .tools [data-room="yard"] {
+  display: none;
+}
+/* 显示时不能一律 display:block —— 动作条按钮本身是 flex column（图标在上、字在下
+   居中），被 block 覆盖后图标就贴到左边去了，实测偏 24px，看着就是「歪的」。
+   所以按条分开还原：动作条回 flex，工具条回 block。 */
+body.in-workshop .actions [data-room="workshop"],
+body.in-yard .actions [data-room="yard"],
+body.in-guild .actions [data-room="guild"] {
+  display: flex;
+}
+
+/* 旅社（用户 m15791）：「相当于房间+炼金工房，但是不用那么多功能也不用立绘，
+   可以睡觉，炼金就行了，还有就是作为传送点」。
+   旅社里只留睡觉 / 借锅 / 传送 / 背包四颗（背包是 2026-11-13 用户 m03811 加的），
+   别的场景的动作与工具全都收起来。 */
+body.in-inn .actions [data-room="living"],
+body.in-inn .tools [data-room="living"],
+body.in-inn .actions [data-room="workshop"],
+body.in-inn .tools [data-room="workshop"],
+body.in-inn .actions [data-room="yard"],
+body.in-inn .tools [data-room="yard"],
+body.in-inn .actions [data-room="guild"],
+body.in-inn .tools [data-room="guild"] {
+  display: none;
+}
+body.in-inn .actions [data-room="inn"] {
+  display: flex;
+}
+/* 反方向：站在别的屋子里时，旅社那三颗要藏起来。上面每组 hide 规则里都只列了
+   自己该藏的房间，漏一个就会出现「在工房里也能点睡一觉」，所以单独兜一层。 */
+body:not(.in-inn) .actions [data-room="inn"],
+body:not(.in-inn) .tools [data-room="inn"] {
+  display: none;
+}
+
+body.in-workshop .tools [data-room="workshop"],
+body.in-yard .tools [data-room="yard"],
+body.in-guild .tools [data-room="guild"] {
+  display: block;
+}
+/* 工房里不显示工房那颗「去工房」（工房内的房内切换按钮里没有它，这里兜底） */
+.tools button {
+  flex: 1;
+  padding: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.chat {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 14px;
+}
+.chat-heading {
+  margin-bottom: 12px;
+}
+.chat-heading button {
+  font-size: 12px;
+}
+#chatLog {
+  max-height: 280px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bubble {
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: #fffdf6;
+  max-width: 90%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.bubble.user {
+  align-self: flex-end;
+  background: #e8ece7;
+}
+form {
+  display: flex;
+  gap: 8px;
+}
+form input {
+  flex: 1;
+}
+form button {
+  background: var(--green);
+  color: white;
+}
+#notice {
+  font-size: 13px;
+  color: #8e7257;
+  min-height: 20px;
+  margin: 12px 0;
+}
+footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 11px;
+}
+a {
+  color: #8c997c;
+}
+dialog {
+  border: 1px solid #d1d8c6;
+  border-radius: 24px;
+  background: #fffbf2;
+  color: #52654e;
+  /* 2026-11-21 用户 m01251「左右还是有点挤了，UI在压缩一点」：
+     上下 22、左右 28 → 18 / 22，把两侧共 12px 还给内容区。 */
+  padding: 18px 22px;
+  /* 用户 m00703 第 4/10 条：弹窗按 520px 做的，现在要宽一倍、多放信息。
+     小屏仍然收在视口里。 */
+  width: min(1000px, calc(100vw - 24px));
+  /* 用户 m08334「所有的弹窗固定最高高度，不要东西少就缩放」：
+     原来只写 max-height，内容少时 dialog 会缩成一小块（配方架只剩 4 张卡时
+     弹窗矮了一大截，看着像两个不同的窗口）。改成固定高度，内容少就留白。 */
+  height: min(800px, 88dvh);
+  max-height: 88dvh;
+  box-shadow: 0 16px 60px #23332f44;
+}
+/* 头固定、只有下面滚（用户 m00703 第 5 条）：
+   dialog 自身不滚，正文那一块自己滚。
+   用 :where() 把这条的优先级压到最低，好让日记/街机这些自带布局的模式能盖掉它。 */
+dialog:where([open]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: #30443a88;
+  backdrop-filter: blur(4px);
+}
+dialog header {
+  flex: 0 0 auto;
+  background: #fffbf2;
+  z-index: 2;
+  padding: 6px 0 10px;
+}
+#panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.8;
+  padding-right: 4px;
+}
+/* 详情栏（用户 m00476 第 9 条 B）：简介从正文里搬出来，放到弹窗右侧一列。
+   正文和详情各自滚，谁都不挤谁；窄屏（<860px）自动收回正文下面。 */
+.panel-split {
+  display: flex;
+  /* 2026-11-21 用户 m01251「左右还是有点挤了」：18 → 12，正文和详情栏之间不必留那么宽。 */
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.panel-split > #panelBody {
+  flex: 1 1 auto;
+}
+#panelAside {
+  /* 2026-11-21 用户 m01251：268 → 236，把 32px 让给左边的技能树
+     （1083 宽下画布 644 → 704，格子和格子之间才松得开）。
+     2026-11-25 用户 m14746：「整个的明细框可以再宽一点，最好能一行显示完全
+     测试一下伤害数值最长的那个技能」⇒ 236 → 256。
+     实测最坏一行「魔伤 9999~9999 + 魔攻×99.99」约 166px，
+     256 + 下面的 padding 收窄后 dd 有 176px，能一行放下。 */
+  flex: 0 0 256px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--line);
+  padding: 2px 2px 8px 12px;
+}
+#panelAside[hidden] {
+  display: none;
+}
+@media (max-width: 860px) {
+  .panel-split {
+    flex-direction: column;
+    gap: 0;
+  }
+  #panelAside {
+    flex: 0 0 auto;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 4px;
+    margin-top: 10px;
+  }
+}
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.food-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #f1f0e3;
+  border-radius: 14px;
+  padding: 10px 3px;
+  font-size: 12px;
+  gap: 5px;
+}
+.food-slot img {
+  width: 76px;
+  height: 76px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.food-slot button {
+  font-size: 12px;
+  padding: 7px;
+  min-height: 36px;
+}
+.pack-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.pack-item input {
+  accent-color: var(--green);
+  width: 20px;
+  height: 20px;
+}
+/* 用户 m07652：相册一张图占太宽，「按照原来的大小可以放 4 列」。
+   弹窗内容宽约 944（dialog 1000 - 左右 padding 56），4 列每格 ~225，仍比改动前的
+   整宽大图小得多；窄窗口退到 3 列，不然缩略图会被压成一丢丢。 */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.album-grid button {
+  padding: 5px;
+}
+.album-grid small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+}
+@media (max-width: 760px) {
+  .album-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.album-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.photo-large {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+.diary-page {
+  font-family: KaiTi, "STKaiti", serif;
+  line-height: 2.2;
+  background: repeating-linear-gradient(
+    #fffaf0 0 34px,
+    #e8dcc7 35px,
+    #fffaf0 36px
+  );
+  padding: 24px 18px;
+  border-left: 5px solid #91a57e;
+  white-space: pre-wrap;
+  font-size: 18px;
+}
+.subtle {
+  font-size: 12px;
+  color: #8796a5;
+}
+/* 面板内的报错条：dialog 打开时底部 #notice 在 ::backdrop 后面看不见，
+   所以失败原因必须画在面板自己身上（用户 m09351「保存了没用」）。 */
+.panel-notice {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f6ece2;
+  border: 1px solid #d9b99a;
+  color: #8a5a34;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.panel-notice:empty {
+  display: none;
+}
+.warn-line {
+  color: #a8763f;
+  background: #f8f0e4;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.6;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+@media (min-width: 960px) {
+  main {
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: 540px 1fr;
+    gap: 0 30px;
+  }
+  main > header {
+    grid-column: 1/3;
+  }
+  #game {
+    grid-column: 1;
+    grid-row: 2/9;
+  }
+  .room-info {
+    grid-column: 1;
+    grid-row: 9;
+  }
+  .actions,
+  .needs,
+  .tools,
+  .scene-stack,
+  #notice,
+  .chat {
+    grid-column: 2;
+  }
+  .actions {
+    align-self: start;
+  }
+  .chat {
+    margin-top: 10px;
+  }
+  footer {
+    grid-column: 1/3;
+  }
+  .tools button {
+    flex: none;
+  }
+  #chatLog {
+    max-height: 360px;
+  }
+}
+@media (max-width: 380px) {
+  main {
+    padding: 14px 10px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .needs {
+    padding: 12px;
+    gap: 8px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .tools button {
+    padding: 7px 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+.actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.actions img {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.entry-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.entry-choices button {
+  min-height: 58px;
+  font-weight: 600;
+}
+.entry-primary {
+  background: var(--green);
+  color: #fff9e8;
+}
+.entry-primary:hover {
+  background: #43684b;
+}
+.verify-form {
+  flex-direction: column;
+  margin: 18px 0;
+}
+.verify-form[hidden],
+.verification-result[hidden] {
+  display: none;
+}
+.verification-result {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+.verification-result button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+.verification-command {
+  padding: 14px;
+  border: 1px dashed #b4c3a5;
+  border-radius: 12px;
+  background: #f1f2e6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  font: inherit;
+}
+.copy-fallback {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0.01;
+}
+.travel-note-paper {
+  position: relative;
+  margin: 24px 5px 14px;
+  padding: 27px 24px 20px;
+  border: 1px solid #e4d4a8;
+  border-radius: 3px 3px 18px 3px;
+  background: repeating-linear-gradient(
+    #fff6d7 0 31px,
+    #e9dfbf 32px,
+    #fff6d7 33px
+  );
+  box-shadow:
+    3px 6px 0 #d7c9a340,
+    0 9px 22px #67533115;
+  transform: rotate(-1deg);
+}
+.travel-note-paper::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: calc(50% - 28px);
+  width: 56px;
+  height: 23px;
+  background: #dfaf956e;
+  transform: rotate(4deg);
+}
+.travel-note-paper::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 0 18px 18px;
+  border-color: transparent transparent #ddc899 transparent;
+}
+.travel-note-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 100px;
+  margin: 12px 0;
+  color: #705d4d;
+  font:
+    21px/1.9 KaiTi,
+    STKaiti,
+    "Microsoft YaHei",
+    serif;
+}
+.travel-note-sign {
+  text-align: right;
+  color: #a18a6b;
+  font:
+    15px/2 KaiTi,
+    STKaiti,
+    serif;
+}
+/* A fixed paper size: text is paginated inside it, never used to size the book. */
+#panel.diary-mode {
+  max-width: none;
+  width: min(640px, calc(100vw - 24px), calc(88dvh * 0.8));
+  height: min(800px, 88dvh, calc((100vw - 24px) * 1.25));
+  max-height: none;
+  padding: 15px 15px 15px 30px;
+  border: 2px solid #b3bea2;
+  border-radius: 18px;
+  background: #8398aa;
+  box-shadow:
+    0 20px 70px #142c3266,
+    inset 0 0 0 5px #cad3b02b;
+  overflow: hidden;
+}
+#panel.diary-mode[open] {
+  display: flex;
+  flex-direction: column;
+}
+.diary-mode::before {
+  content: "";
+  position: absolute;
+  right: 32px;
+  top: 0;
+  width: 22px;
+  height: 54px;
+  z-index: 4;
+  background: #d39b7c;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  pointer-events: none;
+}
+.diary-mode > header {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
+  background: #fffaee;
+  margin: 0;
+  padding: 18px 20px 12px;
+  border-radius: 4px 8px 0 0;
+}
+.diary-mode h2 {
+  font:
+    600 26px/1.4 KaiTi,
+    STKaiti,
+    serif;
+  color: #718668;
+}
+.diary-mode #closePanel {
+  border: 0;
+  border-radius: 50%;
+  color: #72856a;
+  background: #e9eddf;
+  min-height: 40px;
+  padding: 8px 12px;
+  margin-right: 12px;
+}
+.diary-mode #panelBody {
+  flex: 1;
+  min-height: 0;
+  background: #fffaee;
+  border-radius: 0 0 8px 4px;
+  box-shadow:
+    3px 4px 0 #e7dfc9,
+    6px 7px 0 #c9c2aa;
+}
+.diary-paper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  padding: 0 22px 10px;
+}
+.diary-page-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  flex: 0 0 auto;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #d6ceb6;
+  font-size: 14px;
+  color: #8796a5;
+}
+.diary-mood {
+  border-radius: 20px;
+  background: #e7edda;
+  padding: 2px 10px;
+}
+.diary-mood:empty {
+  display: none;
+}
+/* 日期下拉（用户 m07796「可以选日期」）：它本身就是「今天是哪天」那行字，
+   所以做得像手写批注，拉满左半边，不要额外的重复文案。 */
+.diary-picker {
+  flex: 0 1 auto;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 18px 2px 0;
+  font: 14px/1.5 KaiTi, STKaiti, "Microsoft YaHei", serif;
+  color: #7d8a76;
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #a9b4a0 50%),
+    linear-gradient(135deg, #a9b4a0 50%, transparent 50%);
+  background-position: right 7px center, right 2px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.diary-picker:hover,
+.diary-picker:focus-visible {
+  color: #5c6b55;
+}
+.diary-copy {
+  flex: 1;
+  min-height: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* 每天要写「去了哪 / 赚了多少 / 打了谁」这么多行，26px 太占纸了，
+     缩到 19px/34px 刚好一页放得下一天，横线也跟着 34px 走。 */
+  font:
+    19px/34px KaiTi,
+    STKaiti,
+    "Microsoft YaHei",
+    serif;
+  color: #78644f;
+  background: repeating-linear-gradient(transparent 0 33px, #e8dfc9 33px 34px);
+}
+.diary-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 46px;
+  border-top: 1px dashed #d6ceb6;
+  margin-top: 12px;
+}
+.diary-navigation button {
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 12px;
+  min-height: 38px;
+}
+.diary-navigation button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.diary-count {
+  font:
+    italic 12px/1 Georgia,
+    serif;
+  color: #a2997f;
+  white-space: nowrap;
+}
+.diary-footer {
+  flex: 0 0 24px;
+  text-align: center;
+  color: #bea787;
+  font-size: 12px;
+}
+.diary-rings {
+  position: absolute;
+  left: -23px;
+  top: -35px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 5;
+  pointer-events: none;
+}
+.diary-rings i {
+  width: 18px;
+  height: 7px;
+  border: 1px solid #a39372;
+  border-radius: 5px;
+  background: linear-gradient(#eee3bf, #d4bc8b, #e8d9ad);
+  box-shadow: 0 1px 2px #6b5b4733;
+}
+@media (max-width: 500px) {
+  .diary-mode > header {
+    padding: 12px 14px 8px;
+  }
+  .diary-mode h2 {
+    font-size: 23px;
+  }
+  .diary-paper {
+    padding: 0 14px 7px;
+  }
+  .diary-copy {
+    font-size: 17px;
+    line-height: 28px;
+    background-size: auto 28px;
+    background-image: repeating-linear-gradient(
+      transparent 0 27px,
+      #e8dfc9 27px 28px
+    );
+  }
+  .diary-page-meta {
+    min-height: 36px;
+  }
+  .diary-footer {
+    flex-basis: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diary-copy {
+    animation: diary-page-in 0.18s ease-out;
+  }
+  @keyframes diary-page-in {
+    from {
+      opacity: 0.5;
+      transform: translateX(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.pack-item img {
+  object-fit: contain;
+  flex: none;
+}
+.pack-item small {
+  color: var(--green);
+}
+/* 用户 m07743「这个也是」——接着相册那条：格子太大，按原来的大小放 4 列。
+   改动前是 2 列、每格 464px，八件东西要滚 4 行；4 列后每格 ~225，两行就放完。
+   缩略图仍是 64×64，只在窄窗口退到 3 列。 */
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pack-grid .pack-item {
+  position: relative;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f1f0e3;
+  padding: 12px 8px;
+}
+@media (max-width: 760px) {
+  .pack-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pack-grid .pack-item input {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+.pack-grid .pack-item:has(input:checked) {
+  border-color: #8ca68d;
+  background: #e8eee1;
+}
+.pack-grid .pack-item span {
+  font-size: 13px;
+}
+.pack-grid .pack-item small {
+  font-size: 11px;
+}
+
+/* ── 炼金工房（分两间：客厅 ↔ 工房）─────────────────────
+   工房是静态底图 + 热区，不走 Phaser，所以尺寸规则和 #game 保持一致，
+   两间切换时画面不会跳。 */
+#workshop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 8px 32px #6b70571c;
+  background: #f4e6cf;
+}
+/* 工会和工房共用同一套尺寸/热区样式，只是各自的底图不同 */
+#guild {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 8px 32px #6b70571c;
+  background: #f4e6cf;
+}
+/* 后院（用户 m00703 第 11 条）：第三块静态底图，尺寸规则和前两间完全一样 */
+#yard {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 8px 32px #6b70571c;
+  background: #f4e6cf;
+}
+#yard[hidden] {
+  display: none;
+}
+#guild[hidden] {
+  display: none;
+}
+#workshop[hidden] {
+  display: none;
+}
+.workshop-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.workshop-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 工房/工会里的鱼鱼立绘（用户 m06213：去工坊后立绘也要一起移过来）。
+   这两间房是静态底图，不走 Phaser，所以用预摊好的单行条带 + steps() 播。
+   条带由 probe-pet-strip.mjs 生成，一帧 160×160；--n 是当前动作的帧数。 */
+.room-pet {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.room-pet[hidden] {
+  display: none;
+}
+.room-pet-inner {
+  width: calc(var(--n, 12) * 100%);
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: pet-strip-frames 2s steps(12) infinite;
+}
+@keyframes pet-strip-frames {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* 位置：
+   - 工房：画面中偏右下，不压住五个热区。
+   - 工会：千问娘站在正中地毯上、柜台在左、小卖部在右，
+     所以鱼鱼让到左下角，站在木桶和扫帚旁边，不挡前台也不挡货架。
+     她 pointer-events:none，不会抢热区的点击。 */
+#workshopPet {
+  left: 50%;
+  bottom: 9%;
+  width: 27%;
+  aspect-ratio: 1 / 1;
+}
+#guildPet {
+  left: 12%;
+  bottom: 1%;
+  width: 19%;
+  aspect-ratio: 1 / 1;
+}
+/* 工会前台小姐改成直接画进底图了（用户 m06688：让豆包把人物替成千问娘）。
+   不再用 CSS 叠一张抠好的立绘 —— 那样必然出现「半截身子 / 没站在地上 / 比例不对」。
+   旧的 #guildClerk 规则已删除。 */
+@media (prefers-reduced-motion: reduce) {
+  .room-pet-inner {
+    animation: none;
+    transform: translateX(0);
+  }
+}
+.hotspot {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 必须显式压掉全局 button:hover 的底色和 button:active 的下压 ——
+   它们的特异性(hover 是 0,1,1)比 .hotspot(0,1,0) 高，不写这三条就有个方块跟着鼠标。 */
+.hotspot,
+.hotspot:hover,
+.hotspot:active,
+.hotspot:focus,
+.hotspot:focus-visible {
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+}
+/* 热区本身完全不可见：鼠标移上去只亮起下面的名字，不画那个虚框/描边
+   （用户 m05377：虚框不要显示，就显示下面的标签就行了） */
+/* 标签抬离热区底边 26px（用户 m08452「标签都向上移一点」）——
+   原来贴着 4px，储物箱那颗正好压在箱脚和「回客厅」按钮之间，太靠边了。
+   用固定 px 而不是百分比：热区高度差很大（料理台 16%、储物箱 33%），
+   百分比会让小热区的标签几乎不动。 */
+.hotspot > span {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fffaf0e0;
+  color: #5f7a94;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  box-shadow: 0 1px 5px #6b70571f;
+  transition: opacity 0.16s ease;
+}
+.hotspot:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+/* 场景条（用户 m00703）：房间 / 工房 / 后院 / 城区 / 出城。
+   放在 #game 下面一行，跟动作条同一套节奏；它自己按当前场景藏掉对应的那颗。 */
+/* 场景条 + 等级条打包成一个栈（用户 m08258「这边间距不对」）。
+   原来两者各自是 <main> 的 grid item，会被所在 grid 行撑高，行高又随场景变化，
+   导致两条之间的间距房间态 16px、工房态 30px。收进 flex 栈后间距固定 12px。 */
+.scene-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  /* 用户 m00617「上面空那么多」：三段之间的 12px 收成 8px，
+     整列从 238 压到 ≈218，右侧一屏能多露出一行。
+     用户 m16880「UI压缩点，距离近一点」：8px 再收到 5px。 */
+  gap: 5px;
+  margin-top: 8px;
+  align-self: start;
+}
+.scene-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  /* 2026-11-09 用户 m04005：房间和工房/后院的按钮高度不一样（53.8 vs 68.1）。
+     根因：.scene-bar 是 grid item，默认 align-self:stretch 会撑满所在 grid 行；
+     房间态那行矮、工房/后院态那行高，按钮作为 flex 子项又跟着被拉高。
+     钉住自身高度，三态就完全一致。
+     2026-11-10 m08258：现在包进了 .scene-stack（flex column），这里的
+     align-self 控制的是**横向**，必须是 stretch 才会跟等级条同宽。 */
+  align-self: stretch;
+}
+.scene-bar[hidden] {
+  display: none;
+}
+.scene-bar button {
+  /* 2026-11-09 用户 m07575：站在工会时场景条只剩「工房」一颗，而 flex:1 1 0 会把它
+     拉成整条 434px 宽，跟房间那几颗 103px 的完全不是一个样子。
+     钉死宽度，露出几颗就几颗一样大，不再被剩余空间撑开。 */
+  flex: 0 0 auto;
+  width: 100px;
+  /* 钉住高度：房间态原本被 grid 行撑到 53.8，工房/后院态 68.1。
+     统一成 54，三态像素级一致（用户 m04005「改成和房间一样的样式」）。
+     2026-11-16 用户 m00617「城区 出城这边按钮高度小心一些」：两行文字就够的东西
+     撑到 54 太占地方，压到 46 —— 仍然三态一致（这颗高度只由这里决定，
+     场景条里露几颗都不影响）。 */
+  min-height: 46px;
+  padding: 8px 6px;
+  font-size: 13px;
+  border: 1px solid #e0d2ba;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #55697a;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.scene-bar button:hover,
+.scene-bar button:focus-visible {
+  background: #f6f2e6;
+  color: #3f5f75;
+}
+.scene-bar button.is-current {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff9e8;
+  cursor: default;
+}
+
+/* 房间切换：两间房各自在**底部**一颗按钮（用户 m05267：按钮都放到底部）。
+   放 #game 里绝对定位，所以客厅和工房的按钮长得完全一样。 */
+.room-switch {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+.room-switch[hidden] {
+  display: none;
+}
+.room-switch button {
+  border: 1px solid #e0d2ba;
+  background: #fffaf0e6;
+  color: #55697a;
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px #6b70571a;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.room-switch button:hover,
+.room-switch button:focus-visible {
+  background: #fffdf6;
+  color: #3f5f75;
+  box-shadow: 0 3px 12px #6b705726;
+}
+/* 箱子里有东西时在「去工房」右上角挂个数字，免得她攒了一堆没人知道 */
+#toWorkshop[data-has-stuff]::after {
+  content: attr(data-count);
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #8fb8cf;
+  color: #fffdf6;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+}
+#toWorkshop[data-has-stuff] {
+  position: relative;
+}
+
+/* 工房面板里的小卡片（素材/成品/配方/货架通用） */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+/* 柜台货架专用：装备名带「（优良）」后缀，76px 的格子会被折成两行
+   （「采药镰（优 / 良）」），读起来像两件东西。柜台一律用宽格。 */
+.item-grid.wide-cards {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.item-grid.wide-cards .item-card span {
+  white-space: nowrap;
+}
+.item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  background: #f1f0e3;
+  border: 2px solid transparent;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  color: #4a6072;
+}
+.item-card img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.item-card small {
+  color: #8796a5;
+  font-size: 10px;
+}
+/* 用户 m01163：「给 C B A M S EX 的物品/技能/怪物等加个边框 绿/蓝/紫/金/橙/红」。
+   六阶 → 六色，全部落在 .item-card 上（它本来就有 2px 透明边框占位，
+   换 border-color 不动布局）。tier 由 tier-paint.ts 的 paintTier() 写到 data-tier。
+   没有阶位的东西（炸锅的不明产物、冰箱里的饭）不写 data-tier，保持透明。 */
+.item-card[data-tier="1"] {
+  border-color: #6d9b6a; /* C 一阶 · 绿 */
+}
+.item-card[data-tier="2"] {
+  border-color: #5b86b8; /* B 二阶 · 蓝 */
+}
+.item-card[data-tier="3"] {
+  border-color: #8a6bb0; /* A 三阶 · 紫 */
+}
+.item-card[data-tier="4"] {
+  border-color: #c9a227; /* M 四阶 · 金 */
+}
+.item-card[data-tier="5"] {
+  border-color: #d97b2f; /* S 五阶 · 橙 */
+}
+.item-card[data-tier="6"] {
+  border-color: #c0463e; /* EX 六阶 · 红 */
+}
+/* 高两阶稍微加重一点，一屏扫过去 EX 比 C 更扎眼。 */
+.item-card[data-tier="4"],
+.item-card[data-tier="5"],
+.item-card[data-tier="6"] {
+  border-width: 2.5px;
+}
+/* 选中态改用外圈光晕表达 —— 原来的 border-color 会被阶位色覆盖掉。 */
+.item-card[aria-pressed="true"] {
+  background: #e5ecf1;
+  box-shadow: 0 0 0 2px rgba(95, 122, 148, 0.55);
+}
+.item-card:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.item-card .badge {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff9e8;
+  font-size: 10px;
+  line-height: 16px;
+}
+.panel-section {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5f7a94;
+}
+.panel-section:first-child {
+  margin-top: 4px;
+}
+.pick-bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 12px;
+  padding: 10px 0 4px;
+  background: linear-gradient(#fffaf000, var(--paper) 32%);
+}
+.pick-bar .picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+.pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  background: #e5ecf1;
+  font-size: 11px;
+  border: 0;
+  color: #4a6072;
+  cursor: pointer;
+}
+.pick-chip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.pick-bar button.primary {
+  width: 100%;
+  background: var(--green);
+  color: #fff9e8;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+}
+.pick-bar button.primary:disabled {
+  opacity: 0.5;
+}
+.gold-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0 2px;
+  font-size: 13px;
+}
+.gold-line strong {
+  font-size: 17px;
+  color: #b98a3e;
+}
+.effect-list {
+  display: grid;
+  /* 装备配置改成双列后（用户 m09275），属性条也从两列压到三列：
+     六个数字两行就完事，替下面的「可以穿的 / 技能栏」再腾出 37px。 */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 12px;
+}
+.effect-list span {
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f1f0e3;
+}
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+}
+/* 装备配置（用户 m09275「装备弹窗，改成双列，下面上移」）：
+   九格原来一列九行、要滚半屏；改成两列后五行就完事，属性条直接落进一屏。
+   用 grid-auto-flow:column + 5 行，让第一列排满主手/副手/手部/护甲/脚部五格，
+   第二列才是工具与饰品 —— 按行填会变成「主手·副手 / 手部·护甲」，顺序就乱了。
+   2026-11-18 用户 m06394「装备栏再加 头部 腰部这样一共12个栏」：12 格 → 两列各六行。 */
+.slot-grid {
+  display: grid;
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0 22px;
+}
+.slot-grid > .slot-row:nth-child(6) {
+  border-bottom: 0;
+}
+@media (max-width: 760px) {
+  .slot-grid {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    gap: 0;
+  }
+  .slot-grid > .slot-row:nth-child(6) {
+    border-bottom: 1px dashed var(--line);
+  }
+}
+.slot-row img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.slot-row .slot-name {
+  width: 56px;
+  color: #8796a5;
+  font-size: 12px;
+  flex: none;
+}
+/* 分类标签条（用户 m00476 第 6 条）：配方按品类、技能按六系 */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 4px 0 10px;
+}
+.tab-chip {
+  /* 全局 button 有 min-height:42px，这里是小胶囊，必须清掉 */
+  min-height: 0;
+  padding: 5px 13px;
+  border: 1px solid #e0d2ba;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #6a7c8a;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tab-chip[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff9e8;
+}
+.tab-chip:hover:not([aria-pressed="true"]) {
+  background: #f6f2e6;
+}
+/* 技能树那排「战斗 1/38 元素 0/78 …」（workshop.ts:2921 挂的 .tt-tabs）：
+   2026-11-21 用户 m01251「UI在压缩一点」—— 它是画布上方最占高度的一条，
+   单独收一档，不牵动配方/背包页的 .tab-bar。 */
+.tt-tabs.tab-bar {
+  gap: 5px;
+  margin: 2px 0 8px;
+}
+.tt-tabs .tab-chip {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+.slot-row .slot-body {
+  flex: 1;
+  min-width: 0;
+}
+/* 投料行：数量 + 右边直接挂素材缩略图（用户 m00476 第 9 条 C） */
+.slot-row .slot-count {
+  display: inline-block;
+  min-width: 42px;
+  color: #6a7c8a;
+  font-variant-numeric: tabular-nums;
+}
+/* 2026-11-19：`0 / 1` 是「这一锅选了几件」，不是「箱里有没有」。
+   鱼鱼把这个读成了缺料（用户 m03628 截图），所以在旁边补一句箱里到底有几件。 */
+.slot-row .slot-stock {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  color: #8a9aa6;
+}
+.slot-row .slot-stock.warn {
+  color: #a8763f;
+}
+.slot-picks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+.slot-pick {
+  /* 全局 button 有 min-height:42px，这里是小圆图，必须清掉 */
+  min-height: 0;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffaf0;
+  cursor: pointer;
+  line-height: 0;
+}
+.slot-pick:hover,
+.slot-pick:focus-visible {
+  border-color: var(--green);
+  background: #eef3f0;
+}
+.slot-pick img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.slot-row button {
+  flex: none;
+}
+.sale-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.price-input {
+  width: 74px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  color: #4a6072;
+  background: #fff;
+}
+.slot-row > button {
+  border: 1px solid var(--line);
+  background: #fffaf0;
+  color: #4a6072;
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.slot-row > button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.slot-row small {
+  color: #8796a5;
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* ── 素材图鉴 ─────────────────────────────────────── */
+.codex-link {
+  border: 1px solid var(--line);
+  background: #fffaf0;
+  color: #4a6072;
+  font-size: 12px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 2px 0 10px;
+}
+.codex-link:hover {
+  background: #fdf4e4;
+}
+/* 储物箱顶栏（用户 m08750）：金币 / 容量 / 图鉴 / 分类钉在顶上，
+   只有下面的素材和成品跟着滚。负的上边距把 #panelBody 的 4px 内边距抵掉，
+   底色和弹窗一致（#fffbf2），滚上来的内容从它后面穿过去，看不出接缝。 */
+.chest-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 8px 0;
+  background: #fffbf2;
+}
+.chest-head > .gold-line {
+  padding-top: 4px;
+}
+.chest-head .codex-link {
+  margin: 2px 0 8px;
+}
+.chest-head .tab-bar {
+  margin: 0 0 2px;
+}
+/* 配方架顶栏（用户 m09659「上部固定，下面物品页面滚动」）：
+   金币 / 「全部配方」/ 分类标签 / 「这一类 N 张」钉住，只有下面 122 张卡片滚。
+   和 .chest-head 同一套做法，只是选择器分开写，省得以后改一边忘另一边。 */
+.shelf-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 10px 0;
+  background: #fffbf2;
+}
+.shelf-head > .gold-line {
+  padding-top: 4px;
+}
+.shelf-head .slot-row {
+  margin: 6px 0 0;
+}
+.shelf-head .tab-bar {
+  margin: 0 0 6px;
+}
+/* 素材图鉴顶栏（用户 m09771「全部的 UI 检查一遍」）：110 种素材要滚很远，
+   「37 / 110 见过面」和那句灰字跟着滚走就不知道自己在看什么了。 */
+.codex-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 6px 0;
+  background: #fffbf2;
+}
+.codex-head > p {
+  margin: 0 0 4px;
+}
+/* 工会委托顶栏：金币 + 说明 + 「工匠街打下手」那条钉住。 */
+.quest-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 8px 0;
+  background: #fffbf2;
+}
+.quest-head > .gold-line {
+  padding-top: 4px;
+}
+.quest-head > p {
+  margin: 2px 0 6px;
+}
+/* 系列任务（任务包 9）：一条线一块，外面有淡框，跟上面的每日/每周委托分开看。
+   每日委托是「今天这三单」，系列任务讲究「走到第几步了」，混在一起容易看岔。 */
+.quest-line {
+  margin: 6px 0 12px;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fdfaf1;
+}
+.quest-line-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.quest-line-head strong {
+  font-size: 14px;
+  color: #6f5a3e;
+}
+/* 「2/4」这种进度挂在名字右边，别跟标题抢眼睛 */
+.quest-line-got {
+  font-style: normal;
+  font-size: 11px;
+  color: #a08f75;
+}
+.quest-line > p {
+  margin: 3px 0 6px;
+}
+/* 接不了的那条线：整块压淡一点，但字还得看得清（不然玩家不知道为什么） */
+.quest-locked {
+  color: #a8a096;
+}
+.quest-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+}
+/* 交过的阶段留一行淡淡的勾，让人一眼看出走到哪了 */
+.quest-stage.is-done {
+  opacity: 0.62;
+}
+/* 当前这一阶段给个左侧竖条，比换字号更明显（换字号会把行高搞乱） */
+.quest-stage.is-current {
+  border-left: 3px solid #c9a227;
+  padding-left: 9px;
+  margin-left: -12px;
+  background: #fffdf6;
+}
+.quest-stage .slot-body {
+  flex: 1;
+  min-width: 0;
+}
+/* small 默认是 inline：奖励那行、提示那行、「还差几件」会挤成一条长句，
+   读起来像一句话。这里各自成行（任务包 9 UI 验收时发现的）。 */
+.quest-stage .slot-body small {
+  display: block;
+}
+.quest-stage button {
+  flex: none;
+}
+/* ── 任务页（2026-11-24 用户排队消息 #e0b58f88）─────────────────
+   主线/攻略/随机三类的标签、采集点小格、已完成压淡。
+   复用 .quest-line 的框，只补它没有的几样，别另起一套视觉。 */
+.task-kind {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: #8a7a62;
+  background: #fbf6ea;
+  flex: none;
+}
+/* 主线最要紧，给一点颜色；攻略居中；随机淡一点（随手遇到的事，别抢主线） */
+.task-kind-main {
+  color: #8c5a2b;
+  border-color: #e0c9a6;
+  background: #fdf3e2;
+}
+.task-kind-guide {
+  color: #4a6b6f;
+  border-color: #b9cfd2;
+  background: #f0f7f7;
+}
+.task-kind-random {
+  color: #7c7268;
+  border-color: var(--line);
+  background: #faf7f0;
+}
+.task-row.is-finished {
+  opacity: 0.66;
+}
+/* 「去X那边转转 / 办完拿到X交」这两行要能被扫到，但别跟奖励那行抢 */
+.task-where {
+  color: #8a7a62;
+}
+/* 攻略那一批采集点：小格铺开，打过的打勾压淡 */
+.task-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 2px;
+}
+.task-spot {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fffdf6;
+  color: #6f5a3e;
+}
+.task-spot.is-done {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+/* 通用「长列表页」顶栏（用户 m09771 全量巡检）：带回的小东西 / 旅行相册 /
+   小屋设置三个面板都用它，把「一共多少件」「两个开关」这些钉在顶上。 */
+.list-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 8px 0;
+  background: #fffbf2;
+}
+.list-head > p:first-child {
+  margin-top: 0;
+}
+.list-head > p:last-child {
+  margin-bottom: 0;
+}
+/* 装备配置顶栏：金币 + 「换下来的都留在储物箱」那句钉住。
+   九格装备、属性条、可以穿的、技能栏加起来仍要滚一点，但钱和说明一直在。 */
+.gear-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 6px 0;
+  background: #fffbf2;
+}
+.gear-head > .gold-line {
+  padding-top: 4px;
+}
+.gear-head > p {
+  margin: 2px 0 0;
+}
+.shelf-head > p {
+  margin: 4px 0 0;
+}
+.codex-card {
+  transition: opacity 0.15s ease;
+}
+/* 没见过的图鉴项：压暗 + 去色。
+   用户 m01163 之后边框归阶位了 —— 整张卡一起 grayscale 会把阶位色也洗掉，
+   所以改成只压暗卡片里的图与字，边框保留阶位色（M/S/EX 才不会糊成一片灰）。 */
+.codex-unknown img,
+.codex-unknown span,
+.codex-unknown small,
+.codex-unknown .tier-line {
+  opacity: 0.32;
+  filter: grayscale(1);
+}
+.codex-unknown img {
+  opacity: 0.22;
+}
+.codex-unknown span {
+  color: #b6bfc7;
+}
+/* DIY 页的未炼成格：图压暗、名字照常 readable（用户 m09080「至少我知道有哪些」）。
+   名字要能读出来，所以不吃上面的 0.32 透明度，只稍微淡一点。 */
+.codex-unknown .codex-name {
+  opacity: 0.9;
+  filter: none;
+  color: #8a7f6d;
+}
+/* ── 行情 · 失败品 · 炸锅 ─────────────────────────── */
+.market-line {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #7b8b98;
+}
+.market-line strong {
+  color: #4a6072;
+}
+.market-tag {
+  display: inline-block;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+  margin-top: 4px;
+  border-radius: 7px;
+  background: #f2e6cd;
+  color: #a97b32;
+}
+.market-tag.cold {
+  background: #e7edf3;
+  color: #6a839c;
+}
+.market-tag.hot {
+  background: var(--green);
+  color: #fff9e8;
+}
+/* 用户 m03217：「商店可以随机打折这样更有意思」。
+   打折那件货的价格行要一眼看出「原价多少、现在多少、省了几个点」：
+   原价划掉压灰，现价红一点抢眼，折扣单独一颗小胶囊。
+   卡片很窄（约 100px），所以三个数字都要压到 10px 上下、间距压到 2px，
+   一行长不下时靠 nowrap + ellipsis 收，不要换行把卡片撑高。 */
+.item-card .price-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 2px;
+  max-width: 100%;
+  font-size: 10px;
+  color: #8796a5;
+}
+/* 第一版用了 nowrap + ellipsis，结果卡片只有约 100px 宽，
+   「素材 · ¥120 ¥81 -33%」一行放不下，-33% 直接被省略号吃掉 ——
+   读图才发现，折扣等于没显示。改成允许折行：标签和两个价一行、
+   折扣胶囊自然落到第二行，卡片高度本来就随内容走，撑开一点没关系。 */
+.item-card .price-line .price-was {
+  color: #a8b2bb;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.item-card .price-line .price-now {
+  font-style: normal;
+  font-weight: 700;
+  color: #b8554a;
+}
+.item-card .price-line .price-off {
+  font-style: normal;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #3f7350;
+  background: #dcecdd;
+}
+/* 小卖部选中但还没确认的那张卡：加一圈绿边，和「已买」明显分开。
+   用户 m01163 之后边框颜色归阶位了，这里改用外圈描边表达「待确认」。 */
+.item-card.pending {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px rgba(122, 160, 130, 0.35);
+}
+/* 成交提示：弹窗会盖住全局 #notice，所以结果也画在面板里 */
+.shop-toast {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #eaf2e8;
+  color: #4d6b4f;
+  font-size: 13px;
+}
+.fail-card {
+  opacity: 0.86;
+}
+.fail-card span {
+  color: #8a7a6a;
+}
+.brew-burst {
+  position: absolute;
+  left: 34%;
+  top: 47%;
+  width: 0;
+  height: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.brew-burst i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff4d6 0%,
+    #ffc46a 38%,
+    #ef8b3c 68%,
+    #c25f2a 100%
+  );
+  box-shadow: 0 0 14px rgba(240, 150, 70, 0.55);
+  opacity: 0;
+  animation: brew-puff 1.05s ease-out forwards;
+  animation-delay: calc(var(--i) * 46ms);
+  --dx: -96px;
+  --dy: -104px;
+  --s: 2.3;
+}
+@keyframes brew-puff {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4);
+  }
+  55% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(var(--s));
+  }
+}
+/* 炸锅时整间工房轻轻一震 */
+.workshop-frame.shake {
+  animation: brew-shake 0.42s ease-out;
+}
+@keyframes brew-shake {
+  0%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(-5px, 3px); }
+  36% { transform: translate(5px, -3px); }
+  54% { transform: translate(-3px, -2px); }
+  72% { transform: translate(3px, 2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-burst i,
+  .workshop-frame.shake {
+    animation-duration: 0.01ms;
+  }
+}
+/* 一次炼几份 */
+.batch-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.batch-chip {
+  min-width: 30px;
+  padding: 5px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #4a6072;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.batch-chip[aria-pressed="true"] {
+  border-color: #8fb8cf;
+  background: #eaf3f8;
+  color: #3f5f75;
+  font-weight: 600;
+}
+.batch-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.batch-body small {
+  color: #8796a5;
+  font-size: 11px;
+}
+/* 炸锅时蹲在地上抱头的鱼鱼 */
+.boom-fish {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: min(46%, 240px);
+  height: auto;
+  z-index: 7;
+  pointer-events: none;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 10px rgba(90, 70, 50, 0.18));
+  animation: boom-fish 1.6s ease-out forwards;
+}
+@keyframes boom-fish {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px) scale(0.9);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1.04);
+  }
+  26% {
+    transform: translateX(-50%) scale(0.97) rotate(-2.5deg);
+  }
+  38% {
+    transform: translateX(-50%) scale(1) rotate(2.5deg);
+  }
+  50% {
+    transform: translateX(-50%) scale(1) rotate(-1.5deg);
+  }
+  62% {
+    transform: translateX(-50%) scale(1) rotate(1.5deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boom-fish {
+    animation: boom-fish-fade 1.6s linear forwards;
+  }
+}
+@keyframes boom-fish-fade {
+  0%, 84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+
+
+/* 出门确认页：地图预览 / 简介 / 掉落 ─────────────────── */
+/* 老的「上图下文」版本（用户 m04332 已改成左图右文），保留给还没改到的地方 */
+.place-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #efe3cd;
+  margin-bottom: 10px;
+}
+/* 左图右文之后的两行（用户 m04332）：
+   第一行怪物类型、第二行掉落素材，标签在左、内容在右，整行可以换行。 */
+.place-row {
+  display: block;
+  margin: 12px 0 0;
+}
+.place-row-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  color: #8a7250;
+  letter-spacing: 0.02em;
+}
+.place-row-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #9aa7b3;
+}
+/* 2026-11-20 用户 m04568：采集点里「带对工具能多拿」那一行 —— 它是行动提示，
+   不是旁注，颜色要比普通 note 实一点，否则跟「这一带：森林、草原」糊成一片。 */
+.place-row-note.job-note {
+  color: #6f7f8c;
+}
+.foe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.foe-chip {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #6a5340;
+  background: #f6ece0;
+  border: 1px solid #e6d3bb;
+}
+.foe-chip[data-tier="2"] {
+  color: #7a5a34;
+  background: #f7efe0;
+  border-color: #e4cfa8;
+}
+.foe-chip[data-tier="3"] {
+  color: #8d4a2f;
+  background: #fbe9e0;
+  border-color: #eec9b6;
+}
+/* 掉落素材：一堆小卡片，别把整行撑满（16 张以上时会很长） */
+.item-grid.place-loot {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.item-grid.place-loot .item-card {
+  padding: 6px 4px;
+}
+.item-grid.place-loot .item-card img {
+  width: 40px;
+  height: 40px;
+}
+.item-grid.place-loot .item-card span {
+  font-size: 11.5px;
+}
+.item-grid.place-loot .item-card small {
+  font-size: 10.5px;
+}
+.place-souvenir {
+  margin: 10px 0 0;
+}
+/* 右列里的两行（用户 m04874）：列宽只有一半，掉落最多 30 种，
+   用小胶囊横排（图标 + 名字 + 阶）而不是竖卡片 —— 不然整页比图高出一大截。 */
+.place-info .place-row {
+  margin: 10px 0 0;
+}.place-info .item-grid.place-loot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-template-columns: none;
+}
+.place-info .item-grid.place-loot .item-card {
+  flex: 0 0 auto;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid #e6d3bb;
+  background: #f6ece0;
+  color: #6a5340;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: default;
+}
+.place-info .item-grid.place-loot .item-card img {
+  width: 20px;
+  height: 20px;
+}
+.place-info .item-grid.place-loot .item-card span {
+  font-size: 11px;
+}
+.place-info .item-grid.place-loot .item-card small {
+  font-size: 9.5px;
+  color: #9a8770;
+}
+/* 右下角两个按钮（用户 m04332） */
+.confirm-row.place-actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.place-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 0 6px;
+}
+.place-head strong {
+  font-size: 17px;
+  color: #3f5566;
+}
+.place-head small {
+  color: #8796a5;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.place-desc {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #5d6f7d;
+}
+.place-warn {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdf0e4;
+  color: #a9702f;
+  font-size: 12px;
+}
+.confirm-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.confirm-row button {
+  flex: 1;
+  padding: 11px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fffaf0;
+  color: #4a6072;
+  font-size: 14px;
+  cursor: pointer;
+}
+.confirm-row button.primary {
+  flex: 2;
+  border: 0;
+  background: var(--green);
+  color: #fff9e8;
+}
+.confirm-row button.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 物品简介：现在挂在弹窗右侧那一列里（用户 m00476 第 9 条 B），
+   不再 sticky 在正文顶部。窄屏时它会收回到正文下面。 */
+.item-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  /* 2026-11-25 用户 m14746「明细框可以再宽一点，最好能一行显示完全」：
+     右边那 32px 是给关闭按钮留的，现在按钮本身只有 22px 宽、且贴右上角，
+     收窄到 22px 就能多给值列 10px。 */
+  padding: 14px 22px 14px 14px;
+  border: 1px solid #e3d6bf;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fdf4e4 100%);
+  box-shadow: 0 3px 12px rgba(107, 112, 87, 0.09);
+}
+.item-detail > img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: #f7efdf;
+}
+.item-detail-text {
+  min-width: 0;
+}
+.item-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.item-detail-head strong {
+  font-size: 15px;
+  color: #3f5566;
+}
+.item-detail-head small {
+  font-size: 11px;
+  color: #8796a5;
+}
+/* 2026-11-20 用户 m09555（红框圈在技能详情卡上）：
+   「参考怪物的说明，把装备，技能，素材等等这种详情信息按照类似的格式排列，
+     不要把说明挤在一起，换行显示更加清晰」
+   ⇒ 简介条里的键值行：一条一行，左边一列灰字标签、右边一列值，跟图鉴属性表一个观感。
+   用 <dl><dt><dd> 造，比再拼一串 `·` 稳（格子宽度一变也不会挤成一段）。 */
+.item-detail-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 10px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.item-detail-rows dt {
+  margin: 0;
+  color: #8796a5;
+  white-space: nowrap;
+}
+.item-detail-rows dd {
+  margin: 0;
+  color: #5d6f7d;
+  /* 值那一列可能很长（比如「烈焰/冰霜/雷电…系伤害 +20%」「接在「X」+「Y」后面」），
+     允许折行，不撑破简介条。 */
+  overflow-wrap: anywhere;
+}
+.item-detail-effect {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #7a8a97;
+  /* 用户 m05744：素材的「累计到手 / 去哪儿采」、怪物的「在哪儿遇见过」
+     都是多行文本（effect 里用 \n 分行），要保住换行。 */
+  white-space: pre-line;
+  line-height: 1.6;
+}
+/* 配方来源那一行（用户 m05744 第 4 条「明细要显示获取方式」） */
+.item-detail-source {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #8a7b63;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.item-detail-desc {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #5d6f7d;
+  /* 用户 m00188 任务包 2：怪物详情把「生命/攻击/防御…」用 \n 拼成一串塞进 desc，
+     但这儿没有 white-space，整段被折成一整行（上面 effect / source 有 pre-line，
+     desc 漏了）。补上就一行一条，看着是属性表而不是一坨字。 */
+  white-space: pre-line;
+}
+.item-detail-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a9b3bc;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.item-detail-close:hover {
+  background: #f0e5d2;
+  color: #6b7c8a;
+}
+/* 用户 m07519：「这2个按钮贴在一起了」—— 简介条底部的按钮改成横排，
+   「点亮/喝掉」是主按钮（实心绿），「发到群里」降成次级（描边）。
+   原来两颗都是 .item-detail-action 直接堆在 text 上，margin-top 一样、没有横向间隙，
+   视觉上就是一块双色的方块。 */
+.item-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.item-detail-action {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green);
+  color: #fff9e8;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.item-detail-action.is-share {
+  background: #fffaf0;
+  border: 1px solid #cdd9c8;
+  color: #5c7a5a;
+}
+.item-detail-action.is-share:hover {
+  background: #f2f7ef;
+}
+/* 钱不够的配方：变淡但依然能点（点开先看简介） */
+.item-card.unaffordable {
+  opacity: 0.55;
+}
+.slot-thumb {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: #f7efdf;
+  cursor: pointer;
+}
+/* 2026-11-19 用户 m03631 图1：「图标大小都不一样」——
+   同一个缩略图在「当前装备」框里是 34px、在候选行里被 `.slot-row img`
+   撑到 38px，看着像两套图标。这里统一成 42px（= 装备按钮高度），
+   用「.slot-row .slot-thumb」压过「.slot-row img」那条老规则。 */
+.slot-row .slot-thumb,
+.equip-picker .slot-thumb,
+.equip-picker-now .slot-thumb,
+.pack-slots .slot-thumb {
+  width: 42px;
+  height: 42px;
+}
+/* 战败 CG：整幅插画盖在房间画面上，点一下或 5 秒后自己淡出 */
+.defeat-cg {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 0 18px;
+  background: rgba(58, 52, 44, 0.28);
+  cursor: pointer;
+  animation: defeat-in 0.42s ease-out;
+  transition: opacity 0.4s ease;
+}
+.defeat-cg img {
+  width: min(88%, 420px);
+  height: auto;
+  max-height: 78%;
+  object-fit: contain;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(48, 40, 32, 0.32);
+}
+.defeat-cg p {
+  margin: 0;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.94);
+  color: #8a5a3f;
+  font-size: 13px;
+}
+.defeat-cg.gone {
+  opacity: 0;
+}
+@keyframes defeat-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .defeat-cg {
+    animation: none;
+  }
+}
+/* 技能栏卡片：图标是「她放这个技能的动作」立绘，比材料图标铺得满一点 */
+.item-card.skill-card img {
+  width: 100%;
+  height: 60px;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 10px;
+  background: #fbf3e6;
+}
+/* 技能与装备绑定（用户 m13207）：手里没那件武器就放不出这类技能。
+   不隐藏卡片，只压暗 + 一行角标 —— 藏起来她会以为技能丢了。 */
+.item-card.skill-card.skill-unusable {
+  opacity: 0.55;
+  filter: saturate(0.5);
+}
+.item-card.skill-card.skill-unusable img {
+  background: #eee5d6;
+}
+/* 技能卡片底下那行「能不能用」（2026-11-19 用户 m01637：
+   未解锁的写「需要近战武器/魔法武器/远程武器」，满足条件的写「可以使用」）。 */
+.item-card .skill-need,
+.item-card .skill-ready {
+  font-size: 0.86em;
+  color: var(--ink-soft, #7a6a56);
+}
+.item-card .skill-need {
+  color: var(--danger, #a34a3c);
+  font-weight: 600;
+}
+.item-card .skill-ready {
+  color: var(--green, #5c7a5a);
+}
+.item-card.skill-card.skill-unusable .skill-need {
+  color: var(--danger, #a34a3c);
+  font-weight: 600;
+}
+.item-card span + small + small {
+  margin-top: 2px;
+}
+
+/* ── 进度页（2026-11-17，用户 m05916）：技能树 / 天赋 / 炼金技法 ──────────
+   这三页都是「一层一层的格子」，跟装备页同一个思路：顶上点池与页签钉住，
+   下面的层自己滚。所以复用 .list-scroll / splitPanelScroll 那套容器。 */
+.progress-head .gold-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* 一层的标题：左边一个阶位小标签，右边是这一层那排卡 */
+.skill-layer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.skill-layer-tag {
+  flex: 0 0 62px;
+  padding-top: 6px;
+  font-size: 11px;
+  color: #8a7a64;
+  white-space: nowrap;
+}
+.skill-layer .item-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+/* 四组 / 四系的小标题 */
+.progress-group {
+  margin: 14px 0 6px;
+  padding-left: 8px;
+  border-left: 3px solid #d9c6a6;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b5b45;
+}
+/* 已点亮 / 已点满：绿边框，与 .tier-locked（压暗）正好相反。
+   用户 m01163 之后边框颜色归阶位了 —— 带 data-tier 的卡片不再被这条抢走边框，
+   「已点亮」改用浅绿底 + 内圈来表达（见下面的 :not([data-tier]) 拆法）。 */
+.item-card.skill-card.is-learned:not([data-tier]),
+.item-card.node-card.is-learned:not([data-tier]),
+.item-card.talent-card.is-learned:not([data-tier]) {
+  border-color: #8fb27a;
+  box-shadow: inset 0 0 0 1px #cfe0bd;
+}
+.item-card.skill-card.is-learned[data-tier],
+.item-card.node-card.is-learned[data-tier] {
+  box-shadow: inset 0 0 0 2px #cfe0bd;
+}
+.item-card.skill-card.is-learned img {
+  background: #eef6e6;
+}
+/* 用户 m03043 第⑤条「在说明标识已学会/未学会」：配方架给已学会的卡片加了
+   .is-known，但这条样式一直没写 —— 于是「已学会」没有任何视觉差别，
+   未学会的人反而因为 .unaffordable / .tier-locked 看起来更像「不能用」（2026-11-19 补）。
+   做法与技能卡相反：已学会 = 图标褪色成灰、名字淡一点，一眼看出「这张不用再惦记了」。
+   只压图标和名称，不压整张卡 —— 整卡 opacity 会和阶位边框、已买标签打架。 */
+.item-card.is-known img {
+  filter: grayscale(0.85) opacity(0.55);
+}
+.item-card.is-known > span:not(.kind-tag) {
+  color: #93a1ab;
+}
+/* 天赋的三颗点：实心=已投，空心=还能投 */
+.talent-card .talent-name {
+  font-weight: 600;
+}
+.talent-pips {
+  display: inline-flex;
+  gap: 3px;
+  margin: 2px 0 1px;
+}
+.talent-pips .pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #cbb894;
+  background: #fffaf0;
+}
+.talent-pips .pip.on {
+  background: #c08a44;
+  border-color: #c08a44;
+}
+
+/* ── 天赋页竖排（2026-11-20 用户 m03848）─────────────────────────
+   原话「改成垂直排列加上占位图标，不用等级限制」。
+   四系并排成四列，每列里一条天赋一行：图标 + 名字（+ 灰说明）+ 右边一颗点。 */
+.talent-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .talent-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.talent-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.talent-col-head {
+  margin: 0;
+  font-size: 0.98em;
+  color: #6b5b45;
+}
+.talent-col-desc {
+  margin: 0 0 2px;
+  font-size: 0.8em;
+  line-height: 1.5;
+  color: #9a8b74;
+}
+.talent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 一行一条天赋：图标固定方、名字居中、右边一颗点 */
+.talent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px 5px 5px;
+  border: 1px solid #e3d6bf;
+  border-radius: 12px;
+  background: #fffdf6;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.talent-row:hover { border-color: #cdbb9c; background: #fffaf0; }
+.talent-row .talent-thumb {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #f3ece0;
+}
+.talent-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.talent-row-name {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: #5c4c39;
+  /* 四列并排时一行只有 150px，名字最多 5 个字；折行比截断好 ——
+     「双属性叠加」被截成「双属性…」就认不出来了（2026-11-20）。 */
+  line-height: 1.25;
+  word-break: break-word;
+}
+.talent-row-desc {
+  font-size: 0.76em;
+  line-height: 1.35;
+  color: #a2947c;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* 右边那颗点：实心=已点，空心=能点，虚圈=占位槽 */
+.talent-dot {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid #cbb894;
+  background: #fffaf0;
+}
+.talent-dot.on {
+  background: #c08a44;
+  border-color: #b07c38;
+  box-shadow: 0 0 0 2px #f0e2c8;
+}
+.talent-dot.ghost {
+  border-style: dashed;
+  border-color: #ddd0b8;
+  background: transparent;
+}
+.talent-row.is-taken { border-color: #a9c08d; background: #f5faf0; }
+.talent-row.is-taken .talent-row-name { color: #4f6b3c; }
+.talent-row.is-locked { opacity: 0.72; }
+/* 2026-11-29 用户 m03712「不点第一层第二层不允许点」：
+   顺序没轮到的格子比「点数不够」更灰一档，并给虚线框，一眼看出是“得先点上面那个”。 */
+.talent-row.is-need {
+  opacity: 0.55;
+  border-style: dashed;
+  filter: grayscale(0.55);
+}
+.talent-row.is-need .talent-row-name { color: #8b8071; }
+.talent-row.is-empty {
+  border-style: dashed;
+  background: #faf7ee;
+  cursor: default;
+}
+.talent-row.is-empty .talent-row-name { color: #b3a68f; font-weight: 500; }
+.talent-grid,
+.node-grid {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+/* 天赋一系正好 5 个，压窄一点让它们排成整齐一行（2026-11-17） */
+.talent-grid {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+/* 炼金技法节点没有图，卡片靠「名字 + 几张配方」两行撑起来 */
+.item-card.node-card {
+  min-height: 52px;
+  justify-content: center;
+}
+
+/* ── 技能树：一个分类一页、从上往下一层层解锁（2026-11-17 m02472 第 1、2 条）──
+   用户原话：「图一，上面固定下面滚动」「图二，上面筛选 战斗、元素、生命、星空、
+   炼金 不要全部，一个分类一页，这样就能放的下了」。
+   ⇒ 原来五列并排（m02001 那版）每列只有 124px、一行两格，名字被压成竖排；
+     现在顶上是五个分类页签，底下只画当前那一页，整幅宽都给它，
+     一行能放十格，格子也放大到 58px。
+   竖直连接线保留（同一页里层与层之间还是那条线），只是从「列内」变成「页内」。 */
+.tt-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 2px 12px;
+}
+.tt-col-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 2px 6px;
+  border-bottom: 1px dashed #e0d2b8;
+}
+.tt-col-head b {
+  font-size: 13px;
+  color: #6b5b45;
+}
+.tt-col-head .tt-got {
+  font-size: 11px;
+  color: #9a8a72;
+}
+.tt-col-head .tt-pool {
+  margin-left: auto;
+  font-size: 11px;
+  color: #7f9b6a;
+  white-space: nowrap;
+}
+/* ── 魔兽式天赋树（用户 m03379「技能参考魔兽世界天赋树这种做法」）──
+   一个系一条竖链：同系从低阶往高阶串下来，同层并排的两三个用一条横线并进来。
+   用户 m00188 任务包 6：炼金那一页原来走 `.tt-chain` 的一排一配方清单，
+   和另外四页完全是两种东西 —— 现在五页统一成这个结构，炼金页拆成
+   「加成 / 药剂 / 卷轴 / 装备」四条竖链。 */
+.tt-series {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 2px 2px 8px;
+}
+/* ── 一个画布、5 条轨道（2026-11-20 用户 m04954）──────────────────
+   原话：「技能树UI修改，不要分列全部合并成一个不要列标题，一个树放5列是够的
+   （列间距稍微压一点）」。
+   原来一列 = 一个 .tt-scol 卡片 + 一个 .tt-shead 列头，战斗页被编辑器加成 8 条、
+   元素 8 条、生命 9 条，光列头就占掉半屏。现在整页只有一个 .tt-tree 网格：
+   --tt-tracks 条轨道（5）× --tt-rows 行，格子按 col/row 直接落格。
+   列多的页在 TS 里等比压到 5 条轨道，同一格落两个就用 .tt-cells.multi 并排。
+   .tt-scol / .tt-shead / .tt-scol-half 这套样式保留：炼金编辑器那边还在用，
+   只是游戏内技能树不再造这些元素。 */
+.tt-series.tt-tree {
+  display: grid;
+  /* 2026-11-21 用户 m10182「你现在框子都变形了」：左侧那条 64px 阶位栏
+     会让画布变窄、格子被压变形还得横滚，整条撤掉，只留 --tt-tracks 条轨道。 */
+  grid-template-columns: repeat(var(--tt-tracks, 5), minmax(0, 1fr));
+  grid-auto-rows: var(--tt-row-h, 96px);
+  align-items: start;
+  justify-items: center;
+  /* 2026-11-21 用户 m01251「左右还是有点挤了，UI在压缩一点」：
+     原来 gap 是 6px —— 但两个格子「并排」时真正的缝全看这条 column-gap
+     （同一 slot 里并排的则由 .tt-cells.multi 的 gap 管），6px 在 1083 宽下
+     看着就是贴在一起。改成 14px，格子本身同时缩到 64（见 .tt-cell）。
+     ⚠️ 这条值同时被下面的 `.tt-half` 用：半列要挪半格 + 半个缝隙才落在
+     两条整列的正中间，所以提成变量，改这里就够。 */
+  --tt-gap: 14px;
+  gap: 0 var(--tt-gap);
+  padding: 2px 2px 4px;
+  position: relative;
+}
+/* ⚠️ 2026-11-22 用户 m05016「这个uI排版歪了，每层间距不对」：
+   上一版（m04529）为了让「每两行空一行」消失，把半列格子往上挪了半行。
+   空行是没了，但代价是**同一排里整列和半列上下错开半格** —— 一行里有的格子
+   偏高、有的偏低，看起来就是"歪"的，而且"每层间距"忽大忽小（半列行夹在
+   两个整数行之间，相邻间距只有半行）。
+   ⇒ 撤回上移，半列只做横向位移（落在两条整列正中间），纵向老老实实待在自己的行上。
+     行距够大时，整列与半列天然错落成菱形，不需要任何 Y 偏移。
+     实测五页：所有行的 Y 间距都是同一个 delta（N×行距），重叠 0，连线一条不少。
+   ⚠️ 2026-11-22 用户 m07028「技能树行距拉高点，贴的太紧了」/ m07047「太紧了 UI都变形」：
+      78 → 96。格子 64x57 一个都不动（动格子 = 变扁/变竖，被连否两次），
+      只把上下留白从 21 拉到 39，跟编辑器 GAPY=96 的口径对齐。 */
+/* 半列页（2026-11-20 用户 m10025「半列的布局没有体现」）：
+   战斗页有 18 个节点落在 0.5 / 1.5 / 2.5 / 3.5 上（编辑器里是错落排的）。
+   原来 trackOf 直接 floor，半列全被并回整列，肉眼分不出。
+   现在按半格切子轨道（9 条）。
+   ⚠️ 2026-11-21 用户 m10182「你现在框子都变形了」：第一版让格子缩到子轨道宽
+   （56px），结果格子变成 56x69 的竖长条，跟旁边的方格子不是一回事。
+   正确做法是**格子尺寸一个都不变**（74x69），允许它溢出窄子轨道居中 ——
+   同一行相邻节点中心距 ≈ 2 条子轨道（约 124px）> 74，溢出量落在空隙里，不会撞。
+   2026-11-21 用户 m01251「UI在压缩一点」：格子 74x69 → 64x56、行距 112 → 90，
+   溢出量跟着变小，仍然居中不撞。 */
+.tt-series.tt-tree.has-half .tt-cells {
+  justify-content: center;
+}
+.tt-series.tt-tree.has-half .tt-cell {
+  flex: 0 0 64px;
+  width: 64px;
+  min-width: 0;
+}
+/* multi 里两格真的要并排，还是得均分，否则会叠 */
+.tt-series.tt-tree.has-half .tt-cells.multi {
+  width: 100%;
+  gap: 8px;
+}
+.tt-series.tt-tree.has-half .tt-cells.multi .tt-cell {
+  flex: 1 1 0;
+  width: auto;
+}
+.tt-series.tt-tree.has-half .tt-cells.multi .tt-cell img {
+  width: 30px;
+  height: 30px;
+}
+.tt-series.tt-tree.has-half .tt-cells.multi .tt-cell .tt-name {
+  font-size: 9.5px;
+  height: 12px;
+}
+/* 阶位角标（2026-11-21 用户 m10182：「或者你学编辑器加上个 CBAMS 的角标」）。
+   照 public/skilltree-editor.css 的 `.cell .tierkey`：贴格子右上角、小圆角、
+   六阶换色（跟 item-card 的 C绿/B蓝/A紫/M金/S橙/EX红 同一套）。
+   左栏竖带与换阶虚线已按同一条要求整块删除，阶位现在只靠这枚角标表示。 */
+.tt-cell .tt-tier-key {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  font-size: 8.5px;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 0 9px 0 8px;
+  background: #cfd9bf;
+  color: #3f5136;
+  pointer-events: none;
+  font-weight: 600;
+}
+.tt-cell[data-tier="1"] .tt-tier-key { background: #6d9b6a; color: #fff; }
+.tt-cell[data-tier="2"] .tt-tier-key { background: #5b86b8; color: #fff; }
+.tt-cell[data-tier="3"] .tt-tier-key { background: #8a6bb0; color: #fff; }
+.tt-cell[data-tier="4"] .tt-tier-key { background: #c9a227; color: #fff; }
+.tt-cell[data-tier="5"] .tt-tier-key { background: #d97b2f; color: #fff; }
+.tt-cell[data-tier="6"] .tt-tier-key { background: #c0463e; color: #fff; }
+/* 前置连接线（用户 m07616 第 1 条）：照编辑器画的 SVG 层，垫在格子下面。 */
+.tt-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.tt-edges path {
+  fill: none;
+  stroke: #b9ac94;
+  stroke-width: 1.6;
+}
+.tt-edges path.dim {
+  stroke: #d6c9b2;
+}
+.tt-cells {
+  position: relative;
+  z-index: 1;
+}
+/* 一个格子位：一格里可能并排两三个（编辑器把它们压到同一条轨道同一行） */
+.tt-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-top: 2px;
+}
+/* ⚠️ grid item 的 min-width:auto 会把 min-content 当下限。multi 那格塞两个格子时
+   min-content ≈ 92px，窄屏轨道只有 ~76px ⇒ 整个 .tt-slot 撑破轨道、跟右邻那格叠上
+   （2026-11-20 900x800 实测：元素页 21 处、生命 4、炼金 11 处重叠）。
+   让 slot 老实吃满轨道宽、min-width 归零，里面的 .tt-cells.multi 再 flex:1 1 0 均分。 */
+.tt-series.tt-tree .tt-slot {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* 半列交错（2026-11-21 用户 m01725「可以再紧凑一点，半列可以交错一点，因为
+   不会在同一行所以没事」）：
+   半列页（战斗）从 9 条子轨道折回 5 列渲染 —— 整列落 floor(t/2)+1，半列也落
+   同一列，再整体右移半格，正好站在两条整列正中间。
+   `.tt-slot` 宽 = 轨道宽（上面那条 width:100%），所以 translateX(50%) 就是
+   精确的半个轨道，再补半个列间隙才是「两条整列的正中间」——
+   只写 50% 会差 7px（gap 14 的一半），实测 1083 下格子中心偏左 7px。
+   用 `calc(50% + var(--tt-gap) / 2)`，改列间隙时这里自动跟着走。
+   用户给的判据成立：半列格子与整列格子永远不在同一行（战斗页逐行核过，
+   同一行最小列差 0.5 只出现在 row10 的 3 与 3.5 —— 那是半列挨着整列，
+   但半格位移后中心距仍有 ~131px，格子 64 宽，不会撞）。
+   实测 1083x836：列间隙 92 → 76.8，树高不变、overlap 仍 0。 */
+.tt-series.tt-tree.has-half .tt-slot.tt-half {
+  /* 2026-11-22 用户 m05016「这个uI排版歪了，每层间距不对」：
+     m04529 那版在这里加了 translateY(-行距/2)，想把半列插进两个整数行之间
+     消掉空行 —— 空行确实没了，但一行里的格子上下错开半格，就成了"歪"。
+     ⇒ 只保留横向位移（落在两条整列正中），纵向回到自己那一行。
+     行距 78 + 格子 57 ⇒ 上下留 21px，整列/半列天然错成菱形，视觉上不空了。 */
+  transform: translateX(calc(50% + var(--tt-gap, 14px) / 2));
+}
+/* 同一轨道的上下两格紧挨着时，补一小截竖线把它们串起来 */
+.tt-slot.tt-slot-conn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 1px;
+  height: 10px;
+  margin-left: -0.5px;
+  background: #dccfb6;
+}
+.tt-slot .tt-stier {
+  font-size: 9.5px;
+}
+.tt-scol {
+  padding: 8px 6px 12px;
+  border: 1px solid #e3d6bd;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf7, #fbf5e9);
+}
+/* 半列（2026-11-20 用户 m04611「我要加一个半列的效果这样可以交替排版」）：
+   格子在编辑器里落在 0.5 这种半格位置上。这里让它自成一条、稍微缩进错开，
+   一眼能看出它跟整列不是同一条线。 */
+.tt-scol.tt-scol-half {
+  margin-left: 26px;
+  border-style: dashed;
+  background: linear-gradient(180deg, #fffdf7, #f8f1e2);
+}
+.tt-shead {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b5b45;
+  text-align: center;
+}
+/* 列头右边的「已点亮 / 总数」：一条链有多少条，一眼看得见进度 */
+.tt-shead-got {
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 500;
+  color: #a08f75;
+}
+.tt-schain {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tt-srow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+/* 同系层与层之间的竖线（挂在列中轴上，像魔兽那样一节一节串下去） */
+.tt-srow + .tt-srow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 1px;
+  height: 16px;
+  margin-left: -0.5px;
+  background: #dccfb6;
+}
+.tt-stier {
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: #a08f75;
+  text-align: center;
+  white-space: nowrap;
+  position: relative;
+}
+/* 阶位标签上那颗小结节，让竖线看着是「串」起来的 */
+.tt-stier::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #dccfb6;
+}
+/* 系里的小格子：用户 m00188 任务包 6 要求「大节点、图标+短名+投入数」。
+   原来收到 38px（名字 9px、被压成两行小字），一列挤三个，炼金页 127 个配方
+   更是挤成一片。现在放大到 56px 图标、名字两行 10.5px，一列放两个多一点。 */
+.tt-scol .tt-cell {
+  flex: 0 0 62px;
+  width: 62px;
+  padding: 3px 3px 13px;
+  border-radius: 9px;
+}
+.tt-scol .tt-cell img {
+  width: 54px;
+  height: 54px;
+}
+.tt-scol .tt-cell .tt-name {
+  font-size: 10px;
+  height: 24px;
+}
+.tt-scol .tt-cell .tt-badge {
+  font-size: 8.5px;
+  padding: 0 3px;
+}
+.tt-scol .tt-cells {
+  justify-content: center;
+  gap: 5px;
+}
+/* 同层并排好几个时，魔兽是先用一条横线把它们并进来，再各自往下连。
+   横线两端正好落在首尾两个格子的中轴上（格子 62px，一半 31px）。 */
+.tt-srow .tt-cells {
+  position: relative;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tt-srow .tt-cells.multi::before {
+  content: "";
+  position: absolute;
+  left: 31px;
+  right: 31px;
+  top: -7px;
+  height: 1px;
+  background: #dccfb6;
+}
+.tt-srow .tt-cells.multi .tt-cell::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 1px;
+  height: 7px;
+  margin-left: -0.5px;
+  background: #dccfb6;
+}
+/* 一条竖直链：每层一行，左边一列是阶位标签，右边是格子区 */
+.tt-chain {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tt-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: start;
+  gap: 8px;
+}
+/* 层与层之间的连接线（魔兽那种竖线），挂在阶位列的中轴上 */
+.tt-row + .tt-row::before {
+  content: "";
+  position: absolute;
+  left: 31px;
+  top: -16px;
+  width: 1px;
+  height: 16px;
+  background: #dccfb6;
+}
+.tt-tier-tag {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #a08f75;
+  text-align: center;
+  white-space: normal;
+  padding-top: 6px;
+  position: relative;
+}
+/* 阶位标签上那颗小结节，让竖线看着是「串」起来的 */
+.tt-tier-tag::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #d8c9ae;
+}
+.tt-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-start;
+}
+/* 一个格子：方图标 + 名字一行
+   2026-11-20 用户 m06787：「框子底部的空白不要，高度缩小，然后上下2层的间距拉大 /
+   不能直接用编辑器的UI布局改下吗？编辑器的排版明显跟好看」
+   ⇒ 照技能树编辑器的口径重做（public/skilltree-editor.css:168-234 的 .cell）：
+     · 格子 58 → 74 宽（编辑器 CELL=74）
+     · 图标 50 → 40（编辑器 .cell img 是 40x40）
+     · 名字 10.5px 两行固定 24px → 11.5px **单行** 15px（编辑器是 nowrap + ellipsis）
+       —— 原来固定 24px，单行名字只占 12px，底下白空 12px 就是用户说的「底部空白」
+     · padding 12px 底 → 4px（右下角 0/1 小签早已撤掉，不需要留位）
+   行距另见 .tt-series.tt-tree 的 --tt-row-h（104 → 112），上下两格之间空出 ~29px。 */
+.tt-cell {
+  position: relative;
+  /* 2026-11-21 用户 m01251「左右还是有点挤了，UI在压缩一点」：
+     74x69 → 64x56（图标 40 → 32、名字 11.5 → 10.5），行距 112 → 90。
+     1083 宽下画布只有 ~700，74 的格子卡在 65.77 的轨道上得靠溢出居中，
+     边上几格看着就顶到右栏线；缩到 64 之后轨道有余量，缝隙靠 column-gap
+     撑开（见 .tt-series.tt-tree）。
+     ⚠️ 2026-11-22 试过「跟轨道走、最多 96」那条路（width: min(96px, calc(100% - 8px))），
+     5 轨铺满后格子变成 96x63.5 —— 用户 m02099「这个变扁了丑死了」。
+     方形比例是这套 UI 的底线：格子宽度必须跟着高度走，不能单方面拉宽。 */
+  flex: 0 0 64px;
+  width: 64px;
+  padding: 4px 3px 3px;
+  border: 1px solid #d8c9ae;
+  border-radius: 9px;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.tt-cell img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f4ecdd;
+}
+.tt-cell .tt-name {
+  font-size: 10.5px;
+  line-height: 1.25;
+  text-align: center;
+  color: #5c4f3c;
+  /* 单行 + 省略号（照编辑器 .cell .nm 的 nowrap/text-overflow）。
+     不再固定 24px —— 那 12px 白空就是用户圈出来的「框子底部的空白」。 */
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  height: 13px;
+}
+.tt-cell .tt-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 3px;
+  border-radius: 6px;
+  background: #f0e6d2cc;
+  font-size: 9px;
+  color: #8a7a62;
+  line-height: 1.35;
+  pointer-events: none;
+}
+/* 2026-11-19 用户 m01782 图2：「0/1 1/1 不需要，加点了就显示，没有就置灰就行了」
+   技能树格子右下角那枚投入数撤掉以后，底部那 12px 的内边距没有东西撑着了。
+   2026-11-20 m06787：再收一档到 4px，跟编辑器的 .cell padding 5 4 4 对齐。 */
+.tt-cell.tt-no-badge {
+  padding-bottom: 4px;
+}
+.tt-scol .tt-cell.tt-no-badge {
+  padding-bottom: 4px;
+}
+/* 一格并排两三个时（编辑器把同一条轨道同一行的节点压到一起）：
+   **不能让它换行** —— 行高是写死的 --tt-row-h，换行会把 slot 顶出格子、
+   跟下一行叠在一起（900x800 实测 26 处重叠）。所以这里不写死宽度，
+   改成 nowrap + flex:1 1 0，让两个格子均分这条轨道的宽度：
+   1440 宽时轨道 122 ⇒ 每格 58（跟原来一样大）；900 宽时轨道 96 ⇒ 每格 46。 */
+.tt-cells.multi {
+  /* 2026-11-21 用户 m01251「左右还是有点挤了，UI在压缩一点」：
+     4 → 8。元素/生命这些页并排两三格的 slot 特别多（元素 27 处），
+     原来 4px 的缝在 1083 宽下看着就是两格粘成一堵墙。 */
+  gap: 8px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+.tt-cells.multi .tt-cell {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+.tt-cells.multi .tt-cell img {
+  width: 30px;
+  height: 30px;
+}
+.tt-cells.multi .tt-cell .tt-name {
+  font-size: 10px;
+  height: 13px;
+}
+/* 三种状态：能点（亮边）/ 已点亮（绿）/ 点不了（压暗） */
+.tt-cell.is-avail {
+  border-color: #c9b98f;
+  box-shadow: 0 0 0 1px #efe4cc;
+}
+.tt-cell.is-avail:hover {
+  border-color: #a8925f;
+  box-shadow: 0 0 0 2px #e6d8b8;
+}
+.tt-cell.is-learned {
+  border-color: #8fb27a;
+  background: #f4faee;
+  box-shadow: inset 0 0 0 1px #d5e6c4;
+}
+.tt-cell.is-learned img {
+  background: #eef6e6;
+}
+.tt-cell.is-learned .tt-badge {
+  background: #d9ebc8;
+  color: #4f6b3d;
+}
+.tt-cell.is-locked {
+  opacity: 0.5;
+  filter: saturate(0.55);
+}
+/* 炼金页里的「职业精通加成」：和配方节点同尺寸，只在左上角加一枚小签，
+   不然 11 条加成混在 127 个配方里，一眼看不出哪个是加成。 */
+.tt-cell.is-buff {
+  border-color: #b9a0d0;
+  background: #faf6ff;
+  box-shadow: inset 0 0 0 1px #e7dcf5;
+}
+.tt-cell.is-buff::before {
+  content: "加成";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: #e4d7f4;
+  color: #5f4a7d;
+  font-size: 8.5px;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  pointer-events: none;
+}
+.tt-cell.is-buff.is-learned {
+  border-color: #8fb27a;
+  background: #f4faee;
+  box-shadow: inset 0 0 0 1px #d5e6c4;
+}
+/* 用户 m01163：技能树的格子也按阶位描边。
+   这里不能用 border-color —— 上面的「能点 / 已点亮 / 点不了」三种状态就是靠边框
+   表达的，改了会把状态盖掉。所以阶位色走外圈 outline，状态色留在边框上，
+   两者同时看得到：外圈是「多高级」，边框是「能不能点」。 */
+.tt-cell[data-tier="1"] {
+  outline: 1.5px solid #6d9b6a;
+  outline-offset: 1px;
+}
+.tt-cell[data-tier="2"] {
+  outline: 1.5px solid #5b86b8;
+  outline-offset: 1px;
+}
+.tt-cell[data-tier="3"] {
+  outline: 1.5px solid #8a6bb0;
+  outline-offset: 1px;
+}
+.tt-cell[data-tier="4"] {
+  outline: 2px solid #c9a227;
+  outline-offset: 1px;
+}
+.tt-cell[data-tier="5"] {
+  outline: 2px solid #d97b2f;
+  outline-offset: 1px;
+}
+.tt-cell[data-tier="6"] {
+  outline: 2px solid #c0463e;
+  outline-offset: 1px;
+}
+/* 窄屏（手机 492 宽那档）：格子缩到 46px，一行五格；
+   阶位列从 62px 收窄到 44px 把宽度还给格子区。 */
+@media (max-width: 880px) {
+  .tt-col {
+    padding: 6px 0 10px;
+    gap: 8px;
+  }
+  .tt-col-head b {
+    font-size: 12px;
+  }
+  .tt-row {
+    grid-template-columns: 44px 1fr;
+    gap: 6px;
+  }
+  .tt-row + .tt-row::before {
+    left: 22px;
+    top: -14px;
+    height: 14px;
+  }
+  .tt-chain {
+    gap: 14px;
+  }
+  .tt-tier-tag {
+    font-size: 9px;
+    padding-top: 5px;
+  }
+  .tt-cells {
+    gap: 4px;
+  }
+  /* 2026-11-20 桌面侧改成编辑器口径（单行名字、padding 底 4px）后，
+     窄屏这里也要跟着改，否则手机上仍会留着那 12px 的底部白空。 */
+  .tt-cell {
+    flex: 0 0 46px;
+    width: 46px;
+    padding: 3px 2px 4px;
+  }
+  .tt-cell img {
+    width: 38px;
+    height: 38px;
+  }
+  .tt-cell .tt-name {
+    font-size: 9.5px;
+    height: 13px;
+  }
+  /* 窄屏：系列跟着收一档（`.tt-scol .tt-cell` 比 `.tt-cell` 特异度高，
+     上面那条 46px 盖不住它，得在这里显式再收一次，否则手机上两列就撑满了）。 */
+  .tt-series {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+  .tt-scol .tt-cell {
+    flex: 0 0 48px;
+    width: 48px;
+  }
+  .tt-scol .tt-cell img {
+    width: 42px;
+    height: 42px;
+  }
+  .tt-scol .tt-cell .tt-name {
+    font-size: 9px;
+    height: 21px;
+  }
+  .tt-srow .tt-cells.multi::before {
+    left: 24px;
+    right: 24px;
+  }
+}
+
+/* ── 城内地图（用户 m10638，m1346 定稿成五城各一张）──────────────
+   2026-11-10 五座城都重画成了 1600×900 的横版街景全图（原来只有萨林那张
+   900×1200 的竖图），热区用百分比定位，所以缩放时不会跑位。
+   用户 m00476 第 12 条：不再是飘在图上的一颗小圆点，改成盖在建筑本体上的
+   透明矩形热区 —— 点哪儿就是点那栋房子。悬停/聚焦时描一圈暖光。
+   旧的 max-width:420px 是给竖图写的；换成横图后按 16:9 铺开。
+   用户 m08051（2026-11-11）「城内地图这边拉大」：原来 width 86% + max 820
+   双重收窄，实测只吃到 807×454，而弹窗正文能用 942 宽 —— 放到 96%/940
+   后图是 904×508，整块（说明 + 地图 + 一行按钮）仍然一屏装得下。 */
+.city-map {
+  position: relative;
+  width: 96%;
+  max-width: 940px;
+  aspect-ratio: 1600 / 900;
+  margin: 6px auto 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e8ddc9;
+  box-shadow: 0 4px 18px #6b705724;
+}
+.city-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.city-pin {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  /* 默认几乎透明，只留一点点轮廓提示「这儿能点」 */
+  background: #8a5a3400;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.city-pin:hover,
+.city-pin:focus-visible {
+  background: #fffaf033;
+  box-shadow:
+    inset 0 0 0 2px #ffffffcc,
+    0 2px 10px #4a3a2a33;
+}
+.city-pin.is-enter:hover,
+.city-pin.is-enter:focus-visible {
+  background: #cfe2ee33;
+  box-shadow:
+    inset 0 0 0 2px #7fa8c2dd,
+    0 2px 10px #4a3a2a33;
+}
+.city-pin-label {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  margin: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fffaf0d9;
+  color: #5f7a94;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: 0 1px 4px #6b70571f;
+}
+.city-hint {
+  text-align: center;
+  margin-top: 10px;
+}
+/* 地图放大到 560 高以后，底下那行提示把正文顶出 5px 滚动条
+   （用户 m09771 全量巡检：弹窗不该出现滚动条）。把上下留白各收 5px。 */
+.city-map + .city-hint {
+  margin: 6px 0 0;
+}
+/* 随机事件角标（用户 m04604「随机事件可以加上一个感叹号的角标」）：
+   挂在**名字牌**右上角的一颗小圆徽，金色底 + 白感叹号，轻微呼吸感。
+   用户 m01779：原来是挂热区右上角的，可热区是一大块透明矩形（比名字大得多），
+   徽章就飘到建筑或空地上、「放到点击区域右上角很奇怪」。现在 DOM 上塞进
+   .city-pin-label 里，跟着名字牌走。 */
+.city-pin-badge {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e0a12f;
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow:
+    0 0 0 2px #fffaf0,
+    0 2px 6px #6b70574d;
+  pointer-events: none;
+  animation: city-pin-pulse 1.8s ease-in-out infinite;
+}
+@keyframes city-pin-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-pin-badge {
+    animation: none;
+  }
+}
+/* 地点详情：左图右文（用户 m04164）
+   图是单独画的插画（720×540，4:3），不再是城区底图上裁的一块。
+   左边定宽 372（不含间距），右边吃掉剩下的宽；窄屏（<860px）转成上下。 */
+.place-split {
+  display: flex;
+  /* 用户 m04466「不要出现滚动条」+ m04587「这个间距还是没改」：
+     图的尺寸固定不动（flex-start），右列用 align-self:stretch 撑到跟图一样高，
+     按钮 margin-top:auto 贴右列底部 —— 整块高度永远等于图高（324px），
+     不会再被额外一行按钮顶出滚动条。 */
+  align-items: flex-start;
+  gap: 20px;
+  margin: 4px 0 10px;
+}
+/* 左边图占一半（用户 m04332「图左边占一半，右上部分说明」）。
+   统一 4:3 的框、cover 居中：城市插画源图就是 720×540 一点不裁；
+   出城那几张有方图也有竖图，居中裁成同一条视觉基线，左右两栏才对得齐。 */
+.place-photo {
+  display: block;
+  flex: 0 0 46%;
+  width: 46%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid #e0cdb2;
+  box-shadow: 0 2px 10px #6b705714;
+  background: #efe3cd;
+}
+.place-info {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.place-info > .subtle:first-child {
+  margin-top: 0;
+}
+/* 右下角两个按钮（用户 m04332 + m04436「按钮太大了，右边宽度 1/4 就行了」）
+   宽度只占右列 1/4 左右，靠右贴底；按钮宽度写死，点击时不因为 flex 重排而变形
+   （用户 m04447「点击按钮UI会变形」）。 */
+.place-info .confirm-row.place-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.place-info .confirm-row.place-actions button {
+  flex: 0 0 auto;
+  min-width: 92px;
+  padding: 8px 16px;
+  font-size: 13px;
+  min-height: 36px;
+}
+@media (max-width: 860px) {
+  .place-split {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .place-photo {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .place-info .confirm-row.place-actions {
+    margin-top: 12px;
+  }
+}
+.place-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.place-head strong {
+  font-size: 16px;
+  color: #4f6172;
+}
+.place-head small {
+  color: #9aa7b3;
+  font-size: 11px;
+}
+.place-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #5f6d79;
+}
+.city-event {
+  margin: 0 0 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #f8f0e0;
+  border: 1px solid #e3d1b6;
+}
+.city-event strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13.5px;
+  color: #8a5a34;
+}
+.city-event p {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+/* 用户 m02132：看热闹领完之后的「那一段」。
+   原来这块是「今天这儿的热闹已经看过了」一行字，下面一大片空白；
+   现在写升级成小故事 + 收获，底色比「未领取」淡一档，读起来像回看一段见闻。 */
+.city-event.is-done {
+  background: #fbf6ec;
+  border-color: #e8dcc6;
+}
+.city-event.is-done strong {
+  color: #7c6448;
+}
+.city-event .tale-text {
+  margin: 0 0 5px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #4d5866;
+}
+.city-event .tale-gain {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #efe6d2;
+  color: #7a6134;
+  font-size: 11.5px;
+  letter-spacing: .2px;
+}
+
+/* ── 区域大地图（用户 m10638 第 8 条）──────────────────────
+   底图 1600×867 的横图，跟城图一样用百分比定位。
+   三类点：城市（蓝、大）、能去的野外点（棕）、以后才开的（灰、空心）。
+   弹窗加宽到 1000px 后，地图也跟着放到 720px，免得 18 个点挤成一堆。
+   用户 m08968「图拉大点」：不再卡 720，直接铺满正文宽（1200 窗口下约 938）。 */
+.region-map {
+  position: relative;
+  width: 100%;
+  margin: 8px auto 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #b3c3db;
+  box-shadow: 0 4px 18px #6b705724;
+}
+.region-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.region-pin {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  /* 全局 button 有 min-height:42px，圆点会被撑成一根白条 —— 必须显式清掉 */
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #fffaf0;
+  border-radius: 50%;
+  background: #8a5a34;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  box-shadow: 0 1px 5px #4a3a2a66;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 可点区域放大到 38px，视觉上还是小点 */
+.region-pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.region-pin,
+.region-pin:hover,
+.region-pin:active,
+.region-pin:focus,
+.region-pin:focus-visible {
+  transform: translate(-50%, -50%);
+  background: #8a5a34;
+}
+.region-pin.is-city {
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  background: #1f6fa8;
+}
+.region-pin.is-city:hover,
+.region-pin.is-city:focus {
+  background: #1f6fa8;
+}
+.region-pin.is-locked {
+  width: 9px;
+  height: 9px;
+  min-height: 0;
+  background: #fffaf0;
+  border: 2px solid #7a7a7a;
+  box-shadow: none;
+}
+.region-pin.is-locked:hover,
+.region-pin.is-locked:focus {
+  background: #fffaf0;
+}
+.region-pin-label {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fffaf0e8;
+  color: #3f5a6e;
+  font-size: 10.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: 0 1px 4px #6b705726;
+}
+/* 靠太近的点，标签改到点的上方（否则两行字会叠在一起） */
+.region-pin-label.is-top {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 3px;
+}
+/* 靠右的点，标签改到左边，免得顶出画布 */
+/* 地图放大到铺满正文后（用户 m08968），图例和「按远近挑」并排成一行，
+   省下一条滚动条的高度；窄窗再折回上下。 */
+.region-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+.region-foot .region-legend {
+  margin-top: 0;
+}
+.region-foot .confirm-row.region-row {
+  flex: 0 0 auto;
+  margin-top: 0;
+  gap: 8px;
+}
+.region-foot .confirm-row.region-row button {
+  flex: 0 0 auto;
+  min-width: 118px;
+  padding: 8px 16px;
+  font-size: 13px;
+  min-height: 36px;
+}
+@media (max-width: 720px) {
+  .region-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .region-foot .region-legend {
+    justify-content: center;
+  }
+}
+.region-legend {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+.region-legend .lg-city {
+  color: #1f6fa8;
+}
+.region-legend .lg-wild {
+  color: #8a5a34;
+}
+.region-legend .lg-locked {
+  color: #8b8b8b;
+}
+/* 等级条 + 常驻菜单同一行（用户 m02927「把菜单做到经验值后面，右对齐」）。
+   菜单只留四颗胶囊，所以要把全局 button 的 min-height:42px 压回去。 */
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* 等级两颗竖着排，占左边；右边剩下的空位给菜单 */
+.level-row > .level-bar {
+  flex: 0 1 auto;
+  min-width: 0;
+  /* 用户 m16880「炼金经验和战斗反一行」：原来这两颗是上下两行（column），
+     现在并排放一行，省下一行高度给下面的六条状态。 */
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.level-row > .level-bar .level-item {
+  width: auto;
+}
+/* 用户 m01886「第一行拉长点对对齐右边」：两颗胶囊原来只占左边一截，
+   右边缘和下面三列的右边缘对不上。让等级行撑满、两颗各占一半，
+   进度条跟着变长，右边缘就和 HP/精力那两行齐平了。 */
+.level-row > .level-bar {
+  flex: 1 1 auto;
+}
+.level-row > .level-bar .level-item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.level-row > .level-bar .level-item .lv-track {
+  flex: 1 1 auto;
+  min-width: 28px;
+}
+/* 用户 m13798「怪物按钮放到技能后面，前面2个按钮向前移」时的五颗一行写法。
+   已被文件末尾 m16538 那段两行网格覆盖（用户 m16538「这个5个一行UI变形了 /
+   改成配方、图鉴第一行 / 装备、技能、怪物 第二行」），这里只留作历史参考。 */
+.menu-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-left: auto;
+}
+.menu-bar button {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px solid #e0d2ba;
+  background: #fffaf0;
+  color: #55697a;
+  white-space: nowrap;
+}
+.menu-bar button:hover,
+.menu-bar button:focus-visible {
+  background: #f6f2e6;
+  color: #3f5f75;
+}
+/* ── 等级条（用户 m02685）：炼金 / 战斗两条线 ── */
+.level-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  color: #6a7c8a;
+}
+.level-bar:empty {
+  display: none;
+}
+.level-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffaf0;
+}
+.level-item strong {
+  color: #4a5f70;
+  font-weight: 600;
+}
+.level-item .lv-track {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background: #e7ddcd;
+  overflow: hidden;
+}
+.level-item .lv-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+}
+.level-item.is-battle .lv-fill {
+  background: #c07a3e;
+}
+.level-item .lv-cap {
+  color: #8796a5;
+  font-size: 11px;
+}
+.region-legend .lg-tier {
+  color: #b06a2c;
+}
+/* ── 出城的三视图（用户 m03197 第 7 条 A）：当前城市周边 / 国家地图 / 世界地图 ── */
+.region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 2px 0 10px;
+}
+.region-tab {
+  min-height: 0;
+  padding: 6px 14px;
+  border: 1px solid #e0d2ba;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #6a7c8a;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.region-tab[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff9e8;
+}
+.region-tab:hover:not([aria-pressed="true"]) {
+  background: #f6f2e6;
+}
+/* 还没画城区/周边底图的城（用户 m01205 拍板 B 之后，马纳利亚与浮空群岛先只放都城）：
+   页签圈虚一点，点进去只有一句说明 —— 免得看着像点了没反应。 */
+.region-tab.is-blank {
+  border-style: dashed;
+  color: #9a8a72;
+}
+.region-tab.is-blank::after {
+  content: "·";
+  margin-left: 3px;
+  opacity: 0.6;
+}
+/* 第一排是「国家」，第二排是「城里」—— 两排各占一行，别混成一坨 */
+.region-tabs.is-sub {
+  margin-top: -4px;
+}
+/* 国家名与都城名是叠在底图上的（豆包出图时不许画字，这层只能前端加） */
+.nation-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.nation-label .nation-name {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fffaf0dd;
+  color: #4a5f70;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 6px #6b705722;
+}
+.nation-label.is-clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.nation-label.is-clickable:hover .nation-name,
+.nation-label.is-clickable:focus-visible .nation-name {
+  background: #fffaf0;
+  box-shadow: 0 0 0 2px #1f6fa877, 0 1px 6px #6b705722;
+}
+.nation-label.is-clickable:focus-visible {
+  outline: none;
+}
+.nation-label .nation-cap {
+  font-size: 10.5px;
+  color: #7d6a52;
+  text-shadow: 0 1px 0 #fffaf0cc;
+}
+/* 世界地图这层：国名做成「地图上的大字」，压在城市小标签下面当底纹。
+   这样 13 个标签叠在同一张图上也不会互相糊掉 —— 城名是小胶囊，国名是背后的大字。 */
+.nation-label.is-world {
+  z-index: 0;
+}
+.nation-label.is-world .nation-name {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #7a6448cc;
+  text-shadow: 0 0 7px #fffaf0f2, 0 1px 0 #fffaf0;
+}
+.nation-pin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #1f6fa8;
+  border-radius: 50%;
+  background: #1f6fa855;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.nation-pin:hover,
+.nation-pin:focus-visible {
+  background: #1f6fa899;
+  box-shadow: 0 0 0 4px #1f6fa833;
+}
+/* ── 南方海角全境（用户 m754 定稿「国家地图先改成《南方海角》，世界地图不要了」）──
+   托里斯汀单独画了一张 1600×900 的全境底图，五座城按 nx/ny 摆上去。
+   城点做成「圆点 + 胶囊名」，名字比世界层大一号，因为这张图上只有五座城。
+   宽度收到 82%：用户 m754 原话「地图小一些，不要出滚动条」——铺满正文时图高 528，
+   加上六个页签和图例那一行就顶出一截滚动条。 */
+.region-map.nation-map {
+  width: 96%;
+  max-width: 940px;
+  margin-inline: auto;
+  aspect-ratio: 1600 / 900;
+}
+.nation-map .nation-city-pin {
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  z-index: 2;
+}
+.nation-map .nation-city-pin.is-mine {
+  width: 17px;
+  height: 17px;
+  box-shadow: 0 0 0 3px #1f6fa840;
+}
+.nation-map .region-pin-label {
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #33505f;
+  background: #fffaf0f2;
+  box-shadow: 0 1px 5px #6b705733;
+}
+.nation-map .nation-city-pin.is-mine .region-pin-label {
+  background: var(--green);
+  color: #fff9e8;
+  box-shadow: 0 1px 6px #4a60724d;
+}
+.nation-map .nation-city-pin:hover .region-pin-label,
+.nation-map .nation-city-pin:focus-visible .region-pin-label {
+  background: #fff;
+  box-shadow: 0 0 0 2px #1f6fa866, 0 2px 7px #6b705733;
+}
+/* 世界地图这层：每座城的名字 */
+.city-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fffaf0cc;
+  color: #5a6f80;
+  font-size: 10px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.city-label.is-mine {
+  background: #1f6fa8;
+  color: #fff9e8;
+  font-weight: 600;
+}
+/* 点的阶位角标：现在 1~4 阶全标（用户 m01205「有的显示有的不显示都补上」）。
+   一阶用最淡的青灰，越往上越暖越深：1 青灰 → 2 土黄 → 3 砖红 → 4 深紫。 */
+.pin-tier {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -2px);
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 1.5;
+  color: #fffaf0;
+}
+.pin-tier.t1 {
+  background: #7f9a90;
+}
+.pin-tier.t2 {
+  background: #d08a3a;
+}
+.pin-tier.t3 {
+  background: #a34a3c;
+}
+.pin-tier.t4 {
+  background: #6d4470;
+}
+/* 2026-11-16 用户 m01157：阶位扩到 6 档，五、六阶接着往深里走（紫 → 墨蓝）。 */
+.pin-tier.t5 {
+  background: #4a3d7a;
+}
+.pin-tier.t6 {
+  background: #2f3a5f;
+}
+/* 2026-12-01 用户 m02397 第③条：「带 boss 的点加一个 boss 图标」。
+   小旗子挂在点名字后面（不另占一行），红色，跟阶位底色不冲突。 */
+.pin-boss {
+  display: inline-block;
+  margin-left: 2px;
+  font-style: normal;
+  font-size: 9.5px;
+  color: #b4543c;
+}
+.region-legend .lg-boss {
+  color: #b4543c;
+}
+/* 国家详情里的城市卡与探索点小按钮 */
+.nation-city {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e7ddcd;
+  border-radius: 14px;
+  background: #fffaf0;
+}
+.nation-city-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nation-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.spot-chip {
+  min-height: 0;
+  padding: 4px 11px;
+  border: 1px solid #e0d2ba;
+  border-radius: 999px;
+  background: #f6f2e6;
+  color: #55697a;
+  font-size: 12px;
+  cursor: pointer;
+}
+.spot-chip:hover {
+  background: #ece6d6;
+}
+/* 配方的阶位标（用户 m02685）：一阶不显眼，二三阶标出来，等级不够的整张压暗 */
+.item-card .tier-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+.item-card .tier-tag {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.6;
+  color: #fffaf0;
+  background: #5d8a5a;
+}
+/* 用户 m01163：卡片边框改成按阶位上色（绿/蓝/紫/金/橙/红）之后，
+   阶位标也跟着换成同一套 —— 原来 B 是橙、A 是红、M 是紫，和边框对不上，
+   同一张卡上出现两种色系，看着像错版。文字是白字，所以取比边框略深一档的同色，
+   保证小字号也读得清。 */
+.item-card .tier-tag.t2 {
+  background: #4a75a6;
+}
+.item-card .tier-tag.t3 {
+  background: #7a5ba0;
+}
+/* 用户 m05875：阶位标签补上四/五/六阶，不然 M/S/EX 三类都掉回一阶的灰绿。 */
+.item-card .tier-tag.t4 {
+  background: #a8871d;
+}
+.item-card .tier-tag.t5 {
+  background: #c06a24;
+}
+.item-card .tier-tag.t6 {
+  background: #b03a33;
+}
+/* 用户 m08379：原来「二阶 · 等级不够」挤在同一个椭圆里，又长又难看。
+   现在拆成两个各自带底色的标签 —— 上面是阶位，下面单独一行写要几级。 */
+.item-card .tier-need {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.6;
+  color: #8a5a2e;
+  background: #f6e3c8;
+  border: 1px solid #e6c79a;
+}
+.item-card.tier-locked {
+  opacity: 0.62;
+}
+/* 用户 m03043 第③条：「图标UI改下 第一行 logo，第二行名称，第三行类型（装备/小物）
+   用颜色标签」—— 卡片第三行不再是灰色小字，改成有底色的类型胶囊。
+   阶位不再用文字标（边框六色已经表达了），所以原来那套 .tier-tag 退场，
+   这里只按「类型」上色，跟阶位色互不干扰：类型说「这是什么」，边框说「多难得」。 */
+.item-card .kind-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.6;
+  color: #fffaf0;
+  background: #7b8a80;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+/* 药水 · 清透的蓝绿（跟回复药的玻璃瓶一个调子） */
+.item-card .kind-tag.k-potion {
+  background: #5b8f8a;
+}
+/* 卷轴 · 紫（技能卷轴就是魔法纸） */
+.item-card .kind-tag.k-scroll {
+  background: #8a6bb0;
+}
+/* 装备 · 铜（金属件） */
+.item-card .kind-tag.k-gear {
+  background: #a5763c;
+}
+/* 小物 · 灰蓝（装饰品，不抢眼） */
+.item-card .kind-tag.k-curio {
+  background: #7d8b9c;
+}
+/* 素材 · 苔绿（从地里捡回来的） */
+.item-card .kind-tag.k-material {
+  background: #6d8f5f;
+}
+/* 怪物族类 · 赭红 */
+.item-card .kind-tag.k-foe {
+  background: #9a5b52;
+}
+/* 未见过 / 未炼成的那张卡整块压暗时，类型标签别跟着褪成看不清 —— 
+   沿用 codex-unknown 的既有做法，只压暗内容不压边框。 */
+.item-card.codex-unknown .kind-tag {
+  opacity: 0.75;
+}
+/* ── 后花园 / 鱼池（用户 m13588 / m08885）────────────────────────── */
+/* 用户 m08885 把版式定成这样：图在左、说明压在图的下面；右边整块放种植/养殖位；
+   最下面是种子/鱼苗。顶部这一整块钉住，只有下面的素材区跟着滚。
+   钉住的写法和储物箱顶栏一致（负边距抵掉 #panelBody 的 4px 内边距、底色同弹窗）。 */
+.yard-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -4px -4px 0 0;
+  /* 10 → 8 → 6：等高的两行卡片（180×2）把整页顶得比可视区高 2px，
+     会多出一条本不该有的整页滚动条（用户明确「不要出现滚动条」）。 */
+  padding: 4px 4px 6px 0;
+  background: #fffbf2;
+}
+.yard-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+/* 左列：图 + 图正下方的说明 */
+.yard-left {
+  display: flex;
+  flex: 0 0 46%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+.yard-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid #e0cdb2;
+  box-shadow: 0 2px 10px #6b705714;
+}
+.yard-left > p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #5f6d79;
+}
+.yard-growing {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #7d8b98;
+}
+/* 右列：种植/养殖位 + 「全收 / 全捞」 */
+.yard-right {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.yard-right .plot-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+/* 鱼池只有两个，占满右列即可，不用居中缩小 */
+.yard-right .plot-grid.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: none;
+  margin: 0;
+}
+.yard-right .confirm-row {
+  margin-top: 0;
+  justify-content: flex-end;
+}
+.yard-right .confirm-row button {
+  flex: 0 0 auto;
+  min-width: 132px;
+  padding: 9px 18px;
+  font-size: 13px;
+  min-height: 38px;
+}
+/* 底部素材区（种子 / 鱼苗）跟着 #panelBody 滚，顶栏不动 */
+@media (max-width: 860px) {
+  /* 窄窗下顶部这块会超过一屏（图占满宽 + 地铺开），sticky 反而会被推走，
+     所以这里退回普通流，整页一起滚。 */
+  .yard-head {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .yard-top {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .yard-left {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .yard-right {
+    width: 100%;
+  }
+  .yard-right .plot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .yard-right .confirm-row {
+    margin-top: 2px;
+  }
+}
+.plot-grid {
+  display: grid;
+  /* 一格 118 起、能塞几格塞几格：草药园 6 格排一行，不再被拉成 465px 的大方块；
+     118 是为了让 900px 窗口（内容宽 776）也能把 6 条地排成一行，不再多出一行撑出滚动条 */
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  /* 两行的卡片要一样高：熟了的那张比空地多十几 px 内容，不拉平行高就
+     第一行 180、第二行 178，一眼能看出「高度没固定」。1fr 让各行等高。 */
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* 鱼池只有 2 个，别铺满整行：居中两条中等宽的卡片 */
+.plot-grid.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  /* 用户 m01683「种植和养鱼这个高度固定，不要因为没有植物就UI就收缩上去」：
+     空地/空池的卡片内容少，会缩成一小条、把整块顶栏拽矮。给一个固定最小高，
+     不管种没种东西都是一样高 —— 6 块地两行、2 个池一行，版式不再跳。
+     170 而不是 178：178 时 6 块地两行让整页正好高出可视区 1px，
+     会凭空多出一条整页滚动条（用户明确「不要出现滚动条」）。留 6px 余量。 */
+  min-height: 170px;
+  padding: 10px 8px;
+  border: 1px solid #e0cdb2;
+  border-radius: 12px;
+  background: #fdf7ec;
+  text-align: center;
+}
+.plot.is-ready {
+  border-color: #7aa082;
+  background: #eef5ec;
+}
+.plot.is-empty {
+  background: #f6efe2;
+  border-style: dashed;
+}
+.plot-no {
+  font-size: 10.5px;
+  color: #a8957c;
+}
+.plot-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.plot-empty {
+  /* 空地那一行「空着」在卡片里居中，别贴在顶上（跟有作物的卡片重心一致） */
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 12px;
+  color: #b3a48c;
+}
+.plot .plot-ready {
+  color: #4d7a58;
+  font-weight: 600;
+}
+.plot button {
+  min-height: 0;
+  /* 按钮统一贴到卡片底部：熟了的「收」和空地的「种下」行高不同，
+     不贴底的话上下两排的地块按钮会错开（用户 m01683 截图里的红框）。 */
+  margin-top: auto;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+.seed-card.is-picked {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(122, 160, 130, 0.35);
+}
+
+/* 打工（用户 m14499 第 2 条）：委托面板顶部那一行 */
+.work-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid #dcc7a8;
+  border-radius: 12px;
+  background: #fbf4e6;
+}
+.work-row .work-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.work-row button {
+  min-height: 0;
+  padding: 6px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ── 播报设置（用户 m14499 第 6 条 A）── */
+/* 全局 input[type=text] 在这套样式里没定宽度，flex 行里会被压成一个小圆点，
+   这里给播报设置里的文本框一个明确宽度。 */
+.pack-item input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffdf8;
+  font-size: 14px;
+  color: inherit;
+}
+.bulletin-now {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f2ece0;
+  color: #6b5a45;
+  font-size: 13px;
+}
+
+/* ── 装备页：上身钉住、下身才滚（用户 m00692 第 1 条 / m00790「依然没有解决」）──
+   金币 + 九格装备 + 属性条加起来约 380px，钉在正文顶上；
+   「可以穿的」和「技能栏」放在 .gear-scroll 里，只有它们跟着滚。 */
+.gear-fixed {
+  flex: none;
+  margin: -4px -4px 0 0;
+  padding: 4px 4px 0 0;
+}
+.gear-fixed > .gold-line {
+  padding-top: 4px;
+}
+.gear-fixed > p {
+  margin: 2px 0 0;
+}
+.gear-fixed > .effect-list {
+  margin-bottom: 6px;
+}
+.gear-scroll {
+  padding-bottom: 8px;
+}
+.gear-scroll > .panel-section:first-child {
+  margin-top: 10px;
+}
+.gear-scroll > .tab-bar {
+  margin: 6px 0 10px;
+}
+/* 右侧简介栏没内容时的提示（用户 m00692「简介栏固定出现」）
+   m01973 补：空态也要是**一块有边框的固定 UI**，不能空着一片白 ——
+   所以套成简介卡的皮，跟 .item-detail 同一个圆角/描边/底色。 */
+.aside-hint {
+  margin: 0;
+  padding: 16px 32px 16px 14px;
+  border: 1px solid #e3d6bf;
+  border-radius: 14px;
+  background: linear-gradient(#fffdf7, #fdf7ec);
+  font-size: 13px;
+  line-height: 1.7;
+  color: #8b9aa6;
+}
+/* 相册单张预览：左图右说明（用户 m00692 第 2 条）。
+   图用 contain 塞进可视区，不再按整宽放大导致只看到左上角一块。 */
+.album-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 260px;
+}
+.album-view img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+#panelAside.album-info {
+  flex: 0 0 320px;
+}
+.album-info > p {
+  margin: 0 0 10px;
+}
+.album-info > .album-place {
+  font-size: 18px;
+  font-weight: 700;
+  color: #52654e;
+}
+
+/* 装备页真正的「上半固定 / 下半滚」实现（用户 m00692 第 1 条，m00790 重申）：
+   position:sticky 只能钉住内容，滚动条依旧属于 #panelBody 整列，
+   所以用户看到的还是「一整条滚动条 + 金币跟着滚」。
+   这里把 #panelBody 本身改成两行 flex：.gear-fixed 不缩，.gear-scroll 自己滚。 */
+#panelBody.gear-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#panelBody.gear-mode > .gear-fixed {
+  flex: none;
+}
+#panelBody.gear-mode > .gear-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+
+/* ── 装备页：把「可以穿的」搬进弹出层（用户 m01048「这个UI还是太挤了，
+   加一个装备按钮，点击弹出可以装备的物品选择，下面就不要物品栏显示了」）──
+   上半部分只留金币/九格/属性条 + 一个「装备」按钮；物品列表进 .equip-picker 覆盖层，
+   下半部分只留给技能栏。 */
+.gear-sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gear-sub-head > .panel-section {
+  margin-bottom: 0;
+}
+.gear-sub-head > .tab-bar {
+  margin: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.gear-pick-btn {
+  flex: 0 0 auto;
+  min-width: 84px;
+  margin-bottom: 6px;
+  border: 1px solid #cbb99a;
+  background: #fffdf7;
+  color: #6b5a45;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.gear-pick-btn:hover:not(:disabled) {
+  background: #f6efe1;
+}
+.gear-pick-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.equip-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(58, 48, 32, 0.32);
+}
+.equip-picker-panel {
+  display: flex;
+  flex-direction: column;
+  /* 2026-11-19 用户 m01250 第 3 条：「界面拉大点」—— 560 → 720。
+     一行要塞下图标 + 名字 + 效果 + 一整排属性加减，560 太窄，加减会被挤成两行。 */
+  width: min(720px, 100%);
+  max-height: 100%;
+  padding: 16px 18px 14px;
+  border: 1px solid #e3d6bf;
+  border-radius: 16px;
+  background: var(--paper, #fffbf2);
+  box-shadow: 0 18px 40px rgba(60, 48, 30, 0.22);
+}
+/* 选择层顶部的「当前装备 + 取下」（用户 m01250 第 3 条）：
+   「最上面显示当前装备，右边显示取下按钮」。单独一条浅底，跟下面的候选区分开。 */
+.equip-picker-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid #e6dcc8;
+  border-radius: 12px;
+  background: #f8f4e9;
+}
+.equip-picker-now-body {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.equip-picker-now-body > div {
+  font-size: 13.5px;
+  color: #4b5a48;
+}
+.equip-picker-now > button {
+  flex: 0 0 auto;
+  border: 1px solid #cbb99a;
+  background: #fffdf7;
+  color: #6b5a45;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.equip-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.equip-picker-head > h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #52654e;
+}
+.equip-picker-head > button {
+  flex: 0 0 auto;
+  border: 1px solid #cbb99a;
+  background: #fffdf7;
+  color: #6b5a45;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.equip-picker-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.equip-picker-list > .slot-row {
+  padding: 8px 0;
+  align-items: flex-start;
+}
+/* 换装对比表（2026-11-17 用户 m03116 第 5 条「要显示当前装备属性和更换装备的
+   属性，要可以对比」）：候选那行下面挂一张小表，左「现在」右「换上」，
+   数字相减，涨绿字、跌红字，没有差别的不标色。 */
+.slot-cmp {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: #f7f4ea;
+  border: 1px dashed #e0d2ba;
+}
+.slot-cmp-head {
+  font-size: 11px;
+  color: #8a7a62;
+  margin-bottom: 3px;
+}
+.slot-cmp-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  color: #6a7c8a;
+  font-variant-numeric: tabular-nums;
+}
+.slot-cmp-rows .cmp-up strong {
+  color: #4e8a3c;
+}
+.slot-cmp-rows .cmp-down strong {
+  color: #b5482f;
+}
+
+/* 装备页紧凑化（用户 m01048「这个UI还是太挤了」）：
+   九格每行 9px 上下内边距 × 5 行 = 45px，压到 6px 省 30px，
+   刚好让「金币 + 九格 + 属性条 + 技能栏」全部落在 800px 弹窗里，技能卡不再被切一半。 */
+/* 2026-11-10 m03383 加了「战斗等级」那行（+20px），钉住区从 380 涨到 400、
+   技能卡就被挤出可视区。九格排 5 行，每行收 4px 正好抵掉。 */
+#panelBody.gear-mode .slot-grid > .slot-row {
+  padding: 4px 0;
+}
+/* 2026-11-19 用户 m03631 图2：「图标和名字向前挪一点，图标大一点，
+   图标的长宽（正方形）和后面装备按钮高度一样就行了」
+   ⇒ 缩略图边长 = 「装备」按钮的 42px 高度（正方形），
+     名字那栏从 56 收到 46、行内 gap 从 10 收到 6，图标整体左移。 */
+#panelBody.gear-mode .slot-grid > .slot-row {
+  gap: 6px;
+}
+#panelBody.gear-mode .slot-grid > .slot-row > .slot-name {
+  width: 46px;
+}
+#panelBody.gear-mode .slot-grid > .slot-row > .slot-thumb,
+.pack-slots > .slot-row > .slot-thumb {
+  width: 42px;
+  height: 42px;
+}
+
+/* 装备缩略图上的「阶级彩色框」（2026-11-19 用户 m01250 第 1 条：
+   「装备显示名称就行了，不用显示品质，加上阶级的彩色框」）。
+   paintTier() 把阶位写到 data-tier，颜色沿用 .item-card 那一套六色。
+   1px 透明边框占位，没阶位的（不明产物 / 常备三件）就保持透明。 */
+.slot-thumb {
+  border: 2px solid transparent;
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+.slot-thumb[data-tier="1"] { border-color: #6d9b6a; }
+.slot-thumb[data-tier="2"] { border-color: #5b86b8; }
+.slot-thumb[data-tier="3"] { border-color: #8a6bb0; }
+.slot-thumb[data-tier="4"] { border-color: #c9a227; }
+.slot-thumb[data-tier="5"] { border-color: #d97b2f; }
+.slot-thumb[data-tier="6"] { border-color: #c0463e; }
+.slot-thumb[data-tier="4"],
+.slot-thumb[data-tier="5"],
+.slot-thumb[data-tier="6"] {
+  border-width: 2.5px;
+}
+/* 空格的缩略图位：只占宽度对齐，不画任何东西。 */
+.slot-thumb-empty {
+  border-color: transparent;
+  background: transparent;
+}
+/* 副手在双手武器时写「禁用」（用户 m01250 第 2 条）——
+   灰一点、别让它看起来像能装的空格。 */
+.slot-locked {
+  color: #a89a84;
+}
+#panelBody.gear-mode .effect-list {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 0;
+}
+#panelBody.gear-mode .effect-list > span {
+  padding: 5px 10px;
+}
+
+/* 金币行右边放「装备」按钮（用户 m01048）：中间那行说明文字取消，
+   钉住区从 433px 收到 ~370px，技能卡就能完整露出来。 */
+#panelBody.gear-mode .gear-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#panelBody.gear-mode .gear-top > .gold-line {
+  flex: 1;
+  min-width: 0;
+}
+#panelBody.gear-mode .gear-top > .gear-pick-btn {
+  margin-bottom: 0;
+}
+#panelBody.gear-mode > .gear-fixed > .panel-section {
+  margin: 10px 0 4px;
+}
+
+/* 选择层里两条 small 会挤成一串（「分 9没什么用」），各自占一行 */
+.equip-picker-list .slot-body > small {
+  display: block;
+  line-height: 1.5;
+}
+
+/* 身上的临时增益 / 封着的法术卷轴（2026-11-23 用户 m11081）。
+   放在金币下面一行，不占装备格的位置；没有增益时整行不出现。 */
+#panelBody.gear-mode .gear-top {
+  flex-wrap: wrap;
+}
+.buff-line {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.buff-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #d9cbb0;
+  background: #fdf8ee;
+  color: #6b5c46;
+  white-space: nowrap;
+}
+.buff-chip small {
+  color: #a2947d;
+  font-size: 11px;
+}
+.buff-chip.sealed {
+  border-color: #c7b0d6;
+  background: #f7f0fb;
+  color: #6f5580;
+}
+
+/* ── 炼金大锅：钉顶 + 配方滚动 + 两段式投料（用户 m02040）──────────
+   金币/行情/分类跟着配方一起滚的时候，翻到三阶就不知道自己在哪个分类，
+   而且右侧简介栏也会被正文挤出去。这里照装备页那套拆两段。 */
+#panelBody.cauldron-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* 投料层要只盖住正文这一列，别把右边简介栏也压掉（用户 m02038） */
+  position: relative;
+}
+#panelBody.cauldron-mode > .cauldron-fixed {
+  flex: none;
+}
+#panelBody.cauldron-mode > .cauldron-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+.cauldron-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cauldron-top > .gold-line {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+.cauldron-fixed > .market-line {
+  margin: 2px 0 0;
+}
+.cauldron-fixed > .panel-section {
+  margin: 10px 0 4px;
+}
+.cauldron-fixed > .tab-bar {
+  margin: 4px 0 6px;
+}
+.cauldron-fixed > p {
+  margin: 0 0 4px;
+}
+.cauldron-scroll > p {
+  margin: 8px 0 4px;
+}
+
+/* 投料层：挂在 #panelBody 里，右边简介栏一直露着（用户 m02038 要能点素材看说明） */
+.brew-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(58, 48, 32, 0.32);
+}
+.brew-picker-panel {
+  display: flex;
+  flex-direction: column;
+  /* 用户 m00711：投料层高度要固定、别选完素材就缩下去。
+     原来只写 max-height，内容少（选完了只剩「开火炼制」）时面板会缩成一小块。
+     改成撑满整个遮罩：上（标题/份数/槽位）固定，下（可选素材）自己滚。 */
+  width: min(680px, 100%);
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 16px 18px 14px;
+  border: 1px solid #e3d6bf;
+  border-radius: 16px;
+  background: var(--paper, #fffbf2);
+  box-shadow: 0 18px 40px rgba(60, 48, 30, 0.22);
+}
+.brew-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.brew-picker-head > h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #52654e;
+}
+.brew-picker-head > button {
+  flex: 0 0 auto;
+  border: 1px solid #cbb99a;
+  background: #fffdf7;
+  color: #6b5a45;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.brew-slots {
+  flex: none;
+}
+.brew-picks {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  margin-top: 4px;
+  border-top: 1px dashed var(--line, #e3d6bf);
+}
+.brew-picks > p {
+  margin: 8px 0 4px;
+}
+/* 2026-11-19 用户 m02553 第 3 条：四叶草只剩素坯一张配方，
+   开火前把「这么投会出哪个颜色」说在前面，免得她以为配方被砍了 77 张。 */
+.brew-tint {
+  flex: none;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f7f1e2;
+  border: 1px solid #ecdfc6;
+  color: #6d5b41;
+  font-size: 0.92em;
+}
+.brew-foot {
+  flex: none;
+  padding-top: 10px;
+}
+.brew-foot > button.primary {
+  width: 100%;
+  background: var(--green);
+  color: #fff9e8;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+}
+.brew-foot > button.primary:disabled {
+  opacity: 0.5;
+}
+/* 已选中的素材挂在「1 / 1」右边，点一下拿回来 */
+.slot-body > .slot-pick.filled {
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border: 1px solid #cbb99a;
+  background: #fffdf7;
+}
+.material-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.material-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid #e3d6bf;
+  border-radius: 10px;
+  background: #fffdf7;
+  cursor: pointer;
+}
+.material-chip:hover,
+.material-chip:focus-visible {
+  border-color: #b9c8ad;
+  background: #f6f8ef;
+}
+.material-chip img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.material-chip small {
+  font-size: 11px;
+  color: #6b5a45;
+  line-height: 1.2;
+  text-align: center;
+}
+/* 数量角标（用户 m03963「炼金这边材料加一个角标显示数量」）：
+   原来只有 title 悬停能看到「余 N」，触屏和截图里都看不见。 */
+.material-chip .chip-count {
+  position: absolute;
+  right: 2px;
+  top: 1px;
+  min-width: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #8aa07a;
+  color: #fff9e8;
+  font-size: 9.5px;
+  line-height: 14px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+/* 2026-11-19 用户 m02553 第 2 条「材料没有显示等级边框」：
+   投料候选卡的六色跟 .item-card 完全同一套（C 绿 / B 蓝 / A 紫 / M 金 / S 橙 / EX 红），
+   tier 由 tier-paint.ts 的 paintTier() 写到 data-tier —— 不写就是没阶位，保持米色描边。 */
+.material-chip[data-tier="1"] {
+  border-color: #6d9b6a; /* C 一阶 · 绿 */
+}
+.material-chip[data-tier="2"] {
+  border-color: #5b86b8; /* B 二阶 · 蓝 */
+}
+.material-chip[data-tier="3"] {
+  border-color: #8a6bb0; /* A 三阶 · 紫 */
+}
+.material-chip[data-tier="4"] {
+  border-color: #c9a227; /* M 四阶 · 金 */
+}
+.material-chip[data-tier="5"] {
+  border-color: #d97b2f; /* S 五阶 · 橙 */
+}
+.material-chip[data-tier="6"] {
+  border-color: #c0463e; /* EX 六阶 · 红 */
+}
+.material-chip[data-tier="4"],
+.material-chip[data-tier="5"],
+.material-chip[data-tier="6"] {
+  border-width: 2px;
+}
+/* 选中的那张（.is-on）不能被阶位色盖住 —— 用外圈光晕表达选中，边色仍归阶位。 */
+.material-chip.is-on[data-tier] {
+  box-shadow: 0 0 0 2px #8aa07a;
+}
+
+/* ── 配方架：上部钉住、下部自滚（用户 m02274） ────────────────
+   和 #panelBody.gear-mode / .cauldron-mode 同一套：容器变 flex 列、
+   上半 flex:none、下半 flex:1 + 自己滚。sticky 只钉「贴在滚动区顶上」，
+   滚动条仍然从顶栏底下开始 —— 所以这里不能用 sticky 收工。 */
+#panelBody.shelf-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#panelBody.shelf-mode > .shelf-fixed {
+  flex: none;
+}
+#panelBody.shelf-mode > .shelf-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+#panelBody.shelf-mode > .shelf-fixed > .shelf-head {
+  position: static;
+  margin: 0 -4px 0 0;
+  padding: 4px 4px 8px 0;
+  background: #fffbf2;
+}
+#panelBody.shelf-mode > .shelf-scroll > .item-grid:first-child {
+  margin-top: 2px;
+}
+
+/* 储物箱 / 素材图鉴：上半钉住、下半自己滚（和配方架同一套）。
+   2026-11-10 m02274：sticky 只能钉内容，滚动条还挂在 #panelBody 上，所以改成 flex 两段。 */
+#panelBody.list-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#panelBody.list-mode > .list-fixed {
+  flex: none;
+}
+#panelBody.list-mode > .list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+#panelBody.list-mode > .list-fixed > .chest-head,
+#panelBody.list-mode > .list-fixed > .codex-head {
+  position: static;
+  margin: 0 -4px 0 0;
+  padding: 4px 4px 8px 0;
+  background: #fffbf2;
+}
+#panelBody.list-mode > .list-scroll > .panel-section:first-child,
+#panelBody.list-mode > .list-scroll > p:first-child {
+  margin-top: 2px;
+}
+
+/* 通用钉顶布局（panel-layout.ts 配套）。
+   2026-11-10 用户 m02274「配方学习页，你真就一个页面都没改」：
+   sticky 只能钉内容，滚动条始终挂在 #panelBody 上，所以统一改成
+   flex 两段 —— 上半 flex:none 不滚，下半 flex:1 + overflow-y:auto 自己滚。 */
+#panelBody.stick-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#panelBody.stick-mode > .stick-fixed {
+  flex: none;
+}
+#panelBody.stick-mode > .stick-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+/* 拆进 .stick-fixed 之后，顶栏自己不该再 sticky（父级已经不滚了）。 */
+#panelBody.stick-mode > .stick-fixed > .yard-head,
+#panelBody.stick-mode > .stick-fixed > .quest-head,
+#panelBody.stick-mode > .stick-fixed > .list-head,
+#panelBody.stick-mode > .stick-fixed > .chest-head,
+#panelBody.stick-mode > .stick-fixed > .codex-head,
+#panelBody.stick-mode > .stick-fixed > .shelf-head,
+#panelBody.stick-mode > .stick-fixed > .gear-head {
+  position: static;
+  margin: 0 -4px 0 0;
+  padding: 4px 4px 8px 0;
+  background: #fffbf2;
+}
+#panelBody.stick-mode > .stick-fixed > .gold-line {
+  padding-top: 4px;
+}
+#panelBody.stick-mode > .stick-scroll > .panel-section:first-child,
+#panelBody.stick-mode > .stick-scroll > p:first-child {
+  margin-top: 4px;
+}
+
+/* 城外那一层（用户 m1346 / m754）：每座城自己画了一张 1600×900 的「城外这一带」，
+   原来是把世界底图放大裁一屏（那需要 --z 缩放，见下面 .region-zoom），现在不用了。
+   宽度收到 880 让整屏（描述 + 图 + 图例 + 按钮）刚好装下，不出滚动条。
+   用户 m04420 第 3 条「怎么又出来了进度条」：之前是 96%/940px ——
+   dialog 高度封在 88dvh（约 800px 内），940×529 的图再加描述行、图例、按钮行，
+   正好顶出 #panelBody 的竖向滚动。两排页签删掉腾出的高度也被这张图吃掉了，
+   所以这里连宽度一起收。880×495 + 上下各一行，800px 的框里才装得下。 */
+.region-map.is-area {
+  position: relative;
+  width: 92%;
+  max-width: 880px;
+  margin-inline: auto;
+  aspect-ratio: 1600 / 900;
+}
+.region-zoom {
+  position: absolute;
+  width: calc(var(--z, 2.4) * 100%);
+  height: calc(var(--z, 2.4) * 100%);
+}
+.region-zoom > .region-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 地点详情重排（用户 m03245）：标题=地区名、进来先看简介再决定去不去、
+   顶部和底部都留返回、掉落与怪物两行横贯整宽。 */
+.place-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.place-back {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  border: 1px solid #e0d2ba;
+  background: #fffaf0;
+  color: #55697a;
+  cursor: pointer;
+}
+.place-back:hover,
+.place-back:focus-visible {
+  background: #f6f2e6;
+  color: #3f5f75;
+}
+.place-block-title {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8a7250;
+}
+.place-info > .place-block-title:not(:first-child) {
+  margin-top: 14px;
+}
+.place-status {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e6dccb;
+  background: #fdfaf3;
+}
+.place-status > p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.place-status > p:last-child {
+  margin-bottom: 0;
+}
+.place-status-main {
+  color: #4f6172;
+  font-weight: 600;
+}
+.place-meta {
+  margin-top: 6px !important;
+  font-size: 11.5px !important;
+  color: #9aa7b3;
+}
+/* 掉落素材横贯整宽时用竖向小卡（图标在上、名字在下），不像右列那样挤成胶囊 */
+.item-grid.place-loot-wide {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.item-grid.place-loot-wide .item-card {
+  padding: 6px 4px;
+}
+
+/* 按钮跟在简介下面（用户 m03245）：看完简介就能决定，不用滚到底。
+   右列是 flex 列，margin-top:auto 会把按钮压到与左图下沿齐平的位置。 */
+.place-info {
+  display: flex;
+  flex-direction: column;
+}
+.place-info > .confirm-row.place-actions {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.place-info > .confirm-row.place-actions > button {
+  min-height: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
+/* 装备页属性条下面那行「战斗等级 N 级，自带 物攻 +X…」（用户 m03383）：
+   只占一行、不换行 —— 钉住区已经 380px，再加一行要靠紧凑排版塞进去。 */
+.effect-growth {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #8a7250;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#panelBody.gear-mode .effect-growth {
+  margin: 2px 0 0;
+}
+/* 装备加成汇总那一行（用户 m00188 任务包 3）：减伤/破防/属性强化这些以前
+   根本没往面板上输出，现在补上了。内容可能长，允许折两行 —— 但别把
+   12 格装备挤下去，所以限高两行、超出省略，完整内容在 title 里。 */
+.effect-extra {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #6f7f8c;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#panelBody.gear-mode .effect-extra {
+  margin: 2px 0 0;
+}
+/* 窄屏（<860px）地点详情会折成「图在上、文在下」：4:3 的全宽图在 720 宽时高达 540px，
+   加上简介与按钮必然顶出滚动条（用户 m04466「不要出现滚动条」）。
+   这里给图压一个上限高度，cover 居中裁切，桌面宽屏规则不受影响。 */
+@media (max-width: 860px) {
+  .place-split > .place-photo {
+    width: 100%;
+    max-width: 100%;
+    max-height: 30vh;
+    aspect-ratio: auto;
+    object-fit: cover;
+    margin-inline: auto;
+  }
+  .place-info .confirm-row.place-actions,
+  .place-info > .confirm-row.place-actions {
+    margin-top: 12px;
+  }
+  .place-info .confirm-row.inn-actions {
+    margin-top: 10px;
+  }
+  .place-info .confirm-row.inn-actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+}
+
+/* 旅社那排按钮（用户 m03131）：窄一点的时候「吃一顿 · 18 金」会被掰成两行，
+   字被拆开就很难看。做法是整颗按钮不许断行，放不下就整颗换到下一排。 */
+.place-info .confirm-row.inn-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.place-info .confirm-row.inn-actions button {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 9px 15px;
+  font-size: 13px;
+  white-space: nowrap;
+  min-height: 36px;
+}
+@media (max-width: 1000px) {
+  .place-info .confirm-row.inn-actions button {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+}
+
+
+/* 怪物图鉴与怪物图例（用户 m04313）
+   「怪物也加上图例」：原来 chip 底色随阶位变，但没有任何说明；
+   现在 chip 里直接写阶位字，下面再补一行三色图例。
+   怪物图鉴没有插画，卡片靠阶位底色区分，跟素材图鉴的灰格子错开。 */
+.foe-chip { display: inline-flex; align-items: center; gap: 6px; }
+.foe-chip .foe-tier { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #efe0cc; color: #7a5a34; }
+.foe-chip .foe-tier.t2 { background: #f0dcc0; color: #8a5f2c; }
+.foe-chip .foe-tier.t3 { background: #f3cdbb; color: #8d4a2f; }
+.foe-chip .foe-tier.t4 { background: #e8c3d8; color: #7d3d66; }
+.foe-chip .foe-tier.t5 { background: #cfc7ea; color: #4a3d7a; }
+.foe-chip .foe-tier.t6 { background: #bcc6e2; color: #2f3a5f; }
+.foe-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.foe-chip.is-legend { opacity: 0.9; }
+.foe-legend small { color: #a08a6c; font-size: 12px; }
+.enemy-card { min-height: 108px; justify-content: center; }
+.enemy-card[data-tier="1"] { background: #faf3e8; }
+.enemy-card[data-tier="2"] { background: #f8eeda; }
+.enemy-card[data-tier="3"] { background: #f9e7dc; }
+
+/* 采集点详情里的掉落素材分段标题（用户 m04313「素材按照阶级分组 按照 321 倒序排」） */
+.place-loot-head { margin: 10px 0 4px; font-size: 12.5px; color: #8a7250; letter-spacing: 0.02em; }
+.place-loot-head:first-of-type { margin-top: 2px; }
+.enemy-card .enemy-sub { margin-top: -2px; }
+/* 怪物图鉴的「打赢 N 次」角标（用户 m05744 第 4 条，以后做成就用）。
+   放在阶位标签之前，用暖色小字，别跟数值行抢眼。 */
+.enemy-card .enemy-beat {
+  margin-top: -2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a8703c;
+}
+/* 配方卡上的来源小字（用户 m05744 第 4 条「明细要显示获取方式」）。
+   一行、灰一点，别把卡片撑高太多。 */
+.item-card .recipe-source {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #8a7b63;
+  text-align: center;
+}
+
+/* 怪物卡：数值折行会让同一排卡片高矮不齐（用户 m04313 的图鉴要求对得上素材图鉴的整齐度），
+   所以两条数值行都不许折、字号压到 11px，卡片统一高度。 */
+.enemy-card { min-height: 116px; }
+.enemy-card small {
+  font-size: 11px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.enemy-card span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 图鉴入口原先挂在「战斗」那一行末尾，用户 m13798 要求挪回常驻菜单，
+   菜单现在是五颗（配方/图鉴/技能/怪物/装备），排成一行。 */
+
+/* 怪物图鉴「怪物」胶囊现在在常驻菜单里，.lv-book 这套样式已无使用者，
+   留着只是防止旧 bundle 缓存出错，后续可删。 */
+.level-item .lv-book {
+  margin-left: 6px;
+  min-height: 0;
+  padding: 2px 9px;
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 999px;
+  border: 1px solid #cdb9a0;
+  background: #fffaf0;
+  color: #7a5a34;
+  cursor: pointer;
+}
+.level-item .lv-book:hover,
+.level-item .lv-book:focus-visible {
+  background: #f6ead6;
+  color: #8d4a2f;
+}
+
+/* 上面那颗「怪物」按钮把「战斗」那一格撑高了两三像素，跟「炼金」那颗不再一样高。
+   图鉴本来就是个附注入口，不该改变整条等级条的高度 —— 把按钮压到和进度数字一样高。 */
+.level-item .lv-book {
+  padding: 1px 8px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  border-radius: 999px;
+}
+
+/* 两颗等级胶囊必须一样高 —— 战斗那颗多了一颗「怪物」小按钮，之前会被撑高 2px。
+   直接锁死行高，按钮缩在里头，不再影响整条高度。 */
+.level-item { height: 24px; box-sizing: border-box; padding: 0 10px; }
+.level-item .lv-book { height: 17px; padding: 0 7px; font-size: 10.5px; line-height: 15px; }
+
+/* ── 随身背包并进装备页（用户 m04920「背包功能放到装备这边 /
+   背包栏改成一行6列，图标重画，改成现在的风格」）──────────────
+   六格正好对上「最多带六件」，一行铺开，不用再往下滚。 */
+.gear-pack {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #ddd0b6;
+}
+.gear-pack > .gear-sub-head {
+  margin-bottom: 4px;
+}
+.gear-pack > .gear-sub-head > .panel-section {
+  margin: 0;
+}
+.gear-pack > .gear-sub-head > button {
+  min-height: 26px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+.gear-pack > .warn-line {
+  margin: 2px 0 6px;
+  font-size: 12px;
+}
+.pack-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.pack-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #f3f1e6;
+  cursor: pointer;
+  min-width: 0;
+}
+.pack-tile:has(input:checked) {
+  border-color: #8ca68d;
+  background: #e8eee1;
+}
+.pack-tile input {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.pack-tile .pack-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  pointer-events: none;
+  /* 右上角那颗勾选框会压到图标，图标自己让开一点 */
+  margin-top: 2px;
+}
+.pack-tile span {
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  color: #5d5245;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.pack-tile small {
+  font-size: 10px;
+  color: #9a8b74;
+}
+@media (max-width: 860px) {
+  .pack-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── 工具栏改成 12 格（2026-11-18 用户 m02531 图2：「工具这边也要和装备栏一样
+   变成需要装备才能生效，然后也改成 12 格，下面的部分也不用了」）────────
+   复用装备页 .slot-row 那一套行样式（名字 + 缩略图 + 字 + 按钮），
+   两列各六行，和装备页的节奏对齐。
+   ⚠️ 类名必须是 .pack-slots，不能叫 .pack-grid —— 那个是公告板随身背包的
+   4 列网格（style.css 上面 .pack-grid 那段），名字一撞，12 格就被压成
+   143px 一条、字全竖起来（第一版就栽在这儿）。 */
+.pack-slots {
+  display: grid;
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0 22px;
+  margin-top: 2px;
+}
+.pack-slots > .slot-row:nth-child(6) {
+  border-bottom: 0;
+}
+.pack-slots > .slot-row .slot-thumb {
+  flex: none;
+}
+/* 2026-11-19 用户 m03631 图3：「工具的UI还是不对，你看高度和装备栏相比」
+   ⇒ 这里原来缩略图写死 33px（装备页 30px），两页行高一个 61px 一个 54px，
+     一对比就错位。现在两页共用 42px 缩略图 + 同样的 gap/名字宽度，
+     行高自然对齐（见上面 .slot-row .slot-thumb 那段）。 */
+.pack-slots > .slot-row {
+  gap: 6px;
+  /* 2026-11-19 用户 m03631 图3「工具的UI还是不对，你看高度和装备栏相比」
+     ⇒ 装备页每行 padding 是 4px（见 #panelBody.gear-mode 那段），工具页还是
+       默认的 9px，同样 42px 图标下工具行 61px、装备行 51px，并排一看就错位。
+       这里跟着装备页收到 4px。 */
+  padding: 4px 0;
+}
+.pack-slots > .slot-row > .slot-name {
+  width: 46px;
+}
+@media (max-width: 760px) {
+  .pack-slots {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    gap: 0;
+  }
+  .pack-slots > .slot-row:nth-child(6) {
+    border-bottom: 1px dashed var(--line);
+  }
+}
+
+/* 装备页 / 工具页下半段被删掉以后（m02531 图1、图2），.gear-fixed 是唯一子元素，
+   不给自己滚的话矮屏上属性条会被裁掉 —— 参照 2026-11-10 那次「内容被钉死区吃掉」的坑。 */
+#panelBody.gear-mode > .gear-fixed.is-only {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+
+
+/* 采集点详情 · 掉落按阶归并（用户 m04227 / 拍板 20C）
+   以前 30 种素材铺 30 张卡片 = 这一页出滚动条的根因；
+   现在一行一个阶位「一阶随机（12 种）· 草/木/果 89%」+「看看有哪些」按需展开。 */
+.place-loot-rows { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.place-loot-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 5px 10px; border-radius: 8px;
+  background: rgba(140, 116, 82, 0.055);
+  border: 1px solid rgba(140, 116, 82, 0.13);
+  font-size: 12.5px; line-height: 1.5;
+}
+.loot-row-tier { color: #6d5636; font-weight: 600; white-space: nowrap; }
+.loot-row-extra { color: #8a7250; }
+.loot-row-pct { margin-left: auto; font-style: normal; color: #b07a2e; font-weight: 600; }
+.loot-row-more {
+  flex: 0 0 auto; border: 0; background: none; padding: 0 2px;
+  color: #a8763c; font-size: 12px; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.loot-row-more:hover { color: #8a5c24; }
+.item-grid.place-loot.is-folded { margin-top: 2px; }
+
+
+/* 采集点详情（用户 m07677）：上半钉住、下半自己滚。
+   .place-fixed = 图 + 简介 + 当前状态 + 三颗按钮；.place-scroll = 掉落素材 / 怪物 / 小玩意儿。
+   实现在 main.ts 的 detail()，类挂在与 gear-mode 同一套 #panelBody.stick-mode 上。 */
+#panelBody.place-mode > .place-fixed {
+  flex: none;
+  padding-bottom: 2px;
+}
+#panelBody.place-mode > .place-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  padding-bottom: 10px;
+  margin-top: 2px;
+  border-top: 1px dashed rgba(140, 116, 82, 0.16);
+  padding-top: 10px;
+}
+#panelBody.place-mode > .place-scroll > .place-row:first-child {
+  margin-top: 0;
+}
+/* 图取不到时别留一片空白 —— 给个底色和一句话，至少知道不是裂了。 */
+.place-photo.is-broken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a08a6a;
+  font-size: 13px;
+  padding: 12px;
+  text-align: center;
+}
+
+/* 采集点掉落的「看看有哪些」折叠区：main.ts 里用的是 class="hidden"，
+   但整份样式表从来没有定义过 .hidden —— 于是那块 30 张卡片一直是展开的，
+   这正是采集点详情页滚不完的第二个根因（用户 m07677 第 1、3 条）。
+   .item-grid 自己带 display:flex，所以必须 !important 才压得住。 */
+.hidden {
+  display: none !important;
+}
+
+/* 窄屏兜底（用户 m07677 第 3 条的回退档）：
+   钉顶模式在 1280 宽下 fixed 340 / scroll 331，正好；
+   但窗口一窄，图仍占 4:3 全宽、简介与状态块又不会缩，实测 900x800 时
+   .place-scroll 只剩 31px、760x800 只剩 21px —— 下半等于看不见。
+   这种宽度下退回「整块一起滚」，一根滚动条，至少内容读得到。 */
+@media (max-width: 1000px) {
+  #panelBody.stick-mode.place-mode {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #panelBody.place-mode > .place-scroll {
+    overflow: visible;
+    min-height: 0;
+    padding-right: 0;
+  }
+}
+
+/* 城内图底下那颗「回大地图」（用户 m08051）。用 region-foot 的紧凑尺寸，
+   但只有一颗按钮，居中摆才不会把它顶到左边去。 */
+.region-foot.city-foot {
+  justify-content: center;
+  margin-top: 10px;
+}
+.region-foot.city-foot .confirm-row.region-row {
+  margin: 0 auto;
+}
+
+/* 怪物图鉴每阶一行 8 张（用户 m14848「图鉴从 123 阶排序」后，
+   一/二/三阶各 8 种，固定 8 列正好一行一个阶位）。 */
+.item-grid.enemy-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .item-grid.enemy-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* 怪物插画比素材小一圈：素材是物件、怪物是全身小兽，同为 46px 会显得头重。 */
+.enemy-card img { width: 44px; height: 44px; }
+
+/* ⚠️ 用户 m16831 已把公会改回「600×800 竖图 + 四个百分比热区」，
+   markup 用的是 .workshop-frame。下面这一组 .guild-frame / .guild-spots /
+   .guild-hint / #guild .guild-city 是上一轮「按城横图 + 固定按钮排」的残留，
+   现在没有任何元素用它们 —— 留着只为不打断 git 历史，别照着它们找按钮。 */
+.guild-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 12px 14px;
+  box-sizing: border-box;
+}
+.guild-frame > img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  object-fit: contain;
+  border-radius: 18px;
+}
+.guild-spots {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  width: 100%;
+}
+.guild-spots button {
+  flex: 0 0 auto;
+  min-width: 112px;
+  padding: 9px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  min-height: 38px;
+  white-space: nowrap;
+}
+/* 城名那行：告诉玩家这是哪座城的公会（用户 m15041 说「没做功能」，
+   一部分原因是界面从来不写自己在哪儿）。 */
+#guild .guild-city {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  z-index: 5;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fffaf0dd;
+  color: #6b5a42;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+@media (max-width: 860px) {
+  .guild-frame { gap: 8px; padding: 8px 8px 10px; }
+  .guild-spots { gap: 6px; }
+  .guild-spots button { min-width: 0; flex: 1 1 0; padding: 8px 6px; font-size: 13px; }
+}
+
+/* 公会图下面那行小字（用户 m15041）：把「按 F 或者点右边那颗」说清楚，
+   别让人对着一张图猜怎么用。 */
+.guild-hint {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #9b8663;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+/* 公会图在框里垂直居中（用户 m15041 后第一版把提示文字顶到框底，中间空一大片）。
+   img 不再 flex 撑满，改成并排居中的一组：图在上、提示紧贴图下。 */
+#guild .guild-frame {
+  justify-content: center;
+}
+#guild .guild-frame > img {
+  flex: 0 1 auto;
+  max-height: calc(100% - 26px);
+}
+#guild .guild-hint {
+  margin-top: 8px;
+}
+
+
+/* 旅社场景（用户 m15791）：#inn 忘了加进和 #workshop / #guild / #yard 同一组
+   「绝对定位铺满 #game」规则，于是它以普通 div 参与文档流、高度只等于图片，
+   #game 底下于是露出大片米色空底（截图 1:39 那张）。
+   这里补齐容器规则 + [hidden] + 图与提示的布局，和公会那套保持一致。 */
+#inn {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 8px 32px #6b70571c;
+  background: #f4e6cf;
+}
+#inn[hidden] { display: none; }
+#inn .guild-city {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  z-index: 5;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fffaf0dd;
+  color: #6b5a42;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+#inn .workshop-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 12px 14px;
+  box-sizing: border-box;
+}
+#inn .workshop-frame > img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+  max-height: calc(100% - 26px);
+  object-fit: contain;
+  border-radius: 18px;
+}
+#inn .guild-hint { flex: 0 0 auto; margin: 8px 0 0; font-size: 12px; color: #9b8663; letter-spacing: 0.02em; text-align: center; }
+@media (max-width: 860px) {
+  #inn .workshop-frame { gap: 8px; padding: 8px 8px 10px; }
+}
+
+
+/* 旅社图是 720×540（4:3），#game 是 3:4 竖框。上一版把图塞进 flex 里用
+   object-fit: contain，元素盒子被拉成 516×670（竖），于是按百分比定位的三块热区
+   跟着这个竖盒子算 —— 落在图外面。改成「让框自己按 4:3 定型」：
+   热区的百分比基准 = 图本身，永远对得上。 */
+#inn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 14px;
+  box-sizing: border-box;
+}
+#inn .workshop-frame {
+  position: relative;
+  flex: 0 1 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: 100%;
+  padding: 0;
+  display: block;
+}
+#inn .workshop-frame > img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 18px;
+}
+#inn .guild-hint { margin: 0; }
+
+
+/* 旅社的插画是 720×540（4:3），而 #game 是 3:4 的竖框 ——
+   竖框里放横图，图只能按宽度定型（516×387），上下各留一大块空米色，
+   看上去像「图下面空了一片」。工房和后院没这问题，因为它们的底图本来就是 3:4。
+   旅社场景里人物画布是隐藏的，所以让 #game 跟着图变成 4:3；
+   离开场景时 aspect-ratio 自动回到 3/4。
+
+   用户 m16831：公会恢复成原来那张 600×800 竖图（guild-v2-small.webp），
+   它本来就是 3:4，和 #game 的框正好对得上，所以公会不再参与这条规则 ——
+   否则竖图会被塞进 4:3 的横框里，上下切掉一大截。 */
+body.in-inn #game {
+  aspect-ratio: 4 / 3;
+}
+
+/* 用户 m05744 第 4 条：「装备/工具/技能/天赋/配方/图鉴/怪物」七颗。
+   上一版（m16538）是五颗摆两行网格；七颗再摆网格会占掉两行高度，
+   所以改成一行 flex，靠右对齐，按钮自己缩着排 —— 窄屏允许换行。
+   用户 m16880「UI压缩点，距离近一点」：上下留白再收一档。 */
+.menu-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 0 0 6px;
+}
+.menu-bar button {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px solid #e0d2ba;
+  background: #fffaf0;
+  color: #55697a;
+  white-space: nowrap;
+}
+
+/* 用户 m16691「采集点介绍把怪物图鉴加上去」：
+   怪物那一行每颗 chip 前面贴图鉴那张 128×128 插画，
+   没见过的照图鉴的规矩灰掉（不隐藏，留个轮廓让她知道还没撞上）。 */
+.foe-chip img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fffaf0;
+  flex: 0 0 auto;
+}
+.foe-chip.is-unknown img {
+  opacity: 0.32;
+  filter: grayscale(1);
+}
+.foe-chip.is-unknown .foe-name {
+  opacity: 0.55;
+}
+.foe-chips .foe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+}
+
+/* 区域图底部那行（回全境 / 发到群里 / 雇马车 / 搬到X）改成贴底常驻。
+   用户 m17184「目前据点转移怎么开启」—— 他的窗口 1065×476，面板滚动区才
+   300px 高，这行原来落在滚动区之外，不滚到底根本看不到，于是「换据点」
+   看起来像没做。用 sticky 钉在滚动容器底部，滚不滚都在。 */
+.region-foot {
+  position: sticky;
+  bottom: -2px;
+  z-index: 3;
+  background: #fffaf0f2;
+  backdrop-filter: blur(3px);
+  padding: 6px 0 8px;
+  margin-top: 6px;
+}
+.region-foot .region-legend {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.region-foot .confirm-row.region-row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-height: 620px) {
+  /* 矮窗口里图例会被按钮挤没，先把图例藏掉，保住四颗按钮 */
+  .region-foot .region-legend {
+    display: none;
+  }
+  .region-foot {
+    justify-content: flex-end;
+  }
+}
+
+/* 用户 m17667「怪物的图鉴太小了，参考素材图标的大小」：
+   同一块采集点详情里，素材卡片图标是 40×40（.item-grid.place-loot .item-card img），
+   怪物 chip 那张只有 22×22，一屏里差一倍，看着像两套规格。
+   统一到 40×40，胶囊跟着长高；圆角也从 999 收到 14，和素材卡片同一个语汇。 */
+.foe-chips {
+  gap: 8px;
+}
+.foe-chips .foe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+.foe-chips .foe-chip .foe-tier {
+  font-size: 11.5px;
+  padding: 1px 7px;
+}
+.foe-chip img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+/* 窄屏再收一格：40px 图标 + 名字 + 阶位在 900 以下一行只放得下两颗 */
+@media (max-width: 900px) {
+  .foe-chips .foe-chip {
+    gap: 6px;
+    padding: 3px 10px 3px 4px;
+    font-size: 12.5px;
+  }
+  .foe-chip img {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* 2026-11-12 用户 m18821「这边加2个按钮打开2个地图编辑器」：
+   标题右上角三颗（采集点 / 对点 / 设置）排成一行，两颗编辑器做成链接但长得跟按钮一样。 */
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.head-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: #526d84;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.head-link:hover {
+  background: #f0e6d7;
+}
+.head-link:active {
+  transform: translateY(1px);
+}
+/* 用户 m08490 第 1A 条：构建时间角标。要一眼看到但别抢戏 —— 用弱色小字。
+   2026-11-23 用户 m08851「版本号放这边」：从右上角那颗工具栏里挪到标题下的副标题行，
+   跟「在家 · 发呆」并排（截图红箭头指的位置）。所以不再需要 flex 项属性，改成行内小字。 */
+.subline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.build-tag {
+  padding: 0;
+  color: #a99d8b;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: help;
+  user-select: all;
+}
+.build-tag.is-stale {
+  color: #b4574e;
+}
+@media (max-width: 520px) {
+  .head-tools { gap: 6px; }
+  .head-link, .head-tools #settings { min-height: 38px; padding: 8px 9px; font-size: 13px; }
+  .build-tag { font-size: 10.5px; }
+}
+
+
+/* ── 传送阵面板（用户 m18945：传送按钮改名传送阵，打开后换成每个城镇的简介图，
+   点图先确认再走）─────────────────────────────────────────────── */
+/* 那几张图是 city-<id>.webp，1600×900 的城景概览，跟城内街区图（inside-small）
+   和城外一带图（area）都不是一张 —— 之前做完一直没地方用，这里是第一次上场。 */
+/* 2026-11-13 用户 m03339：「你应该这边显示全部」—— 九座城（含四座还没画的）要在一屏里
+   看得见，不能还得往下滚。所以按可用宽度自动排，卡压到 170px 起、字压小一号。 */
+.city-travel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.city-travel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--line, #e7ddcd);
+  border-radius: 12px;
+  background: var(--paper, #fffaf0);
+  text-align: left;
+  cursor: pointer;
+}
+.city-travel-card:hover {
+  border-color: #cbb390;
+  background: #fff6e6;
+}
+.city-travel-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+.city-travel-card strong {
+  font-size: 13px;
+  color: #4b5c6b;
+  margin-top: 3px;
+}
+.city-travel-card small {
+  font-size: 10.5px;
+  color: #8b7761;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.city-travel-hero {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-inline: auto;
+}
+.city-travel-name {
+  margin: 10px 0 2px;
+  font-size: 17px;
+  color: #4b5c6b;
+  text-align: center;
+}
+.city-travel-hero + .city-travel-name + p {
+  text-align: center;
+  margin-top: 0;
+}
+@media (max-width: 520px) {
+  .city-travel-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+}
+
+/* ── 旅社吃饭的菜单（用户 m04420 第 4 条）─────────────────────
+   形态照 .city-travel-grid / .city-travel-card 那套卡片墙来的（同一个弹窗里出现
+   两种卡片会显得乱），差别只有三条：图是方的（食物图会画成 1:1）、
+   价格行单独一截、本城特产挂一颗小角标。 */
+.dish-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.dish-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line, #e7ddcd);
+  border-radius: 12px;
+  background: var(--paper, #fffaf0);
+  text-align: left;
+  cursor: pointer;
+}
+.dish-card:hover {
+  border-color: #cbb390;
+  background: #fff6e6;
+}
+.dish-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 9px;
+  display: block;
+  background: #f4efe4;
+}
+.dish-card strong {
+  font-size: 13px;
+  color: #4b5c6b;
+  margin-top: 4px;
+}
+.dish-card small {
+  font-size: 10.5px;
+  color: #8b7761;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dish-card .dish-price {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-style: normal;
+  line-height: 1.5;
+  text-align: center;
+  background: #eaf1e4;
+  color: #4b6b3f;
+}
+.dish-card .dish-price.is-poor {
+  background: #f3eae2;
+  color: #9a7b63;
+}
+/* 本城特产（用户 m04420：「每个城市特产不一样」）：右上角一小颗，
+   让玩家一眼看出哪几道是"只有这儿才有"。 */
+.dish-card .dish-local {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  line-height: 1.6;
+  background: rgba(203, 179, 144, 0.92);
+  color: #fffaf0;
+  letter-spacing: 0.02em;
+}
+.dish-card.is-off {
+  opacity: 0.55;
+  cursor: default;
+}
+.dish-card.is-off:hover {
+  border-color: var(--line, #e7ddcd);
+  background: var(--paper, #fffaf0);
+}
+/* 用户 m01886：「改成可以点击中(多选)」—— 点一下只是勾上，卡片自己要有被选中的样子。
+   边框加粗 + 左上角一颗勾，跟下面「买单 42 金」对得上。 */
+.dish-card.is-picked {
+  border-color: #7e9b74;
+  background: #f3f8ee;
+  box-shadow: inset 0 0 0 1px #7e9b74;
+}
+.dish-card.is-picked::after {
+  content: "✓";
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 999px;
+  background: #7e9b74;
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* 右下角买单条（用户 m01886「右下角加一个买单按钮才正式结账」）。
+   钉在弹窗底部，滚菜单的时候一直看得见合计是多少。 */
+.dish-bill {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 2px 3px;
+  /* 用户 m01886：条子会压住最后一行卡片 —— 用实底色 + 上边线把它做成一条"结算栏"，
+     而不是半透明浮在菜上。 */
+  background: var(--paper, #fffaf0);
+  border-top: 1px solid #efe4d2;
+  box-shadow: 0 -6px 10px -8px rgba(120, 100, 70, 0.45);
+}
+.dish-bill-sum {
+  margin-right: auto;
+  font-size: 12px;
+  color: #6a7c8a;
+  font-variant-numeric: tabular-nums;
+}
+.dish-bill-sum.is-over {
+  color: #a8544a;
+}
+.dish-bill button {
+  min-height: 0;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  border: 1px solid #e0d2ba;
+  background: #fffaf0;
+  color: #55697a;
+  cursor: pointer;
+}
+.dish-bill .dish-bill-pay {
+  border-color: #7e9b74;
+  background: #7e9b74;
+  color: #fffaf0;
+  font-weight: 600;
+}
+.dish-bill button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dish-bill .dish-bill-pay:disabled {
+  background: #cfc7b8;
+  border-color: #cfc7b8;
+}
+@media (max-width: 520px) {
+  .dish-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+}
+
+
+/* 传送阵确认页里那行「走过去大约 40 分钟」也跟着居中，别贴着左边孤零零的 */
+.city-travel-timing {
+  text-align: center;
+  margin: 10px 0 14px;
+}
+
+/* 2026-11-13 用户 m03339：「你应该这边显示全部，没有去过的就必须走过去或者马车，
+   如果有去过就可以传送但是 2h 冷却」⇒ 每张城卡下面挂一条状态标：
+   传送·免费（绿）/ 传送冷却中（灰）/ 没去过·走过去（棕）/ 还没画（虚线灰）。 */
+.city-travel-card {
+  position: relative;
+}
+.city-travel-card .city-travel-tag {
+  display: block;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-style: normal;
+  line-height: 1.5;
+  text-align: center;
+  background: #f3ece0;
+  color: #8b7761;
+}
+.city-travel-card .city-travel-tag.is-tp {
+  background: #e4efdd;
+  color: #4b6b3f;
+}
+.city-travel-card .city-travel-tag.is-here {
+  background: #e8eef5;
+  color: #47617c;
+}
+.city-travel-card .city-travel-tag.is-cool {
+  background: #f4efe4;
+  color: #9a8a70;
+}
+.city-travel-card .city-travel-tag.is-dead {
+  background: #f1eee9;
+  color: #a79c8c;
+}
+.city-travel-card.is-off {
+  opacity: 0.55;
+  cursor: default;
+}
+.city-travel-card.is-off:hover {
+  border-color: var(--line, #e7ddcd);
+  background: var(--paper, #fffaf0);
+}
+/* 还没画底图的城：别显示破图标，给一块虚线占位 */
+.city-travel-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  border: 1px dashed #d8cbb4;
+  background: #f8f4ea;
+  color: #b3a58f;
+  font-size: 12px;
+}
+
+/* ===== 集市（用户 m20910）=====
+   「集市也可以买卖东西，类似进入工会的界面，你可以复用工会界面，只有店铺的菜单，
+    东西随机（素材居多），不要和工会重复就行了，记得给鱼鱼接口 /
+    背景图画一个类似的，集市风格的就行了」 */
+
+/* 动作条：默认藏起来，进了集市才露出来。 */
+.actions [data-room="market"],
+.tools [data-room="market"] {
+  display: none;
+}
+body.in-market .actions [data-room="living"],
+body.in-market .tools [data-room="living"],
+body.in-market .actions [data-room="workshop"],
+body.in-market .tools [data-room="workshop"],
+body.in-market .actions [data-room="yard"],
+body.in-market .tools [data-room="yard"],
+body.in-market .actions [data-room="guild"],
+body.in-market .tools [data-room="guild"],
+body.in-market .actions [data-room="inn"],
+body.in-market .tools [data-room="inn"] {
+  display: none;
+}
+body.in-market .actions [data-room="market"] {
+  display: flex;
+}
+/* 反方向兜底：站在别的屋子里时，集市那两颗要藏起来（同旅社那条的理由）。 */
+body:not(.in-market) .actions [data-room="market"],
+body:not(.in-market) .tools [data-room="market"] {
+  display: none;
+}
+
+/* 底图是 600×800（3:4），和 #game 的框正好一致，不需要改 aspect-ratio。
+   但要把 frame 自己按图定型，否则百分比热区会跟着被拉长的盒子算、落到图外
+   （旅社那次就是这么错的）。 */
+#market[hidden] {
+  display: none;
+}
+#market {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 14px;
+  box-sizing: border-box;
+}
+#market .workshop-frame {
+  position: relative;
+  flex: 0 1 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  max-height: 100%;
+  padding: 0;
+  display: block;
+}
+#market .workshop-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+}
+#market .guild-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 12px;
+  color: #9b8663;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+/* 集市摊位卡：复用公会的 .item-card，只多一条「素材包几件」的小注。 */
+.item-card .stall-count {
+  font-size: 11px;
+  color: #a08a6a;
+}
+
+/* 集市的 frame 按高度封顶：先按宽度撑到 100%，再不许超过视口可用高度。
+   关键是不能只加 max-height —— 那样会压扁 3:4、热区就偏了。
+   用 height + aspect-ratio 一起定，宽度由比例推出来。 */
+@media (max-height: 900px) {
+  #market .workshop-frame {
+    width: auto;
+    height: min(100%, calc(100vh - 150px));
+    max-width: 100%;
+    aspect-ratio: 3 / 4;
+    margin-inline: auto;
+  }
+}
+
+/* 用户 m20910 集市：窄窗口（高度 ≤ 900px）下按视口高度反推 #game 宽度。
+   比例保持 3:4 —— 底图 600×800、frame、热区三者才对得上。 */
+@media (max-height: 900px) {
+  body.in-market #game {
+    width: min(100%, calc((100vh - 170px) * 0.75));
+    margin-inline: auto;
+  }
+}
+
+/* 用户 m20910 集市：窄屏下按视口高度反推 #game 宽度，把整页溢出压回去。 */
+@media (max-width: 1000px) {
+  body.in-market #game {
+    width: min(100%, calc((100vh - 210px) * 0.75));
+    margin-inline: auto;
+  }
+}
+
+/* 再压一档：窄屏下集市把 #game 的高度也封住（比例仍是 3:4）。
+   不封高度时它会按宽度自然撑到 590px，比工房那种被 grid 限死 438px 高出一大截，
+   整页溢出从 338（房间页既有问题）涨到 490。这里让它跟手边的视口走。 */
+@media (max-width: 1000px) {
+  body.in-market #game {
+    height: min(56vh, 520px);
+    width: auto;
+    aspect-ratio: 3 / 4;
+    margin-inline: auto;
+  }
+}
+
+/* ===== 炼成结果播报（用户 m21539） ================================
+   「炼成之后没有任何提示是否成功，练出了什么，可以使用之前成功失败的立绘+
+   成品的图标+属性说明」。
+   成功与失败各出一张立绘 + 右下角一张结果卡，2.6 秒后自己淡出，不拦点击。
+   .brew-art 与老的 .boom-fish 是同一族：都是从底部冒出来的全身立绘，
+   区别只是成功那张在右下、失败那张还在中间（它要配爆炸火花）。 */
+.brew-art {
+  position: absolute;
+  right: 2%;
+  bottom: 4%;
+  width: min(38%, 220px);
+  height: auto;
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(90, 70, 50, 0.18));
+  animation: brew-art-in 2.6s ease-out forwards;
+}
+.brew-art-fail {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  animation: boom-fish 1.6s ease-out forwards;
+}
+@keyframes brew-art-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.88);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1.05);
+  }
+  20% {
+    transform: translateY(-2px) scale(1) rotate(-1.5deg);
+  }
+  26% {
+    transform: translateY(0) scale(1) rotate(1.5deg);
+  }
+  32% {
+    transform: none;
+  }
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* 结果卡：浮在工房右侧，压住一点画面但不挡点击 */
+.brew-card {
+  position: absolute;
+  left: 2%;
+  bottom: 6%;
+  width: min(66%, 380px);
+  z-index: 8;
+  pointer-events: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #e0d2ba;
+  background: rgba(255, 250, 240, 0.96);
+  box-shadow: 0 10px 24px rgba(90, 70, 50, 0.18);
+  animation: brew-card-in 2.6s ease-out forwards;
+}
+.brew-card-fail {
+  border-color: #dda99a;
+  background: rgba(255, 246, 242, 0.97);
+}
+@keyframes brew-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.brew-card-head {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: #5c4a38;
+}
+.brew-card-head strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.brew-card-fail .brew-card-head strong {
+  color: #a4553f;
+}
+.brew-card-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brew-card-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fffdf8;
+  border: 1px solid #e7ddcd;
+  flex: 0 0 auto;
+}
+.brew-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.brew-card-name {
+  font-size: 13.5px;
+  color: #4e3f30;
+}
+.brew-card-info small {
+  font-size: 11.5px;
+  color: #7a6a58;
+  line-height: 1.45;
+}
+.brew-card-more {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: #7a6a58;
+  line-height: 1.5;
+}
+.brew-card-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: #9a7a6a;
+}
+/* 品质标签（结果卡里那枚小胶囊） */
+.quality-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+  background: #f1e7d8;
+  color: #7a6852;
+  border: 1px solid #e3d5c1;
+}
+.quality-tag.q-perfect {
+  background: #f6e9c2;
+  border-color: #e6cf98;
+  color: #8a6a20;
+}
+.quality-tag.q-fine {
+  background: #e9eef7;
+  border-color: #cfdaea;
+  color: #4f6580;
+}
+.quality-tag.q-good {
+  background: #eef3e6;
+  border-color: #d6e2c6;
+  color: #5b7040;
+}
+.quality-tag.q-fail {
+  background: #f9eae4;
+  border-color: #ecd2c6;
+  color: #9a5b45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-art,
+  .brew-card {
+    animation-duration: 0.01s;
+  }
+}
+@media (max-width: 620px) {
+  .brew-art {
+    width: min(44%, 160px);
+  }
+  .brew-card {
+    width: 72%;
+    padding: 10px 12px;
+  }
+  .brew-card-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* 失败立绘要和结果卡同步（都是 2.6s）—— 旧的 boom-fish 只有 1.6s，
+   卡片还在、立绘先没了。这里补一套居中版，transform 各帧都带上 translateX(-50%)。 */
+.brew-art-fail {
+  animation: brew-art-center 2.6s ease-out forwards;
+}
+@keyframes brew-art-center {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.88);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1.05);
+  }
+  20% {
+    transform: translateX(-50%) translateY(-2px) scale(1) rotate(-1.5deg);
+  }
+  26% {
+    transform: translateX(-50%) translateY(0) scale(1) rotate(1.5deg);
+  }
+  32% {
+    transform: translateX(-50%);
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.98);
+  }
+}
+
+/* 用户 m01431/m01433「怪物这边的UI参考素材部分的UI造型」：
+   同一块采集点详情里，素材掉落的卡片是「上图 + 名字 + 阶位/箱里」的竖卡（.item-grid.place-loot .item-card），
+   怪物那一行却是「左图 + 名字 + 胶囊」的横条，两套语汇并排摆着一眼就分家。
+   这里把 .foe-chips 里的怪物卡改成和素材卡同一副骨架：竖排、圆角 14、40×40 图标、
+   名字 11.5px、底下那行小字放阶位（原来阶位是彩色胶囊，改成和「一阶 · 箱里 N」同位的小字）。
+   图例（.foe-chip.is-legend）不参与 —— 它只说明颜色，还是保持胶囊。 */
+.foe-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.foe-chips .foe-chip:not(.is-legend) {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  background: #f1f0e3;
+  border: 2px solid transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-align: center;
+  color: #4a6072;
+}
+/* 素材卡那 40×40 的图标 */
+.foe-chips .foe-chip:not(.is-legend) img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: transparent;
+}
+.foe-chips .foe-chip:not(.is-legend) .foe-name {
+  font-size: 11.5px;
+  color: #4a6072;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 阶位不再是胶囊，落到素材卡「一阶 · 箱里 2」那一行的位置，颜色沿用 t1/t2/t3 的深浅 */
+.foe-chips .foe-chip:not(.is-legend) .foe-tier {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: 10.5px;
+  line-height: inherit;
+  color: #8796a5;
+}
+.foe-chips .foe-chip:not(.is-legend) .foe-tier.t2 {
+  color: #8a6a34;
+}
+.foe-chips .foe-chip:not(.is-legend) .foe-tier.t3 {
+  color: #a04a2c;
+}
+.foe-chips .foe-chip:not(.is-legend) .foe-tier.t4 {
+  color: #8d3a3a;
+}
+.foe-chips .foe-chip:not(.is-legend) .foe-tier.t5 {
+  color: #5a4a8d;
+}
+.foe-chips .foe-chip:not(.is-legend) .foe-tier.t6 {
+  color: #3a4a6d;
+}
+/* 没见过的保留灰掉的图 + 淡名字，但底还是那张卡 */
+.foe-chips .foe-chip.is-unknown {
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .foe-chips {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  .foe-chips .foe-chip:not(.is-legend) img {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ── 成就（2026-11-24 重做）：分组 + 进度条 ──────────────────
+   35 条成就平铺会刷满一屏、还得一列列读「3/20」才知道差多少。
+   这里给两层进度条：顶部整体一条、每组一条细的、每条自己一条最细的。
+   颜色沿用页面底色系（--green 蓝灰 + --line 米线），不引入新色。 */
+.ach-summary {
+  margin: 2px 0 12px;
+}
+.ach-summary-line {
+  font-size: 13px;
+  color: #6b7f90;
+  margin-bottom: 5px;
+}
+.ach-track {
+  position: relative;
+  height: 7px;
+  border-radius: 4px;
+  background: #efe6d6;
+  overflow: hidden;
+}
+.ach-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #5f7a94;
+  transition: width 0.22s ease;
+}
+.ach-track-thin {
+  height: 4px;
+  flex: 1;
+  min-width: 60px;
+  margin: 0 0 0 10px;
+}
+.ach-track-row {
+  height: 3px;
+  margin: 5px 0 3px;
+  background: #f2ebde;
+}
+.ach-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 2px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.ach-group-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a6072;
+  flex: none;
+}
+.ach-group-count {
+  font-size: 12px;
+  color: #93a3b1;
+  flex: none;
+}
+/* 累计成就那一行（2026-11-26 m02286）。
+   用户要的形态是「等级 + 一根等级条 + 领取」三件东西一行说完：
+   原来这里是「组头一根细条 + 下面再一行自身一根条」，同一个进度画了两遍、
+   数字也写了两遍，他连两轮红框都点在这个重复上。
+   ⇒ 合成一行：左边等级名，中间条形占满剩余宽度，右边那颗按钮。 */
+.ach-level-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.ach-level-row .slot-body {
+  flex: 1;
+  min-width: 0;
+}
+.ach-level-row.claimable {
+  background: #fbf6e9;
+  border-left: 3px solid #c8a86a;
+  padding-left: 8px;
+  margin-left: -8px;
+}
+.ach-level-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a6072;
+}
+.ach-level-row .ach-track-line {
+  /* 这一行里条形已经很粗了，上方不再额外留白 */
+  margin: 7px 0 5px;
+}
+/* 可领的那条给一点强调：底纹 + 左侧竖线，扫一眼就知道要点哪几行。 */
+.achievement-row.claimable {
+  background: #fbf6e9;
+  border-left: 3px solid #c8a86a;
+  padding-left: 8px;
+  margin-left: -8px;
+}
+.achievement-row .slot-body {
+  flex: 1;
+  min-width: 0;
+}
+/* 「可领取」置顶区的小标题：跟分组头区分开，用金色细线。 */
+.ach-claim-head {
+  margin: 12px 0 2px;
+  padding: 6px 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #a8834a;
+  border-bottom: 1px solid #e8d9b8;
+}
+/* 地区成就里每座城的小标题（南方海角八城）。
+   比分组头再轻一档：缩进一点、不要下划线，免得和「南方海角」那层撞在一起。 */
+.ach-region-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.ach-region-btn {
+  border: 1px solid var(--line);
+  background: #f8f2e7;
+  color: #526577;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ach-region-btn.active {
+  border-color: #a8834a;
+  color: #8d6a2d;
+  background: #fbf1d8;
+}
+.ach-region-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.ach-city-head {
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 2px;
+  padding-left: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #63798a;
+}
+
+/* ── 成就总览的四张分类卡（2026-11-24 用户 m04487「点击图标进入 4 个分类」）──
+   一行一张卡：左边图标、中间名称 + 说明 + 进度条、右边「已获得/总数」。
+   图标用 44px 圆角方框，跟背包里的素材格一脉相承，不新造视觉语言。 */
+.ach-cat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.ach-cat-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fdfaf3;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.ach-cat-card:hover,
+.ach-cat-card:focus-visible {
+  background: #fbf4e6;
+  border-color: #d8c39a;
+  outline: none;
+}
+.ach-cat-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f1e8d6;
+}
+.ach-cat-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ach-cat-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #3f5464;
+}
+.ach-cat-right {
+  flex: none;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+}
+.ach-cat-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a6072;
+}
+.ach-cat-can {
+  font-size: 12px;
+  color: #a8834a;
+  font-weight: 600;
+}
+/* 分类详情里的「一条阶梯线」：名称 + N/7 + 七个小格子 + 下一档预览。
+   格子只显示「Lv.N / 进度」两行字，达成变蓝底打勾；到线没领的加一条金边。 */
+.ach-line {
+  padding: 8px 0 10px;
+  border-bottom: 1px dashed #eee3d0;
+}
+.ach-line:last-child {
+  border-bottom: 0;
+}
+.ach-line-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ach-line-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #45596a;
+}
+.ach-line-count {
+  font-size: 12px;
+  color: #93a3b1;
+  flex: none;
+}
+.ach-pips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+.ach-pip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border-radius: 5px;
+  background: #f6efe2;
+  border: 1px solid transparent;
+}
+.ach-pip.cleared {
+  background: #e6eef5;
+  border-color: #b9cbdc;
+}
+.ach-pip.claimed {
+  background: #eef1ea;
+  border-color: #ccd6c9;
+}
+.ach-pip.claimable {
+  background: #fbf2da;
+  border-color: #d9b978;
+  cursor: pointer;
+}
+.ach-pip-lv {
+  font-size: 10px;
+  color: #8a9aa8;
+  line-height: 1.1;
+}
+.ach-pip-need {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4a6072;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ach-pip.cleared .ach-pip-need {
+  color: #3f6b8f;
+}
+/* 奖励预览：金币数直接印在格子里（用户 m04487 要「Lv1/2/3 奖励是什么」不用点开）。 */
+.ach-pip-gold {
+  font-size: 9px;
+  color: #a8834a;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ach-line-next {
+  display: block;
+  padding-left: 2px;
+}
+/* 2026-11-26 用户 m02968「全部改成进度条，每个成就加一个图标」：
+   七个小格子换成一根带档位刻度的进度条，行首加图标，到线没领的挂一颗「领取 Lv.N」。
+   条要比总览里那根粗一点（9px），因为这里是详情页、要点着看。 */
+.ach-line-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ach-line-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  /* 阶梯线多半用 128x128 方形物件图，但城市场景是 900x506 宽幅，
+     contain 会把它压成一条细缝，所以统一 cover 裁中间。 */
+  object-fit: cover;
+  flex: none;
+  background: #f6efe2;
+}
+.ach-line-title .ach-line-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ach-line-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.ach-line-claim {
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7a5a1e;
+  background: #fbf2da;
+  border: 1px solid #d9b978;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ach-line-claim:hover {
+  background: #f7e8c4;
+}
+.ach-track-line {
+  height: 9px;
+  margin: 6px 0 4px;
+  /* 档位刻度要露在条外面，所以不能 overflow:hidden（父类 .ach-track 里有）。 */
+  overflow: visible;
+}
+.ach-tick {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  background: #d8cbb4;
+  pointer-events: none;
+}
+.ach-track-ready .ach-fill {
+  background: #c8a86a;
+}
+/* 单条成就（地区/街坊/八件套这种）也挂了图标，跟阶梯线的行首图标同一套尺寸。 */
+.ach-row-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.ach-row-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex: none;
+  background: #f6efe2;
+}
+/* 分类详情左上角的返回键：不做成大按钮，免得跟「领取」抢注意力。 */
+.ach-back {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #5f7a94;
+  background: #f6f0e4;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ach-back:hover {
+  background: #f0e7d5;
+}
+/* 「可领取」置顶区收进一个框里，和下面的分类卡拉开。 */
+.ach-claim-box {
+  margin-bottom: 4px;
+  padding: 2px 10px 6px;
+  border: 1px solid #eadfc4;
+  border-radius: 8px;
+  background: #fdf9ef;
+}

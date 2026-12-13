@@ -1,0 +1,14679 @@
+{
+ "generatedAt": "2026-11-27T17:39:55.217Z",
+ "materials": [
+  {
+   "id": "wood1",
+   "label": "庭木枝",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "木"
+   ],
+   "elements": [],
+   "matKind": "木",
+   "exts": []
+  },
+  {
+   "id": "herb1",
+   "label": "青苔",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "草"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "leaf1",
+   "label": "三叶草",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "草"
+   ],
+   "elements": [],
+   "matKind": "叶",
+   "exts": []
+  },
+  {
+   "id": "berry1",
+   "label": "树莓",
+   "tier": 1,
+   "value": 5,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "stone1",
+   "label": "砂岩",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "石"
+   ],
+   "elements": [],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "ore2",
+   "label": "铁矿石",
+   "tier": 2,
+   "value": 12,
+   "tags": [
+    "矿"
+   ],
+   "elements": [],
+   "matKind": "矿石",
+   "exts": []
+  },
+  {
+   "id": "ore3",
+   "label": "山铜",
+   "tier": 3,
+   "value": 40,
+   "tags": [
+    "矿",
+    "火"
+   ],
+   "elements": [
+    "烈焰"
+   ],
+   "matKind": "金属",
+   "exts": []
+  },
+  {
+   "id": "water1",
+   "label": "清泉水",
+   "tier": 1,
+   "value": 2,
+   "tags": [
+    "水"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": []
+  },
+  {
+   "id": "fish1",
+   "label": "溪鱼",
+   "tier": 1,
+   "value": 6,
+   "tags": [
+    "鱼",
+    "水"
+   ],
+   "elements": [],
+   "matKind": "鱼",
+   "exts": []
+  },
+  {
+   "id": "shell1",
+   "label": "小贝壳",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "海"
+   ],
+   "elements": [],
+   "matKind": "壳",
+   "exts": []
+  },
+  {
+   "id": "shell2",
+   "label": "珍珠贝",
+   "tier": 2,
+   "value": 18,
+   "tags": [
+    "海",
+    "水"
+   ],
+   "elements": [],
+   "matKind": "壳",
+   "exts": []
+  },
+  {
+   "id": "fang1",
+   "label": "哥布林牙",
+   "tier": 1,
+   "value": 7,
+   "tags": [
+    "兽"
+   ],
+   "elements": [],
+   "matKind": "骨",
+   "exts": []
+  },
+  {
+   "id": "hide1",
+   "label": "粗皮革",
+   "tier": 1,
+   "value": 6,
+   "tags": [
+    "兽"
+   ],
+   "elements": [],
+   "matKind": "皮",
+   "exts": []
+  },
+  {
+   "id": "scrap1",
+   "label": "破铜片",
+   "tier": 1,
+   "value": 5,
+   "tags": [
+    "矿",
+    "机"
+   ],
+   "elements": [],
+   "matKind": "金属",
+   "exts": []
+  },
+  {
+   "id": "gear2",
+   "label": "古代齿轮",
+   "tier": 2,
+   "value": 22,
+   "tags": [
+    "机"
+   ],
+   "elements": [
+    "奥术"
+   ],
+   "matKind": "其他",
+   "exts": [
+    "机械"
+   ]
+  },
+  {
+   "id": "core3",
+   "label": "魔石",
+   "tier": 3,
+   "value": 55,
+   "tags": [
+    "魔",
+    "矿"
+   ],
+   "elements": [
+    "奥术"
+   ],
+   "matKind": "矿石",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "pow2",
+   "label": "幽暗粉",
+   "tier": 2,
+   "value": 16,
+   "tags": [
+    "魔",
+    "草"
+   ],
+   "elements": [
+    "暗影",
+    "奥术"
+   ],
+   "matKind": "其他",
+   "exts": [
+    "毒",
+    "魔法"
+   ]
+  },
+  {
+   "id": "salt1",
+   "label": "潮汐盐",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "海",
+    "甜",
+    "盐"
+   ],
+   "elements": [
+    "海洋"
+   ],
+   "matKind": "盐",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "glass2",
+   "label": "海玻璃",
+   "tier": 2,
+   "value": 14,
+   "tags": [
+    "海",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "cap1",
+   "label": "圆蘑",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "菌"
+   ],
+   "elements": [],
+   "matKind": "菌",
+   "exts": []
+  },
+  {
+   "id": "glow2",
+   "label": "发光菌",
+   "tier": 2,
+   "value": 15,
+   "tags": [
+    "菌",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "菌",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "grain1",
+   "label": "麦穗",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "谷"
+   ],
+   "elements": [],
+   "matKind": "种",
+   "exts": []
+  },
+  {
+   "id": "flower1",
+   "label": "野花",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "花",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "花",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "honey2",
+   "label": "野蜂蜜",
+   "tier": 2,
+   "value": 13,
+   "tags": [
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "fire3",
+   "label": "火晶",
+   "tier": 3,
+   "value": 48,
+   "tags": [
+    "火",
+    "矿"
+   ],
+   "elements": [
+    "烈焰"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "sulphur2",
+   "label": "硫磺",
+   "tier": 2,
+   "value": 11,
+   "tags": [
+    "火",
+    "硫"
+   ],
+   "elements": [
+    "烈焰"
+   ],
+   "matKind": "矿石",
+   "exts": [
+    "酸",
+    "毒"
+   ]
+  },
+  {
+   "id": "obs3",
+   "label": "黑曜石",
+   "tier": 3,
+   "value": 42,
+   "tags": [
+    "石",
+    "火"
+   ],
+   "elements": [
+    "烈焰"
+   ],
+   "matKind": "矿石",
+   "exts": []
+  },
+  {
+   "id": "star3",
+   "label": "星砂",
+   "tier": 3,
+   "value": 60,
+   "tags": [
+    "星",
+    "光"
+   ],
+   "elements": [
+    "星辰"
+   ],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "moon2",
+   "label": "月光苔",
+   "tier": 2,
+   "value": 20,
+   "tags": [
+    "星",
+    "草"
+   ],
+   "elements": [
+    "星辰"
+   ],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "dew2",
+   "label": "银露",
+   "tier": 2,
+   "value": 17,
+   "tags": [
+    "水",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "液体",
+   "exts": []
+  },
+  {
+   "id": "wood2",
+   "label": "香柏木",
+   "tier": 2,
+   "value": 14,
+   "tags": [
+    "木"
+   ],
+   "elements": [],
+   "matKind": "木",
+   "exts": []
+  },
+  {
+   "id": "herb3",
+   "label": "月见草",
+   "tier": 3,
+   "value": 34,
+   "tags": [
+    "草",
+    "光"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "fish2",
+   "label": "银鳞鱼",
+   "tier": 2,
+   "value": 15,
+   "tags": [
+    "鱼",
+    "水"
+   ],
+   "elements": [],
+   "matKind": "鱼",
+   "exts": []
+  },
+  {
+   "id": "crab2",
+   "label": "礁石蟹",
+   "tier": 2,
+   "value": 13,
+   "tags": [
+    "海",
+    "兽"
+   ],
+   "elements": [],
+   "matKind": "肉",
+   "exts": []
+  },
+  {
+   "id": "clay1",
+   "label": "陶土",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "土"
+   ],
+   "elements": [],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "silk2",
+   "label": "银丝",
+   "tier": 2,
+   "value": 24,
+   "tags": [
+    "布"
+   ],
+   "elements": [],
+   "matKind": "金属",
+   "exts": []
+  },
+  {
+   "id": "resin2",
+   "label": "琥珀树脂",
+   "tier": 2,
+   "value": 20,
+   "tags": [
+    "木",
+    "甜",
+    "树脂"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "ember2",
+   "label": "余烬砂",
+   "tier": 2,
+   "value": 18,
+   "tags": [
+    "火"
+   ],
+   "elements": [
+    "烈焰"
+   ],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "feather2",
+   "label": "风羽",
+   "tier": 2,
+   "value": 16,
+   "tags": [
+    "风"
+   ],
+   "elements": [
+    "风暴"
+   ],
+   "matKind": "羽",
+   "exts": []
+  },
+  {
+   "id": "pearl3",
+   "label": "月光珍珠",
+   "tier": 3,
+   "value": 70,
+   "tags": [
+    "海",
+    "光",
+    "珍珠"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "magic3",
+   "label": "星辉结晶",
+   "tier": 3,
+   "value": 66,
+   "tags": [
+    "星",
+    "魔",
+    "星辉"
+   ],
+   "elements": [
+    "星辰"
+   ],
+   "matKind": "晶体",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "hide2",
+   "label": "柔软皮毛",
+   "tier": 2,
+   "value": 22,
+   "tags": [
+    "兽",
+    "皮"
+   ],
+   "elements": [],
+   "matKind": "皮",
+   "exts": []
+  },
+  {
+   "id": "hide3",
+   "label": "鳞纹硬皮",
+   "tier": 3,
+   "value": 52,
+   "tags": [
+    "兽",
+    "皮"
+   ],
+   "elements": [],
+   "matKind": "皮",
+   "exts": []
+  },
+  {
+   "id": "bone2",
+   "label": "兽骨",
+   "tier": 2,
+   "value": 16,
+   "tags": [
+    "兽",
+    "骨"
+   ],
+   "elements": [],
+   "matKind": "骨",
+   "exts": []
+  },
+  {
+   "id": "bone3",
+   "label": "巨兽骨",
+   "tier": 3,
+   "value": 44,
+   "tags": [
+    "兽",
+    "骨"
+   ],
+   "elements": [],
+   "matKind": "骨",
+   "exts": []
+  },
+  {
+   "id": "horn2",
+   "label": "兽角",
+   "tier": 2,
+   "value": 21,
+   "tags": [
+    "兽",
+    "骨"
+   ],
+   "elements": [],
+   "matKind": "角",
+   "exts": []
+  },
+  {
+   "id": "tusk3",
+   "label": "巨牙",
+   "tier": 3,
+   "value": 40,
+   "tags": [
+    "兽",
+    "骨"
+   ],
+   "elements": [],
+   "matKind": "骨",
+   "exts": []
+  },
+  {
+   "id": "meat1",
+   "label": "兽肉",
+   "tier": 1,
+   "value": 8,
+   "tags": [
+    "兽",
+    "肉"
+   ],
+   "elements": [],
+   "matKind": "肉",
+   "exts": []
+  },
+  {
+   "id": "meat2",
+   "label": "禽腿肉",
+   "tier": 2,
+   "value": 15,
+   "tags": [
+    "兽",
+    "肉"
+   ],
+   "elements": [],
+   "matKind": "肉",
+   "exts": []
+  },
+  {
+   "id": "apple1",
+   "label": "野苹果",
+   "tier": 1,
+   "value": 6,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "grape1",
+   "label": "野葡萄",
+   "tier": 1,
+   "value": 5,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "berry2",
+   "label": "蓝莓",
+   "tier": 2,
+   "value": 11,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "peach2",
+   "label": "蜜桃",
+   "tier": 2,
+   "value": 13,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "lemon1",
+   "label": "酸柠",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "果",
+    "酸"
+   ],
+   "elements": [
+    "暗影"
+   ],
+   "matKind": "果",
+   "exts": [
+    "酸"
+   ]
+  },
+  {
+   "id": "grass1",
+   "label": "长叶草",
+   "tier": 1,
+   "value": 2,
+   "tags": [
+    "草"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "herb2",
+   "label": "药草",
+   "tier": 2,
+   "value": 9,
+   "tags": [
+    "草",
+    "药"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "moss2",
+   "label": "绒苔",
+   "tier": 2,
+   "value": 8,
+   "tags": [
+    "草",
+    "水"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "reed1",
+   "label": "芦苇",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "草",
+    "木"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "feather1",
+   "label": "鸟羽",
+   "tier": 1,
+   "value": 5,
+   "tags": [
+    "兽",
+    "羽"
+   ],
+   "elements": [
+    "风暴"
+   ],
+   "matKind": "羽",
+   "exts": []
+  },
+  {
+   "id": "egg1",
+   "label": "鸟蛋",
+   "tier": 1,
+   "value": 6,
+   "tags": [
+    "兽",
+    "蛋"
+   ],
+   "elements": [],
+   "matKind": "蛋",
+   "exts": []
+  },
+  {
+   "id": "stone2",
+   "label": "河石",
+   "tier": 2,
+   "value": 10,
+   "tags": [
+    "石"
+   ],
+   "elements": [],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "grass2",
+   "label": "蒲草",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "草",
+    "木"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "moss3",
+   "label": "浮萍",
+   "tier": 1,
+   "value": 2,
+   "tags": [
+    "草",
+    "水"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "herb4",
+   "label": "金线草",
+   "tier": 3,
+   "value": 42,
+   "tags": [
+    "草",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "herb5",
+   "label": "苦艾",
+   "tier": 2,
+   "value": 12,
+   "tags": [
+    "草",
+    "药"
+   ],
+   "elements": [
+    "暗影"
+   ],
+   "matKind": "草",
+   "exts": [
+    "药",
+    "毒"
+   ]
+  },
+  {
+   "id": "root2",
+   "label": "药根",
+   "tier": 2,
+   "value": 11,
+   "tags": [
+    "草",
+    "药"
+   ],
+   "elements": [],
+   "matKind": "草",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "flower2",
+   "label": "白铃兰",
+   "tier": 2,
+   "value": 14,
+   "tags": [
+    "花",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "花",
+   "exts": []
+  },
+  {
+   "id": "flower3",
+   "label": "红罂粟",
+   "tier": 2,
+   "value": 16,
+   "tags": [
+    "花",
+    "甜"
+   ],
+   "elements": [
+    "暗影"
+   ],
+   "matKind": "花",
+   "exts": [
+    "毒"
+   ]
+  },
+  {
+   "id": "flower4",
+   "label": "夜葵",
+   "tier": 3,
+   "value": 32,
+   "tags": [
+    "花",
+    "星"
+   ],
+   "elements": [
+    "星辰"
+   ],
+   "matKind": "花",
+   "exts": []
+  },
+  {
+   "id": "apple2",
+   "label": "蜜苹果",
+   "tier": 2,
+   "value": 12,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "orange1",
+   "label": "橙子",
+   "tier": 1,
+   "value": 7,
+   "tags": [
+    "果",
+    "甜",
+    "酸"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜",
+    "酸"
+   ]
+  },
+  {
+   "id": "melon2",
+   "label": "香瓜",
+   "tier": 2,
+   "value": 15,
+   "tags": [
+    "果",
+    "甜"
+   ],
+   "elements": [],
+   "matKind": "果",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "nut1",
+   "label": "栗子",
+   "tier": 1,
+   "value": 6,
+   "tags": [
+    "果",
+    "谷"
+   ],
+   "elements": [],
+   "matKind": "种",
+   "exts": []
+  },
+  {
+   "id": "cap2",
+   "label": "伞蘑",
+   "tier": 1,
+   "value": 5,
+   "tags": [
+    "菌"
+   ],
+   "elements": [],
+   "matKind": "菌",
+   "exts": []
+  },
+  {
+   "id": "cap3",
+   "label": "黑木耳",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "菌",
+    "水"
+   ],
+   "elements": [
+    "暗影"
+   ],
+   "matKind": "菌",
+   "exts": []
+  },
+  {
+   "id": "glow3",
+   "label": "荧丝菇",
+   "tier": 3,
+   "value": 36,
+   "tags": [
+    "菌",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "菌",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "wood3",
+   "label": "铁木",
+   "tier": 3,
+   "value": 38,
+   "tags": [
+    "木",
+    "矿"
+   ],
+   "elements": [],
+   "matKind": "木",
+   "exts": []
+  },
+  {
+   "id": "branch1",
+   "label": "枯枝",
+   "tier": 1,
+   "value": 2,
+   "tags": [
+    "木"
+   ],
+   "elements": [],
+   "matKind": "木",
+   "exts": []
+  },
+  {
+   "id": "bark2",
+   "label": "树皮",
+   "tier": 2,
+   "value": 10,
+   "tags": [
+    "木",
+    "药"
+   ],
+   "elements": [],
+   "matKind": "木",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "stone3",
+   "label": "花岗岩",
+   "tier": 2,
+   "value": 12,
+   "tags": [
+    "石"
+   ],
+   "elements": [],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "ore4",
+   "label": "秘银",
+   "tier": 3,
+   "value": 58,
+   "tags": [
+    "矿",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "金属",
+   "exts": []
+  },
+  {
+   "id": "gem2",
+   "label": "紫水晶",
+   "tier": 3,
+   "value": 64,
+   "tags": [
+    "石",
+    "光",
+    "晶"
+   ],
+   "elements": [
+    "神圣",
+    "空间"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "sand1",
+   "label": "细砂",
+   "tier": 1,
+   "value": 2,
+   "tags": [
+    "土",
+    "石"
+   ],
+   "elements": [],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "crystal1",
+   "label": "晶簇",
+   "tier": 3,
+   "value": 50,
+   "tags": [
+    "石",
+    "光",
+    "晶"
+   ],
+   "elements": [
+    "空间",
+    "神圣"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "water2",
+   "label": "山泉水",
+   "tier": 2,
+   "value": 9,
+   "tags": [
+    "水",
+    "药"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "salt2",
+   "label": "海盐块",
+   "tier": 2,
+   "value": 12,
+   "tags": [
+    "海",
+    "甜",
+    "盐"
+   ],
+   "elements": [
+    "海洋"
+   ],
+   "matKind": "盐",
+   "exts": []
+  },
+  {
+   "id": "coral2",
+   "label": "珊瑚枝",
+   "tier": 2,
+   "value": 18,
+   "tags": [
+    "海",
+    "石"
+   ],
+   "elements": [
+    "海洋"
+   ],
+   "matKind": "壳",
+   "exts": []
+  },
+  {
+   "id": "fish3",
+   "label": "灯笼鱼",
+   "tier": 3,
+   "value": 40,
+   "tags": [
+    "鱼",
+    "水",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "鱼",
+   "exts": []
+  },
+  {
+   "id": "eel1",
+   "label": "鳗鱼",
+   "tier": 2,
+   "value": 16,
+   "tags": [
+    "鱼",
+    "兽"
+   ],
+   "elements": [],
+   "matKind": "鱼",
+   "exts": []
+  },
+  {
+   "id": "shell3",
+   "label": "螺旋壳",
+   "tier": 2,
+   "value": 16,
+   "tags": [
+    "海"
+   ],
+   "elements": [
+    "海洋"
+   ],
+   "matKind": "壳",
+   "exts": []
+  },
+  {
+   "id": "claw2",
+   "label": "利爪",
+   "tier": 2,
+   "value": 14,
+   "tags": [
+    "兽",
+    "骨"
+   ],
+   "elements": [],
+   "matKind": "爪",
+   "exts": []
+  },
+  {
+   "id": "tail1",
+   "label": "兽尾",
+   "tier": 1,
+   "value": 9,
+   "tags": [
+    "兽",
+    "皮"
+   ],
+   "elements": [],
+   "matKind": "皮",
+   "exts": []
+  },
+  {
+   "id": "wool2",
+   "label": "羊毛",
+   "tier": 2,
+   "value": 13,
+   "tags": [
+    "兽",
+    "毛"
+   ],
+   "elements": [],
+   "matKind": "毛",
+   "exts": []
+  },
+  {
+   "id": "milk1",
+   "label": "兽奶",
+   "tier": 1,
+   "value": 7,
+   "tags": [
+    "兽",
+    "水",
+    "奶"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": []
+  },
+  {
+   "id": "scale2",
+   "label": "硬鳞",
+   "tier": 2,
+   "value": 15,
+   "tags": [
+    "兽",
+    "海"
+   ],
+   "elements": [
+    "海洋"
+   ],
+   "matKind": "鳞",
+   "exts": []
+  },
+  {
+   "id": "slime2",
+   "label": "黏液",
+   "tier": 1,
+   "value": 4,
+   "tags": [
+    "兽",
+    "水"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": []
+  },
+  {
+   "id": "feather3",
+   "label": "彩羽",
+   "tier": 3,
+   "value": 30,
+   "tags": [
+    "兽",
+    "光",
+    "羽"
+   ],
+   "elements": [
+    "神圣",
+    "风暴"
+   ],
+   "matKind": "羽",
+   "exts": []
+  },
+  {
+   "id": "ink1",
+   "label": "墨汁",
+   "tier": 1,
+   "value": 8,
+   "tags": [
+    "水",
+    "魔"
+   ],
+   "elements": [
+    "奥术"
+   ],
+   "matKind": "液体",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "ash1",
+   "label": "灰烬",
+   "tier": 1,
+   "value": 3,
+   "tags": [
+    "火",
+    "土"
+   ],
+   "elements": [],
+   "matKind": "其他",
+   "exts": []
+  },
+  {
+   "id": "wax1",
+   "label": "蜂蜡",
+   "tier": 2,
+   "value": 12,
+   "tags": [
+    "甜",
+    "药"
+   ],
+   "elements": [],
+   "matKind": "其他",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "essence3",
+   "label": "灵素",
+   "tier": 3,
+   "value": 90,
+   "tags": [
+    "魔",
+    "灵"
+   ],
+   "elements": [
+    "灵魂",
+    "奥术"
+   ],
+   "matKind": "其他",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "starstone3",
+   "label": "星陨石",
+   "tier": 3,
+   "value": 85,
+   "tags": [
+    "星",
+    "石"
+   ],
+   "elements": [
+    "星辰"
+   ],
+   "matKind": "矿石",
+   "exts": []
+  },
+  {
+   "id": "dragonsaliva3",
+   "label": "龙涎",
+   "tier": 3,
+   "value": 95,
+   "tags": [
+    "兽",
+    "魔"
+   ],
+   "elements": [
+    "奥术"
+   ],
+   "matKind": "液体",
+   "exts": []
+  },
+  {
+   "id": "glass3",
+   "label": "琉璃砂",
+   "tier": 2,
+   "value": 30,
+   "tags": [
+    "土",
+    "火"
+   ],
+   "elements": [
+    "烈焰"
+   ],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "bloodink3",
+   "label": "龙血墨",
+   "tier": 3,
+   "value": 88,
+   "tags": [
+    "魔",
+    "水"
+   ],
+   "elements": [
+    "奥术"
+   ],
+   "matKind": "液体",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "silk3",
+   "label": "天蚕丝",
+   "tier": 3,
+   "value": 76,
+   "tags": [
+    "布",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "丝",
+   "exts": [
+    "布"
+   ]
+  },
+  {
+   "id": "royaljelly2",
+   "label": "蜂王浆",
+   "tier": 2,
+   "value": 34,
+   "tags": [
+    "甜",
+    "药"
+   ],
+   "elements": [],
+   "matKind": "液体",
+   "exts": [
+    "甜",
+    "药"
+   ]
+  },
+  {
+   "id": "moonstone3",
+   "label": "月长石",
+   "tier": 3,
+   "value": 72,
+   "tags": [
+    "光",
+    "石"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "plume2",
+   "label": "白鹭羽",
+   "tier": 2,
+   "value": 26,
+   "tags": [
+    "风",
+    "光"
+   ],
+   "elements": [
+    "风暴",
+    "神圣"
+   ],
+   "matKind": "羽",
+   "exts": []
+  },
+  {
+   "id": "deepcoral3",
+   "label": "深海珊瑚",
+   "tier": 3,
+   "value": 80,
+   "tags": [
+    "海",
+    "光"
+   ],
+   "elements": [
+    "海洋",
+    "神圣"
+   ],
+   "matKind": "壳",
+   "exts": []
+  },
+  {
+   "id": "ice1",
+   "label": "霜晶",
+   "tier": 1,
+   "value": 5,
+   "tags": [
+    "冰",
+    "石"
+   ],
+   "elements": [
+    "冰霜"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "ice2",
+   "label": "冰棱",
+   "tier": 2,
+   "value": 19,
+   "tags": [
+    "冰",
+    "晶"
+   ],
+   "elements": [
+    "冰霜",
+    "空间"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "ice3",
+   "label": "寒髓",
+   "tier": 3,
+   "value": 54,
+   "tags": [
+    "冰",
+    "魔"
+   ],
+   "elements": [
+    "冰霜",
+    "奥术"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "ice4",
+   "label": "永冻之心",
+   "tier": 4,
+   "value": 150,
+   "tags": [
+    "冰",
+    "晶",
+    "光"
+   ],
+   "elements": [
+    "冰霜",
+    "空间",
+    "神圣"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "dragon1",
+   "label": "龙鳞屑",
+   "tier": 1,
+   "value": 9,
+   "tags": [
+    "龙",
+    "皮"
+   ],
+   "elements": [
+    "巨龙"
+   ],
+   "matKind": "鳞",
+   "exts": []
+  },
+  {
+   "id": "dragon2",
+   "label": "幼龙鳞",
+   "tier": 2,
+   "value": 30,
+   "tags": [
+    "龙",
+    "皮",
+    "骨"
+   ],
+   "elements": [
+    "巨龙"
+   ],
+   "matKind": "鳞",
+   "exts": []
+  },
+  {
+   "id": "dragon3",
+   "label": "龙鳞",
+   "tier": 3,
+   "value": 78,
+   "tags": [
+    "龙",
+    "皮",
+    "骨"
+   ],
+   "elements": [
+    "巨龙"
+   ],
+   "matKind": "鳞",
+   "exts": []
+  },
+  {
+   "id": "dragon4",
+   "label": "龙心石",
+   "tier": 4,
+   "value": 170,
+   "tags": [
+    "龙",
+    "晶",
+    "星辉"
+   ],
+   "elements": [
+    "巨龙",
+    "星辰"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "snow1",
+   "label": "雪绒",
+   "tier": 1,
+   "value": 6,
+   "tags": [
+    "冰",
+    "草"
+   ],
+   "elements": [
+    "冰霜"
+   ],
+   "matKind": "毛",
+   "exts": []
+  },
+  {
+   "id": "frostmoss2",
+   "label": "霜苔",
+   "tier": 2,
+   "value": 21,
+   "tags": [
+    "冰",
+    "草"
+   ],
+   "elements": [
+    "冰霜"
+   ],
+   "matKind": "草",
+   "exts": []
+  },
+  {
+   "id": "aether5",
+   "label": "以太晶",
+   "tier": 5,
+   "value": 240,
+   "tags": [
+    "晶",
+    "星辉",
+    "魔"
+   ],
+   "elements": [
+    "星辰",
+    "奥术"
+   ],
+   "matKind": "晶体",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "stariron5",
+   "label": "陨铁",
+   "tier": 5,
+   "value": 230,
+   "tags": [
+    "矿",
+    "星",
+    "火"
+   ],
+   "elements": [
+    "星辰",
+    "烈焰"
+   ],
+   "matKind": "金属",
+   "exts": []
+  },
+  {
+   "id": "voidbloom5",
+   "label": "虚空花",
+   "tier": 5,
+   "value": 210,
+   "tags": [
+    "草",
+    "魔",
+    "灵"
+   ],
+   "elements": [
+    "空间",
+    "奥术",
+    "灵魂"
+   ],
+   "matKind": "花",
+   "exts": []
+  },
+  {
+   "id": "phoenixfeather5",
+   "label": "不死鸟羽",
+   "tier": 5,
+   "value": 260,
+   "tags": [
+    "羽",
+    "火",
+    "光"
+   ],
+   "elements": [
+    "烈焰",
+    "神圣"
+   ],
+   "matKind": "羽",
+   "exts": []
+  },
+  {
+   "id": "dragonbone5",
+   "label": "龙脊骨",
+   "tier": 5,
+   "value": 250,
+   "tags": [
+    "骨",
+    "龙",
+    "兽"
+   ],
+   "elements": [
+    "巨龙"
+   ],
+   "matKind": "骨",
+   "exts": []
+  },
+  {
+   "id": "abyssscale5",
+   "label": "深渊鳞",
+   "tier": 5,
+   "value": 245,
+   "tags": [
+    "鳞",
+    "海",
+    "兽"
+   ],
+   "elements": [
+    "海洋"
+   ],
+   "matKind": "鳞",
+   "exts": []
+  },
+  {
+   "id": "moontear5",
+   "label": "月泪石",
+   "tier": 5,
+   "value": 235,
+   "tags": [
+    "石",
+    "光",
+    "珍珠"
+   ],
+   "elements": [
+    "星辰",
+    "神圣"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "frostcore5",
+   "label": "霜心晶",
+   "tier": 5,
+   "value": 255,
+   "tags": [
+    "冰",
+    "晶",
+    "魔"
+   ],
+   "elements": [
+    "冰霜",
+    "奥术"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "thunderore5",
+   "label": "雷纹矿",
+   "tier": 5,
+   "value": 220,
+   "tags": [
+    "矿",
+    "石",
+    "风"
+   ],
+   "elements": [
+    "风暴"
+   ],
+   "matKind": "矿石",
+   "exts": []
+  },
+  {
+   "id": "spiritwood5",
+   "label": "灵纹木",
+   "tier": 5,
+   "value": 200,
+   "tags": [
+    "木",
+    "灵",
+    "药"
+   ],
+   "elements": [
+    "灵魂"
+   ],
+   "matKind": "木",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "goldsand5",
+   "label": "神砂",
+   "tier": 5,
+   "value": 215,
+   "tags": [
+    "土",
+    "石",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "砂石",
+   "exts": []
+  },
+  {
+   "id": "bloodamber5",
+   "label": "血珀",
+   "tier": 5,
+   "value": 270,
+   "tags": [
+    "树脂",
+    "甜",
+    "魔"
+   ],
+   "elements": [
+    "奥术"
+   ],
+   "matKind": "液体",
+   "exts": [
+    "甜"
+   ]
+  },
+  {
+   "id": "eternal6",
+   "label": "永恒之核",
+   "tier": 6,
+   "value": 620,
+   "tags": [
+    "晶",
+    "星辉",
+    "光"
+   ],
+   "elements": [
+    "星辰",
+    "神圣"
+   ],
+   "matKind": "晶体",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "dragonheart6",
+   "label": "古龙心",
+   "tier": 6,
+   "value": 700,
+   "tags": [
+    "龙",
+    "魔",
+    "晶"
+   ],
+   "elements": [
+    "巨龙",
+    "奥术"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "voidcore6",
+   "label": "虚空之核",
+   "tier": 6,
+   "value": 560,
+   "tags": [
+    "魔",
+    "晶",
+    "灵"
+   ],
+   "elements": [
+    "空间",
+    "奥术",
+    "灵魂"
+   ],
+   "matKind": "晶体",
+   "exts": [
+    "魔法"
+   ]
+  },
+  {
+   "id": "worldstone6",
+   "label": "世界树石",
+   "tier": 6,
+   "value": 520,
+   "tags": [
+    "石",
+    "光",
+    "木"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "矿石",
+   "exts": []
+  },
+  {
+   "id": "abyssgate6",
+   "label": "深渊之门的碎屑",
+   "tier": 6,
+   "value": 480,
+   "tags": [
+    "矿",
+    "魔",
+    "骨"
+   ],
+   "elements": [
+    "暗影",
+    "奥术"
+   ],
+   "matKind": "骨",
+   "exts": []
+  },
+  {
+   "id": "phoenixheart6",
+   "label": "凤凰心羽",
+   "tier": 6,
+   "value": 540,
+   "tags": [
+    "羽",
+    "火",
+    "光"
+   ],
+   "elements": [
+    "烈焰",
+    "神圣"
+   ],
+   "matKind": "羽",
+   "exts": []
+  },
+  {
+   "id": "starfall6",
+   "label": "坠星核",
+   "tier": 6,
+   "value": 580,
+   "tags": [
+    "星",
+    "石",
+    "火"
+   ],
+   "elements": [
+    "星辰",
+    "烈焰",
+    "空间"
+   ],
+   "matKind": "矿石",
+   "exts": []
+  },
+  {
+   "id": "frosteternal6",
+   "label": "永寂冰髓",
+   "tier": 6,
+   "value": 500,
+   "tags": [
+    "冰",
+    "晶",
+    "灵"
+   ],
+   "elements": [
+    "冰霜",
+    "灵魂"
+   ],
+   "matKind": "晶体",
+   "exts": []
+  },
+  {
+   "id": "lifeseed6",
+   "label": "生命之种",
+   "tier": 6,
+   "value": 450,
+   "tags": [
+    "谷",
+    "草",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "种",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "soulgem6",
+   "label": "神魂玉",
+   "tier": 6,
+   "value": 470,
+   "tags": [
+    "晶",
+    "灵",
+    "光"
+   ],
+   "elements": [
+    "灵魂",
+    "神圣"
+   ],
+   "matKind": "宝石",
+   "exts": []
+  },
+  {
+   "id": "worldbark6",
+   "label": "世界树的树皮",
+   "tier": 6,
+   "value": 430,
+   "tags": [
+    "木",
+    "光",
+    "药"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "木",
+   "exts": [
+    "药"
+   ]
+  },
+  {
+   "id": "titanbone6",
+   "label": "泰坦骨",
+   "tier": 6,
+   "value": 490,
+   "tags": [
+    "骨",
+    "兽",
+    "光"
+   ],
+   "elements": [
+    "神圣"
+   ],
+   "matKind": "骨",
+   "exts": []
+  }
+ ],
+ "enemies": [
+  {
+   "id": "slime",
+   "label": "苔藓团",
+   "tier": 1,
+   "type": "元素生物",
+   "places": [
+    "meadow",
+    "forest",
+    "shallowbank"
+   ],
+   "env": [
+    "草",
+    "菌",
+    "木"
+   ],
+   "terrains": [
+    "forest",
+    "river"
+   ],
+   "hp": 1080,
+   "atk": 130,
+   "mag": 60,
+   "def": 20,
+   "mdef": 10,
+   "spd": 20,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "bee",
+   "label": "野蜂群",
+   "tier": 1,
+   "type": "昆虫",
+   "places": [
+    "meadow",
+    "forest",
+    "spring",
+    "moundmirror"
+   ],
+   "env": [
+    "草",
+    "花",
+    "甜"
+   ],
+   "terrains": [
+    "forest",
+    "spring",
+    "field"
+   ],
+   "hp": 760,
+   "atk": 190,
+   "mag": 0,
+   "def": 10,
+   "mdef": 10,
+   "spd": 120,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "花",
+     "n": 2
+    },
+    {
+     "tag": "甜",
+     "n": 2
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "酸",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "fish",
+   "label": "咬钩的大鱼",
+   "tier": 1,
+   "type": "鱼",
+   "places": [
+    "spring",
+    "island",
+    "starshore",
+    "fishspot",
+    "silverbeach"
+   ],
+   "env": [
+    "鱼",
+    "水"
+   ],
+   "terrains": [
+    "spring",
+    "sea",
+    "lake"
+   ],
+   "hp": 980,
+   "atk": 170,
+   "mag": 100,
+   "def": 30,
+   "mdef": 20,
+   "spd": 60,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "鱼",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "mouse",
+   "label": "田埂土鼠",
+   "tier": 1,
+   "type": "野兽",
+   "places": [
+    "meadow",
+    "foothill",
+    "barn"
+   ],
+   "env": [
+    "谷",
+    "土",
+    "兽"
+   ],
+   "terrains": [
+    "forest",
+    "field"
+   ],
+   "hp": 870,
+   "atk": 150,
+   "mag": 0,
+   "def": 30,
+   "mdef": 10,
+   "spd": 80,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "谷",
+     "n": 2
+    },
+    {
+     "tag": "土",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "火",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frog",
+   "label": "泉边巨蛙",
+   "tier": 1,
+   "type": "野兽",
+   "places": [
+    "spring",
+    "mirrorlake",
+    "shallowbank",
+    "reedmarsh"
+   ],
+   "env": [
+    "水",
+    "兽"
+   ],
+   "terrains": [
+    "spring",
+    "lake",
+    "river",
+    "marsh"
+   ],
+   "hp": 1410,
+   "atk": 210,
+   "mag": 40,
+   "def": 40,
+   "mdef": 20,
+   "spd": 50,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "gull",
+   "label": "抢食的巨鸥",
+   "tier": 1,
+   "type": "飞鸟",
+   "places": [
+    "island",
+    "starshore",
+    "lighthouse",
+    "oldlight",
+    "meadow",
+    "forest"
+   ],
+   "env": [
+    "海",
+    "羽",
+    "风"
+   ],
+   "terrains": [
+    "sea",
+    "forest"
+   ],
+   "hp": 1190,
+   "atk": 25,
+   "mag": 0,
+   "def": 20,
+   "mdef": 10,
+   "spd": 140,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "jelly",
+   "label": "星落水母",
+   "tier": 1,
+   "type": "元素生物",
+   "places": [
+    "starshore",
+    "silverbeach"
+   ],
+   "env": [
+    "海",
+    "水",
+    "星"
+   ],
+   "terrains": [
+    "sea"
+   ],
+   "hp": 1520,
+   "atk": 100,
+   "mag": 300,
+   "def": 10,
+   "mdef": 60,
+   "spd": 30,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "星",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "hedgesparrow",
+   "label": "篱间雀",
+   "tier": 1,
+   "type": "飞鸟",
+   "places": [
+    "forest",
+    "meadow",
+    "greenhollow",
+    "pinefoot"
+   ],
+   "env": [
+    "木",
+    "羽",
+    "风"
+   ],
+   "terrains": [
+    "forest",
+    "field"
+   ],
+   "hp": 960,
+   "atk": 180,
+   "mag": 10,
+   "def": 20,
+   "mdef": 10,
+   "spd": 170,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "forestowl",
+   "label": "夜行林鸮",
+   "tier": 2,
+   "type": "飞鸟",
+   "places": [
+    "moonforest",
+    "jadeforest",
+    "highforest",
+    "mosstonetrail",
+    "mosstonebackwoods",
+    "amberbackhill"
+   ],
+   "env": [
+    "木",
+    "羽",
+    "灵"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 3860,
+   "atk": 290,
+   "mag": 110,
+   "def": 60,
+   "mdef": 45,
+   "spd": 130,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "bat",
+   "label": "洞顶的蝙蝠",
+   "tier": 1,
+   "type": "野兽",
+   "places": [
+    "goblin",
+    "dungeon",
+    "abandonmine"
+   ],
+   "env": [
+    "矿",
+    "菌",
+    "羽"
+   ],
+   "terrains": [
+    "cave",
+    "dungeon",
+    "mine"
+   ],
+   "hp": 1300,
+   "atk": 230,
+   "mag": 130,
+   "def": 30,
+   "mdef": 40,
+   "spd": 100,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "snowhare",
+   "label": "雪原兔",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "kassnow",
+    "foothill",
+    "frostridge"
+   ],
+   "env": [
+    "冰",
+    "兽",
+    "毛"
+   ],
+   "terrains": [
+    "mountain",
+    "field"
+   ],
+   "hp": 5760,
+   "atk": 220,
+   "mag": 0,
+   "def": 60,
+   "mdef": 30,
+   "spd": 160,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "icesprite",
+   "label": "冰晶精灵",
+   "tier": 3,
+   "type": "妖精",
+   "places": [
+    "icespring",
+    "kassnow",
+    "dragonsleep"
+   ],
+   "env": [
+    "冰",
+    "晶",
+    "灵"
+   ],
+   "terrains": [
+    "spring",
+    "mountain"
+   ],
+   "hp": 4160,
+   "atk": 190,
+   "mag": 420,
+   "def": 80,
+   "mdef": 220,
+   "spd": 140,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "crab",
+   "label": "礁石上的蟹",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "island",
+    "starshore",
+    "cliffbeach",
+    "silverbeach"
+   ],
+   "env": [
+    "海",
+    "盐",
+    "石"
+   ],
+   "terrains": [
+    "sea",
+    "cliff"
+   ],
+   "hp": 4900,
+   "atk": 240,
+   "mag": 0,
+   "def": 190,
+   "mdef": 30,
+   "spd": 40,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "盐",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "wisp",
+   "label": "游荡的鬼火",
+   "tier": 2,
+   "type": "幽灵",
+   "places": [
+    "ruins",
+    "dungeon",
+    "mysticmine"
+   ],
+   "env": [
+    "魔",
+    "灵",
+    "火"
+   ],
+   "terrains": [
+    "ruins",
+    "dungeon",
+    "mine"
+   ],
+   "hp": 5190,
+   "atk": 100,
+   "mag": 400,
+   "def": 40,
+   "mdef": 160,
+   "spd": 90,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "goblin",
+   "label": "哥布林",
+   "tier": 2,
+   "type": "地精",
+   "places": [
+    "goblin",
+    "ruins",
+    "redridge"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "机"
+   ],
+   "terrains": [
+    "cave",
+    "ruins",
+    "field"
+   ],
+   "hp": 6630,
+   "atk": 300,
+   "mag": 100,
+   "def": 80,
+   "mdef": 30,
+   "spd": 60,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "shaman",
+   "label": "哥布林萨满",
+   "tier": 2,
+   "type": "地精",
+   "places": [
+    "goblin",
+    "reedmarsh"
+   ],
+   "env": [
+    "魔",
+    "灵",
+    "水"
+   ],
+   "terrains": [
+    "cave",
+    "marsh"
+   ],
+   "hp": 6050,
+   "atk": 160,
+   "mag": 380,
+   "def": 50,
+   "mdef": 120,
+   "spd": 70,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "wolf",
+   "label": "洞窟灰狼",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "backhill",
+    "goblin",
+    "highforest"
+   ],
+   "env": [
+    "兽",
+    "骨",
+    "毛"
+   ],
+   "terrains": [
+    "mountain",
+    "cave",
+    "forest"
+   ],
+   "hp": 7490,
+   "atk": 350,
+   "mag": 0,
+   "def": 60,
+   "mdef": 30,
+   "spd": 110,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "vine",
+   "label": "缠人的藤蔓",
+   "tier": 2,
+   "type": "植物",
+   "places": [
+    "forest",
+    "jadeforest",
+    "moonforest"
+   ],
+   "env": [
+    "木",
+    "草",
+    "菌"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 8350,
+   "atk": 290,
+   "mag": 60,
+   "def": 120,
+   "mdef": 60,
+   "spd": 20,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "goat",
+   "label": "岩角山羊",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "backhill",
+    "redridge",
+    "scree"
+   ],
+   "env": [
+    "石",
+    "兽",
+    "骨"
+   ],
+   "terrains": [
+    "mountain",
+    "field",
+    "cliff"
+   ],
+   "hp": 7780,
+   "atk": 340,
+   "mag": 0,
+   "def": 110,
+   "mdef": 30,
+   "spd": 90,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "ghost",
+   "label": "沉塔幽灵",
+   "tier": 2,
+   "type": "幽灵",
+   "places": [
+    "sunkentower",
+    "oldwall",
+    "oldlight"
+   ],
+   "env": [
+    "灵",
+    "魔",
+    "星辉"
+   ],
+   "terrains": [
+    "ruins",
+    "sea"
+   ],
+   "hp": 6910,
+   "atk": 130,
+   "mag": 430,
+   "def": 40,
+   "mdef": 180,
+   "spd": 80,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "星辉",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "minespider",
+   "label": "矿洞巨蛛",
+   "tier": 3,
+   "type": "昆虫",
+   "places": [
+    "abandonmine",
+    "mysticmine",
+    "scree"
+   ],
+   "env": [
+    "矿",
+    "兽",
+    "酸"
+   ],
+   "terrains": [
+    "mine",
+    "cliff"
+   ],
+   "hp": 4740,
+   "atk": 420,
+   "mag": 60,
+   "def": 140,
+   "mdef": 60,
+   "spd": 130,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "酸",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "emberbat",
+   "label": "火翼蝠",
+   "tier": 3,
+   "type": "野兽",
+   "places": [
+    "mysticmine",
+    "scree",
+    "redridge"
+   ],
+   "env": [
+    "火",
+    "羽",
+    "矿"
+   ],
+   "terrains": [
+    "mine",
+    "cliff",
+    "field"
+   ],
+   "hp": 4350,
+   "atk": 290,
+   "mag": 320,
+   "def": 80,
+   "mdef": 100,
+   "spd": 150,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "windrider",
+   "label": "高林风隼",
+   "tier": 3,
+   "type": "飞鸟",
+   "places": [
+    "highforest",
+    "moonforest",
+    "pinefoot",
+    "jadeforest",
+    "mosstonetrail",
+    "mosstonebackwoods",
+    "amberbackhill",
+    "deercreekgreatwood"
+   ],
+   "env": [
+    "风",
+    "羽",
+    "木"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 5120,
+   "atk": 450,
+   "mag": 130,
+   "def": 100,
+   "mdef": 80,
+   "spd": 200,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "seahag",
+   "label": "灯塔海婆",
+   "tier": 3,
+   "type": "妖精",
+   "places": [
+    "lighthouse",
+    "oldlight",
+    "silverbeach"
+   ],
+   "env": [
+    "海",
+    "水",
+    "灵"
+   ],
+   "terrains": [
+    "sea"
+   ],
+   "hp": 5990,
+   "atk": 380,
+   "mag": 350,
+   "def": 120,
+   "mdef": 160,
+   "spd": 60,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "marshlamia",
+   "label": "沼泽水妖",
+   "tier": 3,
+   "type": "妖精",
+   "places": [
+    "reedmarsh",
+    "shallowbank",
+    "fishspot"
+   ],
+   "env": [
+    "水",
+    "魔",
+    "兽"
+   ],
+   "terrains": [
+    "marsh",
+    "river",
+    "lake"
+   ],
+   "hp": 6190,
+   "atk": 320,
+   "mag": 450,
+   "def": 120,
+   "mdef": 200,
+   "spd": 70,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "drake",
+   "label": "冰鳞幼龙",
+   "tier": 3,
+   "type": "巨龙",
+   "places": [
+    "kassnow",
+    "dragonsleep"
+   ],
+   "env": [
+    "龙",
+    "冰",
+    "皮"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 6770,
+   "atk": 480,
+   "mag": 290,
+   "def": 180,
+   "mdef": 120,
+   "spd": 80,
+   "worth": 6,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "皮",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "golem",
+   "label": "碎石傀儡",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "backhill",
+    "ruins",
+    "dungeon",
+    "scree"
+   ],
+   "env": [
+    "石",
+    "矿",
+    "机"
+   ],
+   "terrains": [
+    "mountain",
+    "ruins",
+    "dungeon",
+    "cliff"
+   ],
+   "hp": 4830,
+   "atk": 400,
+   "mag": 0,
+   "def": 200,
+   "mdef": 60,
+   "spd": 20,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "knight",
+   "label": "锈甲守卫",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "dungeon",
+    "mysticmine"
+   ],
+   "env": [
+    "机",
+    "矿",
+    "火"
+   ],
+   "terrains": [
+    "dungeon",
+    "mine"
+   ],
+   "hp": 6090,
+   "atk": 500,
+   "mag": 190,
+   "def": 240,
+   "mdef": 120,
+   "spd": 50,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "sentinel",
+   "label": "石像哨兵",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "ruins",
+    "oldwall"
+   ],
+   "env": [
+    "石",
+    "矿",
+    "光"
+   ],
+   "terrains": [
+    "ruins"
+   ],
+   "hp": 6480,
+   "atk": 450,
+   "mag": 100,
+   "def": 260,
+   "mdef": 100,
+   "spd": 30,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "shadow",
+   "label": "深渊之影",
+   "tier": 3,
+   "type": "恶魔",
+   "places": [
+    "dungeon",
+    "mysticmine"
+   ],
+   "env": [
+    "魔",
+    "灵",
+    "酸"
+   ],
+   "terrains": [
+    "dungeon",
+    "mine"
+   ],
+   "hp": 5700,
+   "atk": 320,
+   "mag": 480,
+   "def": 100,
+   "mdef": 160,
+   "spd": 120,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "酸",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "beast",
+   "label": "霜原巨兽",
+   "tier": 3,
+   "type": "野兽",
+   "places": [
+    "frostridge",
+    "kassnow"
+   ],
+   "env": [
+    "兽",
+    "冰",
+    "毛"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 7440,
+   "atk": 530,
+   "mag": 60,
+   "def": 220,
+   "mdef": 80,
+   "spd": 60,
+   "worth": 6,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "yeti",
+   "label": "雪线雪怪",
+   "tier": 3,
+   "type": "巨人",
+   "places": [
+    "frostridge",
+    "kassnow"
+   ],
+   "env": [
+    "冰",
+    "兽",
+    "毛"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 8410,
+   "atk": 580,
+   "mag": 160,
+   "def": 200,
+   "mdef": 120,
+   "spd": 50,
+   "worth": 6,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "warden",
+   "label": "湖心守望者",
+   "tier": 3,
+   "type": "元素生物",
+   "places": [
+    "mirrorlake",
+    "lakeshore"
+   ],
+   "env": [
+    "水",
+    "鱼",
+    "魔"
+   ],
+   "terrains": [
+    "lake",
+    "marsh"
+   ],
+   "hp": 8020,
+   "atk": 380,
+   "mag": 450,
+   "def": 180,
+   "mdef": 180,
+   "spd": 70,
+   "worth": 6,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "tower",
+   "label": "塔灵·奥瑞",
+   "tier": 3,
+   "type": "幽灵",
+   "places": [
+    "sunkentower"
+   ],
+   "env": [
+    "灵",
+    "魔",
+    "星辉"
+   ],
+   "terrains": [
+    "ruins"
+   ],
+   "hp": 8890,
+   "atk": 480,
+   "mag": 420,
+   "def": 200,
+   "mdef": 200,
+   "spd": 90,
+   "worth": 7,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "星辉",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "wyvern",
+   "label": "霜翼飞龙",
+   "tier": 3,
+   "type": "飞龙",
+   "places": [
+    "dragonsleep",
+    "frostridge"
+   ],
+   "env": [
+    "龙",
+    "冰",
+    "羽"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 8800,
+   "atk": 610,
+   "mag": 320,
+   "def": 160,
+   "mdef": 140,
+   "spd": 120,
+   "worth": 7,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "dragonlord",
+   "label": "龙眠守望",
+   "tier": 4,
+   "type": "巨龙",
+   "places": [
+    "dragonsleep"
+   ],
+   "env": [
+    "龙",
+    "魔",
+    "星辉"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 23630,
+   "atk": 550,
+   "mag": 410,
+   "def": 300,
+   "mdef": 240,
+   "spd": 100,
+   "worth": 10,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "星辉",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "highgoblin",
+   "label": "高地哥布林",
+   "tier": 2,
+   "type": "地精",
+   "places": [
+    "redridge",
+    "foothill",
+    "backhill"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "机",
+    "石"
+   ],
+   "terrains": [
+    "field",
+    "mountain"
+   ],
+   "hp": 7200,
+   "atk": 340,
+   "mag": 100,
+   "def": 90,
+   "mdef": 30,
+   "spd": 70,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "mountgoblin",
+   "label": "山地哥布林",
+   "tier": 2,
+   "type": "地精",
+   "places": [
+    "scree",
+    "backhill",
+    "ambermine",
+    "mosstonestone"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "石",
+    "骨"
+   ],
+   "terrains": [
+    "cliff",
+    "mountain",
+    "mine"
+   ],
+   "hp": 7780,
+   "atk": 350,
+   "mag": 60,
+   "def": 120,
+   "mdef": 30,
+   "spd": 50,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "cavegoblin",
+   "label": "洞穴哥布林",
+   "tier": 2,
+   "type": "地精",
+   "places": [
+    "goblin",
+    "abandonmine",
+    "mysticmine"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "菌",
+    "酸"
+   ],
+   "terrains": [
+    "cave",
+    "mine"
+   ],
+   "hp": 6340,
+   "atk": 290,
+   "mag": 80,
+   "def": 80,
+   "mdef": 40,
+   "spd": 60,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "酸",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostgoblin",
+   "label": "冰霜哥布林",
+   "tier": 3,
+   "type": "地精",
+   "places": [
+    "kassnow",
+    "frostridge",
+    "ambersnow",
+    "icespring"
+   ],
+   "env": [
+    "兽",
+    "冰",
+    "毛",
+    "矿"
+   ],
+   "terrains": [
+    "mountain",
+    "cave",
+    "spring"
+   ],
+   "hp": 3960,
+   "atk": 370,
+   "mag": 130,
+   "def": 100,
+   "mdef": 80,
+   "spd": 60,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "forestgoblin",
+   "label": "森林哥布林",
+   "tier": 2,
+   "type": "地精",
+   "places": [
+    "forest",
+    "pinefoot",
+    "jadeforest",
+    "mosstonetrail"
+   ],
+   "env": [
+    "兽",
+    "木",
+    "草",
+    "羽"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 6050,
+   "atk": 270,
+   "mag": 80,
+   "def": 70,
+   "mdef": 40,
+   "spd": 70,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "goblinlord",
+   "label": "哥布林酋长",
+   "tier": 3,
+   "type": "地精",
+   "places": [
+    "goblin",
+    "mysticmine",
+    "dungeon"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "机",
+    "星辉"
+   ],
+   "terrains": [
+    "cave",
+    "mine",
+    "dungeon"
+   ],
+   "hp": 6480,
+   "atk": 480,
+   "mag": 160,
+   "def": 160,
+   "mdef": 80,
+   "spd": 70,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "星辉",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "snowwolf",
+   "label": "雪原狼",
+   "tier": 3,
+   "type": "野兽",
+   "places": [
+    "kassnow",
+    "frostridge",
+    "ambersnow"
+   ],
+   "env": [
+    "冰",
+    "兽",
+    "毛"
+   ],
+   "terrains": [
+    "mountain",
+    "cave"
+   ],
+   "hp": 4060,
+   "atk": 380,
+   "mag": 0,
+   "def": 80,
+   "mdef": 40,
+   "spd": 130,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "marshwolf",
+   "label": "沼地狼",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "reedmarsh",
+    "shallowbank",
+    "lakeshore"
+   ],
+   "env": [
+    "水",
+    "兽",
+    "毛",
+    "草"
+   ],
+   "terrains": [
+    "marsh",
+    "river"
+   ],
+   "hp": 8070,
+   "atk": 370,
+   "mag": 50,
+   "def": 70,
+   "mdef": 50,
+   "spd": 100,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "forestwolf",
+   "label": "林狼",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "forest",
+    "highforest",
+    "deercreeklog"
+   ],
+   "env": [
+    "兽",
+    "木",
+    "草",
+    "毛"
+   ],
+   "terrains": [
+    "forest",
+    "cliff"
+   ],
+   "hp": 6910,
+   "atk": 320,
+   "mag": 0,
+   "def": 60,
+   "mdef": 30,
+   "spd": 130,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "direwolf",
+   "label": "霜鬃巨狼",
+   "tier": 3,
+   "type": "野兽",
+   "places": [
+    "dragonsleep",
+    "kassnow",
+    "amberpeak"
+   ],
+   "env": [
+    "冰",
+    "兽",
+    "毛",
+    "骨"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 6190,
+   "atk": 480,
+   "mag": 0,
+   "def": 140,
+   "mdef": 80,
+   "spd": 120,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "cavespider",
+   "label": "洞穴蛛",
+   "tier": 3,
+   "type": "昆虫",
+   "places": [
+    "abandonmine",
+    "goblin",
+    "ambersnow",
+    "hollowdeep"
+   ],
+   "env": [
+    "矿",
+    "兽",
+    "酸",
+    "菌"
+   ],
+   "terrains": [
+    "mine",
+    "cave"
+   ],
+   "hp": 4350,
+   "atk": 380,
+   "mag": 60,
+   "def": 120,
+   "mdef": 60,
+   "spd": 120,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "酸",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostspider",
+   "label": "霜结蛛",
+   "tier": 3,
+   "type": "昆虫",
+   "places": [
+    "icespring",
+    "ambersnow",
+    "frostridge"
+   ],
+   "env": [
+    "冰",
+    "晶",
+    "兽",
+    "酸"
+   ],
+   "terrains": [
+    "spring",
+    "cave",
+    "mountain"
+   ],
+   "hp": 5320,
+   "atk": 430,
+   "mag": 160,
+   "def": 150,
+   "mdef": 120,
+   "spd": 110,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "酸",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "ruinspider",
+   "label": "遗迹蛛",
+   "tier": 3,
+   "type": "昆虫",
+   "places": [
+    "ruins",
+    "oldwall",
+    "sunkentower"
+   ],
+   "env": [
+    "石",
+    "兽",
+    "酸",
+    "灵"
+   ],
+   "terrains": [
+    "ruins"
+   ],
+   "hp": 4830,
+   "atk": 400,
+   "mag": 130,
+   "def": 140,
+   "mdef": 100,
+   "spd": 120,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "酸",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "果",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostbat",
+   "label": "霜翼蝠",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "icespring",
+    "ambersnow",
+    "amberpeak"
+   ],
+   "env": [
+    "冰",
+    "羽",
+    "菌"
+   ],
+   "terrains": [
+    "spring",
+    "cave",
+    "mountain"
+   ],
+   "hp": 4900,
+   "atk": 220,
+   "mag": 190,
+   "def": 60,
+   "mdef": 100,
+   "spd": 110,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "swampbat",
+   "label": "沼翼蝠",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "reedmarsh",
+    "shallowbank",
+    "lakeshore"
+   ],
+   "env": [
+    "水",
+    "羽",
+    "菌"
+   ],
+   "terrains": [
+    "marsh",
+    "river"
+   ],
+   "hp": 4320,
+   "atk": 210,
+   "mag": 140,
+   "def": 50,
+   "mdef": 70,
+   "spd": 100,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "cavebat",
+   "label": "洞穴蝠群",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "goblin",
+    "abandonmine",
+    "mysticmine"
+   ],
+   "env": [
+    "矿",
+    "菌",
+    "羽"
+   ],
+   "terrains": [
+    "cave",
+    "mine"
+   ],
+   "hp": 4030,
+   "atk": 210,
+   "mag": 100,
+   "def": 40,
+   "mdef": 50,
+   "spd": 120,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "菌",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "mudslime",
+   "label": "泥沼团",
+   "tier": 1,
+   "type": "元素生物",
+   "places": [
+    "shallowbank",
+    "reedmarsh",
+    "greenhollow"
+   ],
+   "env": [
+    "土",
+    "草",
+    "水"
+   ],
+   "terrains": [
+    "river",
+    "marsh",
+    "field"
+   ],
+   "hp": 1630,
+   "atk": 170,
+   "mag": 80,
+   "def": 40,
+   "mdef": 30,
+   "spd": 20,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "土",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "火",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "iceslime",
+   "label": "冰晶团",
+   "tier": 1,
+   "type": "元素生物",
+   "places": [
+    "icespring",
+    "ambersnow",
+    "kassnow"
+   ],
+   "env": [
+    "冰",
+    "晶",
+    "水"
+   ],
+   "terrains": [
+    "spring",
+    "cave",
+    "mountain"
+   ],
+   "hp": 1410,
+   "atk": 150,
+   "mag": 190,
+   "def": 30,
+   "mdef": 80,
+   "spd": 20,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "stoneslime",
+   "label": "石苔团",
+   "tier": 1,
+   "type": "元素生物",
+   "places": [
+    "scree",
+    "mosstonestone",
+    "redcliff"
+   ],
+   "env": [
+    "石",
+    "矿",
+    "草"
+   ],
+   "terrains": [
+    "cliff"
+   ],
+   "hp": 1730,
+   "atk": 190,
+   "mag": 40,
+   "def": 80,
+   "mdef": 20,
+   "spd": 10,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "icegolem",
+   "label": "冰岩傀儡",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "frostridge",
+    "ambersnow",
+    "amberpeak",
+    "icespring"
+   ],
+   "env": [
+    "冰",
+    "石",
+    "矿"
+   ],
+   "terrains": [
+    "mountain",
+    "cave",
+    "spring"
+   ],
+   "hp": 5800,
+   "atk": 450,
+   "mag": 0,
+   "def": 240,
+   "mdef": 100,
+   "spd": 20,
+   "worth": 5,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "ruinsgolem",
+   "label": "遗迹傀儡",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "oldwall",
+    "ruins",
+    "sunkentower"
+   ],
+   "env": [
+    "石",
+    "矿",
+    "光",
+    "灵"
+   ],
+   "terrains": [
+    "ruins"
+   ],
+   "hp": 5320,
+   "atk": 420,
+   "mag": 60,
+   "def": 220,
+   "mdef": 100,
+   "spd": 20,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "minegolem",
+   "label": "矿脉傀儡",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "mysticmine",
+    "abandonmine",
+    "ambermine"
+   ],
+   "env": [
+    "矿",
+    "石",
+    "机"
+   ],
+   "terrains": [
+    "mine"
+   ],
+   "hp": 5120,
+   "atk": 430,
+   "mag": 0,
+   "def": 200,
+   "mdef": 60,
+   "spd": 30,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "sandcrab",
+   "label": "沙蟹",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "silverbeach",
+    "cliffbeach"
+   ],
+   "env": [
+    "海",
+    "盐",
+    "石"
+   ],
+   "terrains": [
+    "sea",
+    "cliff"
+   ],
+   "hp": 4320,
+   "atk": 210,
+   "mag": 0,
+   "def": 160,
+   "mdef": 20,
+   "spd": 40,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "盐",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "reefcrab",
+   "label": "礁甲蟹",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "island",
+    "starshore",
+    "cliffbeach"
+   ],
+   "env": [
+    "海",
+    "盐",
+    "石",
+    "晶"
+   ],
+   "terrains": [
+    "sea",
+    "cliff"
+   ],
+   "hp": 6050,
+   "atk": 270,
+   "mag": 60,
+   "def": 230,
+   "mdef": 50,
+   "spd": 40,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "盐",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "pike",
+   "label": "铁齿梭鱼",
+   "tier": 2,
+   "type": "鱼",
+   "places": [
+    "mirrorlake",
+    "fishspot",
+    "deercreekcreek"
+   ],
+   "env": [
+    "鱼",
+    "水"
+   ],
+   "terrains": [
+    "lake",
+    "river"
+   ],
+   "hp": 4320,
+   "atk": 220,
+   "mag": 50,
+   "def": 60,
+   "mdef": 40,
+   "spd": 80,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "鱼",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "eel",
+   "label": "电光鳗",
+   "tier": 2,
+   "type": "鱼",
+   "places": [
+    "spring",
+    "shallowbank",
+    "deercreekbridge"
+   ],
+   "env": [
+    "鱼",
+    "水",
+    "魔"
+   ],
+   "terrains": [
+    "spring",
+    "river"
+   ],
+   "hp": 3750,
+   "atk": 160,
+   "mag": 220,
+   "def": 40,
+   "mdef": 100,
+   "spd": 70,
+   "worth": 1,
+   "tags": [
+    {
+     "tag": "鱼",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "bogfrog",
+   "label": "沼泽巨蛙",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "reedmarsh",
+    "shallowbank"
+   ],
+   "env": [
+    "水",
+    "兽",
+    "草"
+   ],
+   "terrains": [
+    "marsh",
+    "river"
+   ],
+   "hp": 5470,
+   "atk": 220,
+   "mag": 60,
+   "def": 60,
+   "mdef": 40,
+   "spd": 40,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "cliffhawk",
+   "label": "崖隼",
+   "tier": 2,
+   "type": "飞鸟",
+   "places": [
+    "scree",
+    "redcliff",
+    "amberpeak"
+   ],
+   "env": [
+    "风",
+    "羽",
+    "石"
+   ],
+   "terrains": [
+    "cliff",
+    "mountain"
+   ],
+   "hp": 6340,
+   "atk": 290,
+   "mag": 0,
+   "def": 60,
+   "mdef": 30,
+   "spd": 170,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostwisp",
+   "label": "霜灯鬼火",
+   "tier": 2,
+   "type": "幽灵",
+   "places": [
+    "icespring",
+    "ambersnow",
+    "frostridge"
+   ],
+   "env": [
+    "冰",
+    "灵",
+    "魔"
+   ],
+   "terrains": [
+    "spring",
+    "cave",
+    "mountain"
+   ],
+   "hp": 5760,
+   "atk": 100,
+   "mag": 350,
+   "def": 50,
+   "mdef": 140,
+   "spd": 100,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "ruinswisp",
+   "label": "古墙鬼火",
+   "tier": 2,
+   "type": "幽灵",
+   "places": [
+    "oldwall",
+    "ruins",
+    "sunkentower"
+   ],
+   "env": [
+    "灵",
+    "魔",
+    "石"
+   ],
+   "terrains": [
+    "ruins"
+   ],
+   "hp": 6050,
+   "atk": 110,
+   "mag": 380,
+   "def": 50,
+   "mdef": 160,
+   "spd": 90,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "gateknight",
+   "label": "钢门守卫",
+   "tier": 3,
+   "type": "构造体",
+   "places": [
+    "mysticmine",
+    "dungeon",
+    "ambermine"
+   ],
+   "env": [
+    "机",
+    "矿",
+    "火",
+    "光"
+   ],
+   "terrains": [
+    "mine",
+    "dungeon"
+   ],
+   "hp": 7350,
+   "atk": 540,
+   "mag": 260,
+   "def": 260,
+   "mdef": 140,
+   "spd": 50,
+   "worth": 6,
+   "tags": [
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "treant",
+   "label": "巨木守卫",
+   "tier": 3,
+   "type": "植物",
+   "places": [
+    "jadeforest",
+    "highforest",
+    "deercreeklog"
+   ],
+   "env": [
+    "木",
+    "草",
+    "兽"
+   ],
+   "terrains": [
+    "forest",
+    "cliff"
+   ],
+   "hp": 5990,
+   "atk": 420,
+   "mag": 100,
+   "def": 180,
+   "mdef": 80,
+   "spd": 30,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "silkworm",
+   "label": "织林天蚕",
+   "tier": 2,
+   "type": "昆虫",
+   "places": [
+    "jadeforest",
+    "mosstonebackwoods",
+    "deercreekgreatwood",
+    "eldergrove"
+   ],
+   "env": [
+    "木",
+    "兽",
+    "布"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 5760,
+   "atk": 190,
+   "mag": 130,
+   "def": 60,
+   "mdef": 60,
+   "spd": 60,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "布",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "egret",
+   "label": "浅滩白鹭",
+   "tier": 2,
+   "type": "飞鸟",
+   "places": [
+    "fishspot",
+    "shallowbank",
+    "reedmarsh",
+    "mosstonepier"
+   ],
+   "env": [
+    "羽",
+    "水",
+    "风"
+   ],
+   "terrains": [
+    "lake",
+    "river",
+    "marsh"
+   ],
+   "hp": 4320,
+   "atk": 220,
+   "mag": 30,
+   "def": 40,
+   "mdef": 40,
+   "spd": 160,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "deeppearl",
+   "label": "深海珠母",
+   "tier": 3,
+   "type": "鱼",
+   "places": [
+    "oldlight",
+    "silverbeach",
+    "lighthouse"
+   ],
+   "env": [
+    "海",
+    "珍珠",
+    "水"
+   ],
+   "terrains": [
+    "sea"
+   ],
+   "hp": 4450,
+   "atk": 290,
+   "mag": 320,
+   "def": 160,
+   "mdef": 140,
+   "spd": 40,
+   "worth": 4,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "珍珠",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "lavagolem",
+   "label": "熔岩巨像",
+   "tier": 5,
+   "type": "构造体",
+   "places": [
+    "magmaforge",
+    "redcliff",
+    "amberpeak",
+    "cinderrift"
+   ],
+   "env": [
+    "火",
+    "石",
+    "矿"
+   ],
+   "terrains": [
+    "mine",
+    "cliff",
+    "mountain"
+   ],
+   "hp": 32200,
+   "atk": 700,
+   "mag": 360,
+   "def": 420,
+   "mdef": 200,
+   "spd": 60,
+   "worth": 12,
+   "tags": [
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostmaw",
+   "label": "霜噬巨狼",
+   "tier": 5,
+   "type": "野兽",
+   "places": [
+    "glacierheart",
+    "frostridge",
+    "ambersnow"
+   ],
+   "env": [
+    "冰",
+    "兽",
+    "毛"
+   ],
+   "terrains": [
+    "cave",
+    "mountain"
+   ],
+   "hp": 29400,
+   "atk": 740,
+   "mag": 310,
+   "def": 360,
+   "mdef": 240,
+   "spd": 160,
+   "worth": 12,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "abysskraken",
+   "label": "深渊巨妖",
+   "tier": 5,
+   "type": "鱼",
+   "places": [
+    "hollowdeep",
+    "mirrorabyss",
+    "abyssgate"
+   ],
+   "env": [
+    "海",
+    "水",
+    "灵"
+   ],
+   "terrains": [
+    "cave",
+    "lake",
+    "ruins"
+   ],
+   "hp": 33600,
+   "atk": 670,
+   "mag": 530,
+   "def": 340,
+   "mdef": 300,
+   "spd": 100,
+   "worth": 13,
+   "tags": [
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "starfallgolem",
+   "label": "星陨傀儡",
+   "tier": 5,
+   "type": "构造体",
+   "places": [
+    "starfallcrater",
+    "starlitmire",
+    "moonforest"
+   ],
+   "env": [
+    "星",
+    "石",
+    "机"
+   ],
+   "terrains": [
+    "mountain",
+    "marsh",
+    "forest"
+   ],
+   "hp": 30800,
+   "atk": 650,
+   "mag": 480,
+   "def": 400,
+   "mdef": 280,
+   "spd": 80,
+   "worth": 13,
+   "tags": [
+    {
+     "tag": "星",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "voidwalker",
+   "label": "虚空行者",
+   "tier": 5,
+   "type": "恶魔",
+   "places": [
+    "mirrorabyss",
+    "hollowdeep",
+    "voidloom"
+   ],
+   "env": [
+    "魔",
+    "灵",
+    "晶"
+   ],
+   "terrains": [
+    "lake",
+    "cave",
+    "dungeon"
+   ],
+   "hp": 28000,
+   "atk": 700,
+   "mag": 620,
+   "def": 300,
+   "mdef": 360,
+   "spd": 180,
+   "worth": 14,
+   "tags": [
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "phoenixember",
+   "label": "凤凰余烬",
+   "tier": 5,
+   "type": "飞鸟",
+   "places": [
+    "cinderrift",
+    "emberdeep",
+    "amberpeak"
+   ],
+   "env": [
+    "火",
+    "羽",
+    "光"
+   ],
+   "terrains": [
+    "cliff",
+    "mountain"
+   ],
+   "hp": 28760,
+   "atk": 720,
+   "mag": 580,
+   "def": 320,
+   "mdef": 300,
+   "spd": 200,
+   "worth": 14,
+   "tags": [
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "elderroot",
+   "label": "太古树须",
+   "tier": 5,
+   "type": "植物",
+   "places": [
+    "eldergrove",
+    "deercreekgreatwood",
+    "worldroot"
+   ],
+   "env": [
+    "木",
+    "草",
+    "光"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 36400,
+   "atk": 600,
+   "mag": 480,
+   "def": 440,
+   "mdef": 260,
+   "spd": 40,
+   "worth": 13,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "thunderbeast",
+   "label": "雷纹兽",
+   "tier": 5,
+   "type": "野兽",
+   "places": [
+    "cinderrift",
+    "magmaforge",
+    "starlitmire"
+   ],
+   "env": [
+    "风",
+    "兽",
+    "矿"
+   ],
+   "terrains": [
+    "cliff",
+    "mine",
+    "marsh"
+   ],
+   "hp": 30160,
+   "atk": 790,
+   "mag": 410,
+   "def": 340,
+   "mdef": 240,
+   "spd": 220,
+   "worth": 13,
+   "tags": [
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "worldtreeshade",
+   "label": "世界树之影",
+   "tier": 6,
+   "type": "植物",
+   "places": [
+    "worldroot",
+    "eldergrove"
+   ],
+   "env": [
+    "木",
+    "光",
+    "灵"
+   ],
+   "terrains": [
+    "forest"
+   ],
+   "hp": 33630,
+   "atk": 820,
+   "mag": 600,
+   "def": 560,
+   "mdef": 480,
+   "spd": 140,
+   "worth": 30,
+   "tags": [
+    {
+     "tag": "木",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "树脂",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "abysslord",
+   "label": "深渊之主",
+   "tier": 6,
+   "type": "恶魔",
+   "places": [
+    "abyssgate",
+    "hollowdeep"
+   ],
+   "env": [
+    "魔",
+    "灵",
+    "海"
+   ],
+   "terrains": [
+    "ruins",
+    "cave"
+   ],
+   "hp": 31860,
+   "atk": 880,
+   "mag": 660,
+   "def": 520,
+   "mdef": 460,
+   "spd": 160,
+   "worth": 32,
+   "tags": [
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostwarden",
+   "label": "霜祭守卫",
+   "tier": 4,
+   "type": "构造体",
+   "places": [
+    "frostaltar",
+    "frostridge",
+    "glacierheart"
+   ],
+   "env": [
+    "冰",
+    "骨",
+    "石",
+    "灵"
+   ],
+   "terrains": [
+    "mountain",
+    "cave"
+   ],
+   "hp": 21700,
+   "atk": 500,
+   "mag": 360,
+   "def": 280,
+   "mdef": 240,
+   "spd": 90,
+   "worth": 16,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "magmahound",
+   "label": "熔岩猎犬",
+   "tier": 4,
+   "type": "野兽",
+   "places": [
+    "embercave",
+    "magmaforge",
+    "cinderrift"
+   ],
+   "env": [
+    "火",
+    "兽",
+    "矿"
+   ],
+   "terrains": [
+    "cave",
+    "mine",
+    "cliff"
+   ],
+   "hp": 19690,
+   "atk": 580,
+   "mag": 260,
+   "def": 260,
+   "mdef": 160,
+   "spd": 140,
+   "worth": 15,
+   "tags": [
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 1
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "moonpriest",
+   "label": "月沉祭司",
+   "tier": 4,
+   "type": "妖精",
+   "places": [
+    "moonshrine",
+    "moonforest",
+    "starfallcrater"
+   ],
+   "env": [
+    "光",
+    "星",
+    "灵",
+    "魔"
+   ],
+   "terrains": [
+    "ruins",
+    "forest",
+    "mountain"
+   ],
+   "hp": 20740,
+   "atk": 430,
+   "mag": 480,
+   "def": 220,
+   "mdef": 320,
+   "spd": 100,
+   "worth": 17,
+   "tags": [
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "星",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "mireling",
+   "label": "迷泽水鬼",
+   "tier": 4,
+   "type": "幽灵",
+   "places": [
+    "reedmaze",
+    "reedmarsh",
+    "starlitmire"
+   ],
+   "env": [
+    "水",
+    "兽",
+    "草",
+    "灵"
+   ],
+   "terrains": [
+    "marsh"
+   ],
+   "hp": 22580,
+   "atk": 530,
+   "mag": 340,
+   "def": 300,
+   "mdef": 220,
+   "spd": 80,
+   "worth": 15,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "eternalkeeper",
+   "label": "永恒守卫",
+   "tier": 6,
+   "type": "构造体",
+   "places": [
+    "starfallcrater",
+    "glacierheart"
+   ],
+   "env": [
+    "光",
+    "石",
+    "晶"
+   ],
+   "terrains": [
+    "mountain",
+    "cave"
+   ],
+   "hp": 35400,
+   "atk": 800,
+   "mag": 560,
+   "def": 600,
+   "mdef": 440,
+   "spd": 100,
+   "worth": 32,
+   "tags": [
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "dragonheartbeast",
+   "label": "古龙之心",
+   "tier": 6,
+   "type": "巨龙",
+   "places": [
+    "dragonspire",
+    "dragonsleep"
+   ],
+   "env": [
+    "龙",
+    "火",
+    "晶"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 37170,
+   "atk": 920,
+   "mag": 700,
+   "def": 580,
+   "mdef": 500,
+   "spd": 180,
+   "worth": 40,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "goblinking",
+   "label": "哥布林王",
+   "tier": 4,
+   "type": "地精",
+   "places": [
+    "redridge",
+    "amberpeak",
+    "mosstoneswamp"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "机",
+    "骨"
+   ],
+   "terrains": [
+    "field",
+    "mountain",
+    "marsh"
+   ],
+   "hp": 21800,
+   "atk": 540,
+   "mag": 340,
+   "def": 260,
+   "mdef": 200,
+   "spd": 110,
+   "worth": 16,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "frostwyvern",
+   "label": "霜羽飞龙",
+   "tier": 4,
+   "type": "飞龙",
+   "places": [
+    "frostaltar",
+    "dragonsleep"
+   ],
+   "env": [
+    "龙",
+    "冰",
+    "羽",
+    "风"
+   ],
+   "terrains": [
+    "mountain"
+   ],
+   "hp": 2250,
+   "atk": 520,
+   "mag": 380,
+   "def": 240,
+   "mdef": 260,
+   "spd": 150,
+   "worth": 17,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "羽",
+     "n": 2
+    },
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "duskpriest",
+   "label": "暮色祭司",
+   "tier": 4,
+   "type": "妖精",
+   "places": [
+    "moonshrine",
+    "reedmaze"
+   ],
+   "env": [
+    "光",
+    "灵",
+    "魔",
+    "星"
+   ],
+   "terrains": [
+    "ruins",
+    "marsh"
+   ],
+   "hp": 20500,
+   "atk": 460,
+   "mag": 440,
+   "def": 200,
+   "mdef": 300,
+   "spd": 90,
+   "worth": 18,
+   "tags": [
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "星",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "titanwanderer",
+   "label": "漂泊巨灵",
+   "tier": 5,
+   "type": "巨人",
+   "places": [
+    "emberdeep",
+    "cinderrift"
+   ],
+   "env": [
+    "石",
+    "火",
+    "骨",
+    "兽"
+   ],
+   "terrains": [
+    "mountain",
+    "cliff"
+   ],
+   "hp": 33000,
+   "atk": 720,
+   "mag": 440,
+   "def": 400,
+   "mdef": 260,
+   "spd": 80,
+   "worth": 14,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "voidwyvern",
+   "label": "虚空飞龙",
+   "tier": 5,
+   "type": "飞龙",
+   "places": [
+    "mirrorabyss",
+    "hollowdeep"
+   ],
+   "env": [
+    "龙",
+    "魔",
+    "灵",
+    "晶"
+   ],
+   "terrains": [
+    "lake",
+    "cave"
+   ],
+   "hp": 30500,
+   "atk": 720,
+   "mag": 520,
+   "def": 300,
+   "mdef": 340,
+   "spd": 180,
+   "worth": 15,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "fayqueen",
+   "label": "妖精女皇",
+   "tier": 5,
+   "type": "妖精",
+   "places": [
+    "starlitmire",
+    "eldergrove"
+   ],
+   "env": [
+    "灵",
+    "光",
+    "草",
+    "星"
+   ],
+   "terrains": [
+    "marsh",
+    "forest"
+   ],
+   "hp": 29500,
+   "atk": 620,
+   "mag": 550,
+   "def": 260,
+   "mdef": 380,
+   "spd": 140,
+   "worth": 15,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "星",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "goblinwarlord",
+   "label": "地精督军",
+   "tier": 5,
+   "type": "地精",
+   "places": [
+    "cinderrift",
+    "magmaforge"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "机",
+    "火"
+   ],
+   "terrains": [
+    "cliff",
+    "mine"
+   ],
+   "hp": 31500,
+   "atk": 740,
+   "mag": 400,
+   "def": 380,
+   "mdef": 240,
+   "spd": 120,
+   "worth": 14,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "火",
+     "n": 2
+    },
+    {
+     "tag": "硫",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "marshspecter",
+   "label": "沼泽幽影",
+   "tier": 5,
+   "type": "幽灵",
+   "places": [
+    "starlitmire",
+    "mosstoneswamp"
+   ],
+   "env": [
+    "灵",
+    "水",
+    "草",
+    "魔"
+   ],
+   "terrains": [
+    "marsh"
+   ],
+   "hp": 29800,
+   "atk": 600,
+   "mag": 540,
+   "def": 240,
+   "mdef": 360,
+   "spd": 130,
+   "worth": 13,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "星",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "木",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "worldtitan",
+   "label": "世界巨灵",
+   "tier": 6,
+   "type": "巨人",
+   "places": [
+    "worldroot",
+    "starfallcrater"
+   ],
+   "env": [
+    "石",
+    "光",
+    "灵",
+    "晶"
+   ],
+   "terrains": [
+    "forest",
+    "mountain"
+   ],
+   "hp": 38000,
+   "atk": 900,
+   "mag": 620,
+   "def": 620,
+   "mdef": 440,
+   "spd": 90,
+   "worth": 34,
+   "tags": [
+    {
+     "tag": "石",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "土",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "astralwyrm",
+   "label": "星穹飞龙",
+   "tier": 6,
+   "type": "飞龙",
+   "places": [
+    "dragonspire",
+    "abyssgate"
+   ],
+   "env": [
+    "龙",
+    "星",
+    "风",
+    "光"
+   ],
+   "terrains": [
+    "mountain",
+    "ruins"
+   ],
+   "hp": 36000,
+   "atk": 860,
+   "mag": 720,
+   "def": 500,
+   "mdef": 520,
+   "spd": 200,
+   "worth": 33,
+   "tags": [
+    {
+     "tag": "龙",
+     "n": 2
+    },
+    {
+     "tag": "星",
+     "n": 2
+    },
+    {
+     "tag": "风",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "voidsiren",
+   "label": "虚空妖后",
+   "tier": 6,
+   "type": "妖精",
+   "places": [
+    "voidloom",
+    "mirrorabyss"
+   ],
+   "env": [
+    "灵",
+    "魔",
+    "光",
+    "晶"
+   ],
+   "terrains": [
+    "dungeon",
+    "lake"
+   ],
+   "hp": 34000,
+   "atk": 780,
+   "mag": 740,
+   "def": 440,
+   "mdef": 580,
+   "spd": 150,
+   "worth": 33,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "光",
+     "n": 2
+    },
+    {
+     "tag": "晶",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "花",
+     "n": 1
+    },
+    {
+     "tag": "风",
+     "n": 1
+    },
+    {
+     "tag": "冰",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "goblinemperor",
+   "label": "地精帝王",
+   "tier": 6,
+   "type": "地精",
+   "places": [
+    "abyssgate",
+    "voidloom"
+   ],
+   "env": [
+    "兽",
+    "矿",
+    "机",
+    "魔"
+   ],
+   "terrains": [
+    "ruins",
+    "dungeon"
+   ],
+   "hp": 36500,
+   "atk": 880,
+   "mag": 600,
+   "def": 600,
+   "mdef": 400,
+   "spd": 130,
+   "worth": 32,
+   "tags": [
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "矿",
+     "n": 2
+    },
+    {
+     "tag": "机",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "毛",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "soulwraith",
+   "label": "亡魂织者",
+   "tier": 6,
+   "type": "幽灵",
+   "places": [
+    "voidloom",
+    "abyssgate"
+   ],
+   "env": [
+    "灵",
+    "魔",
+    "骨",
+    "星辉"
+   ],
+   "terrains": [
+    "dungeon",
+    "ruins"
+   ],
+   "hp": 35000,
+   "atk": 820,
+   "mag": 720,
+   "def": 460,
+   "mdef": 560,
+   "spd": 170,
+   "worth": 32,
+   "tags": [
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "魔",
+     "n": 2
+    },
+    {
+     "tag": "骨",
+     "n": 2
+    },
+    {
+     "tag": "星辉",
+     "n": 2
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "龙",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "shoresprite",
+   "label": "潮沫小妖",
+   "tier": 1,
+   "type": "元素生物",
+   "places": [
+    "cliffbeach",
+    "silverbeach",
+    "lighthouse"
+   ],
+   "env": [
+    "水",
+    "海",
+    "灵"
+   ],
+   "terrains": [
+    "cliff",
+    "sea"
+   ],
+   "hp": 1350,
+   "atk": 170,
+   "mag": 80,
+   "def": 30,
+   "mdef": 30,
+   "spd": 70,
+   "worth": 2,
+   "tags": [
+    {
+     "tag": "水",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 2
+    },
+    {
+     "tag": "灵",
+     "n": 2
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "甜",
+     "n": 1
+    },
+    {
+     "tag": "盐",
+     "n": 1
+    },
+    {
+     "tag": "光",
+     "n": 1
+    },
+    {
+     "tag": "兽",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    },
+    {
+     "tag": "菌",
+     "n": 1
+    },
+    {
+     "tag": "药",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "魔",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "snowfox",
+   "label": "雪原狐",
+   "tier": 2,
+   "type": "野兽",
+   "places": [
+    "amberbackhill",
+    "kassnow",
+    "ambersnow"
+   ],
+   "env": [
+    "冰",
+    "兽",
+    "毛"
+   ],
+   "terrains": [
+    "forest",
+    "mountain",
+    "cave"
+   ],
+   "hp": 6000,
+   "atk": 230,
+   "mag": 90,
+   "def": 60,
+   "mdef": 40,
+   "spd": 110,
+   "worth": 3,
+   "tags": [
+    {
+     "tag": "冰",
+     "n": 2
+    },
+    {
+     "tag": "兽",
+     "n": 2
+    },
+    {
+     "tag": "毛",
+     "n": 2
+    },
+    {
+     "tag": "海",
+     "n": 1
+    },
+    {
+     "tag": "皮",
+     "n": 1
+    },
+    {
+     "tag": "骨",
+     "n": 1
+    },
+    {
+     "tag": "肉",
+     "n": 1
+    },
+    {
+     "tag": "羽",
+     "n": 1
+    },
+    {
+     "tag": "蛋",
+     "n": 1
+    },
+    {
+     "tag": "鱼",
+     "n": 1
+    },
+    {
+     "tag": "水",
+     "n": 1
+    },
+    {
+     "tag": "奶",
+     "n": 1
+    },
+    {
+     "tag": "石",
+     "n": 1
+    },
+    {
+     "tag": "晶",
+     "n": 1
+    },
+    {
+     "tag": "草",
+     "n": 1
+    }
+   ]
+  }
+ ],
+ "tagCatalog": [
+  {
+   "tag": "冰",
+   "tiers": {
+    "1": 2,
+    "2": 2,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "霜晶",
+     "雪绒"
+    ],
+    "2": [
+     "冰棱",
+     "霜苔"
+    ],
+    "3": [
+     "寒髓"
+    ],
+    "4": [
+     "永冻之心"
+    ],
+    "5": [
+     "霜心晶"
+    ],
+    "6": [
+     "永寂冰髓"
+    ]
+   }
+  },
+  {
+   "tag": "布",
+   "tiers": {
+    "2": 1,
+    "3": 1
+   },
+   "samples": {
+    "2": [
+     "银丝"
+    ],
+    "3": [
+     "天蚕丝"
+    ]
+   }
+  },
+  {
+   "tag": "草",
+   "tiers": {
+    "1": 7,
+    "2": 7,
+    "3": 2,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "青苔",
+     "三叶草",
+     "长叶草",
+     "芦苇"
+    ],
+    "2": [
+     "幽暗粉",
+     "月光苔",
+     "药草",
+     "绒苔"
+    ],
+    "3": [
+     "月见草",
+     "金线草"
+    ],
+    "5": [
+     "虚空花"
+    ],
+    "6": [
+     "生命之种"
+    ]
+   }
+  },
+  {
+   "tag": "蛋",
+   "tiers": {
+    "1": 1
+   },
+   "samples": {
+    "1": [
+     "鸟蛋"
+    ]
+   }
+  },
+  {
+   "tag": "风",
+   "tiers": {
+    "2": 2,
+    "5": 1
+   },
+   "samples": {
+    "2": [
+     "风羽",
+     "白鹭羽"
+    ],
+    "5": [
+     "雷纹矿"
+    ]
+   }
+  },
+  {
+   "tag": "谷",
+   "tiers": {
+    "1": 2,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "麦穗",
+     "栗子"
+    ],
+    "6": [
+     "生命之种"
+    ]
+   }
+  },
+  {
+   "tag": "骨",
+   "tiers": {
+    "2": 4,
+    "3": 3,
+    "5": 1,
+    "6": 2
+   },
+   "samples": {
+    "2": [
+     "兽骨",
+     "兽角",
+     "利爪",
+     "幼龙鳞"
+    ],
+    "3": [
+     "巨兽骨",
+     "巨牙",
+     "龙鳞"
+    ],
+    "5": [
+     "龙脊骨"
+    ],
+    "6": [
+     "深渊之门的碎屑",
+     "泰坦骨"
+    ]
+   }
+  },
+  {
+   "tag": "光",
+   "tiers": {
+    "2": 5,
+    "3": 13,
+    "4": 1,
+    "5": 3,
+    "6": 7
+   },
+   "samples": {
+    "2": [
+     "海玻璃",
+     "发光菌",
+     "银露",
+     "白铃兰"
+    ],
+    "3": [
+     "星砂",
+     "月见草",
+     "月光珍珠",
+     "金线草"
+    ],
+    "4": [
+     "永冻之心"
+    ],
+    "5": [
+     "不死鸟羽",
+     "月泪石",
+     "神砂"
+    ],
+    "6": [
+     "永恒之核",
+     "世界树石",
+     "凤凰心羽",
+     "生命之种"
+    ]
+   }
+  },
+  {
+   "tag": "果",
+   "tiers": {
+    "1": 6,
+    "2": 4
+   },
+   "samples": {
+    "1": [
+     "树莓",
+     "野苹果",
+     "野葡萄",
+     "酸柠"
+    ],
+    "2": [
+     "蓝莓",
+     "蜜桃",
+     "蜜苹果",
+     "香瓜"
+    ]
+   }
+  },
+  {
+   "tag": "海",
+   "tiers": {
+    "1": 2,
+    "2": 7,
+    "3": 2,
+    "5": 1
+   },
+   "samples": {
+    "1": [
+     "小贝壳",
+     "潮汐盐"
+    ],
+    "2": [
+     "珍珠贝",
+     "海玻璃",
+     "礁石蟹",
+     "海盐块"
+    ],
+    "3": [
+     "月光珍珠",
+     "深海珊瑚"
+    ],
+    "5": [
+     "深渊鳞"
+    ]
+   }
+  },
+  {
+   "tag": "花",
+   "tiers": {
+    "1": 1,
+    "2": 2,
+    "3": 1
+   },
+   "samples": {
+    "1": [
+     "野花"
+    ],
+    "2": [
+     "白铃兰",
+     "红罂粟"
+    ],
+    "3": [
+     "夜葵"
+    ]
+   }
+  },
+  {
+   "tag": "火",
+   "tiers": {
+    "1": 1,
+    "2": 3,
+    "3": 3,
+    "5": 2,
+    "6": 2
+   },
+   "samples": {
+    "1": [
+     "灰烬"
+    ],
+    "2": [
+     "硫磺",
+     "余烬砂",
+     "琉璃砂"
+    ],
+    "3": [
+     "山铜",
+     "火晶",
+     "黑曜石"
+    ],
+    "5": [
+     "陨铁",
+     "不死鸟羽"
+    ],
+    "6": [
+     "凤凰心羽",
+     "坠星核"
+    ]
+   }
+  },
+  {
+   "tag": "机",
+   "tiers": {
+    "1": 1,
+    "2": 1
+   },
+   "samples": {
+    "1": [
+     "破铜片"
+    ],
+    "2": [
+     "古代齿轮"
+    ]
+   }
+  },
+  {
+   "tag": "晶",
+   "tiers": {
+    "2": 1,
+    "3": 2,
+    "4": 2,
+    "5": 2,
+    "6": 5
+   },
+   "samples": {
+    "2": [
+     "冰棱"
+    ],
+    "3": [
+     "紫水晶",
+     "晶簇"
+    ],
+    "4": [
+     "永冻之心",
+     "龙心石"
+    ],
+    "5": [
+     "以太晶",
+     "霜心晶"
+    ],
+    "6": [
+     "永恒之核",
+     "古龙心",
+     "虚空之核",
+     "永寂冰髓"
+    ]
+   }
+  },
+  {
+   "tag": "菌",
+   "tiers": {
+    "1": 3,
+    "2": 1,
+    "3": 1
+   },
+   "samples": {
+    "1": [
+     "圆蘑",
+     "伞蘑",
+     "黑木耳"
+    ],
+    "2": [
+     "发光菌"
+    ],
+    "3": [
+     "荧丝菇"
+    ]
+   }
+  },
+  {
+   "tag": "矿",
+   "tiers": {
+    "1": 1,
+    "2": 1,
+    "3": 5,
+    "5": 2,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "破铜片"
+    ],
+    "2": [
+     "铁矿石"
+    ],
+    "3": [
+     "山铜",
+     "魔石",
+     "火晶",
+     "铁木"
+    ],
+    "5": [
+     "陨铁",
+     "雷纹矿"
+    ],
+    "6": [
+     "深渊之门的碎屑"
+    ]
+   }
+  },
+  {
+   "tag": "鳞",
+   "tiers": {
+    "5": 1
+   },
+   "samples": {
+    "5": [
+     "深渊鳞"
+    ]
+   }
+  },
+  {
+   "tag": "灵",
+   "tiers": {
+    "3": 1,
+    "5": 2,
+    "6": 3
+   },
+   "samples": {
+    "3": [
+     "灵素"
+    ],
+    "5": [
+     "虚空花",
+     "灵纹木"
+    ],
+    "6": [
+     "虚空之核",
+     "永寂冰髓",
+     "神魂玉"
+    ]
+   }
+  },
+  {
+   "tag": "硫",
+   "tiers": {
+    "2": 1
+   },
+   "samples": {
+    "2": [
+     "硫磺"
+    ]
+   }
+  },
+  {
+   "tag": "龙",
+   "tiers": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "龙鳞屑"
+    ],
+    "2": [
+     "幼龙鳞"
+    ],
+    "3": [
+     "龙鳞"
+    ],
+    "4": [
+     "龙心石"
+    ],
+    "5": [
+     "龙脊骨"
+    ],
+    "6": [
+     "古龙心"
+    ]
+   }
+  },
+  {
+   "tag": "毛",
+   "tiers": {
+    "2": 1
+   },
+   "samples": {
+    "2": [
+     "羊毛"
+    ]
+   }
+  },
+  {
+   "tag": "魔",
+   "tiers": {
+    "1": 1,
+    "2": 1,
+    "3": 6,
+    "5": 4,
+    "6": 3
+   },
+   "samples": {
+    "1": [
+     "墨汁"
+    ],
+    "2": [
+     "幽暗粉"
+    ],
+    "3": [
+     "魔石",
+     "星辉结晶",
+     "灵素",
+     "龙涎"
+    ],
+    "5": [
+     "以太晶",
+     "虚空花",
+     "霜心晶",
+     "血珀"
+    ],
+    "6": [
+     "古龙心",
+     "虚空之核",
+     "深渊之门的碎屑"
+    ]
+   }
+  },
+  {
+   "tag": "木",
+   "tiers": {
+    "1": 4,
+    "2": 3,
+    "3": 1,
+    "5": 1,
+    "6": 2
+   },
+   "samples": {
+    "1": [
+     "庭木枝",
+     "芦苇",
+     "蒲草",
+     "枯枝"
+    ],
+    "2": [
+     "香柏木",
+     "琥珀树脂",
+     "树皮"
+    ],
+    "3": [
+     "铁木"
+    ],
+    "5": [
+     "灵纹木"
+    ],
+    "6": [
+     "世界树石",
+     "世界树的树皮"
+    ]
+   }
+  },
+  {
+   "tag": "奶",
+   "tiers": {
+    "1": 1
+   },
+   "samples": {
+    "1": [
+     "兽奶"
+    ]
+   }
+  },
+  {
+   "tag": "皮",
+   "tiers": {
+    "1": 2,
+    "2": 2,
+    "3": 2
+   },
+   "samples": {
+    "1": [
+     "兽尾",
+     "龙鳞屑"
+    ],
+    "2": [
+     "柔软皮毛",
+     "幼龙鳞"
+    ],
+    "3": [
+     "鳞纹硬皮",
+     "龙鳞"
+    ]
+   }
+  },
+  {
+   "tag": "肉",
+   "tiers": {
+    "1": 1,
+    "2": 1
+   },
+   "samples": {
+    "1": [
+     "兽肉"
+    ],
+    "2": [
+     "禽腿肉"
+    ]
+   }
+  },
+  {
+   "tag": "石",
+   "tiers": {
+    "1": 3,
+    "2": 3,
+    "3": 5,
+    "5": 3,
+    "6": 2
+   },
+   "samples": {
+    "1": [
+     "砂岩",
+     "细砂",
+     "霜晶"
+    ],
+    "2": [
+     "河石",
+     "花岗岩",
+     "珊瑚枝"
+    ],
+    "3": [
+     "黑曜石",
+     "紫水晶",
+     "晶簇",
+     "星陨石"
+    ],
+    "5": [
+     "月泪石",
+     "雷纹矿",
+     "神砂"
+    ],
+    "6": [
+     "世界树石",
+     "坠星核"
+    ]
+   }
+  },
+  {
+   "tag": "兽",
+   "tiers": {
+    "1": 8,
+    "2": 9,
+    "3": 5,
+    "5": 2,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "哥布林牙",
+     "粗皮革",
+     "兽肉",
+     "鸟羽"
+    ],
+    "2": [
+     "礁石蟹",
+     "柔软皮毛",
+     "兽骨",
+     "兽角"
+    ],
+    "3": [
+     "鳞纹硬皮",
+     "巨兽骨",
+     "巨牙",
+     "彩羽"
+    ],
+    "5": [
+     "龙脊骨",
+     "深渊鳞"
+    ],
+    "6": [
+     "泰坦骨"
+    ]
+   }
+  },
+  {
+   "tag": "树脂",
+   "tiers": {
+    "2": 1,
+    "5": 1
+   },
+   "samples": {
+    "2": [
+     "琥珀树脂"
+    ],
+    "5": [
+     "血珀"
+    ]
+   }
+  },
+  {
+   "tag": "水",
+   "tiers": {
+    "1": 7,
+    "2": 5,
+    "3": 2
+   },
+   "samples": {
+    "1": [
+     "清泉水",
+     "溪鱼",
+     "浮萍",
+     "黑木耳"
+    ],
+    "2": [
+     "珍珠贝",
+     "银露",
+     "银鳞鱼",
+     "绒苔"
+    ],
+    "3": [
+     "灯笼鱼",
+     "龙血墨"
+    ]
+   }
+  },
+  {
+   "tag": "酸",
+   "tiers": {
+    "1": 2
+   },
+   "samples": {
+    "1": [
+     "酸柠",
+     "橙子"
+    ]
+   }
+  },
+  {
+   "tag": "甜",
+   "tiers": {
+    "1": 6,
+    "2": 10,
+    "5": 1
+   },
+   "samples": {
+    "1": [
+     "树莓",
+     "潮汐盐",
+     "野花",
+     "野苹果"
+    ],
+    "2": [
+     "野蜂蜜",
+     "琥珀树脂",
+     "蓝莓",
+     "蜜桃"
+    ],
+    "5": [
+     "血珀"
+    ]
+   }
+  },
+  {
+   "tag": "土",
+   "tiers": {
+    "1": 3,
+    "2": 1,
+    "5": 1
+   },
+   "samples": {
+    "1": [
+     "陶土",
+     "细砂",
+     "灰烬"
+    ],
+    "2": [
+     "琉璃砂"
+    ],
+    "5": [
+     "神砂"
+    ]
+   }
+  },
+  {
+   "tag": "星",
+   "tiers": {
+    "2": 1,
+    "3": 4,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "2": [
+     "月光苔"
+    ],
+    "3": [
+     "星砂",
+     "星辉结晶",
+     "夜葵",
+     "星陨石"
+    ],
+    "5": [
+     "陨铁"
+    ],
+    "6": [
+     "坠星核"
+    ]
+   }
+  },
+  {
+   "tag": "星辉",
+   "tiers": {
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "3": [
+     "星辉结晶"
+    ],
+    "4": [
+     "龙心石"
+    ],
+    "5": [
+     "以太晶"
+    ],
+    "6": [
+     "永恒之核"
+    ]
+   }
+  },
+  {
+   "tag": "盐",
+   "tiers": {
+    "1": 1,
+    "2": 1
+   },
+   "samples": {
+    "1": [
+     "潮汐盐"
+    ],
+    "2": [
+     "海盐块"
+    ]
+   }
+  },
+  {
+   "tag": "药",
+   "tiers": {
+    "2": 7,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "2": [
+     "药草",
+     "苦艾",
+     "药根",
+     "树皮"
+    ],
+    "5": [
+     "灵纹木"
+    ],
+    "6": [
+     "世界树的树皮"
+    ]
+   }
+  },
+  {
+   "tag": "鱼",
+   "tiers": {
+    "1": 1,
+    "2": 2,
+    "3": 1
+   },
+   "samples": {
+    "1": [
+     "溪鱼"
+    ],
+    "2": [
+     "银鳞鱼",
+     "鳗鱼"
+    ],
+    "3": [
+     "灯笼鱼"
+    ]
+   }
+  },
+  {
+   "tag": "羽",
+   "tiers": {
+    "1": 1,
+    "3": 1,
+    "5": 1,
+    "6": 1
+   },
+   "samples": {
+    "1": [
+     "鸟羽"
+    ],
+    "3": [
+     "彩羽"
+    ],
+    "5": [
+     "不死鸟羽"
+    ],
+    "6": [
+     "凤凰心羽"
+    ]
+   }
+  },
+  {
+   "tag": "珍珠",
+   "tiers": {
+    "3": 1,
+    "5": 1
+   },
+   "samples": {
+    "3": [
+     "月光珍珠"
+    ],
+    "5": [
+     "月泪石"
+    ]
+   }
+  }
+ ],
+ "cities": [
+  {
+   "id": "salin",
+   "label": "萨林",
+   "image": "/assets/city-salin-area.webp",
+   "small": "/assets/city-salin-area-small.webp",
+   "city": {
+    "x": 34,
+    "y": 48
+   },
+   "spots": [
+    {
+     "id": "forest",
+     "x": 17.6,
+     "y": 12.3,
+     "label": "低语森林",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "木",
+      "菌",
+      "草",
+      "果",
+      "兽",
+      "羽",
+      "皮",
+      "毛",
+      "骨",
+      "药"
+     ],
+     "own": [
+      [
+       "wood1",
+       9
+      ],
+      [
+       "cap1",
+       8
+      ],
+      [
+       "herb1",
+       7
+      ],
+      [
+       "feather1",
+       6
+      ],
+      [
+       "grass1",
+       6
+      ],
+      [
+       "cap3",
+       5
+      ],
+      [
+       "tail1",
+       4
+      ],
+      [
+       "slime2",
+       4
+      ],
+      [
+       "egg1",
+       4
+      ]
+     ],
+     "danger": 18,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      25,
+      40
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "树很高，光透不下来，走到深处会听见像有人低声说话的沙沙声。地上的圆蘑和发光菌一碰就亮，胆子小的会走很快。"
+    },
+    {
+     "id": "spring",
+     "x": 10.4,
+     "y": 24.8,
+     "label": "回声泉眼",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "水",
+      "鱼",
+      "海",
+      "草",
+      "药",
+      "兽"
+     ],
+     "own": [
+      [
+       "water1",
+       10
+      ],
+      [
+       "fish1",
+       7
+      ],
+      [
+       "reed1",
+       5
+      ],
+      [
+       "slime2",
+       4
+      ],
+      [
+       "shell1",
+       3
+      ],
+      [
+       "grass2",
+       3
+      ]
+     ],
+     "danger": 5,
+     "safe": true,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      18,
+      32
+     ],
+     "kind": "spring",
+     "terrain": "spring",
+     "actionLabel": "钓鱼",
+     "desc": "岩壁围着一潭清水，水清得能看见底下每一颗石子。喊一声会传回来好几遍，所以她一般不太敢大声。"
+    },
+    {
+     "id": "meadow",
+     "x": 11.2,
+     "y": 52.6,
+     "label": "附近森林",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "草",
+      "木",
+      "果",
+      "花",
+      "菌",
+      "甜",
+      "谷",
+      "羽",
+      "奶",
+      "蛋",
+      "兽",
+      "酸"
+     ],
+     "own": [
+      [
+       "leaf1",
+       10
+      ],
+      [
+       "herb1",
+       9
+      ],
+      [
+       "grass1",
+       8
+      ],
+      [
+       "wood1",
+       8
+      ],
+      [
+       "berry1",
+       7
+      ],
+      [
+       "flower1",
+       6
+      ],
+      [
+       "apple1",
+       6
+      ],
+      [
+       "cap2",
+       5
+      ],
+      [
+       "nut1",
+       5
+      ],
+      [
+       "branch1",
+       5
+      ]
+     ],
+     "danger": 4,
+     "safe": true,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      10,
+      20
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "出了后门走两步就到。阳光从叶缝里漏下来，苔藓长得软软的，偶尔有蜜蜂在花丛里打转。没什么危险，适合蹲下来慢慢采。"
+    },
+    {
+     "id": "backhill",
+     "x": 41.5,
+     "y": 10,
+     "label": "后山",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "石",
+      "矿",
+      "火",
+      "土",
+      "兽",
+      "骨",
+      "晶"
+     ],
+     "own": [
+      [
+       "ore2",
+       6
+      ],
+      [
+       "sulphur2",
+       5
+      ],
+      [
+       "stone3",
+       4
+      ],
+      [
+       "bone2",
+       4
+      ],
+      [
+       "ember2",
+       4
+      ],
+      [
+       "stone2",
+       3
+      ],
+      [
+       "apple2",
+       2
+      ],
+      [
+       "melon2",
+       2
+      ],
+      [
+       "bark2",
+       3
+      ],
+      [
+       "wool2",
+       3
+      ]
+     ],
+     "danger": 40,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      30,
+      50
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "采矿",
+     "desc": "干草和碎石坡，往上走风越来越大。露头的地方能敲下石头，运气好还能看见石缝里透出一点红光。"
+    },
+    {
+     "id": "ruins",
+     "x": 59.8,
+     "y": 22.8,
+     "label": "石阶遗迹",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "矿",
+      "机",
+      "魔",
+      "骨",
+      "皮",
+      "石",
+      "布"
+     ],
+     "own": [
+      [
+       "ore2",
+       7
+      ],
+      [
+       "gear2",
+       5
+      ],
+      [
+       "glass2",
+       4
+      ],
+      [
+       "silk2",
+       3
+      ],
+      [
+       "stone2",
+       3
+      ],
+      [
+       "glass3",
+       3
+      ]
+     ],
+     "danger": 65,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      55,
+      85
+     ],
+     "kind": "ruins",
+     "terrain": "ruins",
+     "actionLabel": "采矿",
+     "desc": "断掉的石柱、塌了一半的拱门，屋顶破了个洞，光从那儿漏下来。石头缝里嵌着金属零件，不像是这个年代的东西。"
+    },
+    {
+     "id": "starshore",
+     "x": 61.2,
+     "y": 46.3,
+     "label": "星落滩",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "星",
+      "海",
+      "甜",
+      "盐",
+      "水",
+      "鱼",
+      "魔",
+      "风"
+     ],
+     "own": [
+      [
+       "glass2",
+       6
+      ],
+      [
+       "moon2",
+       5
+      ],
+      [
+       "dew2",
+       4
+      ],
+      [
+       "crab2",
+       4
+      ],
+      [
+       "fish2",
+       4
+      ],
+      [
+       "pow2",
+       3
+      ],
+      [
+       "flower2",
+       3
+      ],
+      [
+       "flower3",
+       2
+      ],
+      [
+       "shell2",
+       2
+      ],
+      [
+       "moss2",
+       3
+      ],
+      [
+       "scale2",
+       2
+      ]
+     ],
+     "danger": 3,
+     "safe": true,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      35,
+      55
+     ],
+     "kind": "sea",
+     "terrain": "sea",
+     "actionLabel": "钓鱼",
+     "desc": "只有天黑了才走得到。退潮后沙滩会自己发一点淡蓝的光，抬头是整片星星。她喜欢这儿，但风大，待不了太久。"
+    },
+    {
+     "id": "goblin",
+     "x": 15.2,
+     "y": 89.7,
+     "label": "哥布林洞穴",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "兽",
+      "矿",
+      "机",
+      "皮",
+      "骨",
+      "肉"
+     ],
+     "own": [
+      [
+       "bone2",
+       6
+      ],
+      [
+       "ore2",
+       5
+      ],
+      [
+       "hide2",
+       5
+      ],
+      [
+       "gear2",
+       4
+      ],
+      [
+       "horn2",
+       3
+      ],
+      [
+       "claw2",
+       4
+      ],
+      [
+       "meat2",
+       3
+      ]
+     ],
+     "danger": 88,
+     "safe": false,
+     "battles": 2,
+     "boss": true,
+     "minutes": [
+      40,
+      60
+     ],
+     "kind": "cave",
+     "terrain": "cave",
+     "actionLabel": "采矿",
+     "desc": "洞口用破木板挡着，地上散落着骨头。往里走有火光——有东西住在这儿，所以她得放轻脚步。"
+    },
+    {
+     "id": "dungeon",
+     "x": 28.5,
+     "y": 85.1,
+     "label": "地下城",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "矿",
+      "石",
+      "火",
+      "魔",
+      "机",
+      "星",
+      "骨",
+      "晶",
+      "光",
+      "皮",
+      "星辉"
+     ],
+     "own": [
+      [
+       "obs3",
+       6
+      ],
+      [
+       "core3",
+       4
+      ],
+      [
+       "bone3",
+       3
+      ],
+      [
+       "tusk3",
+       3
+      ],
+      [
+       "star3",
+       2
+      ],
+      [
+       "gem2",
+       2
+      ],
+      [
+       "ore4",
+       2
+      ],
+      [
+       "crystal1",
+       2
+      ]
+     ],
+     "danger": 100,
+     "safe": false,
+     "battles": 3,
+     "boss": true,
+     "minutes": [
+      70,
+      95
+     ],
+     "kind": "dungeon",
+     "terrain": "dungeon",
+     "actionLabel": "采矿",
+     "desc": "往下的石阶看不到头，绿火在铁链上幽幽烧着。越往里越静，静到能听见自己的脚步。她一般只走前几层。"
+    },
+    {
+     "id": "island",
+     "x": 88.6,
+     "y": 35.7,
+     "label": "对岸小岛",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "海",
+      "甜",
+      "盐",
+      "鱼",
+      "水",
+      "果",
+      "草",
+      "酸"
+     ],
+     "own": [
+      [
+       "shell1",
+       9
+      ],
+      [
+       "salt1",
+       8
+      ],
+      [
+       "fish1",
+       7
+      ],
+      [
+       "reed1",
+       5
+      ],
+      [
+       "sand1",
+       4
+      ],
+      [
+       "lemon1",
+       3
+      ]
+     ],
+     "danger": 12,
+     "safe": true,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      90,
+      140
+     ],
+     "kind": "sea",
+     "terrain": "sea",
+     "actionLabel": "钓鱼",
+     "desc": "要坐船过去，来回一趟大半天。浅沙上全是贝壳，暗礁之间的水洼里困着鱼，远处有座矮矮的灯塔。"
+    },
+    {
+     "id": "lighthouse",
+     "x": 82.7,
+     "y": 78.4,
+     "label": "海岸灯塔",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "甜",
+      "水",
+      "海",
+      "石",
+      "矿"
+     ],
+     "own": [
+      [
+       "salt1",
+       9
+      ],
+      [
+       "ink1",
+       5
+      ],
+      [
+       "fish1",
+       6
+      ],
+      [
+       "shell1",
+       6
+      ],
+      [
+       "stone1",
+       5
+      ],
+      [
+       "sand1",
+       5
+      ],
+      [
+       "orange1",
+       4
+      ],
+      [
+       "moss3",
+       4
+      ],
+      [
+       "crab2",
+       4
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      20,
+      35
+     ],
+     "kind": "sea",
+     "terrain": "sea",
+     "actionLabel": "赶海",
+     "desc": "萨林城西边那座老灯塔，白漆剥得斑斑驳驳，灯早就没人点了。塔下的礁石间积着一汪汪水，退潮后能摸出盐、贝壳和小螃蟹。"
+    }
+   ]
+  },
+  {
+   "id": "frostgate",
+   "label": "霜脊关",
+   "image": "/assets/city-frostgate-area.webp",
+   "small": "/assets/city-frostgate-area-small.webp",
+   "city": {
+    "x": 50,
+    "y": 68
+   },
+   "spots": [
+    {
+     "id": "frostridge",
+     "x": 26.8,
+     "y": 26.3,
+     "label": "霜脊山",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "石",
+      "晶",
+      "矿",
+      "火",
+      "风",
+      "星",
+      "药",
+      "土",
+      "羽",
+      "冰"
+     ],
+     "own": [
+      [
+       "crystal1",
+       6
+      ],
+      [
+       "gem2",
+       5
+      ],
+      [
+       "ore4",
+       4
+      ],
+      [
+       "fire3",
+       3
+      ],
+      [
+       "feather3",
+       3
+      ],
+      [
+       "obs3",
+       3
+      ],
+      [
+       "essence3",
+       2
+      ],
+      [
+       "ore3",
+       2
+      ],
+      [
+       "wood3",
+       2
+      ]
+     ],
+     "danger": 92,
+     "safe": false,
+     "battles": 3,
+     "boss": true,
+     "minutes": [
+      85,
+      110
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "凿矿",
+     "desc": "一整条压着白雪的山脊，风大得站不太稳。山腰有一处旧矿道，木头支架都冻裂了，但里面的矿还亮着。"
+    },
+    {
+     "id": "pinefoot",
+     "x": 90.2,
+     "y": 57.4,
+     "label": "关下松林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "木",
+      "草",
+      "菌",
+      "石",
+      "药",
+      "土",
+      "兽",
+      "果"
+     ],
+     "own": [
+      [
+       "herb5",
+       9
+      ],
+      [
+       "root2",
+       9
+      ],
+      [
+       "bark2",
+       9
+      ],
+      [
+       "herb2",
+       9
+      ],
+      [
+       "royaljelly2",
+       5
+      ],
+      [
+       "glass3",
+       5
+      ],
+      [
+       "hide2",
+       5
+      ],
+      [
+       "horn2",
+       5
+      ],
+      [
+       "moon2",
+       5
+      ]
+     ],
+     "danger": 50,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      35,
+      60
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "关口底下那片松林，雪线压得不高的地方。树影里还留着没化的雪，路边有拉货的车辙。"
+    },
+    {
+     "id": "icespring",
+     "x": 15.1,
+     "y": 80.1,
+     "label": "山脚冰泉",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "水",
+      "石",
+      "魔",
+      "鱼",
+      "肉",
+      "灵",
+      "矿",
+      "冰"
+     ],
+     "own": [
+      [
+       "fish2",
+       9
+      ],
+      [
+       "ice2",
+       7
+      ],
+      [
+       "snow1",
+       6
+      ],
+      [
+       "frostmoss2",
+       6
+      ],
+      [
+       "shell2",
+       5
+      ],
+      [
+       "dew2",
+       5
+      ],
+      [
+       "eel1",
+       5
+      ],
+      [
+       "stone2",
+       5
+      ],
+      [
+       "stone3",
+       4
+      ]
+     ],
+     "danger": 60,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      40,
+      65
+     ],
+     "kind": "spring",
+     "terrain": "spring",
+     "actionLabel": "打水",
+     "desc": "霜脊山脚下一眼没冻住的泉。水面上浮着一层薄冰，手伸进去冰得发麻，泉底沉着透明的冰棱。山里的猎户会来这儿打水。"
+    },
+    {
+     "id": "kassnow",
+     "x": 3.7,
+     "y": 17.1,
+     "label": "卡斯雪山",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "兽",
+      "草",
+      "水",
+      "石",
+      "矿",
+      "药",
+      "骨",
+      "土",
+      "盐",
+      "毛",
+      "蛋",
+      "冰"
+     ],
+     "own": [
+      [
+       "bone3",
+       9
+      ],
+      [
+       "tusk3",
+       9
+      ],
+      [
+       "ice3",
+       6
+      ],
+      [
+       "core3",
+       5
+      ],
+      [
+       "hide3",
+       5
+      ],
+      [
+       "herb4",
+       5
+      ],
+      [
+       "fish3",
+       5
+      ],
+      [
+       "herb3",
+       5
+      ]
+     ],
+     "danger": 85,
+     "safe": false,
+     "battles": 3,
+     "boss": true,
+     "minutes": [
+      80,
+      105
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "凿矿",
+     "desc": "比霜脊山更高更冷的那一座，雪线以上连风都带着刀味。冰层里冻着巨大的骨头，凿开一块就能看见几千年前死在这儿的什么东西。"
+    },
+    {
+     "id": "redridge",
+     "x": 86.4,
+     "y": 32.6,
+     "label": "赤脊高地",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "兽",
+      "草",
+      "果",
+      "木",
+      "矿",
+      "盐",
+      "土",
+      "花",
+      "骨",
+      "菌"
+     ],
+     "own": [
+      [
+       "horn2",
+       9
+      ],
+      [
+       "bone2",
+       9
+      ],
+      [
+       "claw2",
+       9
+      ],
+      [
+       "hide2",
+       5
+      ],
+      [
+       "eel1",
+       5
+      ],
+      [
+       "meat2",
+       5
+      ],
+      [
+       "scale2",
+       5
+      ],
+      [
+       "crab2",
+       5
+      ],
+      [
+       "wool2",
+       5
+      ]
+     ],
+     "danger": 80,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      150,
+      180
+     ],
+     "kind": "field",
+     "terrain": "field",
+     "actionLabel": "采集",
+     "desc": "要塞东边那道红褐色的山脊，风大得站不稳。草贴着地长，兽骨和旧角散在石头缝里，偶尔还能捡到被啃剩下的皮毛。"
+    },
+    {
+     "id": "dragonsleep",
+     "x": 44,
+     "y": 13.6,
+     "label": "龙眠雪山",
+     "tier": 4,
+     "level": null,
+     "env": [
+      "兽",
+      "毛",
+      "矿",
+      "魔",
+      "骨",
+      "羽",
+      "星辉",
+      "硫",
+      "火",
+      "蛋",
+      "灵",
+      "冰",
+      "龙"
+     ],
+     "own": [
+      [
+       "ice4",
+       9
+      ],
+      [
+       "dragon4",
+       9
+      ],
+      [
+       "dragon3",
+       8
+      ],
+      [
+       "ice3",
+       8
+      ],
+      [
+       "core3",
+       7
+      ],
+      [
+       "fire3",
+       7
+      ],
+      [
+       "ore3",
+       7
+      ],
+      [
+       "bone3",
+       6
+      ],
+      [
+       "tusk3",
+       6
+      ]
+     ],
+     "danger": 100,
+     "safe": false,
+     "battles": 4,
+     "boss": true,
+     "minutes": [
+      95,
+      125
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "凿矿",
+     "desc": "传说有条龙在这儿睡着了就没再醒。整条山谷都是它的骨节，肋条比城门还高，冰缝里透着淡蓝的光。走近了能听见很深、很慢的一声呼吸。"
+    },
+    {
+     "id": "foothill",
+     "x": 80.6,
+     "y": 72.4,
+     "label": "附近丘陵",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "石",
+      "矿",
+      "草",
+      "花",
+      "土",
+      "毛",
+      "蛋"
+     ],
+     "own": [
+      [
+       "sand1",
+       9
+      ],
+      [
+       "scrap1",
+       5
+      ],
+      [
+       "grass2",
+       5
+      ],
+      [
+       "herb1",
+       5
+      ],
+      [
+       "leaf1",
+       5
+      ],
+      [
+       "stone1",
+       5
+      ],
+      [
+       "reed1",
+       5
+      ],
+      [
+       "grass1",
+       5
+      ],
+      [
+       "moss3",
+       5
+      ]
+     ],
+     "danger": 18,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      20,
+      35
+     ],
+     "kind": "field",
+     "terrain": "field",
+     "actionLabel": "采集",
+     "desc": "出关墙往南走半个时辰，地势就缓下来了。草是枯黄的，石头缝里塞着旧铁片和鸟窝，走一趟费不了多少工夫。"
+    },
+    {
+     "id": "scree",
+     "x": 27,
+     "y": 49.5,
+     "label": "碎石斜坡",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "石",
+      "矿",
+      "火",
+      "菌",
+      "星",
+      "骨",
+      "羽",
+      "酸",
+      "硫",
+      "灵"
+     ],
+     "own": [
+      [
+       "sulphur2",
+       9
+      ],
+      [
+       "moon2",
+       5
+      ],
+      [
+       "coral2",
+       5
+      ],
+      [
+       "glow2",
+       5
+      ],
+      [
+       "ore2",
+       5
+      ],
+      [
+       "stone3",
+       5
+      ],
+      [
+       "stone2",
+       5
+      ],
+      [
+       "gem2",
+       4
+      ],
+      [
+       "scrap1",
+       4
+      ]
+     ],
+     "danger": 55,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      45,
+      65
+     ],
+     "kind": "mine",
+     "terrain": "cliff",
+     "actionLabel": "采矿",
+     "desc": "一整面滑不动的碎石坡，踩上去哗啦啦往下淌。石头缝里泛着硫磺的黄，还有些会在暗处发光的菌，胆子小的不走这条道。"
+    }
+   ]
+  },
+  {
+   "id": "mirror",
+   "label": "月镜镇",
+   "image": "/assets/city-mirror-area.webp",
+   "small": "/assets/city-mirror-area-small.webp",
+   "city": {
+    "x": 50,
+    "y": 45
+   },
+   "spots": [
+    {
+     "id": "mirrorlake",
+     "x": 26.7,
+     "y": 69.3,
+     "label": "月镜湖",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "鱼",
+      "水",
+      "海",
+      "药",
+      "草",
+      "石",
+      "木",
+      "兽",
+      "肉",
+      "珍珠",
+      "星辉",
+      "灵"
+     ],
+     "own": [
+      [
+       "pearl3",
+       9
+      ],
+      [
+       "fish3",
+       9
+      ],
+      [
+       "dragonsaliva3",
+       5
+      ],
+      [
+       "bloodink3",
+       5
+      ],
+      [
+       "starstone3",
+       5
+      ],
+      [
+       "deepcoral3",
+       5
+      ],
+      [
+       "moonstone3",
+       5
+      ],
+      [
+       "gem2",
+       5
+      ],
+      [
+       "hide3",
+       5
+      ]
+     ],
+     "danger": 35,
+     "safe": false,
+     "battles": 3,
+     "boss": false,
+     "minutes": [
+      60,
+      85
+     ],
+     "kind": "lake",
+     "terrain": "lake",
+     "actionLabel": "钓鱼",
+     "desc": "水面静得像一块玻璃，夜里能照出一整个月亮。湖边有间塌了一半的渔屋，水底下有东西在慢慢游。"
+    },
+    {
+     "id": "lakeshore",
+     "x": 3.8,
+     "y": 63.6,
+     "label": "湖畔芦荡",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "草",
+      "木",
+      "鱼",
+      "水",
+      "土",
+      "海",
+      "羽",
+      "兽"
+     ],
+     "own": [
+      [
+       "reed1",
+       9
+      ],
+      [
+       "fish1",
+       8
+      ],
+      [
+       "water1",
+       8
+      ],
+      [
+       "herb1",
+       6
+      ],
+      [
+       "clay1",
+       6
+      ],
+      [
+       "grass2",
+       5
+      ],
+      [
+       "feather1",
+       4
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      30,
+      55
+     ],
+     "kind": "lake",
+     "terrain": "marsh",
+     "actionLabel": "钓鱼",
+     "desc": "镇子外头的湖岸，芦苇长得比人高。水边拴着一条半沉的小船，水底下偶尔有鱼翻个身。"
+    },
+    {
+     "id": "oldwall",
+     "x": 18.3,
+     "y": 38.6,
+     "label": "废弃城墙",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "草",
+      "药",
+      "石",
+      "木",
+      "花"
+     ],
+     "own": [
+      [
+       "grass2",
+       9
+      ],
+      [
+       "reed1",
+       9
+      ],
+      [
+       "herb1",
+       5
+      ],
+      [
+       "leaf1",
+       5
+      ],
+      [
+       "stone1",
+       5
+      ],
+      [
+       "grass1",
+       5
+      ],
+      [
+       "moss3",
+       5
+      ],
+      [
+       "sand1",
+       5
+      ],
+      [
+       "wood1",
+       4
+      ]
+     ],
+     "danger": 12,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      20,
+      35
+     ],
+     "kind": "ruins",
+     "terrain": "ruins",
+     "actionLabel": "翻找",
+     "desc": "月镜镇外头那道断了的旧城墙，砖缝里全是草。没人记得它拦过谁，现在只有野花和苔藓在长。翻一翻砖头底下常有点东西。"
+    },
+    {
+     "id": "moonforest",
+     "x": 93.6,
+     "y": 89.5,
+     "label": "月亮森林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "星辉",
+      "树脂",
+      "晶",
+      "羽",
+      "风",
+      "蛋",
+      "草",
+      "木",
+      "果",
+      "药",
+      "菌"
+     ],
+     "own": [
+      [
+       "wood2",
+       9
+      ],
+      [
+       "root2",
+       9
+      ],
+      [
+       "herb5",
+       9
+      ],
+      [
+       "herb2",
+       9
+      ],
+      [
+       "wax1",
+       5
+      ],
+      [
+       "dew2",
+       5
+      ],
+      [
+       "moon2",
+       5
+      ],
+      [
+       "pow2",
+       5
+      ],
+      [
+       "glow2",
+       5
+      ]
+     ],
+     "danger": 45,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      35,
+      65
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "湖西边那片林子，白天也暗得像傍晚。树皮是银白的，到了夜里会自己发一点光，蘑菇也是。药草在这儿长得比别处壮。"
+    },
+    {
+     "id": "moundmirror",
+     "x": 42.4,
+     "y": 21.3,
+     "label": "附近丘陵",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "果",
+      "草",
+      "甜",
+      "灵",
+      "魔",
+      "药",
+      "菌",
+      "花",
+      "土"
+     ],
+     "own": [
+      [
+       "pow2",
+       9
+      ],
+      [
+       "melon2",
+       9
+      ],
+      [
+       "peach2",
+       9
+      ],
+      [
+       "herb5",
+       9
+      ],
+      [
+       "apple2",
+       9
+      ],
+      [
+       "berry2",
+       9
+      ],
+      [
+       "root2",
+       9
+      ],
+      [
+       "herb2",
+       9
+      ],
+      [
+       "wax1",
+       5
+      ]
+     ],
+     "danger": 54,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      85,
+      120
+     ],
+     "kind": "field",
+     "terrain": "field",
+     "actionLabel": "采集",
+     "desc": "镇子南边那几座圆滚滚的小山包，坡上野果树长得没规矩。果子和草药都甜，蜂巢挂在枝上，走一趟衣角都是甜的。"
+    },
+    {
+     "id": "fishspot",
+     "x": 52.3,
+     "y": 68.8,
+     "label": "湖边钓点",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "水",
+      "草",
+      "甜",
+      "鱼"
+     ],
+     "own": [
+      [
+       "moss3",
+       9
+      ],
+      [
+       "fish1",
+       8
+      ],
+      [
+       "ink1",
+       5
+      ],
+      [
+       "milk1",
+       5
+      ],
+      [
+       "cap3",
+       5
+      ],
+      [
+       "slime2",
+       5
+      ],
+      [
+       "water1",
+       5
+      ],
+      [
+       "grass2",
+       5
+      ],
+      [
+       "herb1",
+       4
+      ]
+     ],
+     "danger": 25,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      35,
+      55
+     ],
+     "kind": "lake",
+     "terrain": "lake",
+     "actionLabel": "钓鱼",
+     "desc": "湖边一段伸进水里的旧木台，没人管，但结实。水浅，鱼就在脚边游，坐着不动也能钓上来。"
+    }
+   ]
+  },
+  {
+   "id": "hollow",
+   "label": "翠谷村",
+   "image": "/assets/city-hollow-area.webp",
+   "small": "/assets/city-hollow-area-small.webp",
+   "city": {
+    "x": 54,
+    "y": 47
+   },
+   "spots": [
+    {
+     "id": "greenhollow",
+     "x": 69.1,
+     "y": 34.8,
+     "label": "翠谷",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "谷",
+      "草",
+      "花",
+      "甜",
+      "果",
+      "蛋",
+      "兽",
+      "土"
+     ],
+     "own": [
+      [
+       "grain1",
+       10
+      ],
+      [
+       "grass1",
+       8
+      ],
+      [
+       "herb1",
+       8
+      ],
+      [
+       "leaf1",
+       6
+      ],
+      [
+       "flower1",
+       6
+      ],
+      [
+       "apple1",
+       5
+      ],
+      [
+       "nut1",
+       5
+      ],
+      [
+       "egg1",
+       3
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      55,
+      95
+     ],
+     "kind": "field",
+     "terrain": "field",
+     "actionLabel": "采药",
+     "desc": "村子往外一片一片的麦田，田埂上长着草药和野果。水车在渠边转，晒架上挂着刚割下来的草。"
+    },
+    {
+     "id": "barn",
+     "x": 20.6,
+     "y": 51.3,
+     "label": "打谷场",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "谷",
+      "草",
+      "甜",
+      "土",
+      "蛋",
+      "兽",
+      "羽"
+     ],
+     "own": [
+      [
+       "grain1",
+       10
+      ],
+      [
+       "grass1",
+       8
+      ],
+      [
+       "nut1",
+       6
+      ],
+      [
+       "leaf1",
+       6
+      ],
+      [
+       "egg1",
+       4
+      ],
+      [
+       "feather1",
+       3
+      ],
+      [
+       "cap2",
+       3
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      15,
+      30
+     ],
+     "kind": "field",
+     "terrain": "field",
+     "actionLabel": "拾谷",
+     "desc": "村口压平的一块空地，石碾子搁在边上。打完的谷子摊开晒，风一过就扬起一层糠。草垛缝里能翻出不少零碎。"
+    },
+    {
+     "id": "shallowbank",
+     "x": 62.6,
+     "y": 70.1,
+     "label": "河岸浅滩",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "草",
+      "水",
+      "石",
+      "矿",
+      "菌",
+      "鱼",
+      "骨"
+     ],
+     "own": [
+      [
+       "fish2",
+       9
+      ],
+      [
+       "moss2",
+       9
+      ],
+      [
+       "moon2",
+       5
+      ],
+      [
+       "pow2",
+       5
+      ],
+      [
+       "herb5",
+       5
+      ],
+      [
+       "root2",
+       5
+      ],
+      [
+       "herb2",
+       5
+      ],
+      [
+       "shell2",
+       4
+      ],
+      [
+       "dew2",
+       4
+      ]
+     ],
+     "danger": 38,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      45,
+      65
+     ],
+     "kind": "lake",
+     "terrain": "river",
+     "actionLabel": "赶河",
+     "desc": "翠谷东边那条河的浅滩，水只到脚踝，底下的石子看得一清二楚。鱼藏在柳树根底下，翻开石头常有贝壳。"
+    },
+    {
+     "id": "jadeforest",
+     "x": 89.7,
+     "y": 42.9,
+     "label": "翡翠森林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "药",
+      "木",
+      "果",
+      "土",
+      "花",
+      "谷"
+     ],
+     "own": [
+      [
+       "bark2",
+       9
+      ],
+      [
+       "wax1",
+       5
+      ],
+      [
+       "herb5",
+       5
+      ],
+      [
+       "root2",
+       5
+      ],
+      [
+       "herb2",
+       5
+      ],
+      [
+       "water2",
+       5
+      ],
+      [
+       "wood2",
+       4
+      ],
+      [
+       "apple2",
+       4
+      ],
+      [
+       "grain1",
+       5
+      ]
+     ],
+     "danger": 55,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      35,
+      75
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "村子北边那片老林子，绿得发黑，苔藓厚得踩上去没声音。里头有股小泉，药草和野果长得比外头密。"
+    },
+    {
+     "id": "reedmarsh",
+     "x": 20.5,
+     "y": 89.3,
+     "label": "芦苇沼泽",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "水",
+      "草",
+      "兽",
+      "鱼",
+      "骨",
+      "星",
+      "菌",
+      "魔"
+     ],
+     "own": [
+      [
+       "horn2",
+       9
+      ],
+      [
+       "moon2",
+       9
+      ],
+      [
+       "bone2",
+       9
+      ],
+      [
+       "eel1",
+       9
+      ],
+      [
+       "fish2",
+       9
+      ],
+      [
+       "claw2",
+       9
+      ],
+      [
+       "moss2",
+       9
+      ],
+      [
+       "pow2",
+       8
+      ],
+      [
+       "shell2",
+       5
+      ]
+     ],
+     "danger": 45,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      65,
+      75
+     ],
+     "kind": "lake",
+     "terrain": "marsh",
+     "actionLabel": "采药",
+     "desc": "翠谷西南的芦苇荡，水是黑的，芦苇比人高。走进去听不见外头的声，只有水下面有东西在动。骨头和角常泡在泥里。"
+    }
+   ]
+  },
+  {
+   "id": "redcliff",
+   "label": "赤崖港",
+   "image": "/assets/city-redcliff-area.webp",
+   "small": "/assets/city-redcliff-area-small.webp",
+   "city": {
+    "x": 54,
+    "y": 50
+   },
+   "spots": [
+    {
+     "id": "redcliff",
+     "x": 41.3,
+     "y": 23.8,
+     "label": "赤岩崖",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "矿",
+      "石",
+      "机",
+      "土",
+      "盐",
+      "火",
+      "晶",
+      "硫"
+     ],
+     "own": [
+      [
+       "ore2",
+       9
+      ],
+      [
+       "stone2",
+       6
+      ],
+      [
+       "stone3",
+       4
+      ],
+      [
+       "salt2",
+       4
+      ],
+      [
+       "sulphur2",
+       3
+      ],
+      [
+       "gear2",
+       3
+      ],
+      [
+       "ember2",
+       4
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      70,
+      110
+     ],
+     "kind": "mine",
+     "terrain": "cliff",
+     "actionLabel": "凿矿",
+     "desc": "红土崖底下凿出来的矿道，支架是粗木头搭的。车轨从洞口一直铺到海边，风里有硫磺和海盐的味道。"
+    },
+    {
+     "id": "cliffbeach",
+     "x": 29.9,
+     "y": 73.9,
+     "label": "崖下滩",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "海",
+      "盐",
+      "鱼",
+      "水",
+      "石",
+      "土",
+      "机",
+      "兽",
+      "甜"
+     ],
+     "own": [
+      [
+       "shell1",
+       9
+      ],
+      [
+       "salt1",
+       8
+      ],
+      [
+       "fish1",
+       7
+      ],
+      [
+       "stone1",
+       7
+      ],
+      [
+       "clay1",
+       6
+      ],
+      [
+       "scrap1",
+       5
+      ],
+      [
+       "sand1",
+       4
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      40,
+      70
+     ],
+     "kind": "sea",
+     "terrain": "cliff",
+     "actionLabel": "赶海",
+     "desc": "红崖底下那条窄沙滩，退潮之后能翻出不少东西。崖壁上钉着铁环和缆绳，是卸货用的。"
+    },
+    {
+     "id": "mysticmine",
+     "x": 14.9,
+     "y": 58.4,
+     "label": "神秘矿洞",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "兽",
+      "石",
+      "矿",
+      "火",
+      "骨",
+      "盐",
+      "土",
+      "肉",
+      "酸",
+      "星辉"
+     ],
+     "own": [
+      [
+       "fire3",
+       9
+      ],
+      [
+       "bone3",
+       9
+      ],
+      [
+       "obs3",
+       9
+      ],
+      [
+       "ore3",
+       9
+      ],
+      [
+       "tusk3",
+       9
+      ],
+      [
+       "star3",
+       5
+      ],
+      [
+       "gem2",
+       5
+      ],
+      [
+       "hide3",
+       5
+      ]
+     ],
+     "danger": 75,
+     "safe": false,
+     "battles": 3,
+     "boss": true,
+     "minutes": [
+      70,
+      95
+     ],
+     "kind": "cave",
+     "terrain": "mine",
+     "actionLabel": "采矿",
+     "desc": "赤岩崖下那个没人敢进的洞。往里走越来越热，岩壁上的红纹自己会亮，地上散着巨大的骨头和黑色的玻璃状石头。"
+    },
+    {
+     "id": "abandonmine",
+     "x": 27.1,
+     "y": 49.5,
+     "label": "废弃矿洞",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "石",
+      "矿",
+      "土",
+      "星辉",
+      "灵",
+      "酸",
+      "盐"
+     ],
+     "own": [
+      [
+       "coral2",
+       9
+      ],
+      [
+       "ore2",
+       9
+      ],
+      [
+       "stone3",
+       9
+      ],
+      [
+       "stone2",
+       9
+      ],
+      [
+       "salt2",
+       7
+      ],
+      [
+       "gem2",
+       4
+      ],
+      [
+       "scrap1",
+       5
+      ],
+      [
+       "glow2",
+       5
+      ]
+     ],
+     "danger": 45,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      55,
+      75
+     ],
+     "kind": "cave",
+     "terrain": "mine",
+     "actionLabel": "采矿",
+     "desc": "矿脉挖空之后就被扔下的坑道，木支架歪着，铁轨锈成一条褐线。矿车还翻在道边，里头说不定还能翻出点东西。"
+    },
+    {
+     "id": "highforest",
+     "x": 9.8,
+     "y": 16.3,
+     "label": "高地森林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "草",
+      "果",
+      "木",
+      "菌",
+      "盐",
+      "风",
+      "肉",
+      "羽",
+      "晶",
+      "树脂"
+     ],
+     "own": [
+      [
+       "moon2",
+       9
+      ],
+      [
+       "pow2",
+       5
+      ],
+      [
+       "glow2",
+       5
+      ],
+      [
+       "melon2",
+       5
+      ],
+      [
+       "wood2",
+       5
+      ],
+      [
+       "peach2",
+       5
+      ],
+      [
+       "herb5",
+       5
+      ],
+      [
+       "apple2",
+       5
+      ],
+      [
+       "feather3",
+       4
+      ]
+     ],
+     "danger": 48,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      120,
+      180
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "赤岩崖顶上那片林子，树都长在红石头缝里，被海风吹得往一边歪。果子、菌子和药草都有，就是走上去费劲。"
+    },
+    {
+     "id": "silverbeach",
+     "x": 76.7,
+     "y": 29.4,
+     "label": "银沙海滩",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "水",
+      "海"
+     ],
+     "own": [
+      [
+       "ink1",
+       9
+      ],
+      [
+       "milk1",
+       9
+      ],
+      [
+       "fish1",
+       9
+      ],
+      [
+       "cap3",
+       9
+      ],
+      [
+       "slime2",
+       9
+      ],
+      [
+       "water1",
+       9
+      ],
+      [
+       "moss3",
+       9
+      ],
+      [
+       "shell1",
+       7
+      ],
+      [
+       "salt1",
+       7
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      35,
+      55
+     ],
+     "kind": "sea",
+     "terrain": "sea",
+     "actionLabel": "赶海",
+     "desc": "港口东边那片沙子颜色发白的滩，退潮之后能走出很远。水浅浅的一层，蹲下来就能摸到鱼和贝壳。"
+    },
+    {
+     "id": "oldlight",
+     "x": 90.1,
+     "y": 48,
+     "label": "老旧灯塔",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "药",
+      "菌",
+      "海",
+      "灵",
+      "星辉",
+      "珍珠",
+      "树脂"
+     ],
+     "own": [
+      [
+       "cap2",
+       9
+      ],
+      [
+       "shell1",
+       9
+      ],
+      [
+       "salt1",
+       9
+      ],
+      [
+       "cap1",
+       9
+      ],
+      [
+       "cap3",
+       9
+      ],
+      [
+       "moss3",
+       5
+      ],
+      [
+       "dew2",
+       4
+      ]
+     ],
+     "danger": 25,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      20,
+      35
+     ],
+     "kind": "sea",
+     "terrain": "sea",
+     "actionLabel": "翻找",
+     "desc": "赤崖港北边那座废弃的小灯塔，楼梯塌了一半。海风进得去，里面潮得很，墙角长满菌子和苔，地上还落着珍珠似的碎石。"
+    }
+   ]
+  },
+  {
+   "id": "mosstone",
+   "label": "苔石镇",
+   "image": "/assets/city-mosstone-area.webp",
+   "small": "/assets/city-mosstone-area-small.webp",
+   "city": {
+    "x": 42,
+    "y": 58
+   },
+   "spots": [
+    {
+     "id": "mosstonelake",
+     "x": 75.2,
+     "y": 81.6,
+     "label": "苔石浅滩",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "水",
+      "鱼",
+      "海",
+      "草",
+      "菌",
+      "石"
+     ],
+     "own": [
+      [
+       "water1",
+       10
+      ],
+      [
+       "fish1",
+       9
+      ],
+      [
+       "moss3",
+       8
+      ],
+      [
+       "reed1",
+       7
+      ],
+      [
+       "shell1",
+       6
+      ],
+      [
+       "cap3",
+       5
+      ],
+      [
+       "grass2",
+       5
+      ]
+     ],
+     "danger": 12,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      15,
+      28
+     ],
+     "kind": "lake",
+     "terrain": "lake",
+     "actionLabel": "钓鱼",
+     "desc": "镇子西边的浅滩，石头被水磨得溜圆，上面一层绿苔。水只到小腿，光脚下去能摸到贝壳，鱼从指缝里溜走。"
+    },
+    {
+     "id": "mosstonepier",
+     "x": 36.6,
+     "y": 75.5,
+     "label": "湖口木桩",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "水",
+      "鱼",
+      "海",
+      "兽",
+      "草"
+     ],
+     "own": [
+      [
+       "fish1",
+       10
+      ],
+      [
+       "shell1",
+       9
+      ],
+      [
+       "water1",
+       7
+      ],
+      [
+       "reed1",
+       6
+      ],
+      [
+       "slime2",
+       5
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      12,
+      24
+     ],
+     "kind": "lake",
+     "terrain": "lake",
+     "actionLabel": "钓鱼",
+     "desc": "码头尽头那几根泡得发黑的木桩，鱼喜欢聚在桩子背阴的一侧。坐在桩上晃腿，一下午能钓上来小半桶。"
+    },
+    {
+     "id": "mosstonetrail",
+     "x": 17.3,
+     "y": 55.7,
+     "label": "北岭小径",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "草",
+      "木",
+      "果",
+      "花",
+      "药",
+      "菌",
+      "石"
+     ],
+     "own": [
+      [
+       "herb2",
+       9
+      ],
+      [
+       "berry2",
+       8
+      ],
+      [
+       "wood2",
+       7
+      ],
+      [
+       "moss2",
+       6
+      ],
+      [
+       "flower2",
+       5
+      ],
+      [
+       "root2",
+       5
+      ],
+      [
+       "stone2",
+       4
+      ]
+     ],
+     "danger": 35,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      30,
+      50
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采药",
+     "desc": "镇子北面那条上山的土路，两边是半塌的矮石墙。走得越往上树越密，路边全是野花和挂着果的灌木。"
+    },
+    {
+     "id": "mosstonestone",
+     "x": 74.7,
+     "y": 37.8,
+     "label": "魔导矿区",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "石",
+      "矿",
+      "土",
+      "火",
+      "晶"
+     ],
+     "own": [
+      [
+       "stone2",
+       10
+      ],
+      [
+       "ore2",
+       8
+      ],
+      [
+       "clay1",
+       7
+      ],
+      [
+       "stone3",
+       6
+      ],
+      [
+       "glass3",
+       4
+      ]
+     ],
+     "danger": 52,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      25,
+      45
+     ],
+     "kind": "cliff",
+     "terrain": "cliff",
+     "actionLabel": "挖矿",
+     "desc": "镇外那片被挖了半边的崖壁，石层里夹着成串的蓝晶，敲开来会自己亮。崖面上搭着木架子和绳梯，旧箱子还堆在底下。"
+    },
+    {
+     "id": "mosstoneswamp",
+     "x": 21.4,
+     "y": 37.6,
+     "label": "落日沼泽",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "水",
+      "风",
+      "魔",
+      "兽",
+      "鱼",
+      "草",
+      "花",
+      "果",
+      "菌",
+      "盐"
+     ],
+     "own": [
+      [
+       "fish3",
+       9
+      ],
+      [
+       "bloodink3",
+       7
+      ],
+      [
+       "dragonsaliva3",
+       6
+      ],
+      [
+       "glow3",
+       3
+      ],
+      [
+       "flower4",
+       3
+      ],
+      [
+       "herb4",
+       3
+      ],
+      [
+       "herb3",
+       3
+      ],
+      [
+       "hide3",
+       2
+      ],
+      [
+       "bone3",
+       2
+      ],
+      [
+       "essence3",
+       2
+      ]
+     ],
+     "danger": 78,
+     "safe": false,
+     "battles": 3,
+     "boss": true,
+     "minutes": [
+      65,
+      90
+     ],
+     "kind": "lake",
+     "terrain": "marsh",
+     "actionLabel": "采集",
+     "desc": "镇子南边地势最低的那片水洼，芦苇比人高。太阳一落，水面就红得像烧起来，走着走着脚底下会踩到泡烂的骨头。"
+    },
+    {
+     "id": "mosstonebackwoods",
+     "x": 53.6,
+     "y": 30.5,
+     "label": "后山森林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "风",
+      "魔",
+      "灵",
+      "矿",
+      "石",
+      "木",
+      "草",
+      "花",
+      "果",
+      "兽"
+     ],
+     "own": [
+      [
+       "pow2",
+       9
+      ],
+      [
+       "ore2",
+       4
+      ],
+      [
+       "plume2",
+       3
+      ],
+      [
+       "feather2",
+       3
+      ],
+      [
+       "flower3",
+       3
+      ],
+      [
+       "resin2",
+       3
+      ],
+      [
+       "coral2",
+       3
+      ],
+      [
+       "wood2",
+       3
+      ],
+      [
+       "stone3",
+       3
+      ],
+      [
+       "stone2",
+       3
+      ]
+     ],
+     "danger": 36,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      35,
+      45
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采集",
+     "desc": "镇子背后的那片林子，进去没多久就听不见镇上的声音了。落叶积得厚，踩下去没声，风从树顶过去的时候才响一下。"
+    }
+   ]
+  },
+  {
+   "id": "amberhold2",
+   "label": "铁石城",
+   "image": "/assets/city-amberhold2-area.webp",
+   "small": "/assets/city-amberhold2-area-small.webp",
+   "city": {
+    "x": 50,
+    "y": 50
+   },
+   "spots": [
+    {
+     "id": "ambermine",
+     "x": 27.5,
+     "y": 62.2,
+     "label": "旧矿道口 (西)",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "矿",
+      "石",
+      "火",
+      "机",
+      "土"
+     ],
+     "own": [
+      [
+       "ore2",
+       10
+      ],
+      [
+       "scrap1",
+       8
+      ],
+      [
+       "stone1",
+       7
+      ],
+      [
+       "clay1",
+       5
+      ],
+      [
+       "ore4",
+       3
+      ]
+     ],
+     "danger": 72,
+     "safe": false,
+     "battles": 3,
+     "boss": false,
+     "minutes": [
+      65,
+      90
+     ],
+     "kind": "mine",
+     "terrain": "mine",
+     "actionLabel": "挖矿",
+     "desc": "钢门西侧那段早就不再出矿的旧道，木支架还立着，铁轨上结着一层薄霜。往里走十几步，热气就从石缝里透出来。"
+    },
+    {
+     "id": "amberlumber",
+     "x": 60.3,
+     "y": 77.2,
+     "label": "门外料场",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "木",
+      "草",
+      "冰",
+      "石",
+      "药"
+     ],
+     "own": [
+      [
+       "wood1",
+       10
+      ],
+      [
+       "branch1",
+       8
+      ],
+      [
+       "leaf1",
+       7
+      ],
+      [
+       "snow1",
+       6
+      ],
+      [
+       "ice1",
+       4
+      ]
+     ],
+     "danger": 40,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      15,
+      30
+     ],
+     "kind": "field",
+     "terrain": "cliff",
+     "actionLabel": "翻找",
+     "desc": "钢门外的一小片料场，堆着没来得及搬进去的木料和板材。雪落在木堆顶上积成一层白，底下的木头还是干的。"
+    },
+    {
+     "id": "ambersnow",
+     "x": 69.8,
+     "y": 69.1,
+     "label": "旧矿道口 (东)",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "冰",
+      "石",
+      "矿",
+      "火",
+      "晶",
+      "光"
+     ],
+     "own": [
+      [
+       "ore3",
+       9
+      ],
+      [
+       "obs3",
+       8
+      ],
+      [
+       "crystal1",
+       7
+      ],
+      [
+       "gem2",
+       6
+      ],
+      [
+       "fire3",
+       6
+      ],
+      [
+       "ice3",
+       4
+      ]
+     ],
+     "danger": 68,
+     "safe": false,
+     "battles": 3,
+     "boss": false,
+     "minutes": [
+      65,
+      90
+     ],
+     "kind": "cave",
+     "terrain": "cave",
+     "actionLabel": "挖矿",
+     "desc": "钢门外那条往下的雪道，雪被踩得结实。路边露出来的黑岩里夹着晶脉，敲开一层，底下还是热的。"
+    },
+    {
+     "id": "amberpeak",
+     "x": 53.8,
+     "y": 17.7,
+     "label": "顶部雪峰",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "冰",
+      "草",
+      "花",
+      "光",
+      "菌",
+      "星",
+      "魔"
+     ],
+     "own": [
+      [
+       "herb3",
+       8
+      ],
+      [
+       "ice3",
+       7
+      ],
+      [
+       "glow3",
+       6
+      ],
+      [
+       "herb4",
+       5
+      ],
+      [
+       "flower4",
+       4
+      ],
+      [
+       "wood3",
+       4
+      ]
+     ],
+     "danger": 80,
+     "safe": false,
+     "battles": 3,
+     "boss": false,
+     "minutes": [
+      85,
+      110
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "采药",
+     "desc": "城北那道雪脊，风大得站不稳。雪壳底下压着些会自己发亮的草，得趴在雪上才看得见。"
+    },
+    {
+     "id": "amberbackhill",
+     "x": 12.2,
+     "y": 43.4,
+     "label": "后山雪林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "冰",
+      "兽",
+      "木",
+      "草",
+      "石",
+      "矿"
+     ],
+     "own": [
+      [
+       "frostmoss2",
+       9
+      ],
+      [
+       "ore2",
+       4
+      ],
+      [
+       "ice2",
+       4
+      ],
+      [
+       "resin2",
+       3
+      ],
+      [
+       "coral2",
+       3
+      ],
+      [
+       "wood2",
+       3
+      ],
+      [
+       "stone3",
+       3
+      ],
+      [
+       "stone2",
+       3
+      ],
+      [
+       "bark2",
+       3
+      ],
+      [
+       "moon2",
+       2
+      ]
+     ],
+     "danger": 56,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      35,
+      55
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采集",
+     "desc": "钢门后面那条路上的雪林，冷杉一层压一层，枝上的雪抖一下就落一片。树根底下藏着冻得发白的苔，得用手扒开雪才看得见。"
+    }
+   ]
+  },
+  {
+   "id": "deercreek",
+   "label": "巨木城",
+   "image": "/assets/city-deercreek-area.webp",
+   "small": "/assets/city-deercreek-area-small.webp",
+   "city": {
+    "x": 59,
+    "y": 48
+   },
+   "spots": [
+    {
+     "id": "deercreekbridge",
+     "x": 32.6,
+     "y": 69.3,
+     "label": "木桥溪口",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "水",
+      "鱼",
+      "草",
+      "兽",
+      "石"
+     ],
+     "own": [
+      [
+       "fish1",
+       10
+      ],
+      [
+       "water1",
+       8
+      ],
+      [
+       "slime2",
+       6
+      ],
+      [
+       "moss3",
+       6
+      ],
+      [
+       "shell1",
+       5
+      ]
+     ],
+     "danger": 14,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      12,
+      25
+     ],
+     "kind": "spring",
+     "terrain": "river",
+     "actionLabel": "钓鱼",
+     "desc": "木桥底下的溪水很浅，石头把水切成一片一片。鱼就藏在桥墩背面的阴影里，人一靠近就散开。"
+    },
+    {
+     "id": "deercreekmush",
+     "x": 83.2,
+     "y": 87.4,
+     "label": "蘑菇坡",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "菌",
+      "草",
+      "木",
+      "花",
+      "药"
+     ],
+     "own": [
+      [
+       "cap1",
+       10
+      ],
+      [
+       "cap2",
+       9
+      ],
+      [
+       "cap3",
+       8
+      ],
+      [
+       "moss3",
+       7
+      ],
+      [
+       "herb1",
+       6
+      ],
+      [
+       "leaf1",
+       6
+      ]
+     ],
+     "danger": 18,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      15,
+      30
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "采药",
+     "desc": "溪边那片缓坡，落叶积了厚厚一层，蘑菇一丛一丛往外冒。踩上去软得像垫子，走到深处还能看见发光的菌。"
+    },
+    {
+     "id": "deercreeklog",
+     "x": 8.5,
+     "y": 69.9,
+     "label": "倒木林",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "木",
+      "菌",
+      "草",
+      "药",
+      "树脂"
+     ],
+     "own": [
+      [
+       "wood2",
+       9
+      ],
+      [
+       "bark2",
+       8
+      ],
+      [
+       "cap2",
+       7
+      ],
+      [
+       "herb2",
+       6
+      ],
+      [
+       "resin2",
+       5
+      ],
+      [
+       "moss2",
+       5
+      ]
+     ],
+     "danger": 42,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      30,
+      55
+     ],
+     "kind": "cliff",
+     "terrain": "cliff",
+     "actionLabel": "采药",
+     "desc": "几棵倒下的巨木横在林子里，树皮上长满了层叠的菌。木头上还在渗琥珀色的树胶，蹭到手上黏得洗不掉。"
+    },
+    {
+     "id": "deercreektrail",
+     "x": 83.9,
+     "y": 27.1,
+     "label": "阳光山坡",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "石",
+      "矿",
+      "土",
+      "木"
+     ],
+     "own": [
+      [
+       "stone2",
+       9
+      ],
+      [
+       "ore2",
+       8
+      ],
+      [
+       "stone3",
+       6
+      ],
+      [
+       "clay1",
+       6
+      ],
+      [
+       "bark2",
+       5
+      ]
+     ],
+     "danger": 46,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      30,
+      50
+     ],
+     "kind": "mountain",
+     "terrain": "mountain",
+     "actionLabel": "挖矿",
+     "desc": "绕着巨木往上盘的一条土路，树根把路面顶得高低不平。路边露出来的岩层被水冲得干净，敲一敲就有石屑掉下来。"
+    },
+    {
+     "id": "deercreekcreek",
+     "x": 38.8,
+     "y": 51.7,
+     "label": "溪水上游",
+     "tier": 2,
+     "level": null,
+     "env": [
+      "水",
+      "鱼",
+      "兽",
+      "光",
+      "海"
+     ],
+     "own": [
+      [
+       "fish2",
+       9
+      ],
+      [
+       "water2",
+       8
+      ],
+      [
+       "eel1",
+       7
+      ],
+      [
+       "dew2",
+       6
+      ],
+      [
+       "shell2",
+       4
+      ]
+     ],
+     "danger": 38,
+     "safe": false,
+     "battles": 2,
+     "boss": false,
+     "minutes": [
+      25,
+      45
+     ],
+     "kind": "spring",
+     "terrain": "river",
+     "actionLabel": "钓鱼",
+     "desc": "往上游走，溪水变得又窄又急，石头缝里卡着从上面冲下来的东西。水凉得刺手，鱼倒是比下游的肥。"
+    },
+    {
+     "id": "deercreekferry",
+     "x": 48,
+     "y": 82.6,
+     "label": "下游渡口",
+     "tier": 1,
+     "level": null,
+     "env": [
+      "兽",
+      "鱼",
+      "草",
+      "水",
+      "风",
+      "甜",
+      "晶"
+     ],
+     "own": [
+      [
+       "fish1",
+       9
+      ],
+      [
+       "moss3",
+       6
+      ],
+      [
+       "milk1",
+       6
+      ],
+      [
+       "slime2",
+       6
+      ],
+      [
+       "ink1",
+       2
+      ],
+      [
+       "tail1",
+       2
+      ],
+      [
+       "meat1",
+       2
+      ],
+      [
+       "fang1",
+       2
+      ],
+      [
+       "hide1",
+       2
+      ],
+      [
+       "egg1",
+       2
+      ]
+     ],
+     "danger": 10,
+     "safe": false,
+     "battles": 1,
+     "boss": false,
+     "minutes": [
+      45,
+      65
+     ],
+     "kind": "spring",
+     "terrain": "river",
+     "actionLabel": "钓鱼",
+     "desc": "溪水汇进大河的地方，水面一下子宽了。岸边扎着个矮木台，拴着一条旧船，桩子上缠满了湿绳。"
+    },
+    {
+     "id": "deercreekgreatwood",
+     "x": 65.7,
+     "y": 21.9,
+     "label": "巨树林",
+     "tier": 3,
+     "level": null,
+     "env": [
+      "木",
+      "菌",
+      "草",
+      "花",
+      "兽",
+      "灵",
+      "光"
+     ],
+     "own": [
+      [
+       "wood3",
+       9
+      ],
+      [
+       "glow3",
+       7
+      ],
+      [
+       "herb3",
+       6
+      ],
+      [
+       "feather3",
+       5
+      ],
+      [
+       "herb4",
+       4
+      ],
+      [
+       "flower4",
+       3
+      ],
+      [
+       "bone3",
+       2
+      ],
+      [
+       "hide3",
+       2
+      ]
+     ],
+     "danger": 57,
+     "safe": false,
+     "battles": 3,
+     "boss": true,
+     "minutes": [
+      70,
+      95
+     ],
+     "kind": "forest",
+     "terrain": "forest",
+     "actionLabel": "采集",
+     "desc": "巨木城最深处那一圈老树围出来的空地，树龄比城还长。地面上落着几百年积起来的松针，踩不出声。"
+    }
+   ]
+  }
+ ],
+ "unmapped": [
+  "sunkentower",
+  "eldergrove",
+  "worldroot",
+  "magmaforge",
+  "emberdeep",
+  "cinderrift",
+  "glacierheart",
+  "starfallcrater",
+  "dragonspire",
+  "starlitmire",
+  "mirrorabyss",
+  "hollowdeep",
+  "abyssgate",
+  "voidloom",
+  "frostaltar",
+  "embercave",
+  "moonshrine",
+  "reedmaze"
+ ],
+ "taxonomy": {
+  "elements": [
+   "烈焰",
+   "奥术",
+   "暗影",
+   "海洋",
+   "神圣",
+   "星辰",
+   "风暴",
+   "空间",
+   "灵魂",
+   "冰霜",
+   "巨龙"
+  ],
+  "kinds": [
+   "木",
+   "草",
+   "叶",
+   "果",
+   "砂石",
+   "矿石",
+   "金属",
+   "液体",
+   "鱼",
+   "壳",
+   "骨",
+   "皮",
+   "其他",
+   "盐",
+   "晶体",
+   "菌",
+   "种",
+   "花",
+   "肉",
+   "羽",
+   "宝石",
+   "角",
+   "蛋",
+   "爪",
+   "毛",
+   "鳞",
+   "丝"
+  ],
+  "exts": [
+   "甜",
+   "机械",
+   "魔法",
+   "毒",
+   "酸",
+   "药",
+   "布"
+  ],
+  "monsterFamilies": [
+   "元素生物",
+   "昆虫",
+   "鱼",
+   "野兽",
+   "飞鸟",
+   "妖精",
+   "幽灵",
+   "地精",
+   "植物",
+   "巨龙",
+   "构造体",
+   "恶魔",
+   "巨人",
+   "飞龙"
+  ],
+  "terrains": [
+   {
+    "key": "forest",
+    "label": "森林",
+    "mark": "林"
+   },
+   {
+    "key": "field",
+    "label": "田野",
+    "mark": "野"
+   },
+   {
+    "key": "mountain",
+    "label": "山地",
+    "mark": "山"
+   },
+   {
+    "key": "cliff",
+    "label": "悬崖",
+    "mark": "崖"
+   },
+   {
+    "key": "cave",
+    "label": "洞穴",
+    "mark": "洞"
+   },
+   {
+    "key": "mine",
+    "label": "矿洞",
+    "mark": "矿"
+   },
+   {
+    "key": "ruins",
+    "label": "遗迹",
+    "mark": "迹"
+   },
+   {
+    "key": "dungeon",
+    "label": "地下城",
+    "mark": "城"
+   },
+   {
+    "key": "lake",
+    "label": "湖泊",
+    "mark": "湖"
+   },
+   {
+    "key": "river",
+    "label": "河流",
+    "mark": "河"
+   },
+   {
+    "key": "spring",
+    "label": "泉眼",
+    "mark": "泉"
+   },
+   {
+    "key": "marsh",
+    "label": "沼泽",
+    "mark": "沼"
+   },
+   {
+    "key": "sea",
+    "label": "海洋",
+    "mark": "海"
+   }
+  ],
+  "stats": {
+   "total": 144,
+   "unclassified": 0,
+   "kinds": {
+    "木": 7,
+    "草": 13,
+    "叶": 1,
+    "果": 9,
+    "砂石": 9,
+    "矿石": 8,
+    "金属": 5,
+    "液体": 12,
+    "鱼": 4,
+    "壳": 5,
+    "骨": 7,
+    "皮": 4,
+    "其他": 5,
+    "盐": 2,
+    "晶体": 13,
+    "菌": 5,
+    "种": 3,
+    "花": 5,
+    "肉": 3,
+    "羽": 6,
+    "宝石": 7,
+    "角": 1,
+    "蛋": 1,
+    "爪": 1,
+    "毛": 2,
+    "鳞": 5,
+    "丝": 1
+   },
+   "elements": {
+    "烈焰": 10,
+    "奥术": 15,
+    "暗影": 6,
+    "海洋": 7,
+    "神圣": 27,
+    "星辰": 11,
+    "风暴": 5,
+    "空间": 7,
+    "灵魂": 6,
+    "冰霜": 8,
+    "巨龙": 6
+   },
+   "exts": {
+    "甜": 15,
+    "机械": 1,
+    "魔法": 11,
+    "毒": 4,
+    "酸": 3,
+    "药": 9,
+    "布": 1
+   }
+  }
+ }
+}

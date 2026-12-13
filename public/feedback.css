@@ -1,0 +1,328 @@
+/* 鱼鱼的意见箱（2026-11-21 用户 m00503）
+   配色跟游戏里其它编辑器一致：米色纸面 + 木色字。 */
+:root {
+  --paper: #fffbf2;
+  --paper-2: #f8f2e4;
+  --ink: #52654e;
+  --ink-soft: #8b7c66;
+  --line: #e0d5bf;
+  --gold: #c08a44;
+  --accent: #8fa878;
+  --warn: #b5533c;
+  --blue: #6d8fa8;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #e9e4d7;
+  color: var(--ink);
+  font: 14px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #4a5c46;
+}
+
+header .spacer { flex: 1; }
+header .hint { color: var(--ink-soft); font-size: 12.5px; }
+
+button {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover { border-color: var(--gold); }
+button.on { background: var(--gold); border-color: var(--gold); color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { filter: brightness(1.05); }
+
+main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+#board {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 60px;
+}
+
+#boardInner { display: flex; flex-direction: column; gap: 9px; }
+
+.empty {
+  color: var(--ink-soft);
+  font-size: 13px;
+  padding: 18px 6px;
+}
+
+/* ── 卡片 ─────────────────────────────────────────────── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 13px;
+  cursor: pointer;
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+
+.card:hover { border-color: var(--gold); }
+.card.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #f0e2c8 inset; }
+.card.done { opacity: .55; }
+
+.card .badge {
+  flex: none;
+  min-width: 46px;
+  text-align: center;
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+.card.k-problem .badge { color: var(--warn); border-color: #e4c6bd; background: #fdf3f0; }
+.card.k-wish .badge { color: var(--blue); border-color: #c8d6e0; background: #f2f7fa; }
+.card.k-praise .badge { color: var(--accent); border-color: #cbd9c1; background: #f4f8f1; }
+
+.card .body { flex: 1; min-width: 0; }
+
+.card .topic {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+  word-break: break-word;
+}
+
+.card .snippet {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.card .tags {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.card .tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+
+.card .tag.count { color: var(--warn); border-color: #e4c6bd; background: #fdf3f0; }
+.card .tag.sev { color: var(--gold); border-color: #ecdcbe; background: #fdf8ef; }
+
+/* ── 右侧 ─────────────────────────────────────────────── */
+#side {
+  flex: none;
+  width: 400px;
+  overflow-y: auto;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  padding: 14px 16px 40px;
+}
+
+#inspector h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: #4a5c46;
+  word-break: break-word;
+}
+
+#inspector .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
+#inspector .meta .tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+
+#inspector h3 {
+  margin: 14px 0 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+#inspector blockquote {
+  margin: 0;
+  padding: 9px 12px;
+  background: var(--paper-2);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#inspector blockquote.last { border-left-color: var(--blue); }
+
+#inspector .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#inspector textarea {
+  width: 100%;
+  min-height: 76px;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+}
+
+/* 2026-12-01 用户 m04241：inspector 里原来还印一行 `id: fb:xxxx`，
+   那串内部编号对看内容的人没意义，已经删掉了 —— 样式一起清掉。
+   （开着的反馈能在左侧列表按标题对上，不需要再来一行 id。） */
+
+/* ── 状态栏 ───────────────────────────────────────────── */
+#status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+#status .spacer { flex: 1; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 58px;
+  transform: translateX(-50%);
+  background: #4a5c46;
+  color: #fdfaf2;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+  z-index: 50;
+}
+
+#toast[hidden] { display: none; }
+
+/* ── 更新说明面板的写入口（2026-12-01 用户 m03682）─────────
+   复用上面那套配色；这里只补顶部表单，避免动到意见箱既有排版。 */
+#composer {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+#composer .composer-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#composer select {
+  flex: none;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+#composer input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+#composer textarea {
+  width: 100%;
+  min-height: 62px;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+}
+
+#composer input:focus,
+#composer textarea:focus,
+#composer select:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+#composer .hint { color: var(--ink-soft); font-size: 12px; margin: 0; }
+
+/* 写入口里「告诉她改了什么」那一块的分隔 */
+#inspector h3 + p.hint { margin: -2px 0 6px; }

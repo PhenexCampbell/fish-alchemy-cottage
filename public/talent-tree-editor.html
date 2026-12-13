@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>天赋树编辑器</title>
+    <!-- 脚本必须外置：服务端 CSP 是 script-src 'self'，内联 <script> 一律不执行。 -->
+    <script src="/talent-tree-editor.js"></script>
+    <link rel="stylesheet" href="/talent-tree-editor.css" />
+  </head>
+  <body>
+    <header>
+      <h1>天赋树编辑器</h1>
+      <span class="spacer"></span>
+      <span class="hint" id="headHint">四系各 8 格 · 点格子改名/写说明/换图标</span>
+      <button id="btnReload" type="button">重新加载</button>
+      <button id="btnCheck" type="button">校验</button>
+      <button id="btnExport" type="button">导出 JSON</button>
+      <!-- 用户 m00305「我保存后，你要校验再应用，不直接保存」：
+           这里**永远**只有「保存草稿」，真写回走 node scripts/apply-talents.mjs --write。 -->
+      <button id="btnSave" class="primary" type="button">保存草稿</button>
+    </header>
+    <main>
+      <section id="board">
+        <div id="boardInner"></div>
+      </section>
+      <aside id="side">
+        <div id="inspector"><p class="empty">点左边任意一格，这里改名字、写说明、换图标。</p></div>
+      </aside>
+    </main>
+    <div id="status">
+      <span id="statusText">正在载入…</span>
+      <span class="spacer"></span>
+      <span id="statusExtra"></span>
+    </div>
+    <div id="toast" hidden></div>
+  </body>
+</html>

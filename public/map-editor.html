@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>采集点地图编辑器</title>
+    <!-- 脚本必须外置：服务端 CSP 是 script-src 'self'，内联 <script> 一律不执行。 -->
+    <script src="/map-editor.js"></script>
+    <style>
+      :root {
+        --ink: #4a3f2f;
+        --muted: #8c7b63;
+        --line: #d8c9b0;
+        --paper: #fbf6ec;
+        --accent: #7f9b6a;
+        --pin: #2f7bd6;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        font: 13px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+      header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: #fffaf0;
+      }
+      header h1 { font-size: 14px; margin: 0 6px 0 0; font-weight: 600; white-space: nowrap; }
+      header .spacer { flex: 1 1 auto; }
+      header button {
+        font: inherit;
+        padding: 5px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      header button:hover { background: #f2e9d8; }
+      header button.primary { background: var(--accent); border-color: #6d8859; color: #fff; }
+      header button.primary:hover { background: #6d8859; }
+      main { flex: 1 1 auto; display: flex; min-height: 0; }
+
+      /* ---- 左栏：城市 + 点列表 ---- */
+      #side {
+        flex: 0 0 232px;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: #fffdf8;
+      }
+      #cities { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+      #cities button {
+        font: inherit;
+        font-size: 12px;
+        padding: 3px 9px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        cursor: pointer;
+      }
+      #cities button.on { background: var(--accent); border-color: #6d8859; color: #fff; }
+      #spotList { flex: 1 1 auto; overflow-y: auto; padding: 6px 8px; }
+      .spot-row {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        padding: 5px 7px;
+        border-radius: 7px;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .spot-row:hover { background: #f5eddd; }
+      .spot-row.on { background: #e8f0e0; border-color: #b7c9a6; }
+      .spot-row .nm { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .spot-row .tier { font-size: 11px; color: var(--muted); }
+
+      /* ---- 中间：地图 ---- */
+      #stage { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      #mapScroll { flex: 1 1 auto; overflow: auto; padding: 10px; min-height: 0; text-align: center; }
+      /* inline-block 让 #mapwrap 跟着图片尺寸收缩，热区按百分比定位才不会偏 */
+      #mapwrap { position: relative; display: inline-block; max-width: 1600px; line-height: 0; }
+      #art { display: block; max-width: 100%; max-height: 52vh; width: auto; height: auto; border-radius: 10px; user-select: none; }
+      .pin {
+        position: absolute;
+        border: 2px solid var(--pin);
+        background: rgba(47, 123, 214, 0.14);
+        border-radius: 6px;
+        cursor: move;
+        line-height: 1.2;
+        width: 2.2%;
+        height: 3.9%;
+        transform: translate(-50%, -50%);
+      }
+      .pin .tag {
+        position: absolute;
+        left: -2px;
+        top: -19px;
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 5px 5px 0 0;
+        background: var(--pin);
+        color: #fff;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .pin.flip .tag { left: auto; right: -2px; }
+      .pin.on { border-color: #d4553b; background: rgba(212, 85, 59, 0.18); }
+      .pin.on .tag { background: #d4553b; }
+
+      /* ---- 下方：表单（左右两栏） ---- */
+      #form {
+        flex: 0 0 auto;
+        border-top: 1px solid var(--line);
+        background: #fffdf8;
+        display: grid;
+        /* 用户 m06430「输入框大点，后面还有那么多距离」：左栏让出宽度，
+         * 名称/id/阶位/x/y/地形/危险/时长 八项能并排在一行，右侧预览列照旧。 */
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 0 16px;
+        max-height: 40vh;
+        overflow-y: auto;
+        padding-bottom: 2px;
+      }
+      #meta { padding: 6px 0 4px 12px; min-width: 0; }
+      #sideView { padding: 6px 12px 4px 0; min-width: 0; border-left: 1px dashed var(--line); }
+      .row { display: flex; flex-wrap: wrap; gap: 5px 5px; align-items: center; margin-bottom: 5px; }
+      .row label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+      .row input[type="text"], .row input[type="number"], .row select {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 2px 4px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .row input[type="text"] { width: 96px; }
+      /* 用户 m06425「格子太短了 3 位数放不下」：42px 时数字框里被数字调节箭头挤掉一截，
+       * 危险度 110 / 时长 120 这种三位数看不全。①去掉上下箭头（见下面的 appearance 规则）
+       * ②按实测文本宽度放宽（canvas 量：100.0 要 33px、110 要 22px、120 要 22px）
+       * ③同排其它控件各让几像素，保证「危险」「时长」仍并排在第一行。
+       * 用户 m06430「输入框大点，后面还有那么多距离」：整排放开一档，右侧本来还空着大半行。 */
+      .row input[type="number"] { width: 64px; }
+      .row select { width: 72px; }
+      #fLabel { width: 104px; }
+      #fId { width: 96px; }
+      #fX, #fY { width: 68px; }
+      #fMin, #fMax { width: 62px; }
+      /* 用户 m03259：危险/时长/轮次改成「按等级算出来」，只读 —— 灰底表示不用填 */
+      .row input[readonly] { background: #f2efe6; color: #6b6355; cursor: default; }
+      #fLevel { width: 64px; }
+      .tierTag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #efe0cc;
+        color: #7a5a34;
+      }
+      /* 数字框右侧那对上下箭头吃掉十几像素，三位数就是被它挤出去的 —— 直接去掉，
+       * 坐标/危险度/时长都用键盘输入或拖点改，不靠点箭头。 */
+      .row input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+      .row input[type="number"]::-webkit-outer-spin-button,
+      .row input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+      /* 属性分组（用户 m02621：格子缩小点，危险度并到第一行去了） */
+      #tags { display: flex; flex-direction: column; gap: 3px; max-height: 186px; overflow-y: auto; padding: 2px 2px 2px 0; }
+      .tagGroup { display: flex; align-items: flex-start; gap: 5px; }
+      .tagGroup > b {
+        flex: 0 0 30px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        padding-top: 2px;
+        line-height: 1.2;
+        text-align: right;
+      }
+      .tagPills { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 auto; }
+      /* 2026-11-29 用户 m04146「把相同类型的放到一起」：素材类型那排按 植物/动物/矿物/液体/其他
+         分组排，组与组之间留这一小段空隙，一眼能看出是几堆。 */
+      .tagPills .taxSep { display: inline-block; width: 10px; flex: 0 0 10px; }
+      /* 用户 m03259 第 1 条：「上面新的标签样式改一下参考旧的样式，目前选中了 UI
+       * 样式没有改变，不知道是否选中了」。
+       * 根因：分类筛选那四排（#taxFilters 里的 taxPill）只 toggle 了 class="on"，
+       * 而选中态样式原来写成 `#tags button.on` —— 只作用于 #tags 里面的按钮，
+       * #taxFilters 里的按钮根本吃不到，所以点下去看不出变化。
+       * 现在两个容器共用同一套胶囊样式（与「掉落属性」那排完全一致）。 */
+      #tags button,
+      #taxFilters button {
+        font: inherit;
+        font-size: 11.5px;
+        padding: 1px 7px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #1f1a12;
+        cursor: pointer;
+        line-height: 1.45;
+      }
+      #tags button.on,
+      #taxFilters button.on {
+        background: var(--accent);
+        border-color: #6d8859;
+        color: #fff;
+        font-weight: 600;
+      }
+      #tags button small { color: inherit; opacity: 0.7; margin-left: 3px; }
+      /* 已筛计数那行里的「清空筛选」也按胶囊排，别孤零零一个方块 */
+      #taxFilters .hint button { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; }
+
+      /* 预览：素材 / 怪物 两列 */
+      #preview { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+      .pvCol { min-width: 0; }
+      .pvCol > h3 { font-size: 12px; margin: 0 0 4px; color: var(--muted); font-weight: 600; }
+      .pvSub { font-size: 11px; color: var(--muted); margin: 4px 0 1px; }
+      .pvList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 6px; }
+      .pvList li {
+        font-size: 12px;
+        background: #f1f0e3;
+        border-radius: 6px;
+        padding: 1px 7px;
+      }
+      .pvList li.muted { background: transparent; padding: 0; }
+      .pvList li i { font-style: normal; color: var(--muted); font-size: 11px; }
+      .muted { color: var(--muted); }
+      #status { font-size: 12px; color: var(--muted); padding: 2px 14px 6px; grid-column: 1 / -1; }
+
+      /* 认领明细（旧草稿的差异归属） */
+      #adoptInfo {
+        margin-top: 6px;
+        border-top: 1px dashed var(--line);
+        padding-top: 5px;
+        max-height: 168px;
+        overflow-y: auto;
+      }
+      #adoptInfo .adopt-head { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; line-height: 1.5; }
+      #adoptInfo ul { list-style: none; margin: 0; padding: 0; }
+      #adoptInfo li {
+        font-size: 11.5px;
+        line-height: 1.55;
+        padding: 1px 0 1px 7px;
+        border-left: 3px solid var(--line);
+        margin-bottom: 2px;
+        word-break: break-all;
+      }
+      #adoptInfo li b { font-weight: 600; color: #1f1a12; }
+      #adoptInfo li.v-user { border-left-color: #6d8859; }
+      #adoptInfo li.v-src { border-left-color: #9a9a9a; color: var(--muted); }
+      #adoptInfo li.v-absent { border-left-color: #9a9a9a; color: var(--muted); }
+      #adoptInfo li.v-conflict { border-left-color: #c08a3e; }
+      #adoptInfo li.v-unknown { border-left-color: #b5683f; }
+      .hint { font-size: 12px; color: var(--muted); }
+      .dirty { color: #b5651d; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>采集点地图编辑器</h1>
+      <span class="hint">空白处点 = 新建 · 框内拖 = 移动</span>
+      <span class="spacer"></span>
+      <button id="btnReload" type="button">重新加载</button>
+      <button id="btnDel" type="button">删除选中</button>
+      <button id="btnDup" type="button">复制选中</button>
+      <button id="btnAdopt" type="button" hidden>认领旧草稿的改动</button>
+      <button id="btnSave" class="primary" type="button">保存到服务器</button>
+      <button id="btnExport" type="button">导出 JSON</button>
+    </header>
+    <main>
+      <aside id="side">
+        <div id="cities"></div>
+        <div id="spotList"></div>
+      </aside>
+      <section id="stage">
+        <div id="mapScroll">
+          <div id="mapwrap">
+            <img id="art" alt="区域图" />
+          </div>
+        </div>
+        <div id="form">
+          <div id="meta">
+            <div class="row">
+              <label>名称 <input id="fLabel" type="text" /></label>
+              <label>id <input id="fId" type="text" /></label>
+              <!-- 用户 m03259 第 3 条：「1-6阶改成填等级 Lv.1-100 你根据等级自动算是几阶，
+                   难度是多少，时长多少，战斗多少轮（你可以设计一套模板，额外加一点随机量），
+                   是否有boss我手动选」。
+                   所以阶位下拉撤掉，改成填等级；危险/时长/轮次三项变成只读的「算出来的结果」，
+                   不再手填（想改就改等级）。boss 仍是他手勾。 -->
+              <label>等级 <input id="fLevel" type="number" step="1" min="1" max="100" placeholder="1~100" /></label>
+              <label>阶位 <b id="fTierLabel" class="tierTag">—</b></label>
+              <label>x <input id="fX" type="number" step="0.1" /></label>
+              <label>y <input id="fY" type="number" step="0.1" /></label>
+              <label>危险 <input id="fDanger" type="number" step="1" readonly title="按等级自动算" /></label>
+              <label>时长 <input id="fMin" type="number" step="1" readonly title="按等级自动算" />~<input id="fMax" type="number" step="1" readonly title="按等级自动算" /></label>
+              <label>战斗轮次 <input id="fBattles" type="number" step="1" min="1" max="6" readonly title="按等级自动算" /></label>
+              <label class="chk"><input id="fBoss" type="checkbox" /> 有 boss</label>
+              <!-- 用户 m06434「这2个重复了」：这里原来还有一个「地形」下拉，和下面那排地形胶囊是同一件事。
+                   保留胶囊（一眼能看出点位属于哪一带、点一下就能换），第一行的下拉删掉。 -->
+            </div>
+            <!-- 2026-11-18 用户 m04420 第 2 条：「编辑器的属性类型你还没有换成最新的那些
+                 元素属性，怪物类型，素材类型，扩展类型，地形那几个新改的」。
+                 地形那排（下面 renderTags 里画的）已经是新的 13 种；这里补的是另外四个维度，
+                 数据从 /map-editor-data.json 的 taxonomy 现读（源头 core/taxonomy.mjs）。 -->
+            <div class="row"><span class="hint">分类筛选（只影响下面的预览，不改采集点数据）</span></div>
+            <div id="taxFilters"></div>
+            <!-- 2026-11-29 用户 m04146：「把地形移上去，旧版的属性都移除」——
+               地形那排胶囊挪进 #taxFilters 的第一排（renderTaxFilters 里画，仍然是单选、
+               仍然直接改这个点的 terrain）；原来「掉落属性」那六组旧标签（元素/生物/植物/
+               矿物/造物/风味）整块拿掉。 -->
+            <!-- 认领旧草稿：哪处差异是你改的、哪处是源码后来自己变的。
+                 用户 m00340「保存草稿→校验→才写回」，这是「旧草稿也要能说清归属」的落点。 -->
+            <div id="adoptInfo" hidden></div>
+          </div>
+          <div id="sideView">
+            <div id="preview">
+              <div class="pvCol">
+                <h3>素材掉落</h3>
+                <div class="pvSub">本阶</div>
+                <ul id="pvOwn" class="pvList"></ul>
+                <div class="pvSub">低阶</div>
+                <ul id="pvLow" class="pvList"></ul>
+              </div>
+              <div class="pvCol">
+                <h3>会出现的怪物</h3>
+                <ul id="pvFoe" class="pvList"></ul>
+              </div>
+            </div>
+            <div id="pvNote" class="hint" style="margin-top: 6px"></div>
+          </div>
+          <div id="status"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

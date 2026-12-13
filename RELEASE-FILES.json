@@ -9,6 +9,7 @@
   "adapters/gpt-image-result.mjs",
   "bridge-adapter.mjs",
   "bulletin.mjs",
+  "CHANGELOG.md",
   "config.example.json",
   "deploy/pages/wrangler.jsonc",
   "deploy/worker.mjs",

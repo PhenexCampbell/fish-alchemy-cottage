@@ -70,7 +70,7 @@ npm run core
 
 设定集（角色图鉴、立绘、剧情原文）是**另一个独立仓库**，不随本包发布，也不在运行时被引用。本仓库只放游戏本体：房间、出游、炼金、委托、图鉴数据、QQ 桥接。
 
-早先设定集是本仓库的一个页面（`/catalog.html`），2026-12-13 已整体拆出，`public/catalog.*`、`public/assets/portraits/` 与 `scripts/build-catalog.mjs` 都已移除。想看设定集请到它自己的仓库。
+早先设定集是本仓库的一个页面（`/catalog.html`），2026-12-13 已整体拆出，`public/catalog.*`、`public/assets/portraits/` 与 `scripts/build-catalog.mjs` 都已移除。设定集只作者自己保留，**不对外共享**，这里也不提供它的地址。
 
 ## 更新日志
 

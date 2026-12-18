@@ -14,7 +14,7 @@ import { MATERIALS } from "./alchemy.mjs";
 const MAT = new Map(MATERIALS.map((m) => [m[0], m]));
 const cropOf = (id) => MAT.get(id) || null;
 
-export const PLOT_COUNT = 6;
+export const PLOT_COUNT = 12;
 
 // [种子id, 种子名, 长成的作物, 成熟小时数, 小卖部售价]
 // 成熟时间按作物稀有度拉开：路边草一两个小时，金线草要小半天。

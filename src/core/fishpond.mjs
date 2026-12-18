@@ -9,7 +9,7 @@ import { MATERIALS } from "./alchemy.mjs";
 
 const MAT = new Map(MATERIALS.map((m) => [m[0], m]));
 
-export const POND_COUNT = 2;
+export const POND_COUNT = 4;
 
 // [鱼苗id, 鱼苗名, 长成的水产, 成熟小时数, 小卖部售价]
 export const FRIES = [

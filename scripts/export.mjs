@@ -7,6 +7,7 @@ import { ROOT } from "../src/config.mjs";
 const PARENT = path.dirname(ROOT);
 const files = [
   "README.md",
+  "CHANGELOG.md", // 版本更新说明，发版必须跟着走
   "DEPLOYMENT_AGENT.md",
   "LICENSE",
   "package.json",
@@ -84,6 +85,8 @@ const BANNED =
 // 个人/环境信息扫描：谁的 QQ、谁的群、谁的机器路径，一个都不许进包。
 // 号码本身用字符码拼出来 —— 否则这个脚本被打进包时，扫描目标就跟着泄露出去了。
 const s = (...codes) => String.fromCharCode(...codes);
+// 公开的 GitHub 账号名（仓库地址里那段），同样用字符码拼，避免自曝。
+const GH_OWNER = s(80, 104, 101, 110, 101, 120, 67, 97, 109, 112, 98, 101, 108, 108);
 const PERSONAL = [
   new RegExp(s(51, 53, 50, 53, 49, 49, 57, 56, 55, 57)), // 主人 QQ
   new RegExp(s(51, 57, 49, 54, 54, 57, 57, 55, 50, 55)), // 机器人 QQ
@@ -124,7 +127,10 @@ async function copy(source, relative) {
     throw Error("禁止导出运行数据：" + relative);
   const b = await fs.readFile(source);
   if (/\.(mjs|ts|json|jsonc|md|html|css|txt|ps1|bat|cmd)$/.test(relative)) {
-    const text = b.toString("utf8");
+    let text = b.toString("utf8");
+    // package.json 里的仓库地址是公开的 GitHub 账号名，与本机用户名同前缀，扫描会误伤。
+    // 只放行这一个公开 handle（字符码拼出来，免得本脚本自己又被打进包时泄露目标），其它照旧。
+    if (relative === "package.json") text = text.replaceAll(GH_OWNER, "<github-owner>");
     for (const re of PERSONAL)
       if (re.test(text))
         throw Error("隐私扫描未通过（命中 " + re.source + "）：" + relative);

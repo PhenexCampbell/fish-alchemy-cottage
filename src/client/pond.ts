@@ -1,4 +1,4 @@
-// 鱼池（用户 m00703 第 11 条）：和草药园并排的另一块后院功能，2 个池子先养着。
+// 鱼池（用户 m00703 第 11 条）：和草药园并排的另一块后院功能，4 个池子（2026-12-17 从 2 翻倍）。
 // 结构和后花园一模一样：挑鱼苗 → 放进池子 → 到点捞上来进储物箱。
 // 数据来自 world().pond（后端 game/src/core/fishpond.mjs），不进炼金素材箱。
 type Deps = {
@@ -86,9 +86,9 @@ export function createPondUI(deps: Deps) {
       leftCol.append(list);
     }
 
-    // ── 右边：2 个池子 ──
+    // ── 右边：4 个池子 ──
     const rightCol = el("div", "", "yard-right");
-    // is-pair：只有两个池子，别被 grid 拉成两个 465px 的大方块（用户 m04094）。
+    // 4 个池子也按两列排（2026-12-17 翻倍后仍是 2 列 2 行）。
     const grid = el("div", "", "plot-grid is-pair");
     for (const s of p.slots || []) {
       const cell = el(

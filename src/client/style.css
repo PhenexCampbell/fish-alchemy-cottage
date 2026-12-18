@@ -4326,10 +4326,11 @@ dialog header {
   gap: 8px;
 }
 .yard-right .plot-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 12 块地（2026-12-17 翻倍）：4 列 × 3 行，别让卡太窄 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 0;
 }
-/* 鱼池只有两个，占满右列即可，不用居中缩小 */
+/* 鱼池 4 个（2026-12-17 翻倍），占满右列即可，不用居中缩小 */
 .yard-right .plot-grid.is-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: none;
@@ -4376,8 +4377,8 @@ dialog header {
 }
 .plot-grid {
   display: grid;
-  /* 一格 118 起、能塞几格塞几格：草药园 6 格排一行，不再被拉成 465px 的大方块；
-     118 是为了让 900px 窗口（内容宽 776）也能把 6 条地排成一行，不再多出一行撑出滚动条 */
+  /* 一格 118 起、能塞几格塞几格：草药园 12 格（2026-12-17 翻倍）按 4 列排，不再被拉成 465px 的大方块；
+     118 是为了让 900px 窗口（内容宽 776）也能把 4 条地排成一行，不再多出一行撑出滚动条 */
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
   /* 两行的卡片要一样高：熟了的那张比空地多十几 px 内容，不拉平行高就
      第一行 180、第二行 178，一眼能看出「高度没固定」。1fr 让各行等高。 */
@@ -4385,7 +4386,7 @@ dialog header {
   gap: 8px;
   margin-top: 10px;
 }
-/* 鱼池只有 2 个，别铺满整行：居中两条中等宽的卡片 */
+/* 鱼池 4 个（2026-12-17 翻倍），别铺满整行：居中两条中等宽的卡片 */
 .plot-grid.is-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 420px;
@@ -4399,7 +4400,7 @@ dialog header {
   gap: 3px;
   /* 用户 m01683「种植和养鱼这个高度固定，不要因为没有植物就UI就收缩上去」：
      空地/空池的卡片内容少，会缩成一小条、把整块顶栏拽矮。给一个固定最小高，
-     不管种没种东西都是一样高 —— 6 块地两行、2 个池一行，版式不再跳。
+     不管种没种东西都是一样高 —— 12 块地三行、4 个池两行，版式不再跳。
      170 而不是 178：178 时 6 块地两行让整页正好高出可视区 1px，
      会凭空多出一条整页滚动条（用户明确「不要出现滚动条」）。留 6px 余量。 */
   min-height: 170px;

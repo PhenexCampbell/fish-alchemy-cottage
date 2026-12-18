@@ -1,4 +1,4 @@
-// 后花园（用户 m13588）：6 块地，种草药，到时间成熟，收进储物箱。
+// 后花园（用户 m13588）：12 块地（2026-12-17 从 6 翻倍），种草药，到时间成熟，收进储物箱。
 // 种子不进炼金素材箱，单独一份存货 —— 所以这面板只画 garden 的数据。
 type Deps = {
   open: (title: string) => number;
@@ -51,7 +51,7 @@ export function createGardenUI(deps: Deps) {
       return;
     }
 
-    // 场景图 + 说明 + 6 块地（用户 m08885）：
+    // 场景图 + 说明 + 12 块地（用户 m08885）：
     // 图在左半边、说明压在图的下面；右边放种植位；种子挪到最下面。
     // 顶部这一整块是 sticky 的，只有下面的种子区跟着滚。
     const head = el("div", "", "yard-head");
@@ -86,7 +86,7 @@ export function createGardenUI(deps: Deps) {
       leftCol.append(list);
     }
 
-    // ── 右边：6 块地 ──
+    // ── 右边：12 块地 ──
     const rightCol = el("div", "", "yard-right");
     const grid = el("div", "", "plot-grid");
     for (const p of g.plots || []) {
@@ -201,7 +201,7 @@ export function createGardenUI(deps: Deps) {
       }
       body.append(sgrid);
     }
-    // 这一页不加钉顶：场景图 + 6 块地本来就占了 430px，再钉住会把种子区
+    // 这一页不加钉顶：场景图 + 12 块地本来就占了 430px，再钉住会把种子区
     // 压到只剩 120px（2026-11-10 实测），整页滚反而看得舒服。用户只要求
     // 卡片高度固定（.plot min-height + grid-auto-rows 已做）。
   }

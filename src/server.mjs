@@ -1437,6 +1437,9 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               // `achievement_claim` 在 world.mjs 里早就实现了，但**一直漏在这个白名单外**，
               // 桥接那边根本发不过来 —— 鱼鱼看得见成就却一个都领不了。
               "achievement_claim",
+              // 2026-12-19 用户 m16637「都做」/ 鱼鱼 fb:mxiumsn7「手都酸了」：
+              // 一次领一批（含累计成就点里程碑），桥接不传 id 时走这条。
+              "achievement_claim_all",
               "sell_direct",
               "buy_item",
               // 配方小铺（用户 m12773）：湖畔工坊那类只卖配方的地方走这条。

@@ -118,7 +118,7 @@ import {
 } from "./workshop.mjs";
 // 2026-11-23 用户 m11081：临时增益按「趟」结算（出门一趟结束扣一次）。
 import { consumeTrip, consumeBattle } from "./buffs.mjs";
-import { claimAchievement, achievementPanel, achievementSummary, bump, visitAchievement, familyCounterOf } from "./achievements.mjs";
+import { claimAchievement, claimAllAchievements, achievementPanel, achievementSummary, bump, visitAchievement, familyCounterOf } from "./achievements.mjs";
 // 任务系统（2026-11-24 用户排队消息 #e0b58f88）：任务 ≠ 委托。
 // 数据与判定全在 tasks.mjs（零依赖纯函数），这里只负责「在哪触发 / 打怪计数 /
 // 清点 / 到点交付」四类副作用。交付必须先人到了那个地方（canClaimAt 认 w.tasks.here）。
@@ -1836,6 +1836,10 @@ export function apply(w, command, actor, now, events) {
     }
   } else if (type === "achievement_claim") {
     claimAchievement(w, String(args.id || ""), now, events);
+  } else if (type === "achievement_claim_all") {
+    // 2026-12-19 用户 m16637「都做」/ 鱼鱼 fb:mxiumsn7：一次把能领的全领掉。
+    // 汇总不写进存档：桥接那边按前后快照比「已领条数」，不需要 core 额外存字段。
+    claimAllAchievements(w, now, events);
   } else if (type === "alchemy_brew") {
     craft(w, args, now, events);
   } else if (type === "shelf_set") {

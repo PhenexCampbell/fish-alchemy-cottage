@@ -1328,3 +1328,63 @@ export function claimAchievement(w, id, now, events) {
   });
   return { id, claimed: true, reward: granted };
 }
+
+/**
+ * 一次性把「现在能领」的成就全部领掉。
+ *
+ * 2026-12-19 用户 m16637「都做」＋鱼鱼 fb:mxiumsn7 原话「手都酸了」：
+ * 桥接那边以前只能一个 id 领一次、每次还回一份全量 state，连领四个要点四遍。
+ *
+ * 里程碑（累计成就点那档）一起算：领里程碑会发点数，点数又可能点亮下一档，
+ * 所以循环领取到「没有可领的」为止 —— 上限 50 轮只是防死循环的保险。
+ * 返回值刻意做成汇总（金币/天赋点/图纸/成品），桥接只回这一份就够。
+ */
+export function claimAllAchievements(w, now, events) {
+  const claimed = [];
+  const failed = [];
+  for (let pass = 0; pass < 50; pass += 1) {
+    syncCounters(w);
+    const s = achievementState(w);
+    const points = achievementPoints(w);
+    const ids = [];
+    for (const a of allAchievements()) {
+      if (s.claimed[a.id]) continue;
+      if (progressOf(w, a) >= a.need) ids.push(a.id);
+    }
+    for (const m of ACHIEVEMENT_MILESTONES) {
+      if (s.claimed[m.id]) continue;
+      if (points >= m.need) ids.push(m.id);
+    }
+    if (!ids.length) break;
+    for (const id of ids) {
+      try {
+        claimed.push(claimAchievement(w, id, now, events));
+      } catch (err) {
+        failed.push({ id, error: String((err && err.message) || err) });
+      }
+    }
+  }
+  let gold = 0;
+  let talentPoints = 0;
+  const recipes = [];
+  const items = [];
+  for (const c of claimed) {
+    const r = c.reward || {};
+    gold += Number(r.gold) || 0;
+    talentPoints += Number(r.talentPoints) || 0;
+    if (r.recipeLabel) recipes.push(r.recipeLabel);
+    if (Array.isArray(r.recipeLabels)) recipes.push(...r.recipeLabels);
+    if (r.itemLabel) items.push(`${r.itemLabel}×${r.itemCount || 1}`);
+    if (r.materialId) items.push(`${material(r.materialId)?.[1] || r.materialId}×${r.count || 1}`);
+  }
+  return {
+    count: claimed.length,
+    ids: claimed.map((c) => c.id),
+    gold,
+    talentPoints,
+    recipes,
+    items,
+    failed,
+    points: achievementPoints(w),
+  };
+}

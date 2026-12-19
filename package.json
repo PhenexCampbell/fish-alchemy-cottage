@@ -1,6 +1,6 @@
 {
   "name": "alchemy-cottage",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "鱼鱼的炼金工房 —— 一个能自己出门采集、炼金、摆摊的网页小游戏，可接 QQ 桥接一起玩。",
   "type": "module",

@@ -103,6 +103,12 @@ export const COUNTER_KEYS = {
   // 第 6 条：补售卖与任务完成次数两条线。
   taskDone: "交付任务",
   workDone: "完成零工",
+  // 2026-12-21 用户 m02393 第 3 条（3B）：日常的五条线不新建分类，挂「旅行」。
+  errandMaterial: "完成素材日常",
+  errandHunt: "完成讨伐日常",
+  errandParcel: "送达包裹",
+  errandGarden: "完成种地日常",
+  errandPond: "完成养鱼日常",
 };
 
 // 素材 tag → 采集侧的分类计数器（用户 m01240 第 1 条只管战斗，「采集按素材数量+种植+养殖」
@@ -353,6 +359,14 @@ const LADDERS = [
   { key: "learnRecipe", group: "炼金", name: "学会配方", unit: "张", icon: "good-scroll_magic", tiers: [5, 10, 20, 35, 50, 75, 100, 150, 200, 300] },
   { key: "taskDone", group: "旅行", name: "完成任务", unit: "条", icon: "guild-v1-small", tiers: [1, 5, 10, 20, 35, 50, 75, 100, 150, 200], taskDone: true },
   { key: "workDone", group: "旅行", name: "完成零工", unit: "次", icon: "ui-badge-v1", tiers: [1, 3, 6, 10, 20, 35, 50, 75, 100, 150], workDone: true },
+  // ── 日常委托（2026-12-21 用户 m02393 第 3 条 B：不新建分类，挂「旅行」）──
+  // 五条线各自读 errands.mjs 里交付时 bump 的计数器。门槛压低一档：日常一天能做十几次，
+  // 跟「完成任务」「完成零工」同一量级，不该按战斗怪数量铺。
+  { key: "errandMaterial", group: "旅行", name: "完成素材日常", unit: "单", icon: "mat-herb1", tiers: [1, 5, 10, 20, 35, 50, 75, 100, 150, 200] },
+  { key: "errandHunt", group: "旅行", name: "完成讨伐日常", unit: "单", icon: "foe-goblin", tiers: [1, 5, 10, 20, 35, 50, 75, 100, 150, 200] },
+  { key: "errandParcel", group: "旅行", name: "送达包裹", unit: "趟", icon: "good-gear_travelboots", tiers: [1, 3, 6, 10, 20, 35, 50, 75, 100, 150] },
+  { key: "errandGarden", group: "旅行", name: "完成种地日常", unit: "单", icon: "mat-flower2", tiers: [1, 5, 10, 20, 35, 50, 75, 100, 150, 200] },
+  { key: "errandPond", group: "旅行", name: "完成养鱼日常", unit: "单", icon: "mat-fish2", tiers: [1, 5, 10, 20, 35, 50, 75, 100, 150, 200] },
   { key: "gatherRare", group: "采集", name: "采到稀有素材", unit: "份", icon: "mat-moonstone3", tiers: [1, 3, 6, 10, 15, 25, 40, 60, 90, 130] },
   { key: "matFlower", group: "采集", name: "采到花草", unit: "份", icon: "mat-flower2", tiers: TIERS_10 },
   { key: "matOre", group: "采集", name: "采到矿石", unit: "份", icon: "mat-ore2", tiers: TIERS_10 },
@@ -499,7 +513,8 @@ export const ACHIEVEMENT_POINTS = {
 //   · 实测合计 **884**（global 560 + region 324；条目 563 条）
 // ⇒ 只开放约一成地图就封顶违背用户 m02676 的要求，
 //    所以当前 884 分落在总成就 Lv.14（Lv.14=800 / Lv.15=900），剩 36 级留给未开放的区域。
-export const ACHIEVEMENT_POINT_CAP = 884;
+// 2026-12-21 新增日常五条线（各 10 档 × 1 点 = +50）⇒ 884 → 934（仍在 Lv.14，没跨档）。
+export const ACHIEVEMENT_POINT_CAP = 934;
 // ── 累计成就 50 级（2026-11-26 用户 m00426）────────────────
 //
 // 用户原话：「累计奖励直接放上面，如果完成的多，LV1 领完 再刷LV2领取一个一个领，

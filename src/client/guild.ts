@@ -786,6 +786,119 @@ export function createGuildUI(deps: Deps) {
   // ⇒ 告示板、前台交货、委托单三处原来各开一个面板，现在统一走这一个。
   // 用户 m05554 之后多一个 mode：常驻菜单的「任务」只开前半段（委托+系列任务），
   // 不再把成就/成品库/历史一起倒出来 —— 那三块在各自的地方能单独看。
+  // ── 日常（2026-12-21 用户 m02333 1B/6A：放委托页里、名字叫「日常」）──
+  // 和三单不一样：天天能做、单数不设上限，只有「同类今天第几单」让要求变高。
+  // 每条一行：名字 + 一句要交什么 + 右侧按钮（接单 / 交付 / 还差多少）。
+  function errandsSection(w: any) {
+    const E = w.workshop.errands;
+    if (!E || !Array.isArray(E.types)) return;
+    body.append(section("日常"));
+    body.append(
+      el(
+        "p",
+        "天天都能做的零活，做多少单都行 —— 只是同一类今天每多做一单，要交的东西就多一点。",
+        "subtle",
+      ),
+    );
+
+    for (const t of E.types) {
+      const row = el("div", "", "slot-row");
+      const info = el("div", "", "slot-body");
+      const head = el("div", "");
+      head.append(el("strong", String(t.label || "")));
+      if (t.tierLabel) head.append(el("small", ` · ${t.tierLabel}`, "subtle"));
+      if (t.seq > 1) head.append(el("small", ` · 今天第 ${t.seq} 单`, "subtle"));
+      info.append(head);
+      if (t.icon) {
+        // 素材单给个图标，一眼看出要交什么
+        const im = el("img", "", "mat-icon") as HTMLImageElement;
+        im.src = t.icon;
+        im.alt = t.targetLabel || "";
+        head.prepend(im);
+      }
+      info.append(el("div", String(t.desc || ""), "subtle"));
+      const gain: string[] = [];
+      if (t.exp) gain.push(`${t.track === "battle" ? "战斗" : "炼金"}经验 +${t.exp}`);
+      if (t.gold) gain.push(`金币 +${t.gold}`);
+      if (gain.length) info.append(el("div", gain.join(" · "), "subtle"));
+      row.append(info);
+
+      // 状态单独起一行：small 是行内元素，直接跟在金币后面会粘成一串。
+      const statusLine = (txt: string) => info.append(el("div", txt, "subtle"));
+      // 按钮直接挂在行上（和 commissionRow 一样），多包一层没样式的 div 会把对齐搞乱。
+      if (t.type === "package") {
+        if (E.parcel) statusLine(`正在送往${E.parcel.label}`);
+        else if (t.busy) statusLine("她还在外面，回来了才能抱包裹出门");
+        else if (!t.dests || !t.dests.length)
+          statusLine("先去一趟别的城，认了路才送得了");
+        else {
+          for (const d of t.dests) {
+            const b = el("button", "", "primary") as HTMLButtonElement;
+            b.type = "button";
+            b.textContent = `送→${d.label}`;
+            b.onclick = async () => {
+              b.disabled = true;
+              if (await command("errand_parcel", { city: d.id }, b)) {
+                notice(`她抱着包裹去${d.label}了。`);
+                refresh();
+              } else b.disabled = false;
+            };
+            row.append(b);
+          }
+        }
+      } else if (!t.accepted) {
+        const b = el("button", "", "primary") as HTMLButtonElement;
+        b.type = "button";
+        b.textContent = "接单";
+        b.onclick = async () => {
+          b.disabled = true;
+          if (await command("errand_accept", { type: t.type }, b)) refresh();
+          else b.disabled = false;
+        };
+        row.append(b);
+      } else if (t.ready) {
+        const b = el("button", "", "primary") as HTMLButtonElement;
+        b.type = "button";
+        b.textContent = "交付";
+        b.onclick = async () => {
+          b.disabled = true;
+          if (await command("errand_deliver", { type: t.type }, b)) {
+            notice("这单交了。");
+            refresh();
+          } else b.disabled = false;
+        };
+        row.append(b);
+      } else {
+        statusLine(`还差 ${Math.max(0, (t.need || 0) - (t.have || 0))}`);
+      }
+      body.append(row);
+    }
+
+    if (Array.isArray(E.scrolls) && E.scrolls.length) {
+      body.append(section("没鉴定的小物配方"));
+      body.append(
+        el("p", "送包裹回礼里的卷子，拆开才知道是哪一张；已经会了的换成金币。", "subtle"),
+      );
+      for (const sc of E.scrolls) {
+        const row = el("div", "", "slot-row");
+        const info = el("div", "", "slot-body");
+        info.append(el("strong", "未鉴定的小物配方"));
+        info.append(el("small", "还不知道是什么，拆开看看", "subtle"));
+        row.append(info);
+        const b = el("button", "", "primary") as HTMLButtonElement;
+        b.type = "button";
+        b.textContent = "拆开";
+        b.onclick = async () => {
+          b.disabled = true;
+          if (await command("errand_open", { uid: sc.uid }, b)) refresh();
+          else b.disabled = false;
+        };
+        row.append(b);
+        body.append(row);
+      }
+    }
+  }
+
   function quest(w: any, mode: "all" | "task" = "all") {
     // 委托页内容长（每日三单 + 每周 + 库里成品 + 历史），顶部金币和那句说明
     // 跟着滚走就看不到自己有多少钱了（用户 m09771 全量巡检后统一）。
@@ -826,6 +939,9 @@ export function createGuildUI(deps: Deps) {
         );
       }
     }
+
+    // 日常（2026-12-21 用户 m02333 1B/6A）：夹在每日和每周之间，不占那三单的额度。
+    errandsSection(w);
 
     body.append(section("每周委托"));
     const wk = w.workshop.weekly;

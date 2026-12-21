@@ -119,6 +119,8 @@ import {
 // 2026-11-23 用户 m11081：临时增益按「趟」结算（出门一趟结束扣一次）。
 import { consumeTrip, consumeBattle } from "./buffs.mjs";
 import { claimAchievement, claimAllAchievements, achievementPanel, achievementSummary, bump, visitAchievement, familyCounterOf } from "./achievements.mjs";
+// 日常委托（2026-12-21 用户 m02333）：接单 / 交付 / 送包裹 / 拆卷。
+import { errandAccept, errandDeliver, errandParcel, settleParcel, errandOpenScroll } from "./errands.mjs";
 // 任务系统（2026-11-24 用户排队消息 #e0b58f88）：任务 ≠ 委托。
 // 数据与判定全在 tasks.mjs（零依赖纯函数），这里只负责「在哪触发 / 打怪计数 /
 // 清点 / 到点交付」四类副作用。交付必须先人到了那个地方（canClaimAt 认 w.tasks.here）。
@@ -323,6 +325,15 @@ function arrive(w, events, at) {
     trip.returnedAt = at;
     const res = finishJob(w, at, events);
     trip.earned = res?.pay || 0;
+    return;
+  }
+  // 日常送包裹（2026-12-21 用户 m02333）：走同一条 travel 通道，但只送件 ——
+  // 不搬据点、不摇素材、不掷遭遇。回来结算奖励后由 settleParcel 清掉 current。
+  if (trip.isParcel) {
+    trip.phase = "returned";
+    trip.returnedAt = at;
+    const res = settleParcel(w, at, events);
+    trip.earned = res?.reward?.gold || 0;
     return;
   }
   // 换据点（用户 m03131）：「先要去城市才能去城市附近的采集点（就是换一个据点）」。
@@ -1868,6 +1879,17 @@ export function apply(w, command, actor, now, events) {
     claim(w, now, events, args);
   } else if (type === "claim_weekly") {
     claimWeekly(w, now, events);
+  } else if (type === "errand_accept") {
+    // 日常委托（2026-12-21）：接单（素材/讨伐/种地/养鱼要先接，才认「接单之后的增量」）。
+    errandAccept(w, args, now, events);
+  } else if (type === "errand_deliver") {
+    errandDeliver(w, args, now, events);
+  } else if (type === "errand_parcel") {
+    // 送包裹：不搬据点，只借 travel 通道走一趟，回来由 arrive 里的 isParcel 结算。
+    errandParcel(w, args, now, events);
+  } else if (type === "errand_open") {
+    // 拆没鉴定的小物配方卷：学会了就进配方书，已经有的按普通品质折成金币。
+    errandOpenScroll(w, args, now, events);
   } else if (type === "quest_accept") {
     // 具名任务链（任务包 9）：接一条线只是把 accepted 打开，不发奖不动东西。
     questAccept(w, args, now);

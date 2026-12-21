@@ -1,6 +1,9 @@
 // 炼金工房的运行时状态：储物箱、炼金锅、商品架、装备、金币、配方书。
 // world.mjs 只负责把命令转进来，具体规则都在这。
 import { createHash, randomUUID } from "node:crypto";
+// 日常委托（2026-12-21）：五条小活的面板数据。errands.mjs 会反向 import 这里的 ensure，
+// 两个都是函数声明、只在调用时互相用，循环引用安全。
+import { errandPanel } from "./errands.mjs";
 import {
   MATERIALS,
   RECIPES,
@@ -2284,7 +2287,10 @@ export function shop(w, now) {
   // 用户 m07819「没有学会的都显示未学会」：卡片要能标「已学会 / 未学会」，
   // 所以这里把学没学过算进快照。技能书看 s.skills、配方看 s.known，
   // 素材/成品/种子/鱼苗不是「学」出来的，一律 false（前端也不会给它们打这个标签）。
-  return [...base, ...seedShopFor(day, 2), ...fryShopFor(day, 1)].map((it) => {
+  // 2026-12-21 用户 m02535 第 2 条选 A（+B+C+D）：鱼苗每天 1 种 → 3 种，每种一买 3 只。
+  // 一天只出一种鱼苗的话，养鱼日常根本排不上队（4 个池子等一包苗）。
+  const fryRows = fryShopFor(day, 3).map((it) => ({ ...it, count: 3 }));
+  return [...base, ...seedShopFor(day, 2), ...fryRows].map((it) => {
     const learned =
       it.kind === "skill"
         ? s.skills.includes(it.skillId)
@@ -3189,5 +3195,7 @@ export function publicWorkshop(w, now) {
     // 任务（2026-11-24 用户 #e0b58f88）：跟「委托 / 系列任务」不是一回事，
     // 单独一栏给「当前任务 / 已完成任务」。判定和文案都在 tasks.mjs。
     tasks: taskPanel(w, w.base || "salin"),
+    // 日常（2026-12-21 用户 m02333 1B/6A）：挂在委托页里的第二块，和每日三单并列。
+    errands: errandPanel(w, now),
   };
 }

@@ -1427,6 +1427,11 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               "respec_skills",
               "claim_commission",
               "claim_weekly",
+              // 日常委托（2026-12-21 用户 m02333）：接单 / 交付 / 送包裹 / 拆没鉴定的配方卷。
+              "errand_accept",
+              "errand_deliver",
+              "errand_parcel",
+              "errand_open",
               // 具名任务链（任务包 9）：接一条线 / 交当前阶段。
               "quest_accept",
               "quest_turnin",

@@ -99,6 +99,21 @@ export function stock(w, args, now, events) {
   return { slot: index, fryId, label: fryLabel(fryId), ripeAt: p.slots[index].ripeAt, hours };
 }
 
+// 一键全放：拿现有的鱼苗，把空池按顺序放满，苗不够或池子不够就停。
+// 2026-12-23 鱼鱼反馈「鱼池得一一池一池放苗，手点十几次太累」。
+export function stockAll(w, now, events) {
+  const p = ensurePond(w);
+  const out = [];
+  for (const fryId of Object.keys(p.fries)) {
+    while ((p.fries[fryId] || 0) > 0) {
+      const index = p.slots.findIndex((s) => !s);
+      if (index < 0) return out; // 池子满了
+      out.push(stock(w, { fryId, slot: index }, now, events));
+    }
+  }
+  return out;
+}
+
 export function harvest(w, args, now, events, extraChance = 0) {
   const p = ensurePond(w);
   const index = Number.isInteger(args.slot) ? args.slot : -1;

@@ -186,6 +186,34 @@ export const MATERIALS = [
   ["soulgem6", "神魂玉", 6, 470, ["晶", "灵", "光"]],
   ["worldbark6", "世界树的树皮", 6, 430, ["木", "光", "药"]],
   ["titanbone6", "泰坦骨", 6, 490, ["骨", "兽", "光"]],
+  // ── 2026-12-23 用户 m03437（A 方案「补高阶料」）：给缺高阶的族补同族高阶料，
+  //    并挂到对应阶位的采集点（见 EXTRA_OWN）。补这些是为了让「主料必须 ≥ 配方阶」成立。
+  ["egg2", "巨鸟蛋", 2, 22, ["兽", "蛋"]],
+  ["water4", "灵泉水", 4, 130, ["水", "药"]],
+  ["silk4", "云缎", 4, 150, ["布", "光"]],
+  ["silk5", "星纱", 5, 240, ["布", "光"]],
+  ["silk6", "幻绸", 6, 520, ["布", "光"]],
+  ["hide4", "兽王皮", 4, 145, ["兽", "皮"]],
+  ["hide5", "深渊皮", 5, 235, ["兽", "皮"]],
+  ["hide6", "泰坦皮", 6, 500, ["兽", "皮"]],
+  ["gear3", "精钢齿轮", 3, 52, ["机", "矿"]],
+  ["gear4", "秘银机芯", 4, 140, ["机", "矿", "火"]],
+  ["sulphur3", "硫晶", 3, 50, ["火", "硫"]],
+  ["acid2", "浓酸", 2, 20, ["酸", "水"]],
+  ["acid3", "蚀骨酸", 3, 48, ["酸", "水"]],
+  ["acid4", "熔金酸", 4, 145, ["酸", "水"]],
+  ["acid5", "虚空酸", 5, 235, ["酸", "水"]],
+  ["acid6", "灭菌酸", 6, 500, ["酸", "水"]],
+  ["flower5", "幽兰", 4, 135, ["花", "光"]],
+  // ── 2026-12-23 补缺（主料阶位门槛实施后扫出的 6 个断档）：
+  //    营养膏 T2 主料「谷」只有 T1/T6；血墨法杖/星辉魔导球/魔导吊坠 T4 主料「木」只有 T1~T3/T5；
+  //    龙骨系与星纹系 T4 主料只有 T5；磐石药剂 T4 主料「土」只有 T1/T2/T5；云银锭 T3 主料「风」只有 T2/T5。
+  ["grain2", "金穗麦", 2, 24, ["谷", "光"]],
+  ["wood4", "铁心木", 4, 140, ["木", "矿"]],
+  ["bone4", "巨龙骨髓", 4, 145, ["骨", "龙", "兽"]],
+  ["star4", "星核砂", 4, 140, ["星", "光"]],
+  ["ash4", "炽灰", 4, 135, ["土", "火"]],
+  ["feather4", "雷鸟羽", 3, 50, ["风", "羽"]],
 ];
 const MAT = new Map(MATERIALS.map((m) => [m[0], m]));
 export const material = (id) => MAT.get(id) || MATERIALS.find((m) => m[4]?.includes(id)) || null;
@@ -247,7 +275,9 @@ export const RECIPES = [
   ["gear_boots", "旅人靴", "gear", [["兽", 1], ["矿", 1]], 70, { slot: "foot", duration: -0.12 }],
   // 护符是挂着的饰品，不是护甲 —— 饰品有两格，它跟鳞片指环各占一格。
   ["gear_charm", "鲸鱼护符", "gear", [["海", 1], ["光", 1]], 86, { slot: "trinket", rare: 0.08, energy: 0.06 }],
-  ["gear_lamp", "矿工灯", "gear", [["机", 1], ["光", 1]], 75, { slot: "tool", night: true }],
+  // 2026-12-23 用户 m04162：矿工灯挪到一阶 → 投料从「机×1+光×1」改成「机×1+火×1」。
+  // 「光」这个标签最低只有二阶（海玻璃/发光菌），会把整张配方顶到二阶；「火」一阶就有灰烬。
+  ["gear_lamp", "矿工灯", "gear", [["机", 1], ["火", 1]], 75, { slot: "tool", night: true }],
   ["gear_basket", "藤编篓", "gear", [["木", 1], ["草", 1]], 55, { slot: "tool", extra: 0.12, job: "herb" }],
   ["curio_lens", "鉴赏镜", "curio", [["光", 1], ["矿", 1]], 48, {}],
   ["curio_bell", "鲸鱼风铃", "curio", [["木", 1], ["海", 1]], 40, {}],
@@ -324,7 +354,8 @@ export const RECIPES = [
   ["gear_gemwand", "紫晶短杖", "gear", [["石", 1], ["光", 1], ["木", 1]], 150, { slot: "hand", mag: 150, mdef: 40, skill: "sb010" }],
   ["gear_coralshield", "珊瑚圆盾", "gear", [["海", 2], ["石", 1], ["皮", 1]], 145, { slot: "offhand", def: 150, mdef: 60 }],
   ["gear_scalearmor", "硬鳞甲", "gear", [["兽", 2], ["海", 1], ["矿", 1]], 155, { slot: "charm", def: 160, mdef: 40, hp: 260, skill: "sb035" }],
-  ["gear_woolcoat", "羊毛披风", "gear", [["毛", 2], ["皮", 1]], 105, { slot: "charm", mdef: 60, duration: -0.06 }],
+  // 2026-12-23：毛料只到二阶，「主料 ≥ 配方阶」后三阶做不出 → 主料改成「兽」（兽族有 3 阶鳞纹硬皮）。
+  ["gear_woolcoat", "羊毛披风", "gear", [["兽", 2], ["皮", 1]], 105, { slot: "charm", mdef: 60, duration: -0.06 }],
   ["gear_moonring", "月华戒", "gear", [["草", 1], ["光", 1], ["星", 1]], 135, { slot: "trinket", mag: 70, spd: 30 }],
   ["gear_compass", "旅者罗盘", "gear", [["机", 1], ["石", 1], ["光", 1]], 92, { slot: "tool", duration: -0.1 }],
   ["gear_gloves3", "皮革护手", "gear", [["皮", 2], ["矿", 1]], 96, { slot: "gloves", def: 40, rare: 0.1 }],
@@ -436,7 +467,7 @@ export const RECIPES = [
   ["gear_woodsword","木剑","gear",[["木",2],["石",1]],56,{"slot":"hand","atk":50}],
   ["gear_woodstaff","木枝法杖","gear",[["木",2],["草",1]],58,{"slot":"hand","mag":50}],
   ["gear_woodshield","木片盾","gear",[["木",2],["兽",1]],54,{"slot":"offhand","def":50}],
-  ["gear_travelboots","旅行长靴","gear",[["皮",2],["布",1]],100,{"slot":"foot","spd":30,"duration":0.94}],
+  ["gear_travelboots","旅行长靴","gear",[["皮",2],["布",1]],100,{"slot":"foot","spd":30,"duration":-0.06}],
   ["gear_silverblade","白银长剑","gear",[["矿",2],["光",1]],190,{"slot":"hand","atk":190,"spd":20}],
   ["gear_rimescepter","霜纹法杖","gear",[["冰",2],["晶",1]],195,{"slot":"hand","atk":30,"mag":200,"mdef":40}],
   ["gear_scaleshield","鳞片塔盾","gear",[["骨",2],["皮",1]],185,{"slot":"offhand","def":180,"mdef":70,"hp":300}],
@@ -573,7 +604,7 @@ export const RECIPES = [
     {slot: "charm", def: 220, mdef: 360, hp: 500, mag: 160, skill: "sb085"},
     "里子绣满细小的星点，夜里会自己亮起来一点点。"],
   ["witch4_boots", "夜行长靴", "gear", [["hide3",1],["silk2",1]], 280,
-    {slot: "foot", spd: 120, duration: 0.82},
+    {slot: "foot", spd: 120, duration: -0.18},
     "靴筒到膝盖，鞋跟敲在地上几乎听不见。"],
   ["witch4_gloves", "星线手套", "gear", [["silk2",1],["glow3",1]], 290,
     {slot: "gloves", mag: 140, bonus: 12},
@@ -597,7 +628,7 @@ export const RECIPES = [
     {slot: "charm", def: 270, mdef: 440, hp: 660, mag: 200, skill: "sb085"},
     "里子绣满细小的星点，夜里会自己亮起来一点点。"],
   ["witch5_boots", "大魔女的长靴", "gear", [["abyssscale5",1],["silk3",1]], 440,
-    {slot: "foot", spd: 150, duration: 0.78},
+    {slot: "foot", spd: 150, duration: -0.22},
     "靴筒到膝盖，鞋跟敲在地上几乎听不见。"],
   ["witch5_gloves", "大魔女的手套", "gear", [["moontear5",1],["silk3",1]], 450,
     {slot: "gloves", mag: 180, bonus: 16},
@@ -621,7 +652,7 @@ export const RECIPES = [
     {slot: "charm", def: 320, mdef: 520, hp: 840, mag: 260, skill: "sb085"},
     "里子绣满细小的星点，夜里会自己亮起来一点点。"],
   ["witch6_boots", "魔女之王的长靴", "gear", [["titanbone6",1],["silk3",1]], 630,
-    {slot: "foot", spd: 180, duration: 0.72},
+    {slot: "foot", spd: 180, duration: -0.28},
     "靴筒到膝盖，鞋跟敲在地上几乎听不见。"],
   ["witch6_gloves", "魔女之王的手套", "gear", [["soulgem6",1],["moontear5",1]], 640,
     {slot: "gloves", mag: 240, bonus: 22},
@@ -653,7 +684,8 @@ export const RECIPES = [
   ["gear_bomb1", "火油爆弹", "gear", [["土", 2], ["火", 1]], 78,
     {slot: "alchemy", use: "burst", element: "physical", power: 1.7},
     "粗陶小罐，塞紧木塞，一磕就炸。装罐的时候别穿好衣服。"],
-  ["gear_bomb2", "烈焰爆弹", "gear", [["硫", 2], ["火", 2], ["星辉", 1]], 240,
+  // 2026-12-23：硫料只到二阶（新补的硫晶是三阶但要给它留活路），主料合并成「火」（火族到六阶）。
+  ["gear_bomb2", "烈焰爆弹", "gear", [["火", 4], ["星辉", 1]], 240,
     {slot: "alchemy", use: "burst", element: "physical", power: 2.0},
     "陶罐外头缠了一层浸过火油的麻布，扔出去会在半空先烧起来。"],
   ["gear_acid1", "强酸药剂", "gear", [["酸", 2], ["水", 1]], 84,
@@ -2069,6 +2101,25 @@ function tagWeight(tier, tag) {
 
 const POOL_CACHE = new WeakMap();
 
+// 2026-12-23 用户 m03437：A 方案「补高阶料」—— 新料按采集点 id 追加进 own，
+// 不去改 places.mjs 的既有表（那边的 own 是手写数据，改错会波及整张掉落表）。
+export const EXTRA_OWN = {
+  dragonsleep: [["egg2", 6]],
+  moonforest: [["egg2", 5]],
+  jadeforest: [["grain2", 6]],
+  scree: [["acid2", 7]],
+  sunkentower: [["gear3", 5], ["sulphur3", 5], ["acid3", 5], ["feather4", 5]],
+  reedmaze: [["water4", 6], ["acid4", 4]],
+  embercave: [["gear4", 5], ["ash4", 5]],
+  moonshrine: [["silk4", 5], ["flower5", 6], ["wood4", 5], ["star4", 5]],
+  eldergrove: [["silk5", 5]],
+  mirrorabyss: [["silk6", 4], ["acid6", 4]],
+  frostaltar: [["hide4", 6], ["bone4", 5]],
+  hollowdeep: [["hide5", 6]],
+  dragonspire: [["hide6", 4]],
+  starlitmire: [["acid5", 5]],
+};
+
 function emptyPool() {
   const out = { spec: [], tags: [] };
   for (const t of TIER_RANGE) out[t] = [];
@@ -2077,12 +2128,14 @@ function emptyPool() {
 
 function ownListOf(place) {
   const tier = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const extra = (EXTRA_OWN[place?.id] || []).filter(([id]) => material(id));
+  const withExtra = (arr) => (extra.length ? arr.concat(extra) : arr);
   const own = Array.isArray(place?.own) ? place.own.filter(([id]) => material(id)) : [];
-  if (own.length) return own;
+  if (own.length) return withExtra(own);
   // 老数据兜底：没有 own 就从 loot 里取同阶那批（等价于以前手写的表）。
   const legacy = (Array.isArray(place?.loot) ? place.loot : []).filter(([id]) => (material(id)?.[2] || 1) === tier);
-  if (legacy.length) return legacy;
-  return (Array.isArray(place?.loot) ? place.loot : []).filter(([id]) => material(id));
+  if (legacy.length) return withExtra(legacy);
+  return withExtra((Array.isArray(place?.loot) ? place.loot : []).filter(([id]) => material(id)));
 }
 
 /** 这一带能产什么：{ 1:[{id,w}], 2:[…], 3:[…], spec:[id…], tags:[{tier,tags}] } */
@@ -2277,6 +2330,44 @@ export function rollJobBonus(place, { luck = 0 } = {}) {
 // ── 炼金 ───────────────────────────────────────────────
 // picked 是玩家实际投进去的素材 id 列表，必须与槽位一一对上。
 // 返回 null 表示投料不匹配（前端应已拦住，这里再校验一次防止手改请求）。
+// 2026-12-23 用户 m03367：「二阶装备用一阶材料就能炼成，会偷工减料」
+//   ⇒ A 方案：主料（数量最多的那个**标签**槽）里至少要有一件「阶位 ≥ 配方阶」的料。
+//   固定 id 槽（锭/素坯/部件这类）不参与判定；一阶配方不卡。
+export function mainTagSlot(recipeId) {
+  const r = recipe(recipeId);
+  if (!r) return null;
+  let main = null;
+  for (const [want, n] of r[3] || []) {
+    if (MAT.get(want)) continue; // 写死 id 的槽位，不吃标签
+    if (!main || n > main.n) main = { want, n };
+  }
+  return main;
+}
+
+/** 返回一句「材料阶不够」的说明；没问题返回 null。materials 给了就顺带提示柜里够阶的料。 */
+export function pickTierProblem(recipeId, picked, materials) {
+  const r = recipe(recipeId);
+  if (!r) return null;
+  const main = mainTagSlot(recipeId);
+  if (!main) return null;
+  const needTier = recipeTier(recipeId);
+  if (!(needTier > 1)) return null;
+  const famTier = (id) => {
+    const m = material(id);
+    if (!m) return 0;
+    return id === main.want || (m[4] || []).includes(main.want) ? m[2] || 1 : 0;
+  };
+  const best = (picked || []).reduce((a, id) => Math.max(a, famTier(id)), 0);
+  if (best >= needTier) return null;
+  const canUse = Object.entries(materials || {})
+    .filter(([id, n]) => Number(n) > 0 && famTier(id) >= needTier)
+    .map(([id, n]) => `${material(id)?.[1] || id}×${n}`);
+  const hint = canUse.length
+    ? `；柜里够阶的有：${canUse.join("、")}`
+    : `；柜里没有 ${needTier} 阶的「${main.want}」，得先去采或者买`;
+  return `材料阶不够：这是 ${needTier} 阶配方，主料「${main.want}×${main.n}」里至少要投一件 ${needTier} 阶的料${hint}`;
+}
+
 export function brew(recipeId, picked, { bonus = 0, slipMul = 1, componentGoods = [], forceSlip = null } = {}) {
   const r = recipe(recipeId);
   if (!r) return null;
@@ -2303,6 +2394,8 @@ export function brew(recipeId, picked, { bonus = 0, slipMul = 1, componentGoods 
     }
   }
   if (pool.length) return null;
+  // 2026-12-23：阶位门槛（A 方案）。brew 是最后一道闸，autopilot/测试直接调也拦得住。
+  if (pickTierProblem(recipeId, picked)) return null;
   const tiers = picked.map((id) => material(id)?.[2] || 1);
   const avg = tiers.reduce((a, b) => a + b, 0) / tiers.length;
   // 手滑炸锅：跟配料好坏无关，纯运气。不这样的话 score 的下限是 36，
@@ -4542,8 +4635,14 @@ export function describeEffect(effect, score) {
   if (e.slot) {
     const parts = ["装备在" + (GEAR_KIND_LABEL[e.slot] || e.slot)];
     if (e.rare) parts.push(`${jobPrefix}稀有素材 +${Math.round(e.rare * 100)}%`);
-    if (e.duration) parts.push("出行时长 " + Math.round(e.duration * 100) + "%");
-    if (e.energy) parts.push("精力消耗 -" + Math.round(e.energy * 100) + "%");
+    if (e.duration) {
+      const pct = Math.round(e.duration * 100);
+      parts.push("出行时长 " + (pct > 0 ? "+" : "") + pct + "%");
+    }
+    if (e.energy) {
+      const pct = Math.round(Math.abs(e.energy) * 100);
+      parts.push(e.energy > 0 ? "精力消耗 -" + pct + "%" : "精力消耗 +" + pct + "%");
+    }
     // 2026-11-09 用户 m12050：储物箱上限根本没边，+20 格毫无意义，
     // 改成「每趟有 X 概率多带回来一件」，肉眼可见。
     // 2026-11-25 用户 m16179：简写成「钓鱼额外素材 +17%」。
@@ -5177,7 +5276,11 @@ export function shopFor(
   //    用户 m15791「每个城镇的工会贩卖物品…不一样」：先挑"这座城附近采得到的"，
   //    让摊子上摆的东西看着像本地产的；本地产不够两格才回退到全表。
   const localIds = city ? nearbyMaterials(city) : null;
-  const matSorted = [...MATERIALS].sort((a, b) => {
+  // 2026-12-23 用户发移植版截图指出「售卖错误」：普通素材这一支原来**没有按阶位过滤**，
+  // 一阶柜台上会摆五阶神砂（×3 = 645 金）、六阶永恒之核（×3 = 1860 金）。
+  // 配方 / 成品 / 技能书都有闸，只有素材漏了 —— 这里补上（用户 m18422「不能售卖高于当前阶级的」）。
+  const tierOkMats = MATERIALS.filter((m) => (m[2] || 1) <= alchemyTier);
+  const matSorted = [...tierOkMats].sort((a, b) => {
     if (localIds) {
       const la = localIds.has(a[0]) ? 0 : 1;
       const lb = localIds.has(b[0]) ? 0 : 1;
@@ -5203,7 +5306,10 @@ export function shopFor(
 
   // 3b) 限量素材：每天固定上架一种（2026-11-08 用户：「还有部分东西只能商店出售
   //     或者委托，随机事件获取」）。这些在采集地永远采不到，所以贵一点。
-  const limitedSorted = [...LIMITED_MATERIALS].sort((a, b) =>
+  // 2026-12-23 同上：限量料也按阶位过滤 —— 一阶柜台上不该出现三阶深海珊瑚（640 金）。
+  // 已核过：一阶配方没有任何一条依赖限量料，所以一阶时这一格空着不会卡住谁。
+  const limitedOk = LIMITED_MATERIALS.filter((id) => (material(id)?.[2] || 1) <= alchemyTier);
+  const limitedSorted = [...limitedOk].sort((a, b) =>
     shopRank(day, a, city).localeCompare(shopRank(day, b, city)),
   );
   const limId = limitedSorted[0];
@@ -5686,4 +5792,3 @@ export function stallFor(
   // 用户 m03217：集市也打折（和两个小卖部同一套规则，盐不同所以命中不同）。
   return applyDiscount(items, day, city, (it) => it.id);
 }
-

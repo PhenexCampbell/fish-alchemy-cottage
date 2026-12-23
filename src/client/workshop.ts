@@ -1835,10 +1835,27 @@ export function createWorkshopUI(deps: Deps) {
     // 素材齐了还不够：赋色版要有素坯（一次做 N 份就要 N 件），
     // 否则按钮点亮了后端还是会拒，玩家白高兴一场。
     const precShort = prec ? Math.max(0, batch - precPicked.length) : 0;
+    // 2026-12-23 用户 m03367：主料阶位门槛 —— 主料（数量最多的标签槽）里至少要有一件
+    // ≥ 配方阶的料。这个要跟服务端 pickTierProblem 同一口径，不然按钮点亮了开火才被拒。
+    const mainPick = recipe.mainPick || null;
+    let mainTierOk = true;
+    if (mainPick && (recipe.mainNeedTier || 1) > 1) {
+      mainTierOk = picked.some((id: string) => {
+        const m = w.workshop.materials.find((x: any) => x.id === id);
+        return (
+          !!m &&
+          Array.isArray(m.tags) &&
+          m.tags.includes(mainPick.want) &&
+          (Number(m.tier) || 1) >= recipe.mainNeedTier
+        );
+      });
+    }
     const brew = el(
       "button",
       picked.length !== need
         ? `还差 ${need - picked.length} 份素材`
+        : !mainTierOk
+          ? `主料要 ${recipe.mainNeedTier} 阶以上`
         : precShort > 0
           ? `还差 ${precShort} 件素坯`
           : componentShort > 0
@@ -1847,7 +1864,7 @@ export function createWorkshopUI(deps: Deps) {
       "primary",
     ) as HTMLButtonElement;
     brew.type = "button";
-    brew.disabled = picked.length !== need || precShort > 0 || componentShort > 0;
+    brew.disabled = picked.length !== need || !mainTierOk || precShort > 0 || componentShort > 0;
     brew.onclick = async () => {
       const asked = batch;
       const before = (world().workshop.fails || []).length;

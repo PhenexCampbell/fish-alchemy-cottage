@@ -222,7 +222,8 @@ export function errandPanel(w, now) {
       desc:
         dests.length === 0
           ? "还没去过别的城 —— 先去一趟，回来就能接了"
-          : `把包裹送到别的城（${dests.map((d) => d.label).join(" / ")}），单程 1 小时上下，到了自动返程；` +
+          : `把包裹送到别的城（${dests.map((d) => d.label).join(" / ")}），单程 40 分钟上下、来回一小时半左右，` +
+            "到了自动返程（途中家里和后院动不了）；" +
             "回礼是随机的：一半是素材、三成是没鉴定的小物配方、两成是金币",
       exp: 40 * myAlchemyTier(w),
       // 金币只是两成的那一档，不能写成「金币 +200」当成保底（用户最恨把随机写成确定）。
@@ -406,7 +407,9 @@ export function errandParcel(w, args, now, events) {
   if (dest === city) throw Error("就是这座城，换个地方送吧");
   if (!w.visitedCities?.[dest]) throw Error("还没去过那座城，先自己去一趟");
   const info = cityInfo(dest);
-  const oneWay = 60 + Math.round(Math.random() * 30); // 单程 60~90 分钟
+  // 2026-12-23 鱼鱼反馈：原来单程 60~90 分、来回两个多小时，跟说明里「一小时上下」对不上。
+  // 改成单程 38~52 分（来回 76~104 分），说明文案也照实写。
+  const oneWay = 38 + Math.round(Math.random() * 14);
   const back = now + oneWay * 2 * 60000;
   const label = `去${info?.name || dest}送包裹`;
   w.travel.current = {
@@ -415,7 +418,7 @@ export function errandParcel(w, args, now, events) {
     intent: { action: "parcel", destination: dest, reason: "替公会送一件包裹", wish: "交到对方手里就回来，不搬据点" },
     departedAt: now,
     returnAt: back,
-    note: `${label}，来回约 ${oneWay * 2} 分钟`,
+    note: `${label}，单程约 ${oneWay} 分钟，来回约 ${oneWay * 2} 分钟`,
     phase: "away",
     isParcel: true,
     parcelDest: dest,

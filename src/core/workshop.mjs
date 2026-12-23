@@ -56,6 +56,9 @@ import {
   isSetSkill,
   // 2026-11-29 用户 m03102：自己的飞空艇（八件套），判定见下面 hasOwnAirship()。
   SHIP_PARTS,
+  // 2026-12-23 用户 m03367：二阶用一阶料「偷工减料」——主料阶位门槛。
+  pickTierProblem,
+  mainTagSlot,
 } from "./alchemy.mjs";
 // 具名任务链（任务包 9）：三条线、阶段前置、幂等领取。数据与判定都在 quests.mjs，
 // 这里只负责「接取 / 交付 / 发奖」三件事把状态改掉。
@@ -923,6 +926,10 @@ export function craft(w, args, now, events) {
       if (!precItem) throw Error("储物箱里没有这件素坯");
       inherited = Math.max(-10, Math.min(10, Math.round((Number(precItem.score) - 60) / 4)));
     }
+    // 2026-12-23 用户 m03367：先查阶位门槛，再进 brew ——
+    //   不然「二阶用一阶料」会被 brew 当成合法投料，直接炼出二阶成品。
+    const tierProblem = pickTierProblem(rid, picked, s.materials);
+    if (tierProblem) throw Error(tierProblem);
     const result = brew(rid, picked, { bonus: bonus + inherited, slipMul, componentGoods, forceSlip: args.forceSlip ?? null });
     if (!result) throw Error(explainPick(rid, picked, s.materials));
     // 四叶草定色（用户 m02553 第 3 条）：brew() 按这锅投进去的属性料算出实际产出
@@ -2300,7 +2307,9 @@ export function shop(w, now) {
     // 用户 m01163：种子/鱼苗本身没有阶位概念，统一按一阶（C 绿）上色，
     // 至少有边框，不会跟商品混在一起显得没做完。
     const tier = it.tier || 1;
-    return { ...it, tier, learned, bought: s.shopBought[it.id] === day };
+    // 种子/鱼苗可以当天重复买（2026-12-23），所以不给它们打「已买」标记，否则面板会锁死按钮。
+    const repeatable = it.kind === "seed" || it.kind === "fry";
+    return { ...it, tier, learned, bought: !repeatable && s.shopBought[it.id] === day };
   });
 }
 
@@ -2316,7 +2325,10 @@ function buyFromList(w, list, args, now, events) {
   const day = dayOf(now);
   const item = list.find((it) => it.id === args.itemId);
   if (!item) throw Error("货架上没有这件");
-  if (s.shopBought[item.id] === day) throw Error("今天这件已经买过了");
+  // 2026-12-23 鱼鱼反馈：种子/鱼苗是消耗品，一天只准买一次根本不够（12 块地 / 4 个池子）。
+  // 只有「学会就永久生效」的东西（技能书/配方/装备/素材）才限一天一件。
+  const repeatable = item.kind === "seed" || item.kind === "fry";
+  if (!repeatable && s.shopBought[item.id] === day) throw Error("今天这件已经买过了");
   // 用户 m18422「不能售卖…高于当前炼金或者战斗阶级的」第二道闸。
   // 货单那边已经过滤过，这里再拦一次：技能书看战斗阶、配方和成品看炼金阶。
   // 必须在扣钱之前 —— 不然被拦了还白掉金币。
@@ -2987,10 +2999,28 @@ export function publicWorkshop(w, now) {
       const myT = tierOfLevel(levelsOf(w).alchemy.level);
       const rt = recipeTier(id);
       const prec = recipePrecursor(id);
+      // 2026-12-23 用户 m03367：主料（数量最多的标签槽）必须至少有一件 ≥ 配方阶的料。
+      // 这里把「主料是哪一格、需要几阶、箱里够阶的够不够」算好，前端投料层和桥接「现在能炼」都靠它。
+      const mainPick = mainTagSlot(id);
+      const mainTierOk = !mainPick
+        ? true
+        : rt <= 1 ||
+          Object.entries(s.materials).some(
+            ([mid, cnt]) =>
+              Number(cnt) > 0 &&
+              (MAT_BY_ID.get(mid)?.[4] || []).includes(mainPick.want) &&
+              (MAT_BY_ID.get(mid)?.[2] || 1) >= rt,
+          );
       return {
         id,
         label,
         category,
+        // 2026-12-23 用户 m03367：主料阶位门槛 —— 前端投料层 / 桥接「现在能炼」都靠这两项
+        // 提前算「箱里有没有够阶的料」，不要等点了开火才吃「材料阶不够」的错。
+        mainWant: mainPick?.want || "",
+        mainNeedTier: rt,
+        mainPick: mainPick || null,
+        mainTierOk,
         // 用户 m02553 第 1 条「装备和工具类型分开」：`category` 保留原值（行情/结算要它），
         // `cat` 是界面分类 —— 采集工具从「装备」里拆出去单列一档「工具」。
         cat: catOf(id, category),
@@ -3016,6 +3046,9 @@ export function publicWorkshop(w, now) {
         //   根因：craftable 只看了素材槽，没看 components（锭/墨水/素坯）。
         //   这里把「部件有没有现成的不在穿戴中的」也算进去，投料清单才对得上。
         craftable:
+          // 2026-12-23 用户 m03367：主料阶位门槛也要算进 craftable ——
+          // 不够阶的料凑齐了槽位也不算「能炼」，不然「现在能炼」会把她骗去开火。
+          mainTierOk &&
           slotInfo.every((x) => x.have >= x.need) &&
           [
             ...recipeComponents(id),

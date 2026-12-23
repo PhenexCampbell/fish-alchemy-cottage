@@ -154,6 +154,30 @@ export function createPondUI(deps: Deps) {
     }
     rightCol.append(grid);
 
+    // 一键全放苗（2026-12-23 鱼鱼反馈：一池一池放太累）
+    const fryPacks = (p.fries || []).reduce((n: number, f: any) => n + (f.count || 0), 0);
+    const emptyCount = p.emptyCount || 0;
+    const stockAllRow = el("div", "", "confirm-row");
+    const stockAll = el("button", "", "primary") as HTMLButtonElement;
+    stockAll.type = "button";
+    stockAll.textContent =
+      fryPacks && emptyCount
+        ? `一键全放（${Math.min(fryPacks, emptyCount)} 池）`
+        : fryPacks
+          ? "池子都放满了"
+          : "没有鱼苗了";
+    stockAll.disabled = !(fryPacks && emptyCount);
+    stockAll.onclick = async () => {
+      stockAll.disabled = true;
+      const ok = await command("pond_stock_all", {}, stockAll);
+      if (ok) {
+        notice("能放的都放上了。");
+        refresh();
+      } else stockAll.disabled = false;
+    };
+    stockAllRow.append(stockAll);
+    rightCol.append(stockAllRow);
+
     const row = el("div", "", "confirm-row");
     const all = el("button", "", "primary") as HTMLButtonElement;
     all.type = "button";

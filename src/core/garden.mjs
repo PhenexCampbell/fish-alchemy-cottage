@@ -125,6 +125,21 @@ export function plant(w, args, now, events) {
   };
 }
 
+// 一键全种：拿现有的种子，把空地按顺序填满，种子不够或地不够就停。
+// 2026-12-23 鱼鱼反馈「12 块地只能一块一块种，手点十几次太累」。
+export function plantAll(w, now, events) {
+  const g = ensureGarden(w);
+  const out = [];
+  for (const seedId of Object.keys(g.seeds)) {
+    while ((g.seeds[seedId] || 0) > 0) {
+      const index = g.plots.findIndex((p) => !p);
+      if (index < 0) return out; // 地满了
+      out.push(plant(w, { seedId, plot: index }, now, events));
+    }
+  }
+  return out;
+}
+
 // 收一块地。没熟就报还差多久，别让人干等。
 export function harvest(w, args, now, events, extraChance = 0) {
   const g = ensureGarden(w);

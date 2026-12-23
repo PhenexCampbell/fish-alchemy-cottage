@@ -18,6 +18,7 @@ import {
   gardenInitial,
   ensureGarden,
   plant as gardenPlant,
+  plantAll as gardenPlantAll,
   harvest as gardenHarvest,
   harvestAll as gardenHarvestAll,
   publicGarden,
@@ -28,6 +29,7 @@ import {
   pondInitial,
   ensurePond,
   stock as pondStock,
+  stockAll as pondStockAll,
   harvest as pondHarvest,
   harvestAll as pondHarvestAll,
   publicPond,
@@ -1934,6 +1936,9 @@ export function apply(w, command, actor, now, events) {
   } else if (type === "garden_plant") {
     // 后花园（用户 m13588）：种一包种子 / 收一块地 / 一次全收。
     gardenPlant(w, args, now, events);
+  } else if (type === "garden_plant_all") {
+    // 2026-12-23 鱼鱼反馈：一键全种（按现有种子自动填空地）。
+    gardenPlantAll(w, now, events);
   } else if (type === "garden_harvest") {
     const extra = Math.max(0, (effects(w).extra || 0));
     const got = gardenHarvest(w, args, now, events, extra);
@@ -1949,6 +1954,9 @@ export function apply(w, command, actor, now, events) {
   } else if (type === "pond_stock") {
     // 后院鱼池（用户 m00703 第 11 条）：放鱼苗 / 捞一池 / 一次全捞。
     pondStock(w, args, now, events);
+  } else if (type === "pond_stock_all") {
+    // 2026-12-23 鱼鱼反馈：一键全放苗。
+    pondStockAll(w, now, events);
   } else if (type === "pond_harvest") {
     const extra = Math.max(0, (effects(w).extra || 0));
     const got = pondHarvest(w, args, now, events, extra);

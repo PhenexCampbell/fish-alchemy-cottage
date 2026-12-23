@@ -152,6 +152,30 @@ export function createGardenUI(deps: Deps) {
     }
     rightCol.append(grid);
 
+    // 一键全种（2026-12-23 鱼鱼反馈：12 块地只能一块一块种，手点十几次太累）
+    const seedPacks = (g.seeds || []).reduce((n: number, s: any) => n + (s.count || 0), 0);
+    const emptyCount = g.emptyCount || 0;
+    const plantAllRow = el("div", "", "confirm-row");
+    const plantAll = el("button", "", "primary") as HTMLButtonElement;
+    plantAll.type = "button";
+    plantAll.textContent =
+      seedPacks && emptyCount
+        ? `一键全种（${Math.min(seedPacks, emptyCount)} 株）`
+        : seedPacks
+          ? "地都种满了"
+          : "没有种子了";
+    plantAll.disabled = !(seedPacks && emptyCount);
+    plantAll.onclick = async () => {
+      plantAll.disabled = true;
+      const ok = await command("garden_plant_all", {}, plantAll);
+      if (ok) {
+        notice("能种的都种下了。");
+        refresh();
+      } else plantAll.disabled = false;
+    };
+    plantAllRow.append(plantAll);
+    rightCol.append(plantAllRow);
+
     const row = el("div", "", "confirm-row");
     const all = el("button", "", "primary") as HTMLButtonElement;
     all.type = "button";

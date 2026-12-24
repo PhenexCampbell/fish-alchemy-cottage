@@ -1,0 +1,862 @@
+// 城市：五座城各有一套城内设施 + 各自的每日事件。
+//
+// 用户 m03131：
+//   「新城市加上新的功能旅社，可以直接在另一个城市过夜和休息，
+//     每个城市的委托是独立的，每天也不一样（按照城市附近特产），
+//     旅社可以炼金（需要带炼金套装），可以吃饭，住宿每天100块，
+//     先要去城市才能去城市附近的采集点（就是换一个据点）」
+//   「旅社需要画一个图，床，餐桌，炼金大锅（需要带炼金套装），背包（素材箱）
+//     只能练成当前旅途中的材料」
+//
+// 这里的 x/y/w/h 是**百分比矩形**（左上角 + 宽高），按各城的
+// game/public/assets/city-<id>-inside.webp（1600×900）标定 ——
+// 用户 m2094「萨林地图重新画大一些拉宽点，点击区域记得从新画」。
+
+import { material } from "./alchemy.mjs";
+import { MAX_TIER } from "./levels.mjs";
+
+// kind：square 广场 / shop 店 / guild 公会 / school 学校 / port 港口 / nature 自然 / craft 工房 / inn 旅社
+const SALIN_PLACES = [
+  {
+    id: "alchemy",
+    label: "炼金工房",
+    kind: "craft",
+    x: 16,
+    y: 46.3,
+    w: 18.4,
+    h: 28.4,
+    enter: "workshop",
+    desc: "她的小屋。烟囱冒着一缕白烟，门口摆着花盆和一口用了很久的大锅。窗里透出暖黄的光，晚上回来时老远就能看见。",
+  },
+  {
+    id: "guild",
+    label: "冒险者公会",
+    kind: "guild",
+    x: 65.5,
+    y: 12.4,
+    w: 15.1,
+    h: 36.7,
+    enter: "guild",
+    desc: "深木色的门面，门口立着一块贴满委托的告示板。里面总有几个人在低声谈价，柜台后的姑娘记性很好。",
+  },
+  {
+    id: "library",
+    label: "图书馆",
+    kind: "school",
+    x: 0,
+    y: 36,
+    w: 17,
+    h: 31,
+    desc: "圆顶的石头房子，两排拱窗。里面安静得能听见翻页声，据说地下一层收着些不太愿意被人翻的旧书。",
+  },
+  {
+    id: "school",
+    label: "魔法学校",
+    kind: "school",
+    x: 51.5,
+    y: 2.5,
+    w: 18.6,
+    h: 39.1,
+    desc: "三座蓝紫色的尖塔，墙上爬满了藤。学生们穿着长袍在院子里跑，偶尔会有没控制好的小火花从窗口飘出来。",
+  },
+  {
+    id: "port",
+    label: "飞空艇空港",
+    kind: "port",
+    x: 77.9,
+    y: 0,
+    w: 21.7,
+    h: 26.3,
+    enter: "harbor",
+    desc: "建在高台上，一艘椭圆气囊的飞空艇正停着，锚绳绷得很紧。风大，站在边上说话得喊。往别的城市去，就在这儿买票。",
+  },
+  {
+    id: "fountain",
+    label: "中心喷泉",
+    kind: "square",
+    x: 47,
+    y: 42,
+    w: 12.5,
+    h: 23.3,
+    desc: "圆形石板广场正中，一圈石砌的池子。水花不大，常年响着。据说许愿要背对着扔硬币。",
+  },
+  {
+    id: "craft",
+    label: "工匠街",
+    kind: "craft",
+    x: 74.9,
+    y: 33.8,
+    w: 17.2,
+    h: 35,
+    desc: "三四间带烟囱的小作坊挨着，屋檐下挂着锤子和各种工具。打铁的声音一整天都不停，热烘烘的。",
+  },
+  {
+    id: "market",
+    label: "集市",
+    kind: "shop",
+    x: 55.7,
+    y: 59.8,
+    w: 24.2,
+    h: 25.9,
+    desc: "彩色条纹遮阳篷一顶挨一顶，水果、布匹、陶罐摊在一起。能砍价，但得会用他们的说法。",
+  },
+  {
+    id: "eatery",
+    label: "饭馆与咖啡厅",
+    kind: "shop",
+    x: 31,
+    y: 65.7,
+    w: 25,
+    h: 28.3,
+    desc: "两家挨着，一家飘着炖肉的味，一家飘着烘焙的甜味。门口撑着遮阳伞，摆着小圆桌。",
+  },
+  {
+    id: "harbor",
+    label: "港口",
+    kind: "port",
+    x: 0,
+    y: 76,
+    w: 21,
+    h: 24,
+    desc: "木栈桥一直伸进水里，停着几艘小帆船和渔船。岸边堆着木箱和缆绳，海鸥在头顶吵。",
+  },
+  {
+    id: "island",
+    label: "对岸小灯塔",
+    kind: "port",
+    x: 91,
+    y: 68,
+    w: 9,
+    h: 30,
+    desc: "一座绿色坡地上的小白灯塔。退潮时能蹚过去，涨潮就得等船。晚上塔顶会亮。",
+  },
+  {
+    id: "castle",
+    label: "王城",
+    kind: "square",
+    x: 7.9,
+    y: 3,
+    w: 42,
+    h: 46.6,
+    img: "city-salin-castle.webp",
+    desc: "萨林城背后的那座王城。石墙高得看不到顶，城门外的卫兵不盘问，只看一眼就让过。里面是王庭和几座塔楼，老百姓很少进去。",
+  },
+];
+
+// 霜脊关：边防要塞（用户 m1645「这是一座边防要塞，你认为需要有什么设施，不是乱花的」）
+const FROSTGATE_PLACES = [
+  {
+    id: "inn",
+    label: "关墙旅社",
+    kind: "inn",
+    x: 73.2,
+    y: 65.7,
+    w: 24.4,
+    h: 31.6,
+    enter: "inn",
+    desc: "贴着城墙根开的一间石屋旅社，招牌是两块交叉的盾牌。大堂里永远烧着炭，过路兵和商队都在长凳上擦靴子。",
+  },
+  {
+    id: "guild",
+    label: "军营",
+    kind: "guild",
+    x: 54.5,
+    y: 14.1,
+    w: 29.8,
+    h: 20.8,
+    enter: "guild",
+    img: "city-frostgate-guild.webp",
+    desc: "兵营改的公会办事处，墙上钉着一张磨得发白的地形图。值班的军官收委托，也收军中的零活。",
+  },
+  {
+    id: "alchemy",
+    label: "军需工坊",
+    kind: "craft",
+    x: 14.6,
+    y: 25.9,
+    w: 19.7,
+    h: 22.9,
+    enter: "workshop",
+    desc: "原本给守军修器械的工坊，火炉一天都不熄。她借了半张工作台，说这里风大但安静。",
+  },
+  {
+    id: "market",
+    label: "关下市集",
+    kind: "shop",
+    x: 50.6,
+    y: 57.3,
+    w: 20.3,
+    h: 15,
+    desc: "城门内侧搭的一排棚子，卖皮货、盐和烈酒。物价随封关的消息上上下下。",
+  },
+  {
+    id: "fountain",
+    label: "中庭水井",
+    kind: "square",
+    x: 2.3,
+    y: 68.7,
+    w: 12,
+    h: 20,
+    desc: "要塞内院的老井，井沿被绳子磨出了深槽。打水的人排队时会互相打听山那边的事。",
+  },
+  {
+    id: "school",
+    label: "瞭望塔",
+    kind: "school",
+    x: 1.9,
+    y: 15.5,
+    w: 10.2,
+    h: 46,
+    img: "city-frostgate-school.webp",
+    desc: "哨塔下层腾出来的两间屋子，教孩子们认字和看天。窗户很小，风从石缝里灌进来。",
+  },
+  {
+    id: "port",
+    label: "训练场",
+    kind: "port",
+    x: 60.8,
+    y: 36.8,
+    w: 27.6,
+    h: 27,
+    enter: "harbor",
+    img: "city-frostgate-port.webp",
+    desc: "沿崖壁往下运货的缆车，一天两班。要下山去别的城，这是最近的一条路。",
+  },
+  {
+    id: "harbor",
+    label: "城门口",
+    kind: "port",
+    x: 25.6,
+    y: 64.1,
+    w: 14.2,
+    h: 32.1,
+    desc: "铁包木的城门，白天开一半。守兵盘查得不严，只问一句「山上下来还是上去」。",
+  },
+  {
+    id: "command",
+    label: "指挥所",
+    kind: "guild",
+    x: 43.2,
+    y: 28.5,
+    w: 17.3,
+    h: 24.4,
+    img: "city-frostgate-command.webp",
+    desc: "要塞中层的一间石屋，门口钉着作战图。传令兵进进出出，窗里能听见短促的口令声。",
+  },
+];
+
+// 月镜镇：湖畔长街（用户 m1346 的城内图）
+const MIRROR_PLACES = [
+  {
+    id: "inn",
+    label: "镜湖旅社",
+    kind: "inn",
+    x: 3.7,
+    y: 24,
+    w: 16,
+    h: 19.3,
+    enter: "inn",
+    desc: "长街最东头的老屋，二楼窗户正对着湖。夜里水光会从窗帘缝里漏进来，把天花板照得发亮。",
+  },
+  {
+    id: "guild",
+    label: "湖畔公会",
+    kind: "guild",
+    x: 40,
+    y: 22.9,
+    w: 13.9,
+    h: 17.7,
+    enter: "guild",
+    desc: "由几间连排商铺打通的大屋，门口挂着渔网和铜牌。这里的委托大多跟水有关。",
+  },
+  {
+    id: "alchemy",
+    label: "熔炉工房",
+    kind: "craft",
+    x: 12.6,
+    y: 36.6,
+    w: 19.5,
+    h: 31.9,
+    enter: "workshop",
+    desc: "半地下的一间熔炉房，热气从格栅里一直往外冒。她试过在这儿炼药，说火候比家里猛。",
+  },
+  {
+    id: "school",
+    label: "城镇中心",
+    kind: "school",
+    x: 21.9,
+    y: 3.4,
+    w: 19,
+    h: 27,
+    img: "city-mirror-school.webp",
+    desc: "钟楼底下办的学堂，上课的钟声整条街都听得见。老师是个耳朵不太好的老头。",
+  },
+  {
+    id: "fountain",
+    label: "柳树广场",
+    kind: "square",
+    x: 33.1,
+    y: 40.4,
+    w: 18.7,
+    h: 32.6,
+    desc: "一棵垂柳占了半个广场，树下摆着长椅。傍晚有人在这儿拉琴，湖风把声音吹散。",
+  },
+  {
+    id: "market",
+    label: "长街商铺",
+    kind: "shop",
+    x: 53.7,
+    y: 14.4,
+    w: 20,
+    h: 15,
+    desc: "一间接一间的连排铺子，卖鱼干、莲藕和船上用的油布。老板们坐在门口晒太阳。",
+  },
+  {
+    id: "port",
+    label: "湖码头",
+    kind: "port",
+    x: 53.9,
+    y: 34.6,
+    w: 22,
+    h: 22,
+    enter: "harbor",
+    desc: "木栈桥伸进湖里，平底船一条挨一条。去对岸和去别的城，都在这儿上船。",
+  },
+  {
+    id: "harbor",
+    label: "木桥",
+    kind: "port",
+    x: 27.4,
+    y: 78.8,
+    w: 15.8,
+    h: 15.9,
+    img: "city-mirror-harbor.webp",
+    desc: "三孔石桥，桥面被车辙磨得发亮。桥下是水车，一直哗哗地转。",
+  },
+  {
+    id: "church",
+    label: "教堂",
+    kind: "school",
+    x: 79.6,
+    y: 48.8,
+    w: 19.2,
+    h: 48.7,
+    img: "city-mirror-church.webp",
+    desc: "街道尽头的小教堂，尖顶挂着一口钟。彩色玻璃上画着湖的故事，礼拜天能坐满一整堂。",
+  },
+  {
+    id: "orchard",
+    label: "果园",
+    kind: "nature",
+    x: 0,
+    y: 4.1,
+    w: 20.2,
+    h: 18.4,
+    img: "city-mirror-orchard.webp",
+    desc: "镇子北边的果园，苹果和李子一行行排着。秋天枝头压得低低的，篱笆上晾着切开的果干。",
+  },
+];
+
+// 翠谷村：乡村小镇（用户 m1732「磨房，水车，镇中心集市等等」）
+const HOLLOW_PLACES = [
+  {
+    id: "inn",
+    label: "面包房",
+    kind: "shop",
+    x: 51.8,
+    y: 65.7,
+    w: 24.7,
+    h: 32.3,
+    img: "city-hollow-inn.webp",
+    desc: "村里唯一的面包房，天没亮就点炉子。麦香能飘到石板集市那头，傍晚去常只剩几只硬壳小圆面包。",
+  },
+  {
+    id: "guild",
+    label: "翠园旅馆",
+    kind: "inn",
+    x: 77.8,
+    y: 1.9,
+    w: 19.7,
+    h: 31.6,
+    enter: "inn",
+    img: "city-hollow-guild.webp",
+    desc: "村口那栋木骨白墙的房子，原先是村公所，如今改成了旅馆。楼下大堂还留着那块贴公告的旧木板，掌柜的也不揭。",
+  },
+  {
+    id: "alchemy",
+    label: "铁匠铺",
+    kind: "craft",
+    x: 69.9,
+    y: 27.3,
+    w: 16,
+    h: 31,
+    enter: "workshop",
+    desc: "村里唯一的铁匠铺，炉子和风箱都是老的。她借用过一角的炭火，说味道比城里的更糙。",
+  },
+  {
+    id: "school",
+    label: "教堂",
+    kind: "school",
+    x: 50.9,
+    y: 4.9,
+    w: 19.1,
+    h: 45.4,
+    desc: "石板屋顶的小教堂，钟只有一口。堂后一半拿来给村里的孩子识字。",
+  },
+  {
+    id: "fountain",
+    label: "大树与水井",
+    kind: "square",
+    x: 38.5,
+    y: 28.3,
+    w: 20.3,
+    h: 38.4,
+    desc: "村中央的老树下有一口井，井台上永远坐着人。什么事都在这里传开。",
+  },
+  {
+    id: "market",
+    label: "石板集市",
+    kind: "shop",
+    x: 25.4,
+    y: 62.4,
+    w: 23.1, 
+    h: 36.2,
+    desc: "石板铺的一块空地，棚子是各家临时搭的。卖菜、卖鸡蛋、卖自家酿的酒。",
+  },
+  {
+    id: "port",
+    label: "水车磨房",
+    kind: "port",
+    x: 13,
+    y: 73.5,
+    w: 14,
+    h: 23,
+    enter: "harbor",
+    desc: "水车带着石磨，一天到晚咕噜咕噜转。磨房边上就是通往镇外的路，去别处得从这儿走。",
+  },
+  {
+    id: "harbor",
+    label: "木桥",
+    kind: "port",
+    x: 9.7,
+    y: 64.9,
+    w: 12,
+    h: 12,
+    img: "city-hollow-harbor.webp",
+    desc: "两块石板搭的小桥，桥下水很浅。孩子蹲在桥边捞小虾。",
+  },
+  {
+    id: "windmill",
+    label: "风车磨坊",
+    kind: "craft",
+    x: 8.8,
+    y: 2.4,
+    w: 20.1,
+    h: 52.3,
+    img: "city-hollow-windmill.webp",
+    desc: "村口高处的风车，叶片转得慢吞吞。磨好的面粉装进麻袋，一袋袋码在磨坊门口。",
+  },
+  {
+    id: "stable",
+    label: "马厩",
+    kind: "shop",
+    x: 77.7,
+    y: 50.8,
+    w: 21.9,
+    h: 48.5,
+    img: "city-hollow-stable.webp",
+    desc: "村尾的马厩，干草垛堆到屋檐。里面拴着两匹马和一辆旧板车，空气里全是草料味。",
+  },
+  // 用户 m15041「每个城市的公会你都没做功能，还不能进入」：翠谷村原先没有公会入口
+  // （上一轮按画面改名时，村公所被改成了翠园旅馆，`enter` 变成 inn）。
+  // 图上翠园旅馆门口右侧正好立着一块木顶公告板（x≈88~100 / y≈22~34），
+  // 底下那个村子的「公会」就挂在它身上 —— 招短工、换鸡蛋、寻羊启事都贴这儿。
+  {
+    id: "notice",
+    label: "公告板",
+    kind: "guild",
+    x: 87,
+    y: 21.5,
+    w: 12.5,
+    h: 12.5,
+    enter: "guild",
+    // 图就用翠园旅馆那张 —— 公告板本来就在它门口右侧，比通用公会柜台图诚实。
+    img: "city-hollow-guild.webp",
+    desc: "翠园旅馆门口立着的木顶公告板，钉着三张纸：一张招短工，一张换鸡蛋，还有一张写着谁家丢了羊。要接活，来这儿看。",
+  },
+];
+
+// 赤崖港：矿港
+const REDCLIFF_PLACES = [
+  {
+    id: "inn",
+    label: "红崖旅社",
+    kind: "inn",
+    x: 61.7,
+    y: 33.4,
+    w: 11.8,
+    h: 24.8,
+    enter: "inn",
+    desc: "矿工下工后洗澡睡觉的地方，门口挂着一串铜铃。楼上是通铺，楼下大堂还能点一碗热汤面。",
+  },
+  {
+    id: "guild",
+    label: "矿区公会",
+    kind: "guild",
+    x: 46.7,
+    y: 20.9,
+    w: 19.9,
+    h: 30.7,
+    enter: "guild",
+    desc: "矿主和承包商凑钱盖的，墙上挂着矿井结构图。这儿派下来的活多，也危险。",
+  },
+  {
+    id: "alchemy",
+    label: "熔炼坊",
+    kind: "craft",
+    x: 0,
+    y: 36.4,
+    w: 23.4,
+    h: 28.2,
+    enter: "workshop",
+    desc: "海边那排熔炉中最靠里的一间，专门试矿。她在这儿试过用矿渣熬药，味道刺鼻。",
+  },
+  {
+    id: "school",
+    label: "瞭望塔",
+    kind: "school",
+    x: 67.9,
+    y: 3.8,
+    w: 11.4,
+    h: 35.8,
+    desc: "崖顶的石塔，塔顶挂着一口报信的钟。塔下两间屋子教矿工家的孩子认字。",
+  },
+  {
+    id: "fountain",
+    label: "矿区水井",
+    kind: "square",
+    x: 38.7,
+    y: 51.5,
+    w: 12.5, 
+    h: 18.2,
+    desc: "井水带一点铁锈味，是这片地方唯一能喝的水。打水要排队，队里总有人咳嗽。",
+  },
+  {
+    id: "market",
+    label: "鱼市棚",
+    kind: "shop",
+    x: 0,
+    y: 64.1,
+    w: 29.5,
+    h: 29.5,
+    desc: "早晨是鱼市，其余时间是杂货摊。棚顶补过好几次，颜色一块深一块浅。",
+  },
+  {
+    id: "port",
+    label: "海边绞盘",
+    kind: "port",
+    x: 83,
+    y: 38.8,
+    w: 17,
+    h: 24,
+    enter: "harbor",
+    desc: "把矿车拉到船上的大绞盘，铁链生着锈。去别的城要从这儿的码头搭船。",
+  },
+  {
+    id: "harbor",
+    label: "矿洞口",
+    kind: "port",
+    x: 14.7,
+    y: 12.1,
+    w: 21.7,
+    h: 29.5,
+    desc: "挂着油灯的矿洞入口，木支架被压得吱吱响。往里走就是另一片地方了。",
+  },
+  {
+    id: "fishdock",
+    label: "渔船码头",
+    kind: "port",
+    x: 53.5,
+    y: 69.8,
+    w: 40.1,
+    h: 27.5,
+    img: "city-redcliff-fishdock.webp",
+    desc: "矿港东边的一段旧木码头，渔船在这儿卸货。渔网摊在岸上晒，鱼腥味压过了硫磺味。",
+  },
+];
+
+export const CITIES = {
+  salin: {
+    id: "salin",
+    name: "萨林",
+    kingdom: "托里斯汀王国",
+    desc: "沿海的港口城市。城墙半围着，另一面直接开向海。石板路被潮气浸得发亮，风里总带着一点咸。",
+    places: SALIN_PLACES,
+  },
+  frostgate: {
+    id: "frostgate",
+    name: "霜脊关",
+    kingdom: "托里斯汀王国",
+    desc: "卡在山口的一座边防要塞。城墙是粗石垒的，风一年到头从北边灌进来。过关的人要在门洞下排很久。",
+    places: FROSTGATE_PLACES,
+  },
+  mirror: {
+    id: "mirror",
+    name: "月镜镇",
+    kingdom: "托里斯汀王国",
+    desc: "一条长街沿着湖岸铺开，房子全都是木骨的。湖水静下来的时候，整条街会倒映在里面。",
+    places: MIRROR_PLACES,
+  },
+  hollow: {
+    id: "hollow",
+    name: "翠谷村",
+    kingdom: "托里斯汀王国",
+    desc: "山谷里的农业村子。风车、水车、麦田占了大半，房子矮矮的，屋顶是茅草的。",
+    places: HOLLOW_PLACES,
+  },
+  redcliff: {
+    id: "redcliff",
+    name: "赤崖港",
+    kingdom: "托里斯汀王国",
+    desc: "红土崖下的矿港。码头上永远堆着矿石，空气里有硫磺和海盐混在一起的味道。",
+    places: REDCLIFF_PLACES,
+  },
+};
+
+/** 默认（也是开局）的据点。 */
+export const CITY = { id: "salin", name: "萨林", kingdom: "托里斯汀王国", desc: CITIES.salin.desc };
+/** 兼容老代码：默认城市的设施表。 */
+export const CITY_PLACES = SALIN_PLACES;
+
+export const CITY_IDS = Object.keys(CITIES);
+
+export function cityInfo(id) {
+  return CITIES[id] || null;
+}
+export function cityPlacesOf(id) {
+  return (CITIES[id] || CITIES.salin).places;
+}
+
+const PLACE_MAPS = new Map(Object.entries(CITIES).map(([id, c]) => [id, new Map(c.places.map((p) => [p.id, p]))]));
+
+export function cityPlaceOf(cityId, placeId) {
+  const m = PLACE_MAPS.get(cityId) || PLACE_MAPS.get("salin");
+  return m.get(placeId) || null;
+}
+export function isCityPlaceOf(cityId, placeId) {
+  const m = PLACE_MAPS.get(cityId);
+  return !!m && m.has(placeId);
+}
+/** 兼容老代码：在默认城市里查。 */
+export const cityPlace = (id) => cityPlaceOf("salin", id);
+export const isCityPlace = (id) => isCityPlaceOf("salin", id);
+
+/** 城里能直接进去的设施（炼金工房 / 公会 / 旅社 / 空港）。 */
+export const CITY_ENTER = { workshop: "工房", guild: "公会", inn: "旅社", harbor: "码头" };
+
+function hashNum(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+// 每日随机事件：按「城市 + 日期」稳定（同一天进同一座城都一样，不会刷新反复领）。
+// kind=item 给素材；kind=sight 只是热闹，带回一件小玩意儿。
+const EVENT_POOLS = {
+  salin: [
+    { place: "market", kind: "item", title: "市集大甩卖", text: "集市西头有个摊子要收摊，剩下的果子半价清掉。" },
+    { place: "market", kind: "item", title: "果农多塞了两个", text: "买果子的时候摊主多塞了两个，说今年结得太多了。" },
+    { place: "harbor", kind: "item", title: "渔获分拣", text: "渔船刚靠岸，堆在岸边的杂鱼里混着些别的东西。" },
+    { place: "craft", kind: "item", title: "边角料", text: "工匠街的老师傅把用剩的料头随手给了她。" },
+    { place: "library", kind: "item", title: "书里夹着的", text: "旧书里掉出一片压干的花，还有一页写满材料的笔记。" },
+    { place: "school", kind: "item", title: "练习课的下脚料", text: "魔法学校在清理练习课的残留，说随便拿。" },
+    { place: "island", kind: "item", title: "退潮的滩", text: "退潮退得远，露出一片平时走不到的湿滩。" },
+    { place: "fountain", kind: "sight", title: "喷泉边的琴声", text: "有人在喷泉边弹琴，围了一圈人。她站着听完了整首。" },
+    { place: "port", kind: "sight", title: "飞空艇起航", text: "一艘飞空艇正好起飞，风把裙子都掀起来了。" },
+    { place: "eatery", kind: "sight", title: "厨子的新菜", text: "饭馆门口在试新菜，拉着路过的人尝一口。" },
+    { place: "school", kind: "sight", title: "塔顶的小火球", text: "魔法学校的塔顶有人在练火球，一晚上炸了三次。" },
+    { place: "harbor", kind: "sight", title: "海上的光", text: "天黑后海面上浮起一层淡淡的亮，像撒了一把碎星。" },
+  ],
+  frostgate: [
+    { place: "market", kind: "item", title: "封关前的囤货", text: "听说山路要封，商队把货压价清了，她跟着捡了点。" },
+    { place: "market", kind: "item", title: "皮货商的零头", text: "裁剩的边角料攒成一包，皮货商说拿去垫锅底也行。" },
+    { place: "guild", kind: "item", title: "军需的余料", text: "换装下来的旧箭杆和皮带堆在墙边，军官摆摆手让她随便挑。" },
+    { place: "harbor", kind: "item", title: "过路人掉的", text: "门洞下的石板上落着一小包东西，问了一圈没人认。" },
+    { place: "alchemy", kind: "item", title: "炉膛里的渣", text: "军需工坊清炉膛，清出来的东西看着不起眼，其实是好东西。" },
+    { place: "inn", kind: "sight", title: "旅社里的旧故事", text: "掌柜讲了个从前守关的事，讲到一半自己先笑了。" },
+    { place: "fountain", kind: "sight", title: "井边的号子", text: "几个兵在井边喊号子打水，声音撞在城墙上又弹回来。" },
+    { place: "school", kind: "sight", title: "哨塔上的课", text: "孩子们在读一篇讲雪崩的课文，读得七零八落。" },
+  ],
+  mirror: [
+    { place: "market", kind: "item", title: "晒干的湖货", text: "长街尽头那家把卖不完的鱼干分了些给她。" },
+    { place: "harbor", kind: "item", title: "船底的泥", text: "清船底清出一堆东西，船家说拿去喂鸡都行。" },
+    { place: "guild", kind: "item", title: "网里的杂鱼", text: "公会门口在补网，从网眼里挑出来的杂物堆了一地。" },
+    { place: "alchemy", kind: "item", title: "炉边的碎渣", text: "熔炉工房清炉，她把凉下来的渣子收了一包。" },
+    { place: "school", kind: "item", title: "钟楼的旧纸", text: "钟楼学校在清仓库，翻出一叠发黄的纸，说是讲义。" },
+    { place: "fountain", kind: "sight", title: "柳树下的琴", text: "有人在柳树下拉琴，湖水把声音送得很远。" },
+    { place: "inn", kind: "sight", title: "窗边的湖光", text: "掌柜留了靠湖的那扇窗，说夜里好看。" },
+    { place: "harbor", kind: "sight", title: "石桥下的水车", text: "水车一直在转，她蹲着看了很久。" },
+  ],
+  hollow: [
+    { place: "market", kind: "item", title: "卖不完的菜", text: "收摊时剩下的菜叶子装了半筐，塞给了她。" },
+    { place: "guild", kind: "item", title: "仓里的旧种子", text: "翠园旅馆清后仓，翻出几包不知道哪年的种子，掌柜的说拿去种也好。" },
+    { place: "alchemy", kind: "item", title: "铁匠的边角", text: "铁匠铺扫出来的铁屑和碎料，装了小半袋。" },
+    { place: "harbor", kind: "item", title: "磨房的糠", text: "磨房扫出来的糠里混着些别的东西。" },
+    { place: "market", kind: "item", title: "鸡蛋多给一个", text: "卖蛋的大娘数错了，多塞了一个进篮子。" },
+    { place: "fountain", kind: "sight", title: "井边的闲话", text: "井台上的人聊了一下午，她听着听着就笑了。" },
+    { place: "guild", kind: "sight", title: "麦秸床", text: "翠园旅馆的老板娘铺了新麦秸，说这个睡得比城里的褥子香。" },
+    { place: "inn", kind: "item", title: "烤过头的面包", text: "面包房烤糊了一炉，老板娘把没糊的那几个挑出来塞给她。" },
+    // 用户 m15041：翠谷村的公会入口是翠园旅馆门口那块木顶公告板，给它几条自己的事件。
+    { place: "notice", kind: "item", title: "招短工的纸", text: "公告板上钉着一张招短工的纸，边角还别着一小包工钱定金。" },
+    { place: "notice", kind: "sight", title: "寻羊启事", text: "有人丢了只羊，启事画得歪歪扭扭。她照着走了一圈，还真在坡后找着了。" },
+    { place: "school", kind: "sight", title: "教堂的钟", text: "只有一口钟，敲起来却很好听。" },
+  ],
+  redcliff: [
+    { place: "market", kind: "item", title: "鱼市收摊", text: "棚子收得晚，剩下的杂鱼半卖半送。" },
+    { place: "guild", kind: "item", title: "矿井的样石", text: "承包商把没价值的样石倒在门口，她挑了几块。" },
+    { place: "alchemy", kind: "item", title: "熔炉的渣", text: "试矿剩下的渣子，颜色怪，但她认得出来。" },
+    { place: "harbor", kind: "item", title: "绞盘下的漏", text: "矿车漏下来的碎渣，在码头积了一小堆。" },
+    { place: "fountain", kind: "item", title: "井里的沉淀", text: "清井清出来的东西带铁锈味，晒干了有用。" },
+    { place: "fountain", kind: "sight", title: "打水的队", text: "排队打水的人从井边一直排到墙根，聊的都是矿上的事。" },
+    { place: "inn", kind: "sight", title: "一碗热汤面", text: "下工的矿工挤满长桌，有人给她让了个位子。" },
+    { place: "school", kind: "sight", title: "塔上的钟", text: "报信的钟敲了三下，全城的狗都跟着叫。" },
+  ],
+};
+
+// 事件奖励：按日期稳定地从当天地点的常见素材里挑两样。
+// 后面几项是限量素材（采集地采不到），只从城里这些事件里漏出来。
+const EVENT_LOOT_BY_CITY = {
+  salin: {
+    market: ["apple1", "grape1", "berry1", "orange1", "peach2", "melon2", "royaljelly2", "glass3"],
+    harbor: ["fish1", "shell1", "salt1", "crab2", "eel1", "coral2", "deepcoral3", "glass3"],
+    craft: ["scrap1", "ore2", "wood2", "stone3", "branch1", "starstone3", "moonstone3"],
+    library: ["pow2", "ink1", "resin2", "feather2", "bloodink3", "silk3"],
+    school: ["cap1", "glow2", "crystal1", "gem2", "essence3", "plume2"],
+    island: ["shell2", "salt2", "fish3", "glass2", "deepcoral3", "dragonsaliva3"],
+    // 用户 m15041「萨林的旅馆不需要，因为已经有工房据点了」：
+    // 萨林不再有旅社设施，这条 inn 掉落表跟着删掉（留着会成孤儿键）。
+  },
+  // 用户 m03131：「每个城市的委托是独立的，每天也不一样（按照城市附近特产）」
+  frostgate: {
+    market: ["salt1", "salt2", "stone1", "ore2", "ore4", "gem2", "crystal1", "hide1"],
+    guild: ["scrap1", "wood1", "stone1", "ore2", "fire3", "fang1"],
+    alchemy: ["fire3", "obs3", "moon2", "moss2", "ore2", "clay1"],
+    harbor: ["salt1", "water2", "stone1", "crystal1", "water1"],
+    inn: ["wood1", "leaf1", "grain1"],
+  },
+  mirror: {
+    market: ["fish1", "shell1", "reed1", "eel1", "fish3", "berry1"],
+    harbor: ["fish1", "shell2", "water2", "coral2", "moon2", "shell1"],
+    guild: ["fish1", "reed1", "shell3", "glass2", "water1"],
+    alchemy: ["water2", "glass2", "moon2", "dew2", "clay1"],
+    school: ["ink1", "pow2", "moon2", "glass2"],
+    inn: ["wood1", "leaf1", "grain1"],
+  },
+  hollow: {
+    market: ["apple1", "berry1", "grape1", "peach2", "melon2", "grain1", "egg1"],
+    guild: ["wood1", "leaf1", "egg1"],
+    alchemy: ["scrap1", "ore2", "stone1", "wood2"],
+    harbor: ["grain1", "leaf1", "reed1", "berry1"],
+    inn: ["grain1", "egg1", "flower1", "nut1"],
+    // 用户 m15041：翠谷村的公会入口挪到「公告板」，掉落表与村公所同源。
+    notice: ["wood1", "leaf1", "egg1"],
+  },
+  redcliff: {
+    market: ["fish1", "shell1", "salt1", "crab2", "fish3", "reed1"],
+    guild: ["ore2", "ore4", "scrap1", "stone1", "gem2", "clay1"],
+    alchemy: ["fire3", "obs3", "ore4", "scrap1", "ash1"],
+    harbor: ["ore2", "stone1", "salt2", "crystal1", "ore4"],
+    fountain: ["clay1", "stone1", "water2", "sand1"],
+    inn: ["wood1", "leaf1", "grain1"],
+  },
+};
+
+/** 今日事件（按城市 + 日期稳定）。旧接口，返回当天第一桩，保留给外部引用。 */
+export function cityEventFor(day, cityId = "salin") {
+  return cityEventsFor(day, cityId)[0];
+}
+
+function decorateEvent(ev, day, cityId) {
+  const place = cityPlaceOf(cityId, ev.place);
+  return {
+    ...ev,
+    day,
+    city: cityId,
+    placeId: ev.place,
+    placeLabel: place ? place.label : ev.place,
+    items: ev.kind === "item" ? eventItemsForPlace(day, cityId, ev.place) : [],
+  };
+}
+
+/**
+ * 今天的全部事件（用户 m19856 原话：「随机事件多加点一天2-3个」）。
+ * 同一天同一座城稳定地发生 2~3 桩事，且尽量落在不同地点 —— 同一处不叠两个，
+ * 否则一个角标背后塞两件事，玩家一次只能领一件，另一件就永远看不见了。
+ */
+export function cityEventsFor(day, cityId = "salin") {
+  const pool = (EVENT_POOLS[cityId] || EVENT_POOLS.salin).filter((ev) => eventPlaceReachable(ev, cityId));
+  const want = 2 + (hashNum(cityId + ":evn:" + day) % 2); // 2 或 3 桩
+  const order = pool
+    .map((ev, i) => ({ ev, k: hashNum(cityId + ":order:" + day + ":" + i) }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.ev);
+  const picked = [];
+  const used = new Set();
+  for (const ev of order) {
+    if (picked.length >= want) break;
+    if (used.has(ev.place)) continue;
+    used.add(ev.place);
+    picked.push(decorateEvent(ev, day, cityId));
+  }
+  return picked;
+}
+
+/**
+ * 事件所在的地点玩家到底能不能走到（用户 m19856 的连带问题）。
+ * `enter` 指向的场景必须是前端真有的那三种（workshop/guild/inn），否则详情页给的是
+ * 灰按钮「此区域尚未开放」，事件永远领不到。每城那个 `port`（空港/码头）
+ * 就是这种情况 —— 直接把它的事件从池子里剔掉，而不是让它白占一个位置。
+ */
+const REACHABLE_ENTER = new Set(["workshop", "guild", "inn"]);
+function eventPlaceReachable(ev, cityId) {
+  const place = cityPlaceOf(cityId, ev.place);
+  if (!place) return false;
+  if (!place.enter) return true;
+  return REACHABLE_ENTER.has(place.enter);
+}
+
+function eventItemsForPlace(day, cityId = "salin", placeId = "market") {
+  const loot = (EVENT_LOOT_BY_CITY[cityId] || EVENT_LOOT_BY_CITY.salin)[placeId] || ["apple1"];
+  const a = loot[hashNum(day + ":a:" + placeId) % loot.length];
+  let b = loot[hashNum(day + ":b:" + placeId) % loot.length];
+  if (loot.length > 1 && b === a) b = loot[(loot.indexOf(a) + 1) % loot.length];
+  return [
+    { id: a, count: 1 },
+    { id: b, count: 1 },
+  ];
+}
+
+/**
+ * 随机事件「可以获取高一级的物品」（用户 m02685 原话）。
+ * 用户说的「高一级」= 高一阶（阶位那一层，不是等级数字），所以这里按玩家炼金阶位
+ * 从当城的 EVENT_LOOT 里挑一件「tier 恰好比手上能采的高一阶」的料塞进去。
+ * 只对「物品类事件」生效；池子里没有更高一阶的就原样返回。
+ */
+export function eventItemsFor(day, playerTier = 1, cityId = "salin", placeId = null) {
+  const pid = placeId || (cityEventsFor(day, cityId)[0] || {}).placeId || "market";
+  const items = eventItemsForPlace(day, cityId, pid);
+  const loot = (EVENT_LOOT_BY_CITY[cityId] || EVENT_LOOT_BY_CITY.salin)[pid] || [];
+  const want = Math.min(MAX_TIER, playerTier + 1);
+  const better = loot.filter((id) => {
+    const m = material(id);
+    return m && m[2] === want;
+  });
+  if (!better.length) return items;
+  const pick = better[hashNum("up:" + cityId + ":" + day + ":" + pid) % better.length];
+  if (items.some((x) => x.id === pick)) return items;
+  // 顶掉第二件（第一件是常规产出，保住）
+  return [items[0], { id: pick, count: 1 }];
+}

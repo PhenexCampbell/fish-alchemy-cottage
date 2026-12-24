@@ -1,0 +1,321 @@
+// 采集途中的遭遇战。纯规则、纯随机，不碰 world 的状态；world.mjs 才负责扣东西。
+// 设计原则：
+//   · 血量直接用 energy —— 不新增资源条，打累了就是「太累不能出门」那条循环。
+//   · 三结果：躲过 / 打退 / 被打退。被打退是「轻」代价：收获减半、扣精力、掉心情，不丢装备。
+//   · 技能只从两处来：穿着的装备自带，或者花卷轴学会。
+import { skill } from "./alchemy.mjs";
+import { PLACES } from "./places.mjs";
+
+/** 出没地 id → 中文名。places.mjs 只导出 PLACES，这里建一次表就够了。 */
+const PLACE_LABELS = {};
+for (const p of PLACES) PLACE_LABELS[p.id] = p.label;
+
+// 每类地点的遭遇率（百分比）。越深越危险。
+// 2026-11-08 用户口径：
+//   · 「地下城哥布林洞穴这种基本上就是100%」→ 深地点顶到 100 / 88
+//   · 「安全区域基本上就极少遇上战斗或者怪物很弱」→ 森林边/泉眼/滩涂压到个位数
+//   · 「当然丢骰子还是有可能被史莱姆打败的」→ 概率低不等于零，精力见底时照样会输
+export const DANGER = {
+  meadow: 4,
+  forest: 18,
+  spring: 5,
+  backhill: 40,
+  goblin: 88,
+  ruins: 65,
+  dungeon: 100,
+  island: 12,
+  starshore: 3,
+  // 2026-11-09：野外三地开放后补上。霜脊山/沉塔遗迹是深度图，月镜湖中等。
+  frostridge: 92,
+  mirrorlake: 35,
+  sunkentower: 85,
+};
+
+// 安全区：只有弱怪，且怎么穿装备都躲不成 0 —— 骰子还是要丢的。
+export const SAFE = { meadow: 1, spring: 1, starshore: 1, island: 1 };
+
+// 深地点（≥60%）就算穿了轻装也躲不掉，只削一点点；浅地点才吃速度减免。
+const DEEP = 60;
+
+// 敌人：[id, 名称, 血量, 物攻, 魔攻, 物防, 魔防, 速度, 价值, 出没地]
+// 数值口径：玩家裸装 def≈3、毕业 def≈16，所以怪物的 atk 必须远高于这个量级才有威胁。
+// 出没地遵守「安全区不出硬茬」：meadow 只有苔藓团/野蜂/田鼠，spring 只有野蜂/溪鱼/巨蛙，
+// starshore 只有溪鱼/礁蟹/水母。
+// 2026-11-09 用户 m03197 第 4 条「每个地图的随机出怪物，每个地图多种类型」：
+// 从 9 种扩到 24 种，每张图至少 2 种、深的 3~4 种，阶位由强度自动算（见 enemyTier）。
+export const ENEMIES = [
+  // ── 一阶（强度 ≤90）：新手村周围 ──
+  ["slime", "苔藓团", 20, 7, 3, 2, 1, 2, 1, ["meadow", "forest"]],
+  ["bee", "野蜂群", 14, 10, 0, 1, 1, 12, 1, ["meadow", "forest", "spring"]],
+  ["fish", "咬钩的大鱼", 18, 9, 5, 3, 2, 6, 1, ["spring", "island", "starshore"]],
+  ["mouse", "田埂土鼠", 16, 8, 0, 3, 1, 8, 1, ["meadow"]],
+  ["frog", "泉边巨蛙", 26, 11, 2, 4, 2, 5, 1, ["spring", "mirrorlake"]],
+  ["gull", "抢食的巨鸥", 22, 13, 0, 2, 1, 14, 1, ["island", "starshore"]],
+  ["jelly", "星落水母", 28, 5, 16, 1, 6, 3, 2, ["starshore"]],
+  ["bat", "洞顶的蝙蝠", 24, 12, 7, 3, 4, 10, 2, ["goblin", "dungeon"]],
+  // ── 二阶（91~160）：开始要带装备 ──
+  ["crab", "礁石上的蟹", 34, 15, 0, 19, 3, 4, 2, ["island", "starshore"]],
+  ["wisp", "游荡的鬼火", 36, 6, 25, 4, 16, 9, 3, ["ruins", "dungeon"]],
+  ["goblin", "哥布林", 46, 19, 6, 8, 3, 6, 3, ["goblin", "ruins"]],
+  ["shaman", "哥布林萨满", 42, 10, 24, 5, 12, 7, 4, ["goblin"]],
+  ["wolf", "洞窟灰狼", 52, 22, 0, 6, 3, 11, 3, ["backhill", "goblin"]],
+  ["vine", "缠人的藤蔓", 58, 18, 4, 12, 6, 2, 3, ["forest"]],
+  ["goat", "岩角山羊", 54, 21, 0, 11, 3, 9, 3, ["backhill"]],
+  ["ghost", "沉塔幽灵", 48, 8, 27, 4, 18, 8, 4, ["sunkentower"]],
+  // ── 三阶（≥161）：得有等级和好装备 ──
+  ["golem", "碎石傀儡", 72, 25, 0, 20, 6, 2, 4, ["backhill", "ruins", "dungeon"]],
+  ["knight", "锈甲守卫", 90, 31, 12, 24, 12, 5, 5, ["dungeon"]],
+  ["sentinel", "石像哨兵", 96, 28, 6, 26, 10, 3, 5, ["ruins"]],
+  ["shadow", "深渊之影", 84, 20, 30, 10, 16, 12, 5, ["dungeon"]],
+  ["beast", "霜原巨兽", 110, 33, 4, 22, 8, 6, 6, ["frostridge"]],
+  ["yeti", "雪线雪怪", 124, 36, 10, 20, 12, 5, 6, ["frostridge"]],
+  ["warden", "湖心守望者", 118, 24, 28, 18, 18, 7, 6, ["mirrorlake"]],
+  ["tower", "塔灵·奥瑞", 132, 30, 26, 20, 20, 9, 7, ["sunkentower"]],
+];
+
+const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
+
+// 强度打分：血量 + 物攻×3 + 物防×2 + 魔攻×2 + 速度。阶位按这个自动分，
+// 免得以后调数值时「名字写着二阶、实际打不过一阶怪」。
+const strengthOf = (e) => e[2] + e[3] * 3 + e[5] * 2 + e[4] * 2 + e[7];
+export const ENEMY_TIER = {};
+for (const e of ENEMIES) {
+  const s = strengthOf(e);
+  ENEMY_TIER[e[0]] = s <= 90 ? 1 : s <= 160 ? 2 : 3;
+}
+export function enemyTier(id) {
+  return ENEMY_TIER[id] || 1;
+}
+
+// 一趟出行打几场（用户 m03197 第 4 条：「地下城可以 3 场，但是概率递减 100% 80% 60%」）。
+// 算法：按地点危险度定「最多几场」和「每一场还打不打的概率」。第一场必打（真的遇上了），
+// 后面每场按概率递减 —— 所以深度地图才可能连战，安全区永远只有一场。
+//
+// 2026-11-11 用户 m05495 拍板 15A+C「每趟保底 1 场」：连安全区也一定打一场，
+// 不然她一天在附近森林转 11 趟、一场都碰不上，战斗经验永远不涨（实测 70 趟只打 7 场）。
+// 保底由调用方（world.mjs 的 arrive）对第一场传 rollEncounter(..., force=true) 实现。
+export function encounterPlan(place) {
+  const danger = DANGER[place?.id] ?? 10;
+  if (SAFE[place?.id]) return { max: 1, chances: [1] };
+  if (danger >= DEEP) return { max: 3, chances: [1, 0.8, 0.6] };
+  if (danger >= 20) return { max: 2, chances: [1, 0.7] };
+  return { max: 1, chances: [1] };
+}
+
+/** 这个地点会不会碰上东西；返回遭遇对象或 null。
+ * factor：连战时第 2、3 场的概率系数（用户 m03197：100% / 80% / 60%）。
+ * force：跳过概率掷骰，一定撞上（用户 m05495 拍板 15A「每趟保底 1 场」）。 */
+export function rollEncounter(place, stats, rand = Math.random, factor = 1, force = false) {
+  const base = DANGER[place?.id] ?? 10;
+  // 出手轻的装备能少惹事（速度越高越容易绕开），但深地点只削一半减免，且保底九成。
+  const raw = Math.min(0.35, (stats?.spd || 0) * 0.02);
+  const spdCut = base >= DEEP ? raw * 0.5 : raw;
+  // 轻步 / 摇篮曲 / 风爆这类「少惹事」的技能：直接按比例压低遭遇率（2026-11-09）
+  const fleeCut = Math.min(0.5, stats?.flee || 0);
+  const floor = base >= DEEP ? Math.round(base * 0.9) : 2;
+  const chance = Math.max(
+    floor,
+    Math.min(100, Math.round(base * (1 - spdCut) * (1 - fleeCut))),
+  );
+  // 连战递减：第一场 factor=1（原概率），第二场 0.8，第三场 0.6。
+  // 直接乘在最终概率上 —— 不然「必遇」的深地点后面几场也永远必遇，就没有递减感。
+  const scaled = Math.max(0, Math.min(100, Math.round(chance * factor)));
+  if (!force && rand() * 100 >= scaled) return null;
+  const pool = ENEMIES.filter((e) => e[9].includes(place?.id));
+  const list = pool.length ? pool : ENEMIES.filter((e) => e[0] === "slime");
+  const picked = list[Math.floor(rand() * list.length) % list.length];
+  return {
+    enemy: picked[0],
+    label: picked[1],
+    hp: picked[2],
+    maxHp: picked[2],
+    atk: picked[3],
+    mag: picked[4],
+    def: picked[5],
+    mdef: picked[6],
+    spd: picked[7],
+    worth: picked[8],
+  };
+}
+
+/**
+ * 这个地点会出哪些怪（用户 m04332：出城详情要先把怪物类型列出来）。
+ * 只给 id / 名字 / 阶位，不给数值 —— 面板上写「会碰上什么」就够，
+ * 具体血量攻击力让她自己去撞。
+ */
+export function enemiesAt(placeId) {
+  return ENEMIES.filter((e) => e[9].includes(placeId)).map((e) => ({
+    id: e[0],
+    label: e[1],
+    tier: ENEMY_TIER[e[0]] || 1,
+  }));
+}
+
+/**
+ * 怪物图鉴（用户 m04313：「在战斗经验条这边加一个怪物的图鉴，类似炼金图鉴」）。
+ * 跟素材图鉴一个套路：全部列出来、没见过的是灰的，见过了才露名字和数值。
+ * 出没地用的是采集点中文名，别把 meadow 这种 id 漏到界面上。
+ */
+export function enemyBook(seen = {}) {
+  return ENEMIES.map((e) => ({
+    id: e[0],
+    label: e[1],
+    tier: ENEMY_TIER[e[0]] || 1,
+    hp: e[2],
+    atk: e[3],
+    mag: e[4],
+    def: e[5],
+    mdef: e[6],
+    spd: e[7],
+    worth: e[8],
+    places: e[9].map((pid) => PLACE_LABELS[pid] || pid),
+    seen: !!(seen && seen[e[0]]),
+  }));
+}
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/**
+ * 一次伤害：物理打 def、魔法打 mdef，最低 1 点。
+ * 防御按「减伤比例」算，不是直接抵扣 —— 否则高防角色会被完全免疫，双方永远打不死。
+ */
+export function damageOf(attack, defense, power = 1, rand = Math.random) {
+  const mit = defense / (defense + 25);
+  const raw = attack * power * (1 - mit) * (0.85 + rand() * 0.3);
+  return Math.max(1, Math.round(raw));
+}
+
+/**
+ * 打一场。stats = {atk, mag, def, mdef, spd, skills, energy, guard, weaken, first, pierce}。
+ * 返回 { outcome: "won" | "lost", rounds, hpLeft, enemyLeft, log[] }。
+ * 不修改任何外部状态 —— 扣精力、掉收获由调用方做。
+ */
+export function fight(enemy, stats, rand = Math.random) {
+  const mine = {
+    hp: clamp(Math.round(stats.energy || 50), 20, 100),
+    maxHp: clamp(Math.round(stats.energy || 50), 20, 100),
+    atk: 6 + (stats.atk || 0),
+    mag: 4 + (stats.mag || 0),
+    def: 3 + (stats.def || 0),
+    mdef: 2 + (stats.mdef || 0),
+    spd: 4 + (stats.spd || 0),
+  };
+  const foe = { ...enemy };
+  // 技能的被动减益：削弱（weaken）直接压敌人攻击，减伤（guard）按比例吃伤害。
+  const weaken = clamp(stats.weaken || 0, 0, 0.6);
+  if (weaken > 0) {
+    foe.atk = Math.max(1, Math.round(foe.atk * (1 - weaken)));
+    foe.mag = Math.max(1, Math.round(foe.mag * (1 - weaken)));
+  }
+  const guard = clamp(stats.guard || 0, 0, 0.7);
+  const first = clamp(stats.first || 0, 0, 1);
+  const pierce = clamp(stats.pierce || 0, 0, 0.6);
+  // 尾巴（2026-11-11 用户 m05265 / 拍板 26A 条件追击）：
+  // 主攻击命中之后掷一次，命中就再打一下；装了尾巴或学了甩尾/拍打才会有值。
+  const tailChance = clamp(stats.tailChance || 0, 0, 0.6);
+  const tailPower = clamp(stats.tailPower || 0, 0, 0.85);
+  const tailDouble = clamp(stats.tailDouble || 0, 0, 0.4);
+  const log = [];
+  // 挑一个攻击技能：优先魔法/物理里打得动的那条；没有技能就普攻。
+  const attackSkills = (stats.skills || [])
+    .map((id) => ({ id, ...(skill(id) || {}) }))
+    .filter((s) => s.kind === "attack" && s.power);
+  const best = attackSkills.sort((a, b) => (b.power || 0) - (a.power || 0))[0] || null;
+  if (guard > 0 && best?.label) log.push(`「${best.label.split("")[0]}」…先摆好架势`);
+  else if (guard > 0) log.push("先摆好架势");
+
+  let turns = 0;
+  while (mine.hp > 0 && foe.hp > 0 && turns < 12) {
+    turns++;
+    // ── 我方出手 ──
+    const useMagic = best && best.element === "magic";
+    const atk = useMagic ? mine.mag : mine.atk;
+    // 破防：只按 (1-pierce) 算敌人防御
+    const rawDef = useMagic ? foe.mdef : foe.def;
+    const def = rawDef * (1 - pierce);
+    let power = best?.power || 1;
+    // 先手：第一回合格外疼
+    if (turns === 1 && first > 0) power *= 1 + first;
+    let dmg = damageOf(atk, def, power, rand);
+    const crit = best?.crit && rand() < best.crit;
+    if (crit) dmg = Math.round(dmg * 1.6);
+    foe.hp -= dmg;
+    log.push(
+      `${best ? "「" + best.label + "」" : "普攻"} ${dmg} 点${crit ? "（暴击）" : ""}`,
+    );
+    if (foe.hp <= 0) break;
+    // ── 尾巴追击（拍板 26A）：主攻击打中之后掷概率，命中再补一下 ──
+    if (tailChance > 0 && tailPower > 0 && rand() < tailChance) {
+      const tMagic = !!stats.tailMagic;
+      const tAtk = tMagic ? mine.mag : mine.atk;
+      const tDefRaw = tMagic ? foe.mdef : foe.def;
+      const tDef = tDefRaw * (1 - pierce);
+      let tDmg = damageOf(tAtk, tDef, tailPower, rand);
+      const spun = tailDouble > 0 && rand() < tailDouble;
+      if (spun)
+        tDmg += damageOf(tAtk, tDef, tailPower * 0.35, rand);
+      foe.hp -= tDmg;
+      log.push(
+        `尾巴甩了一下 ${tDmg} 点${spun ? "（旋了一圈）" : ""}`,
+      );
+      if (foe.hp <= 0) break;
+    }
+    // ── 敌人出手：魔法型打 mdef ──
+    const foeMagic = foe.mag > foe.atk;
+    let eDmg = damageOf(
+      foeMagic ? foe.mag : foe.atk,
+      foeMagic ? mine.mdef : mine.def,
+      1,
+      rand,
+    );
+    if (guard > 0) eDmg = Math.max(1, Math.round(eDmg * (1 - guard)));
+    mine.hp -= eDmg;
+    log.push(`${foe.label}还手 ${eDmg} 点${guard > 0 ? "（被挡住一些）" : ""}`);
+  }
+  const outcome = foe.hp <= 0 ? "won" : "lost";
+  // 治愈类：赢了才回血，输了不额外惩罚。装备与技能两处的 heal 叠加。
+  const healSkills = (stats.skills || [])
+    .map((id) => ({ id, ...(skill(id) || {}) }))
+    .filter((s) => s.heal);
+  const skillHeal = healSkills.reduce((a, s) => a + (s.heal || 0), 0);
+  const totalHeal = skillHeal + (stats.heal || 0);
+  if (outcome === "won" && totalHeal > 0)
+    log.push(
+      `用「${healSkills[0]?.label || "包扎"}」回了一点精力`,
+    );
+  return {
+    outcome,
+    rounds: turns,
+    hpLeft: Math.max(0, mine.hp),
+    enemyLeft: Math.max(0, foe.hp),
+    heal: outcome === "won" ? totalHeal : 0,
+    log,
+  };
+}
+
+// 被打退的代价（「轻」档）：收获减半、精力扣一截、心情掉一点。
+// 2026-11-11 用户 m05495 拍板 16A：保底一场后失败变多，心情惩罚从 8 降到 5。
+export const DEFEAT = {
+  lootKeep: 0.5,
+  energy: 18,
+  mood: 5,
+};
+
+// 打退的收获：多给一件（越强的怪越值），心情也好一点。
+// 2026-11-11 用户 m05495 拍板 16A：保底一场后每趟都扣 4 点精力太狠，降到 2。
+export const VICTORY = {
+  extraLoot: 1,
+  mood: 4,
+  energy: 2,
+};
+
+/** 把一场战斗压成一句话，给播报/便条/相册用。 */
+export function describeBattle(enc, result) {
+  if (!enc) return "";
+  if (result.outcome === "won") {
+    return `在${enc.placeLabel || "路上"}碰上${enc.label}，${result.rounds} 个回合把它打退了。`;
+  }
+  return `在${enc.placeLabel || "路上"}被${enc.label}打退了，捡到的东西撒了一半。`;
+}
+
+export { ENEMY_BY_ID };

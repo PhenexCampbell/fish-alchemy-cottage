@@ -224,6 +224,9 @@ const FOOD_RECIPES = new Set([
   "potion_honey", "potion_starfall",
   // 同一批补进来的汤 / 茶（字面上就是「汤」「茶」，和药水不是一类）
   "potion_herbbrew", "potion_moontea", "potion_tea",
+  // 2026-12-23 恶搞食物（m07933）：饭、汤、炖菜、咖啡、汽水、辣椒
+  "food_leftover", "food_spicysoup", "food_sourstew", "food_jittercoffee",
+  "food_starsoda", "food_dragonchili",
 ]);
 
 export function catOf(recipeId, category) {
@@ -2441,6 +2444,28 @@ export function buyRecipe(w, args, now, events) {
   const day = dayOf(now);
   const item = recipeShop(w, now).find((it) => it.id === args.itemId);
   if (!item) throw Error("店里今天没有这张配方");
+  // 2026-12-23 用户：「恶搞的配方可以名字是，神秘的配方，然后随机开出配方，
+  //   已经获取的就转成金币」⇒ 这张不是真配方，而是一张「没鉴定的卷」：
+  //   掏钱 → 从恶搞池里随机封一张进 `w.errands.scrolls`，拆开才知道是什么（见 errands.errandOpenScroll）。
+  if (item.effect?.mystery) {
+    const payM = Math.max(1, Math.round(item.price * (1 - (Number(effects(w).buyRate) || 0))));
+    if (s.gold < payM) throw Error("金币不够，要 " + payM + " 枚");
+    const pool = RECIPES.filter((r) => r[5]?.randomShop === true);
+    if (!pool.length) throw Error("今天没有封好的配方");
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    s.gold -= payM;
+    w.errands = w.errands && typeof w.errands === "object" ? w.errands : {};
+    if (!Array.isArray(w.errands.scrolls)) w.errands.scrolls = [];
+    const sealed = { uid: randomUUID(), recipeId: r[0], at: now, label: "神秘的配方" };
+    w.errands.scrolls.push(sealed);
+    events.push({
+      id: randomUUID(),
+      type: "mystery_bought",
+      at: now,
+      data: { itemId: item.id, price: payM, uid: sealed.uid },
+    });
+    return { itemId: item.id, label: item.label, price: payM, kind: "scroll", uid: sealed.uid };
+  }
   if (s.shopBought[item.id] === day) throw Error("今天这张已经买过了");
   if (s.known.includes(item.recipeId)) throw Error("这张配方已经学会了");
   // 2026-11-24 用户 m00360：成就专属配方不进配方小铺，这条是兜底（扣钱之前）。

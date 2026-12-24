@@ -1,0 +1,1469 @@
+﻿// 炼金工房的面板层。房间切换和热区绑定在 main.ts，这里只负责"点开之后看到什么"。
+// 数据全部来自 world.workshop（服务端 publicWorkshop 的快照），前端不自己算数值。
+type Deps = {
+  open: (title: string) => number;
+  body: HTMLElement;
+  /** 右侧详情栏（用户 m00476 第 9 条 B）。没传就退回正文顶部。 */
+  aside?: HTMLElement;
+  command: (
+    type: string,
+    args: any,
+    button?: HTMLButtonElement,
+  ) => Promise<boolean>;
+  notice: (text: string) => void;
+  world: () => any;
+};
+
+const CATEGORY: Record<string, string> = {
+  potion: "药水",
+  scroll: "卷轴",
+  gear: "装备",
+  curio: "小物",
+};
+// 服务端 workshop.mjs 的 BATCH_MAX 是 5，这里跟着改
+const BATCH_MAX = 5;
+// 九个装备位（2026-11-08 用户 m07080）：
+// 主手是武器、手部是手套（这两样原来混成了一个「手上」）；
+// 工具和饰品各两格 ⇒ 1+1+1+1+1+2+2 = 9。
+const SLOTS: [string, string][] = [
+  ["hand", "主手"],
+  ["offhand", "副手"],
+  ["gloves", "手部"],
+  ["charm", "护甲"],
+  ["foot", "脚部"],
+  ["tool1", "工具一"],
+  ["tool2", "工具二"],
+  ["trinket1", "饰品一"],
+  ["trinket2", "饰品二"],
+];
+// 品类 → 可用的格子。配方里写的是品类（tool/trinket 各管两格）。
+const KIND_SLOTS: Record<string, string[]> = {
+  hand: ["hand"],
+  offhand: ["offhand"],
+  gloves: ["gloves"],
+  charm: ["charm"],
+  foot: ["foot"],
+  tool: ["tool1", "tool2"],
+  trinket: ["trinket1", "trinket2"],
+};
+const KIND_LABEL: Record<string, string> = {
+  hand: "主手",
+  offhand: "副手",
+  gloves: "手部",
+  charm: "护甲",
+  foot: "脚部",
+  tool: "工具",
+  trinket: "饰品",
+};
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  text = "",
+  cls = "",
+) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function image(src: string, alt = "") {
+  const img = el("img");
+  img.src = src;
+  img.alt = alt;
+  img.loading = "lazy";
+  img.draggable = false;
+  return img;
+}
+
+// 用户 m08379/m08545：配方架先按 1/2/3 阶分组，素材图鉴要跟着一起改，
+// 所以这套分组/标签做成共用的，别在两个面板里各写一份、以后慢慢长歪。
+const TIER_HEAD: Record<number, string> = { 1: "一阶", 2: "二阶", 3: "三阶" };
+
+/** 按阶排序（同阶按名字），拿不到 tier 的当作一阶。 */
+function byTierSort(list: any[]): any[] {
+  return [...list].sort(
+    (a, b) =>
+      (a.tier || 1) - (b.tier || 1) ||
+      String(a.label || "").localeCompare(String(b.label || ""), "zh"),
+  );
+}
+
+/** 按 1/2/3 阶切组，返回 [组标题, 该组]；空组丢掉。 */
+function tierGroups(list: any[], unit: string, cmp = byTierSort): Array<[string, any[]]> {
+  return [1, 2, 3]
+    .map((t) => {
+      const items = cmp(list.filter((x) => (x.tier || 1) === t));
+      return [`${TIER_HEAD[t]} · ${items.length} ${unit}`, items] as [string, any[]];
+    })
+    .filter(([, items]) => items.length);
+}
+
+/**
+ * 图鉴专用排序（用户 m01973）：已经带回来过的排前面，灰着的排后面。
+ * 阶位分组在外层已经做了，这里只决定同阶里谁先谁后 —— 先按 found，
+ * 再按名字，免得 unlocked 内部又乱跳。
+ */
+function codexSort(list: any[]): any[] {
+  return [...list].sort(
+    (a, b) =>
+      Number(!!b.found) - Number(!!a.found) ||
+      String(a.label || "").localeCompare(String(b.label || ""), "zh"),
+  );
+}
+
+/**
+ * 卡片底部的阶位标签。needLevel 传了才多一行「需要 Lv.X」——
+ * 素材是捡来的、没有等级门槛，所以只出上面那一行。
+ */
+function tierLine(tier: number, needLevel?: number | null) {
+  const box = el("div", "", "tier-line");
+  const t = Math.max(1, Math.min(3, tier || 1));
+  box.append(el("em", TIER_HEAD[t], "tier-tag t" + t));
+  if (needLevel) box.append(el("em", `需要 Lv.${needLevel}`, "tier-need"));
+  return box;
+}
+
+export function createWorkshopUI(deps: Deps) {
+  const { open, body, aside, command, notice, world } = deps;
+  let spot = "chest";
+  let recipeId: string | null = null;
+  let picked: string[] = [];
+  let batch = 1;
+  // 分类标签当前选中项（用户 m00476 第 6 条）：空串 = 全部
+  let recipeTab = "";
+  let skillTab = "";
+  // 储物箱分类（用户 m08750「再加个分类 素材 装备 卷轴 其他」）：空串 = 全部
+  let chestTab = "";
+  // 装备页的两个筛选（用户 m00692 第 1 条）：可以穿的按品类筛、技能栏按六系筛
+  let gearTab = "";
+  // 用户 m01048：「装备」按钮弹出的选择层是否打开。
+  let equipPicker = false;
+  let gearSkillTab = "";
+  // 点过的那件东西：面板顶部会显示它的简介，切面板时保留，换一件就换。
+  let detail: {
+    label: string;
+    icon: string;
+    meta: string;
+    desc: string;
+    effect: string;
+    action?: { text: string; run: () => void };
+  } | null = null;
+
+  const satisfies = (m: any, want: string) =>
+    m.id === want || (m.tags || []).includes(want);
+
+  const title = (name: string) => {
+    if (spot === name) return;
+    spot = name;
+    picked = [];
+    recipeId = null;
+    refresh();
+  };
+
+  function goldLine(w: any) {
+    const line = el("div", "", "gold-line");
+    line.append(el("span", "金币"), el("strong", String(w.workshop.gold)));
+    return line;
+  }
+
+  // 物品简介：挂在弹窗右侧那一列（用户 m00476 第 9 条 B），正文和它各自滚。
+  // 没传 aside 时退回老做法：贴在正文顶部。
+  function detailBar() {
+    if (!detail) return null;
+    const box = el("div", "", "item-detail");
+    box.append(image(detail.icon, detail.label));
+    const text = el("div", "", "item-detail-text");
+    const head = el("div", "", "item-detail-head");
+    head.append(el("strong", detail.label));
+    if (detail.meta) head.append(el("small", detail.meta, "subtle"));
+    text.append(head);
+    if (detail.effect) text.append(el("div", detail.effect, "item-detail-effect"));
+    if (detail.desc) text.append(el("p", detail.desc, "item-detail-desc"));
+    if (detail.action) {
+      const act = el("button", detail.action.text, "item-detail-action") as HTMLButtonElement;
+      act.type = "button";
+      act.onclick = () => detail?.action?.run();
+      text.append(act);
+    }
+    box.append(text);
+    const close = el("button", "×", "item-detail-close") as HTMLButtonElement;
+    close.type = "button";
+    close.setAttribute("aria-label", "收起简介");
+    close.onclick = () => {
+      detail = null;
+      refresh();
+    };
+    box.append(close);
+    return box;
+  }
+
+  // 点卡片时调它。已经点过同一件就不再重画，省得手一直抖。
+  // 滚动位置记在 #panelBody 上 —— 弹窗头固定之后滚的是正文那一块，不是 dialog。
+  function scrollHost(): HTMLElement | null {
+    const dialog = body.closest("dialog") as HTMLDialogElement | null;
+    const host = dialog?.querySelector("#panelBody") as HTMLElement | null;
+    if (!host) return null;
+    // 装备页把正文拆成「上半钉住 + 下半自己滚」两段（用户 m00692 / m00790），
+    // 真正带滚动条的是 .gear-scroll，滚位要记它，记 #panelBody 会一直是 0。
+    return (host.querySelector(".gear-scroll") as HTMLElement | null) || host;
+  }
+  function showDetail(next: typeof detail) {
+    if (!next) return;
+    if (
+      detail &&
+      detail.label === next.label &&
+      detail.meta === next.meta &&
+      detail.desc === next.desc
+    )
+      return;
+    detail = next;
+    const scroller = scrollHost();
+    const top = scroller ? scroller.scrollTop : 0;
+    refresh();
+    if (scroller) scroller.scrollTop = top;
+  }
+
+  const matDetail = (m: any) => ({
+    label: m.label,
+    icon: m.icon,
+    meta: `${m.tier} 阶 · ${m.tags.join(" · ")} · 值 ${m.value}`,
+    desc: m.desc || "",
+    effect: m.count ? `箱里有 ${m.count} 个` : "",
+  });
+
+  // 炸锅动效：锅口冒一团火星 + 鱼鱼抱头蹲防 + 整间工房轻震一下，不拦点击，一秒多就自己没了。
+  function explode() {
+    const host = document.getElementById("workshop");
+    if (!host) return;
+    const scared = el("img", "", "boom-fish");
+    scared.src = "/assets/boom-fish-v1.webp";
+    scared.alt = "";
+    scared.setAttribute("aria-hidden", "true");
+    host.append(scared);
+    setTimeout(() => scared.remove(), 1600);
+    const burst = el("div", "", "brew-burst");
+    burst.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 9; i++) {
+      const puff = el("i", "");
+      puff.style.setProperty("--i", String(i));
+      // 大小、水平偏移都打散一点，别排成一串规整的珠子
+      const size = 16 + Math.random() * 20;
+      puff.style.width = size.toFixed(0) + "px";
+      puff.style.height = size.toFixed(0) + "px";
+      puff.style.margin = `-${(size / 2).toFixed(0)}px 0 0 -${(size / 2).toFixed(0)}px`;
+      puff.style.setProperty("--dx", (Math.random() * 190 - 95).toFixed(0) + "px");
+      puff.style.setProperty("--dy", (-70 - Math.random() * 60).toFixed(0) + "px");
+      puff.style.setProperty("--s", (1.6 + Math.random() * 1.4).toFixed(2));
+      burst.append(puff);
+    }
+    host.append(burst);
+    const frame = host.querySelector(".workshop-frame");
+    if (frame) {
+      frame.classList.remove("shake");
+      // 强制回流，让同一个 class 能重复触发
+      void (frame as HTMLElement).offsetWidth;
+      frame.classList.add("shake");
+      setTimeout(() => frame.classList.remove("shake"), 500);
+    }
+    setTimeout(() => burst.remove(), 1500);
+  }
+
+  function section(text: string) {
+    return el("h3", text, "panel-section");
+  }
+
+  // 今日行情一行：谁抢手、谁滞销。没有这两个类目就不显示。
+  function marketLine(w: any) {
+    const m = w.workshop.market;
+    if (!m || (!m.hot && !m.cold)) return null;
+    const rate = (c: string) => {
+      const row = (m.rows || []).find((r: any) => r.category === c);
+      return row ? row.rate : 0;
+    };
+    const line = el("p", "", "market-line");
+    if (m.hot)
+      line.append(
+        document.createTextNode("今天 "),
+        el("strong", CATEGORY[m.hot] || m.hot),
+        document.createTextNode(" 抢手 "),
+        el("em", "+" + rate(m.hot) + "%", "market-tag"),
+      );
+    if (m.cold)
+      line.append(
+        document.createTextNode("　" + (CATEGORY[m.cold] || m.cold) + " 滞销 "),
+        el("em", rate(m.cold) + "%", "market-tag cold"),
+      );
+    return line;
+  }
+
+  function refresh() {
+    const w = world();
+    if (!w?.workshop) {
+      notice("工房还在收拾，稍等一会儿。");
+      return;
+    }
+    const scroller = scrollHost();
+    const top = scroller ? scroller.scrollTop : 0;
+    const headings: Record<string, string> = {
+      chest: "储物箱",
+      codex: "素材图鉴",
+      cauldron: "炼金大锅",
+      drugshelf: "配方架",
+      display: "展示架",
+      gear: "装备配置",
+      counter: "料理台",
+      train: "技能训练",
+    };
+    open(headings[spot] || "工房");
+    // 选择层挂在 dialog 上（不在 #panelBody 里），重建前必须自己清，否则会越挂越多。
+    body.closest("dialog")?.querySelectorAll(".equip-picker").forEach((n) => n.remove());
+    if (spot === "chest") chest(w);
+    else if (spot === "codex") codex(w);
+    else if (spot === "cauldron") cauldron(w);
+    else if (spot === "drugshelf") drugshelf(w);
+    else if (spot === "display") display(w);
+    else if (spot === "gear") gearKit(w);
+    else if (spot === "train") train(w);
+    else counter(w);
+    // 简介条：优先放右侧那一列（用户 m00476 第 9 条 B）。
+    // 放 aside 时整列由它撑开，正文那列不受影响；没 aside 就还是贴正文顶部。
+    // 用户 m00692 第 1 条「右边的简介栏固定出现」：
+    // 没点东西时也留着这一列，放一句提示，别整个消失让正文突然变宽。
+    const bar = detailBar();
+    if (aside) {
+      aside.replaceChildren();
+      if (bar) aside.append(bar);
+      else aside.append(el("p", "点左边任意一件东西，这里显示它的简介。", "aside-hint"));
+      aside.hidden = false;
+    } else if (bar) {
+      body.prepend(bar);
+    }
+    // 装备页专用：给正文挂 gear-mode，让「金币+九格+属性条」不参与滚动、
+    // 「可以穿的+技能栏」自己带滚动条（用户 m00790「简介和滚动条问题依然没有解决」）。
+    // 其它页面必须摘掉，否则正文会变成 overflow:hidden 的 flex 列。
+    const host = body.closest("dialog")?.querySelector("#panelBody") as HTMLElement | null;
+    if (host) host.classList.toggle("gear-mode", spot === "gear");
+    if (scroller) scroller.scrollTop = top;
+  }
+
+  // ── 储物箱：素材与容量 ────────────────────────────────
+  function chest(w: any) {
+    const cap = w.workshop.capacity;
+    const allGoods: any[] = w.workshop.goods || [];
+    const goods = allGoods.filter((g: any) => !g.equipped);
+    const wornCount = allGoods.length - goods.length;
+    const fails = goods.filter((g: any) => g.quality === "fail");
+    const mats = w.workshop.materials;
+
+    // 用户 m08750「这边也一样」：顶上的金币/容量/图鉴/分类钉住不动，
+    // 只有下面这一堆东西滚 —— 和配方架一边滚一边右栏不动是同一个意思。
+    const head = el("div", "", "chest-head");
+    head.append(
+      goldLine(w),
+      el("p", `储物箱 ${cap.used} / ${cap.max} 格`, "subtle"),
+    );
+    const codexBtn = el(
+      "button",
+      `素材图鉴 ${w.workshop.codexFound} / ${w.workshop.codexTotal}`,
+    ) as HTMLButtonElement;
+    codexBtn.type = "button";
+    codexBtn.className = "codex-link";
+    codexBtn.onclick = () => title("codex");
+    head.append(codexBtn);
+    // 用户 m08750：再加个分类 —— 素材 / 装备 / 卷轴 / 其他。
+    // 箱子里攒到几十件以后，素材和成品混在一起根本找不到东西。
+    head.append(
+      tabs(
+        ["", "mat", "gear", "scroll", "other"],
+        (k) =>
+          ({ "": "全部", mat: "素材", gear: "装备", scroll: "卷轴", other: "其他" })[k] || k,
+        chestTab,
+        (k) => {
+          chestTab = k;
+          // 换分类等于换了一屏东西，滚动位置要回到顶上，不能停在旧位置。
+          const s = scrollHost();
+          if (s) s.scrollTop = 0;
+          refresh();
+        },
+      ),
+    );
+    body.append(head);
+
+    const showMats = !chestTab || chestTab === "mat";
+    const showGoods = !chestTab || chestTab !== "mat";
+
+    if (showMats) {
+      body.append(section(`素材 · ${mats.length} 种`));
+      if (!mats.length) {
+        body.append(el("p", "还没有素材。让她出门采集一趟吧。", "subtle"));
+      } else {
+        // 用户 m08545「素材这边和图纸一样改下」：箱子里的素材也按 1/2/3 阶分组 + 统一标签。
+        for (const [head2, list] of tierGroups(mats, "种")) {
+          body.append(el("p", head2, "subtle"));
+          const grid = el("div", "", "item-grid");
+          for (const m of list) {
+            const card = el("div", "", "item-card");
+            card.append(
+              image(m.icon, m.label),
+              el("span", m.label),
+              el("small", m.tags.join(" · ") || "素材"),
+              tierLine(m.tier),
+              el("span", String(m.count), "badge"),
+            );
+            card.onclick = () => showDetail(matDetail(m));
+            grid.append(card);
+          }
+          body.append(grid);
+        }
+      }
+    }
+
+    // 成品也放箱子里（用户 m05424）：做出来的药水、装备、失败品都在这儿，
+    // 不再单独占展示架一块「失败品收藏」。
+    // 2026-11-09 用户 m02865：「已经装备的不要出现在物品栏」——箱子里是在库的，穿着的另算。
+    if (!showGoods) return;
+    // 分类过滤：卷轴在数据里可能是 scroll 也可能是 skill，别只认一个。
+    const catOf = (g: any) => {
+      if (g.category === "gear") return "gear";
+      if (g.category === "scroll" || g.category === "skill") return "scroll";
+      return "other";
+    };
+    const shownGoods = chestTab ? goods.filter((g: any) => catOf(g) === chestTab) : goods;
+    body.append(section(`成品 · ${shownGoods.length} 件`));
+    if (wornCount)
+      body.append(el("p", `另有 ${wornCount} 件正穿着，去装备配置里换。`, "subtle"));
+    if (!shownGoods.length) {
+      body.append(
+        el(
+          "p",
+          chestTab ? "这一类里还没有东西。" : "还没有成品。去炼金锅做一件。",
+          "subtle",
+        ),
+      );
+    } else {
+      const ggrid = el("div", "", "item-grid");
+      for (const g of shownGoods) {
+        const card = el("div", "", "item-card" + (g.quality === "fail" ? " fail-card" : ""));
+        card.append(image(g.icon, g.label), el("span", g.label));
+        card.append(
+          el("small", g.quality === "fail" ? `分 ${g.score} · 不明产物` : `${g.qualityLabel} · 值 ${g.value}`),
+        );
+        // 穿着的已经不在这个列表里了，只剩「已上架」要标。
+        if (g.price != null) card.append(el("em", "已上架 ¥" + g.price, "market-tag"));
+        // 药水能喝（用户 m14499 第 4 条 A）：点开简介条上出「喝掉」。
+        // 只有 potion 才给这个动作，装备/商品没有。
+        const drinkable = g.category === "potion" && g.quality !== "fail";
+        card.onclick = () =>
+          showDetail({
+            label: g.label,
+            icon: g.icon,
+            meta:
+              g.quality === "fail"
+                ? `分 ${g.score} · 不明产物`
+                : `${g.qualityLabel} · 分 ${g.score} · 值 ${g.value}`,
+            effect: g.effectText || "",
+            desc: g.desc || "",
+            action: drinkable
+              ? {
+                  text: "喝掉",
+                  run: async () => {
+                    if (await command("drink_potion", { uid: g.uid }, card as any)) {
+                      notice(`把「${g.label}」喝掉了。`);
+                      detail = null;
+                      refresh();
+                    }
+                  },
+                }
+              : undefined,
+          });
+        ggrid.append(card);
+      }
+      body.append(ggrid);
+      if (fails.length) {
+        body.append(
+          el(
+            "p",
+            `其中 ${fails.length} 件是炸锅出来的不明产物，卖得掉，但别指望它有什么用。`,
+            "subtle",
+          ),
+        );
+      }
+    }
+  }
+
+  // ── 素材图鉴：捡到过的亮着，没捡到的灰着 ───────────────
+  function codex(w: any) {
+    const found = w.workshop.codexFound;
+    const total = w.workshop.codexTotal;
+    // 图鉴一百多种、滚很远，顶部这两行跟着滚走就不知道自己在哪一阶了。
+    // 跟储物箱/配方架同一套：sticky 顶栏（用户 m09771 全量巡检后统一）。
+    const head = el("div", "", "codex-head");
+    head.append(
+      el("p", `${found} / ${total} 种素材见过面。`, "subtle"),
+      el(
+        "p",
+        "灰着的是还没带回来的。换个地方走走，或者等天黑去星落滩。",
+        "subtle",
+      ),
+    );
+    body.append(head);
+    // 用户 m08545「素材这边和图纸一样改下」：图鉴也按 1/2/3 阶分组，
+    // 卡片的阶位标跟配方架用同一套（tier-line + tier-tag），不再写成
+    // 「1 阶 · 木」那种一串小字。
+    for (const [head, list] of tierGroups(w.workshop.codex, "种", codexSort)) {
+      body.append(el("p", head, "subtle"));
+      const grid = el("div", "", "item-grid");
+      for (const m of list) {
+        const card = el("div", "", "item-card codex-card");
+        if (!m.found) card.classList.add("codex-unknown");
+        card.append(
+          image(m.icon, m.label),
+          el("span", m.found ? m.label : "？"),
+          el("small", m.tags.join(" · ") || "素材"),
+          tierLine(m.tier),
+        );
+        if (m.found && m.count > 0)
+          card.append(el("span", String(m.count), "badge"));
+        card.onclick = () =>
+          showDetail(
+            m.found
+              ? matDetail(m)
+              : {
+                  label: "？",
+                  icon: m.icon,
+                  meta: `${TIER_HEAD[m.tier] || m.tier + " 阶"}`,
+                  desc: "还没带回来过。换个地方走走，或者等天黑去星落滩。",
+                  effect: "",
+                },
+          );
+        grid.append(card);
+      }
+      body.append(grid);
+    }
+  }
+
+  // ── 炼金锅：选配方 → 投料 → 炼制 ──────────────────────
+  function cauldron(w: any) {
+    body.append(goldLine(w));
+    const mline = marketLine(w);
+    if (mline) body.append(mline);
+    const known = w.workshop.recipes.filter((r: any) => r.known);
+    body.append(
+      el(
+        "p",
+        recipeId
+          ? "挑好素材就可以开火了。"
+          : "选一张配方，再把素材丢进去。",
+        "subtle",
+      ),
+    );
+    body.append(section("会做的配方"));
+    const grid = el("div", "", "item-grid");
+    const rateOf = (category: string) => {
+      const row = (w.workshop.market?.rows || []).find(
+        (r: any) => r.category === category,
+      );
+      return row ? row.rate : 0;
+    };
+    for (const r of known) {
+      const card = el("button", "", "item-card") as HTMLButtonElement;
+      card.type = "button";
+      card.setAttribute("aria-pressed", String(r.id === recipeId));
+      card.append(
+        image(r.icon, r.label),
+        el("span", r.label),
+        el("small", (CATEGORY[r.category] || "") + " · 值 " + r.base),
+      );
+      const rate = rateOf(r.category);
+      if (rate)
+        card.append(
+          el("em", (rate > 0 ? "抢手 +" : "滞销 ") + rate + "%", "market-tag" + (rate > 0 ? "" : " cold")),
+        );
+      card.onclick = () => {
+        recipeId = r.id;
+        picked = [];
+        detail = {
+          label: r.label,
+          icon: r.icon,
+          meta: (CATEGORY[r.category] || "") + " · 值 " + r.base,
+          effect: r.effectText || "",
+          desc: r.desc || "",
+        };
+        refresh();
+      };
+      grid.append(card);
+    }
+    body.append(grid);
+
+    const recipe = known.find((r: any) => r.id === recipeId);
+    if (!recipe) return;
+
+    const need = recipe.slots.reduce((a: number, [, n]: any) => a + n, 0);
+    const counts = new Map<string, number>();
+    for (const id of picked) counts.set(id, (counts.get(id) || 0) + 1);
+
+    body.append(section("投料 · " + recipe.slots.length + " 个位置"));
+
+    // 一次炼几份：投料还是按「一份」放，份数由这里乘上去
+    const batchRow = el("div", "", "slot-row");
+    batchRow.append(el("span", "一次做", "slot-name"));
+    const batchBody = el("div", "", "slot-body batch-body");
+    for (let n = 1; n <= BATCH_MAX; n++) {
+      const chip = el("button", String(n), "batch-chip") as HTMLButtonElement;
+      chip.type = "button";
+      chip.setAttribute("aria-pressed", String(n === batch));
+      const short = picked.some(
+        (id) => (w.workshop.materials.find((x: any) => x.id === id)?.count || 0) < n,
+      );
+      if (short) chip.disabled = true;
+      chip.onclick = () => {
+        batch = n;
+        refresh();
+      };
+      batchBody.append(chip);
+    }
+    batchBody.append(el("small", batch > 1 ? `素材按 ${batch} 份扣` : "一份一份来"));
+    batchRow.append(batchBody);
+    body.append(batchRow);
+
+    // 逐槽位统计已投到的数量：投料必须按槽位走，不能两个槽都塞同一样东西。
+    const slots: { want: string; n: number; got: number }[] = recipe.slots.map(
+      ([want, n]: any) => ({ want, n, got: 0 }),
+    );
+    for (const id of picked) {
+      const m = w.workshop.materials.find((x: any) => x.id === id);
+      if (!m) continue;
+      const slot = slots.find((s) => s.got < s.n && satisfies(m, s.want));
+      if (slot) slot.got++;
+    }
+    const openSlot = slots.find((s) => s.got < s.n) || null;
+
+    for (const slot of slots) {
+      const row = el("div", "", "slot-row");
+      const name = el("span", slot.want, "slot-name");
+      const bodyEl = el("div", "", "slot-body");
+      bodyEl.append(el("span", `${slot.got} / ${slot.n}`, "slot-count"));
+      // 用户 m00476 第 9 条 C：材料直接挂在数量的右边，点了就投进去。
+      // 原来料在下面另一片网格里，投一格得来回滚。
+      const cands = w.workshop.materials.filter(
+        (m: any) =>
+          slot.got < slot.n &&
+          (counts.get(m.id) || 0) < m.count &&
+          satisfies(m, slot.want),
+      );
+      if (cands.length) {
+        const chips = el("div", "", "slot-picks");
+        for (const m of cands) {
+          const chip = el("button", "", "slot-pick") as HTMLButtonElement;
+          chip.type = "button";
+          chip.title = `${m.label}｜余 ${(m.count || 0) - (counts.get(m.id) || 0)}`;
+          chip.append(image(m.icon, m.label));
+          chip.onclick = () => {
+            if (picked.length >= need) return;
+            detail = matDetail(m);
+            picked.push(m.id);
+            refresh();
+          };
+          chips.append(chip);
+        }
+        bodyEl.append(chips);
+      }
+      row.append(name, bodyEl);
+      body.append(row);
+    }
+
+    const pool = w.workshop.materials.filter(
+      (m: any) =>
+        openSlot &&
+        (counts.get(m.id) || 0) < m.count &&
+        m.count >= batch &&
+        satisfies(m, openSlot.want),
+    );
+    // 素材现在直接挂在每个槽位的数量右边（用户 m00476 第 9 条 C），
+    // 所以下面不再铺一整片素材网格 —— 只在「一格都放不了」的时候给出去哪儿弄的提示。
+    if (openSlot && !pool.length) {
+      // 用户 m11917：没有素材的时候得说清去哪儿弄，不能只甩一句「没有合适的素材」。
+      // 来源从服务端 recipes[].slotInfo[].sources 拿（它由 sources.mjs 从 PLACES 的
+      // loot 表反推出来，加地点/加素材会自动跟着变）。
+      const info = (recipe.slotInfo || []).find((x: any) => x.want === openSlot.want);
+      const places: string[] = info?.sources || [];
+      body.append(
+        el(
+          "p",
+          `箱子里没有「${openSlot.want}」这类素材了。`,
+          "subtle warn-line",
+        ),
+      );
+      if (places.length) {
+        body.append(el("p", `去哪儿弄：${places.join("、")}`, "subtle"));
+        // 能直接出门的就给个入口，省得她还得自己找地点。
+        // places 里既可能是地名（"低语森林"），也可能是「小卖部偶尔上架…」这类说明，
+        // 所以按 label 去 gather.places 里对；对不上就只留文字提示。
+        const dest = (w.gather?.places || []).find((p: any) =>
+          places.includes(p.label),
+        );
+        if (dest) {
+          const closeThis = () => {
+            const d = document.getElementById("panel") as HTMLDialogElement | null;
+            if (d?.open) d.close();
+          };
+          const gather = el(
+            "button",
+            `去${dest.label}${dest.actionLabel || "采集"}`,
+            "confirm-primary",
+          ) as HTMLButtonElement;
+          gather.type = "button";
+          gather.onclick = async () => {
+            const ok = await command(
+              "gather_go",
+              { destination: dest.id, reason: `缺「${openSlot.want}」，去${dest.label}补点素材`, wish: "补些素材回来" },
+              gather,
+            );
+            if (ok) closeThis();
+          };
+          body.append(gather);
+        }
+      } else {
+        body.append(
+          el("p", "小卖部偶尔会上架，委托奖励和城里的随机事件也能拿到。", "subtle"),
+        );
+      }
+    } else if (openSlot && pool.some((m: any) => m.count < batch)) {
+      // 箱子里的量不够一次做这么多份，说一句，别让人以为是没料。
+      body.append(
+        el("p", `素材不够做 ${batch} 份，先调小「一次做」，或者攒点料。`, "subtle"),
+      );
+    }
+
+    const bar = el("div", "", "pick-bar");
+    const chips = el("div", "", "picked");
+    for (const [index, id] of picked.entries()) {
+      const m = w.workshop.materials.find((x: any) => x.id === id);
+      const chip = el("button", "", "pick-chip") as HTMLButtonElement;
+      chip.type = "button";
+      chip.append(image(m?.icon || "", m?.label || ""), el("span", m?.label || id));
+      chip.onclick = () => {
+        picked.splice(index, 1);
+        refresh();
+      };
+      chips.append(chip);
+    }
+    const brew = el(
+      "button",
+      picked.length ? "开始炼制" : "先放素材",
+      "primary",
+    ) as HTMLButtonElement;
+    brew.type = "button";
+    brew.disabled = picked.length !== need;
+    brew.onclick = async () => {
+      const asked = batch;
+      const before = (world().workshop.fails || []).length;
+      const ok = await command(
+        "alchemy_brew",
+        { recipeId: recipe.id, picked, count: batch },
+        brew,
+      );
+      if (!ok) return;
+      const after = (world().workshop.fails || []).length;
+      const blew = after - before;
+      picked = [];
+      batch = 1;
+      refresh();
+      if (!blew) {
+        notice(
+          asked > 1 ? `炼好 ${asked} 份，成品在展示架上。` : "炼好了，成品在展示架上。",
+        );
+        return;
+      }
+      // 炸锅得让她被看见：面板是 modal，会把工房整个盖住，所以先收面板再播。
+      const dialog = document.getElementById("panel") as HTMLDialogElement | null;
+      if (dialog?.open) dialog.close();
+      notice(
+        blew > 1
+          ? `连炸了 ${blew} 锅，锅底灰都黑了。`
+          : "锅底炸了一下，出来一件不明产物。",
+      );
+      explode();
+    };
+    if (!picked.length) bar.append(el("p", "还没放素材。", "subtle"));
+    bar.append(chips, brew);
+    body.append(bar);
+  }
+
+  // ── 配方架：学新配方 + 今日委托 ───────────────────────
+  // 分类标签条：点哪个就只留那一类（用户 m00476 第 6 条）。
+  // 传空字符串 = 全部。返回当前选中项，调用方自己过滤。
+  function tabs<K extends string>(
+    all: K[],
+    labelOf: (key: K) => string,
+    current: K,
+    pick: (key: K) => void,
+  ) {
+    const bar = el("div", "", "tab-bar");
+    for (const key of all) {
+      const chip = el("button", labelOf(key), "tab-chip") as HTMLButtonElement;
+      chip.type = "button";
+      chip.setAttribute("aria-pressed", String(key === current));
+      chip.onclick = () => pick(key);
+      bar.append(chip);
+    }
+    return bar;
+  }
+
+  function drugshelf(w: any) {
+    // 用户 m09659「右边简介栏固定，上部固定，下面物品页面滚动」：
+    // 金币 / 「全部配方」/ 分类标签 / 「这一类 N 张」这几行钉在正文顶上，
+    // 只有下面的卡片区跟着滚 —— 否则翻到三阶的时候连自己在哪个分类都看不见了。
+    const head = el("div", "", "shelf-head");
+    head.append(goldLine(w));
+    // 一天三单了（2026-11-08），这里只做「还剩几单」的提醒，详细的去工会委托面板。
+    const list: any[] = (w.workshop.commissions || []).filter((c: any) => !c.claimed);
+    if (list.length) {
+      const line = el("div", "", "slot-row");
+      const body2 = el("div", "", "slot-body");
+      body2.append(
+        el("div", `今日委托还剩 ${list.length} 单`),
+        el("small", list.map((c: any) => c.label).join(" / "), "subtle"),
+      );
+      line.append(body2, el("span", "去工会交", "subtle"));
+      head.append(line);
+    }
+    head.append(
+      el("p", "学会的配方越多，商会派的委托越值钱。", "subtle"),
+      section("全部配方"),
+    );
+    // 用户 m00476 第 6 条：配方按品类分标签，不用在几十张里翻。
+    const all = w.workshop.recipes as any[];
+    const cats: string[] = [];
+    for (const r of all) if (!cats.includes(r.category)) cats.push(r.category);
+    head.append(
+      tabs(
+        ["", ...cats],
+        (c) => (c ? CATEGORY[c] || c : "全部"),
+        recipeTab,
+        (c) => {
+          recipeTab = c;
+          refresh();
+        },
+      ),
+    );
+    const shown = recipeTab ? all.filter((r) => r.category === recipeTab) : all;
+    head.append(el("p", `这一类 ${shown.length} 张。`, "subtle"));
+    body.append(head);
+    // 技能卷轴按六系分组（用户 m03197 第 6 条 A「但是要分组区分开」）：
+    // 卷轴和普通配方混在一起根本看不出哪张是战斗哪张是魔法。
+    const CAT_ORDER = ["combat", "archery", "magic", "alchemy", "life", "music"];
+    // 用户 m08379「按照 123阶 排序，全部 页面按照123阶分组显示」：
+    // 先按阶排，再按阶切组 —— 一阶学得动、二阶要 11 级、三阶要 21 级，
+    // 混在一起排的时候「等级不够」的那些会夹在能学的中间，看着就像坏了。
+    const groups: Array<[string, any[]]> =
+      recipeTab === "skill"
+        ? CAT_ORDER.map((c) => [
+            (shown.find((r) => r.skillCat === c) || {}).skillCatLabel || c,
+            byTierSort(shown.filter((r) => r.skillCat === c)),
+          ] as [string, any[]]).filter(([, list]) => list.length)
+        : recipeTab
+          ? // 具体品类：只按阶排序，不再切组（同品类里还开小标题会碎）
+            [["", byTierSort(shown)]]
+          : // 「全部」：按 1/2/3 阶分组显示（张数由下面统一拼，别在这儿写）
+            [1, 2, 3]
+              .map((t) => {
+                const list = byTierSort(shown.filter((r) => (r.tier || 1) === t));
+                return [TIER_HEAD[t], list] as [string, any[]];
+              })
+              .filter(([, list]) => list.length);
+    const gridHost: HTMLElement[] = [];
+    for (const [head, list] of groups) {
+      if (head) gridHost.push(el("p", `${head} · ${list.length} 张`, "subtle"));      const grid = el("div", "", "item-grid");
+      for (const r of list) {
+        const card = el("button", "", "item-card") as HTMLButtonElement;
+        card.type = "button";
+        // 不能真 disabled —— disabled 的按钮收不到点击，就看不到简介了。
+        // 改成「变淡但能点」，点下去先看简介，再决定要不要学。
+        const affordable = r.known || w.workshop.gold >= r.cost;
+        if (!affordable) card.classList.add("unaffordable");
+        // 等级不够的整张压暗（用户 m02685：10 级以下只能学一阶）
+        if (r.lockedTier && !r.known) card.classList.add("tier-locked");
+        card.append(
+          image(r.icon, r.label),
+          el("span", r.label),
+          el(
+            "small",
+            (CATEGORY[r.category] || "") +
+              " · " +
+              (r.known ? "已学会" : r.cost + " 金币"),
+          ),
+        );
+        // 用户 m08379：阶位和「等级不够」原来挤在同一个椭圆底色里，很难看。
+        // 拆成两行、各自一个底色：第一行「二阶」、第二行「需要 Lv.11」。
+        card.append(
+          tierLine(r.tier, r.lockedTier && !r.known ? r.tierMinLevel : null),
+        );
+        const recipeDetail = {
+          label: r.label,
+          icon: r.icon,
+          meta: (CATEGORY[r.category] || "") + " · " + r.tierLabel + " · 值 " + r.base,
+          effect: r.effectText || "",
+          desc: r.desc || "",
+        };
+        if (!r.known) {
+          // 一次点击就够：先把简介摆出来，「学」是简介条上的按钮 ——
+          // 原来 disabled 的按钮连点击都收不到，钱不够时等于完全没反应。
+          card.onclick = () =>
+            showDetail({
+              ...recipeDetail,
+              action:
+                affordable && !r.lockedTier
+                  ? {
+                      text: `学这张 · ${r.cost} 金币`,
+                      run: async () => {
+                        if (
+                          await command(
+                            "learn_recipe",
+                            { recipeId: r.id },
+                            card,
+                          )
+                        ) {
+                          notice("学会了「" + r.label + "」。");
+                          detail = recipeDetail;
+                          refresh();
+                        }
+                      },
+                    }
+                  : r.lockedTier
+                    ? {
+                        text: `要${r.tierLabel}炼金等级才学得动`,
+                        run: async () => false,
+                      }
+                    : undefined,
+            });
+        } else {
+          card.onclick = () => showDetail(recipeDetail);
+        }
+        grid.append(card);
+      }
+      gridHost.push(grid);
+    }
+    body.append(...gridHost);
+  }
+
+  // ── 展示架：只摆着看 ────────────────────────────────
+  // 卖东西搬到冒险者工会了（用户 m05818：上架功能移到工会、直接售卖），
+  // 这里不再有定价/上架/卖出按钮，只把做出来的东西按品质摆一排。
+  function display(w: any) {
+    body.append(goldLine(w));
+    const mline = marketLine(w);
+    if (mline) body.append(mline);
+    // 2026-11-09 用户 m02865：穿在身上的不摆出来（它们是「在用的」，不是「库存」）。
+    const allGoods: any[] = w.workshop.goods || [];
+    const goods = allGoods.filter((g: any) => !g.equipped);
+    const wornCount = allGoods.length - goods.length;
+
+    body.append(
+      el("p", "架上摆着做出来的东西。要卖的话，去冒险者工会找前台。", "subtle"),
+    );
+    body.append(section(`成品库 · ${goods.length} 件`));
+    if (wornCount)
+      body.append(el("p", `另有 ${wornCount} 件正穿着，去装备配置里换。`, "subtle"));
+    if (!goods.length) {
+      body.append(el("p", "还没有成品。先去炼金锅做一件。", "subtle"));
+    } else {
+      const grid = el("div", "", "item-grid");
+      for (const g of goods) {
+        const card = el("div", "", "item-card" + (g.quality === "fail" ? " fail-card" : ""));
+        card.append(image(g.icon, g.label), el("span", g.label));
+        card.append(
+          el(
+            "small",
+            g.quality === "fail"
+              ? `分 ${g.score} · 不明产物`
+              : `${g.qualityLabel} · 值 ${g.value}`,
+          ),
+        );
+        if (g.price != null) {
+          const tag = el("em", "已上架 ¥" + g.price, "market-tag");
+          card.append(tag);
+        }
+        card.onclick = () =>
+          showDetail({
+            label: g.label,
+            icon: g.icon,
+            meta: `${g.qualityLabel} · 分 ${g.score} · 值 ${g.value}`,
+            effect: g.effectText || "",
+            desc: g.desc || "",
+          });
+        grid.append(card);
+      }
+      body.append(grid);
+    }
+
+    // 最近卖出记录（不管是货架卖的还是工会直接卖的，都记在这儿）
+    const sales: any[] = w.workshop.sales || [];
+    if (sales.length) {
+      body.append(section("最近卖出"));
+      for (const s of sales.slice(0, 8)) {
+        const row = el("div", "", "sale-row");
+        row.append(el("span", s.label), el("span", "+" + s.price + " 金币"));
+        body.append(row);
+      }
+    }
+  }
+
+  // ── 装备配置：六格装备 + 战斗属性 + 技能栏（从展示架拆出来，用户 m05424）──
+  function gearKit(w: any) {
+    // 用户 m01048：「这个UI还是太挤了，加一个装备按钮，点击弹出可以装备的物品选择，
+    // 下面就不要物品栏显示了」⇒ 上半部分（金币 + 九格 + 属性条）钉住、不带物品列表；
+    // 换装备点「装备」按钮弹选择层；下半部分只留技能栏。
+    const fixed = el("div", "", "gear-fixed");
+    const top = el("div", "", "gear-top");
+    top.append(goldLine(w));
+    fixed.append(top);
+
+    const goods: any[] = w.workshop.goods || [];
+    const byUid = new Map(goods.map((g: any) => [g.uid, g]));
+    const eff = w.workshop.effects;
+    const recipeOf = (g: any) =>
+      w.workshop.recipes.find((r: any) => r.id === g.recipeId);
+
+    // 可以穿的东西：成品库里所有带 slot 的装备（已穿着的走上面九格，不在这里重复）。
+    const wearable = goods.filter((g: any) => {
+      if (g.equipped) return false;
+      const kind = recipeOf(g)?.effect?.slot;
+      return typeof kind === "string" && !!KIND_SLOTS[kind];
+    });
+
+    const pickBtn = el("button", "装备", "gear-pick-btn") as HTMLButtonElement;
+    pickBtn.type = "button";
+    pickBtn.title = "换下来的东西都留在储物箱里，不会掉";
+    pickBtn.disabled = !wearable.length;
+    pickBtn.onclick = () => {
+      equipPicker = true;
+      gearTab = "";
+      refresh();
+    };
+    top.append(pickBtn);
+    fixed.append(section("随身装备"));
+
+    // 九格装备排两列（用户 m09275「装备弹窗，改成双列，下面上移」）：
+    // 一列五格（主手/副手/手部/护甲/脚部），另一列四格（工具一/工具二/饰品一/饰品二）。
+    const slotGrid = el("div", "", "slot-grid");
+    for (const [slot, name] of SLOTS) {
+      const uid = w.workshop.equipment[slot];
+      const good = uid ? byUid.get(uid) : null;
+      const row = el("div", "", "slot-row");
+      const info = el("div", "", "slot-body");
+      info.append(el("div", good ? good.label : "空着"));
+      if (good) info.append(el("small", good.qualityLabel, "subtle"));
+      row.append(el("span", name, "slot-name"));
+      if (good) {
+        const eqThumb = image(good.icon, good.label);
+        eqThumb.className = "slot-thumb";
+        eqThumb.onclick = () =>
+          showDetail({
+            label: good.label,
+            icon: good.icon,
+            meta: `${good.qualityLabel} · 分 ${good.score}`,
+            effect: good.effectText || "",
+            desc: good.desc || "",
+          });
+        row.append(eqThumb);
+      }
+      row.append(info);
+      if (good) {
+        const off = el("button", "取下") as HTMLButtonElement;
+        off.type = "button";
+        off.onclick = async () => {
+          if (await command("equip", { slot, uid: null }, off)) refresh();
+        };
+        row.append(off);
+      }
+      slotGrid.append(row);
+    }
+    fixed.append(slotGrid);
+
+    const effectLine = el("div", "", "effect-list");
+    const effects: [string, string][] = [];
+    if (eff.rare) effects.push(["稀有素材", "+" + eff.rare + "%"]);
+    if (eff.duration) effects.push(["出行时长", (eff.duration > 0 ? "+" : "") + eff.duration + "%"]);
+    if (eff.energy) effects.push(["精力消耗", "-" + eff.energy + "%"]);
+    // 2026-11-09 m12050：储物箱上限等于没有，扩容改成「每趟多带一件的概率」
+    if (eff.extra) effects.push(["多带一件", eff.extra + "%"]);
+    if (eff.bonus) effects.push(["炼金品质", "+" + eff.bonus]);
+    if (eff.night) effects.push(["提灯", "夜里也能走"]);
+    // 战斗四属性：物攻/魔攻/物防/魔防 + 速度。裸装也要显示 0，不然看不出装备有没有用。
+    effects.push(["物攻", String(eff.atk || 0)]);
+    effects.push(["魔攻", String(eff.mag || 0)]);
+    effects.push(["物防", String(eff.def || 0)]);
+    effects.push(["魔防", String(eff.mdef || 0)]);
+    effects.push(["速度", String(eff.spd || 0)]);
+    for (const [k, v] of effects) {
+      const cell = el("span", "");
+      cell.append(el("strong", v + " "));
+      cell.append(document.createTextNode(k));
+      effectLine.append(cell);
+    }
+
+    fixed.append(effectLine);
+    body.append(fixed);
+
+    // ── 下半部分：只剩技能栏（用户 m01048「下面就不要物品栏显示了」）──
+    const scroll = el("div", "", "gear-scroll");
+
+    // 技能栏：装备自带的临时技能 + 卷轴学会的永久技能。
+    // 33 个技能按六系分组（战斗/弓箭/魔法/炼金术/生活/音乐），不分组会挤成一大片。
+    const skills: any[] = w.workshop.skills || [];
+    const CAT_ORDER = ["combat", "archery", "magic", "alchemy", "life", "music"];
+    const groups = new Map<string, any[]>();
+    for (const s of skills) {
+      const cat = s.cat || "life";
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat)!.push(s);
+    }
+    const skillHead = el("div", "", "gear-sub-head");
+    skillHead.append(section(`技能栏 · ${skills.length} 个`));
+    const skillCats = CAT_ORDER.filter((c) => groups.has(c));
+    if (skills.length) {
+      skillHead.append(
+        tabs(
+          ["", ...skillCats],
+          (c) => (c ? (groups.get(c)?.[0]?.catLabel || c) : "全部"),
+          gearSkillTab,
+          (c) => {
+            gearSkillTab = c;
+            const host = scrollHost();
+            if (host) host.scrollTop = 0;
+            refresh();
+          },
+        ),
+      );
+    }
+    scroll.append(skillHead);
+    if (!skills.length) {
+      scroll.append(
+        el(
+          "p",
+          "还没有技能。做把木杖或铜短剑穿上，或者用技能卷轴学一个。",
+          "subtle",
+        ),
+      );
+    } else {
+      for (const cat of CAT_ORDER) {
+        if (gearSkillTab && gearSkillTab !== cat) continue;
+        const list = groups.get(cat);
+        if (!list?.length) continue;
+        scroll.append(el("p", list[0].catLabel || cat, "subtle"));
+        const sgrid = el("div", "", "item-grid");
+        for (const sk of list) {
+          const card = el("button", "", "item-card skill-card") as HTMLButtonElement;
+          card.type = "button";
+          // 副标题不再写 kind（铁壁这种战斗系 kind 是 life，会自相矛盾），
+          // 直接说它干什么：减伤 60% / 多带一件 20%。
+          if (sk.icon) card.append(image(sk.icon, sk.label));
+          card.append(
+            el("span", sk.label),
+            el("small", sk.effectText || (sk.source === "gear" ? "靠装备" : "已学会")),
+          );
+          card.onclick = () =>
+            showDetail({
+              label: sk.label,
+              icon: sk.icon || "",
+              meta: `${sk.catLabel || ""} · ${sk.source === "gear" ? "靠装备，卸下就没" : "已永久学会"}`,
+              effect: sk.effectText || "",
+              desc: sk.desc || "",
+            });
+          sgrid.append(card);
+        }
+        scroll.append(sgrid);
+      }
+    }
+    body.append(scroll);
+
+    if (equipPicker) {
+      const dlg = body.closest("dialog");
+      const layer = equipPickerLayer(w, wearable, recipeOf);
+      if (dlg) dlg.append(layer);
+      else body.append(layer);
+    }
+  }
+
+  // 用户 m01048：点「装备」弹出选择层 —— 只列能穿的东西，选完立刻穿、层自己关掉。
+  function equipPickerLayer(w: any, wearable: any[], recipeOf: (g: any) => any) {
+    const layer = el("div", "", "equip-picker");
+    layer.onclick = (e) => {
+      if (e.target === layer) {
+        equipPicker = false;
+        refresh();
+      }
+    };
+    const panel = el("div", "", "equip-picker-panel");
+    const head = el("div", "", "equip-picker-head");
+    head.append(el("h3", `可以穿的 · ${wearable.length} 件`));
+    const close = el("button", "关闭") as HTMLButtonElement;
+    close.type = "button";
+    close.onclick = () => {
+      equipPicker = false;
+      refresh();
+    };
+    head.append(close);
+    panel.append(head);
+
+    const kinds: string[] = [];
+    for (const g of wearable) {
+      const kind = recipeOf(g)?.effect?.slot as string;
+      if (kind && !kinds.includes(kind)) kinds.push(kind);
+    }
+    const kindOrder = Object.keys(KIND_LABEL).filter((k) => kinds.includes(k));
+    const shown = gearTab
+      ? wearable.filter((g: any) => recipeOf(g)?.effect?.slot === gearTab)
+      : wearable;
+    if (wearable.length) {
+      panel.append(
+        tabs(
+          ["", ...kindOrder],
+          (k) => (k ? KIND_LABEL[k] || k : "全部"),
+          gearTab,
+          (k) => {
+            gearTab = k;
+            refresh();
+          },
+        ),
+      );
+    }
+
+    const list = el("div", "", "equip-picker-list");
+    if (!shown.length) {
+      list.append(el("p", "这一类暂时没有能穿的。", "subtle"));
+    }
+    for (const g of shown) {
+      const recipe = recipeOf(g);
+      const kind = recipe.effect.slot as string;
+      const kindLabel = KIND_LABEL[kind] || kind;
+      const slotsOfKind = KIND_SLOTS[kind] || [];
+      const row = el("div", "", "slot-row");
+      const thumb = image(g.icon, g.label);
+      thumb.className = "slot-thumb";
+      thumb.onclick = () =>
+        showDetail({
+          label: g.label,
+          icon: g.icon,
+          meta: `${g.qualityLabel} · 分 ${g.score} · 值 ${g.value}`,
+          effect: g.effectText || "",
+          desc: g.desc || "",
+        });
+      const mark = el("div", "", "slot-body");
+      mark.append(el("div", g.label));
+      mark.append(
+        el(
+          "small",
+          `${slotsOfKind.length > 1 ? kindLabel + " · 两个位置" : kindLabel} · ${g.qualityLabel} · 分 ${g.score}`,
+          "subtle",
+        ),
+      );
+      if (g.effectText) mark.append(el("small", g.effectText, "subtle"));
+      const wear = el("button", "穿上") as HTMLButtonElement;
+      wear.type = "button";
+      wear.onclick = async () => {
+        // 不传 slot：服务端自己找空格（工具/饰品有两格），满了顶掉第一格。
+        if (await command("equip", { uid: g.uid }, wear)) {
+          equipPicker = false;
+          refresh();
+        }
+      };
+      row.append(thumb, mark, wear);
+      list.append(row);
+    }
+    panel.append(list);
+    layer.append(panel);
+    return layer;
+  }
+
+  // ── 技能训练：和「学习配方」分开（用户 m00476 第 6 条）──────────
+  // 「学习」= 学新配方（配方架），「训练」= 练已经会的技能。两个面板，两件事。
+  // 用户 m08824：「让她练一会儿（10 分钟）」这个按钮没用，取消掉了。
+  // 后端 `activity { name: "train" }` 还留着（老存档里可能有这个状态），只是不再给入口。
+  function train(w: any) {
+    const skills: any[] = w.workshop.skills || [];
+    body.append(
+      el("p", "训练是练已经会的技能；想学新配方，去配方架。", "subtle"),
+    );
+
+    // 学技能也归训练面板（用户 m02685 第 3 条「训练时把技能学习部分移过来，
+    // 原来全部在配方那边」）。手里有技能卷轴成品就能学，学不学得动看战斗等级。
+    const scrolls = (w.workshop.goods || []).filter(
+      (g: any) => g.category === "skill" && g.learn && !g.equipped,
+    );
+    if (scrolls.length) {
+      body.append(section(`手里的技能卷轴 · ${scrolls.length} 张`));
+      // 第 6 条 A「但是要分组区分开」：按战斗/弓箭/魔法/炼金术/生活/音乐六系分组
+      const CAT_ORDER = ["combat", "archery", "magic", "alchemy", "life", "music"];
+      for (const cat of CAT_ORDER) {
+        const list = scrolls.filter((g: any) => g.learnCat === cat);
+        if (!list.length) continue;
+        body.append(el("p", list[0].learnCatLabel || cat, "subtle"));
+        for (const g of list) {
+          const row = el("div", "", "slot-row");
+          const thumb = image(g.icon, g.label);
+          thumb.classList.add("slot-thumb");
+          const info = el("div", "", "slot-body");
+          info.append(
+            el("div", g.label),
+            el(
+              "small",
+              `${g.qualityLabel} · ${g.learnTier ? "需要" + (g.learnTier === 1 ? "一阶" : g.learnTier === 2 ? "二阶" : "三阶") + "战斗等级" : ""}`,
+              "subtle",
+            ),
+          );
+          const learnBtn = el("button", "学", "") as HTMLButtonElement;
+          learnBtn.type = "button";
+          if (g.learnTier && g.learnTier > (w.levels?.battle?.tier || 1)) {
+            learnBtn.disabled = true;
+            learnBtn.textContent = "等级不够";
+          }
+          learnBtn.onclick = async () => {
+            learnBtn.disabled = true;
+            if (await command("learn_skill", { skillId: g.learn, uid: g.uid }, learnBtn)) {
+              notice("学会「" + g.label + "」上面的技能了。");
+              refresh();
+            } else learnBtn.disabled = false;
+          };
+          row.append(thumb, info, learnBtn);
+          body.append(row);
+        }
+      }
+    }
+
+    if (!skills.length) {
+      body.append(
+        section("技能 · 0 个"),
+        el(
+          "p",
+          "还没有技能。做把木杖或铜短剑穿上，或者用技能卷轴学一个。",
+          "subtle",
+        ),
+      );
+      return;
+    }
+
+    // 按六系分标签（战斗/弓箭/魔法/炼金术/生活/音乐），和配方架一样点一下就筛。
+    const CAT_ORDER = ["combat", "archery", "magic", "alchemy", "life", "music"];
+    const groups = new Map<string, any[]>();
+    for (const s of skills) {
+      const cat = s.cat || "life";
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat)!.push(s);
+    }
+    const cats = CAT_ORDER.filter((c) => groups.has(c));
+    body.append(
+      tabs(
+        ["", ...cats],
+        (c) => (c ? (groups.get(c)?.[0]?.catLabel || c) : "全部"),
+        skillTab,
+        (c) => {
+          skillTab = c;
+          refresh();
+        },
+      ),
+    );
+
+    body.append(section(`已会技能 · ${skills.length} 个`));
+    for (const cat of cats) {
+      if (skillTab && skillTab !== cat) continue;
+      const list = groups.get(cat)!;
+      body.append(el("p", list[0].catLabel || cat, "subtle"));
+      const sgrid = el("div", "", "item-grid");
+      for (const s of list) {
+        const card = el("button", "", "item-card skill-card") as HTMLButtonElement;
+        card.type = "button";
+        // 副标题不再写 kind（铁壁这种战斗系 kind 是 life，会自相矛盾），
+        // 直接说它干什么：减伤 60% / 多带一件 20%。
+        if (s.icon) card.append(image(s.icon, s.label));
+        card.append(
+          el("span", s.label),
+          el("small", s.effectText || (s.source === "gear" ? "靠装备" : "已学会")),
+        );
+        card.onclick = () =>
+          showDetail({
+            label: s.label,
+            icon: s.icon || "",
+            meta: `${s.catLabel || ""} · ${s.source === "gear" ? "靠装备，卸下就没" : "已永久学会"}`,
+            effect: s.effectText || "",
+            desc: s.desc || "",
+          });
+        sgrid.append(card);
+      }
+      body.append(sgrid);
+    }
+  }
+
+  // ── 料理台：今天冰箱里有什么 ──────────────────────────
+  function counter(w: any) {
+    body.append(goldLine(w));
+    body.append(
+      el(
+        "p",
+        "料理台上摊着今天的食材。药水和成品都在展示架上。",
+        "subtle",
+      ),
+    );
+    const items = (w.kitchen?.items || []).filter(
+      (f: any) => f.availableToday !== false,
+    );
+    body.append(
+      section(`今日菜单 · ${w.kitchen?.menuDay || "—"} · ${w.kitchen?.total ?? 0} / 12 份`),
+    );
+    if (!items.length) {
+      body.append(el("p", "冰箱空了，先放点吃的。", "subtle"));
+    } else {
+      const grid = el("div", "", "item-grid");
+      for (const f of items) {
+        const card = el("div", "", "item-card");
+        card.append(
+          image(f.icon || "/assets/" + f.id + "-v1.svg", f.label),
+          el("span", f.label),
+          el("small", "剩 " + f.count + " 份"),
+        );
+        card.onclick = () =>
+          showDetail({
+            label: f.label,
+            icon: f.icon || "/assets/" + f.id + "-v1.svg",
+            meta: `剩 ${f.count} 份 · 饱食 +${f.gain ?? "?"}`,
+            effect: "",
+            desc: "冰箱里的存货，喂给她吃。",
+          });
+        grid.append(card);
+      }
+      body.append(grid);
+    }
+    const openFridge = el("button", "去冰箱放食物") as HTMLButtonElement;
+    openFridge.type = "button";
+    openFridge.onclick = () => {
+      (document.getElementById("feed") as HTMLButtonElement | null)?.click();
+    };
+    body.append(openFridge);
+  }
+
+  return {
+    show(name: string) {
+      spot = name;
+      picked = [];
+      recipeId = null;
+      refresh();
+    },
+    // 弹窗关掉时由 main.ts 调（用户 m00476 第 7 条）：把简介和投料一起清掉，
+    // 否则下一次开别的面板，右边还挂着上一条的简介。
+    reset() {
+      detail = null;
+      equipPicker = false;
+      body.closest("dialog")?.querySelectorAll(".equip-picker").forEach((n) => n.remove());
+      picked = [];
+      recipeId = null;
+      batch = 1;
+      // 分类也跟着回默认，否则下次开门还停在上次那个分类里，会让人以为东西丢了。
+      recipeTab = "";
+      chestTab = "";
+      gearTab = "";
+      gearSkillTab = "";
+    },
+  };
+}

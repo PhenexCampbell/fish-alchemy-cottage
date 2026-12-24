@@ -392,6 +392,9 @@ export function createWorkshopUI(deps: Deps) {
   let treeGroup = "combat";
   // 储物箱分类（用户 m08750「再加个分类 素材 装备 卷轴 其他」）：空串 = 全部
   let chestTab = "";
+  // 2026-12-24 鱼鱼 fb:mx5k9bx8：「柜里素材一多，想找带某个标签的（比如「水」）
+  // 得从头翻到尾」⇒ 素材页签下面再加一排标签筛选，空串 = 全部。
+  let chestTag = "";
   // 装备页的两个筛选（用户 m00692 第 1 条）：可以穿的按品类筛、技能栏按六系筛
   let gearTab = "";
   // 用户 m01048：「装备」按钮弹出的选择层是否打开。
@@ -908,14 +911,40 @@ export function createWorkshopUI(deps: Deps) {
     const showGoods = !chestTab || chestTab !== "mat";
 
     if (showMats) {
-      scroll.append(section(`素材 · ${mats.length} 种`));
+      // 标签筛选（鱼鱼 fb:mx5k9bx8）：把 93 种素材身上出现过的标签都收上来，
+      // 按出现次数排，点一下只看带这个标签的。
+      const tagCount = new Map<string, number>();
+      for (const m of mats) for (const t of m.tags || []) tagCount.set(t, (tagCount.get(t) || 0) + 1);
+      const tagList = [...tagCount.keys()].sort(
+        (a, b) => (tagCount.get(b) || 0) - (tagCount.get(a) || 0) || a.localeCompare(b, "zh"),
+      );
+      if (chestTag && !tagCount.has(chestTag)) chestTag = "";
+      if (tagList.length) {
+        scroll.append(
+          tabs(
+            ["", ...tagList],
+            (k) => (k ? `${k} ${tagCount.get(k) || 0}` : "全部"),
+            chestTag,
+            (k) => {
+              chestTag = k;
+              const s2 = scrollHost();
+              if (s2) s2.scrollTop = 0;
+              refresh();
+            },
+          ),
+        );
+      }
+      const shownMats = chestTag ? mats.filter((m: any) => (m.tags || []).includes(chestTag)) : mats;
+      scroll.append(section(`素材 · ${shownMats.length} 种${chestTag ? `（带「${chestTag}」）` : ""}`));
       if (!mats.length) {
         scroll.append(el("p", "还没有素材。让她出门采集一趟吧。", "subtle"));
+      } else if (!shownMats.length) {
+        scroll.append(el("p", `柜里没有带「${chestTag}」标签的素材。`, "subtle"));
       } else {
         // 用户 m08545「素材这边和图纸一样改下」：箱子里的素材也按 1/2/3 阶分组 + 统一标签。
         // 用户 m04039「图鉴素材 123 阶排序」之后，箱子和图鉴一起改成由浅入深（1234），
         // 两个地方的顺序不能再各走一套。
-        for (const [head2, list] of tierGroups(mats, "种", byTierSort, TIER_ORDER)) {
+        for (const [head2, list] of tierGroups(shownMats, "种", byTierSort, TIER_ORDER)) {
           scroll.append(el("p", head2, "subtle"));
           const grid = el("div", "", "item-grid");
           for (const m of list) {
@@ -3167,6 +3196,42 @@ export function createWorkshopUI(deps: Deps) {
       );
       head.append(line);
       body.append(head);
+    }
+
+    // 2026-12-24 鱼鱼 fb:mx14ddlz：前期点散了想全压元素系重来 —— 洗点入口摆在这页顶上。
+    // 价格跟核心一致：已投/已学点数 × 200 金（见 workshop.mjs 的 respecTalents/respecSkills）。
+    {
+      const isTalent = progressTab === "talents";
+      const spent = isTalent ? Number(tp?.points?.spent) || 0 : Number(bp.spent) || 0;
+      const row2 = el("div", "", "respec-row");
+      const btn = el("button", "", "respec-btn") as HTMLButtonElement;
+      btn.type = "button";
+      btn.disabled = !spent;
+      const label = isTalent ? "洗天赋" : "洗技能点";
+      const cost = spent * 200;
+      btn.textContent = spent ? `${label} · ${cost} 金` : `${label}（还没点过）`;
+      btn.title = spent
+        ? `把身下 ${spent} 点全部收回，花 ${cost} 金币；收回后自己重新分配`
+        : "还没点过，不用洗";
+      let armed = false;
+      btn.onclick = async () => {
+        if (!spent) return;
+        if (!armed) {
+          armed = true;
+          btn.textContent = `确认花 ${cost} 金洗掉 ${spent} 点？`;
+          return;
+        }
+        const ok = await command(isTalent ? "respec_talents" : "respec_skills", {}, btn);
+        if (ok) {
+          notice(`${spent} 点已经全部收回，重新点吧`);
+          refresh();
+        } else {
+          armed = false;
+          btn.textContent = `${label} · ${cost} 金`;
+        }
+      };
+      row2.append(btn);
+      body.append(row2);
     }
 
     if (progressTab === "all") {

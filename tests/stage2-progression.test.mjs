@@ -41,33 +41,18 @@ function allowAll(w) {
 }
 const goodsMap = (goods) => new Map(goods.map((g) => [g.uid, g]));
 const effectOf = (id) => A.effectsOf({ hand: id }, goodsMap([{ uid: id, recipeId: id, score: 100 }]), [], []);
-// 2026-12-23 用户 m03367 加了「主料（数量最多的标签槽）必须 ≥ 配方阶」的门槛：
-// 标签槽要挑够阶的料，否则测试里的「一阶草做二阶装备」会被正当地拦下来。
-function picksFor(recipeId, count = 1) {
-  const tier = A.recipeTier(recipeId);
-  const out = [];
-  for (const [slot, n] of A.recipe(recipeId)[3]) {
-    // 注意：A.material(tag) 会退化成「该标签的第一个素材」，所以判「是不是写死的 id 槽」
-    // 必须查 MATERIALS 里有没有这个 id，不能用 A.material(slot) 是否为真。
-    let id = A.MATERIALS.some((m) => m[0] === slot) ? slot : null;
-    if (!id) {
-      const cand = A.MATERIALS.filter(
-        (m) => (m[4] || []).includes(slot) && (m[2] || 1) >= Math.max(1, tier),
-      ).sort((a, b) => a[2] - b[2] || a[3] - b[3]);
-      assert.ok(cand.length, `${recipeId} 的槽「${slot}」找不到 ≥${tier} 阶的料`);
-      id = cand[0][0];
-    }
-    for (let i = 0; i < n * count; i += 1) out.push(id);
-  }
-  return out;
-}
 function fillMaterials(w, recipeId, count = 1) {
-  for (const id of picksFor(recipeId, count)) {
-    w.workshop.materials[id] = (w.workshop.materials[id] || 0) + 1;
+  for (const [slot, n] of A.recipe(recipeId)[3]) {
+    const m = A.material(slot);
+    assert.ok(m, `${recipeId}不存在素材槽 ${slot}`);
+    w.workshop.materials[m[0]] = (w.workshop.materials[m[0]] || 0) + n * count;
   }
 }
 function selectedFor(w, recipeId, count = 1) {
-  return picksFor(recipeId, count);
+  return A.recipe(recipeId)[3].flatMap(([slot, n]) => {
+    const id = A.material(slot)[0];
+    return Array(n * count).fill(id);
+  });
 }
 
 test("六阶普通与专属武器都缩到同一量级，专属保留明显区间优势", () => {
@@ -96,13 +81,9 @@ test("共享部件与四叶草任务的先素坯后赋色是两条可独立完�
   const w = world(); allowAll(w);
   w.workshop.known.push("clover_sword");
   w.workshop.materials = { mithril4: 10, wood1: 10, herb1: 10, water1: 10 };
-  // 2026-12-23：主料门槛上线后，原来那组「全一阶料」（herb1/stone1/berry1）已被正当地拦下。
-  // 这条测的是「先素坯后赋色」两阶段能不能走通，所以换成够阶、但不带颜色标签的底料来炼素坯。
-  const plainPicks = ["herb2", "herb2", "stone2", "stone2", "berry2", "berry2"];
   fillMaterials(w, "clover_sword");
-  for (const id of plainPicks) w.workshop.materials[id] = (w.workshop.materials[id] || 0) + 1;
-  const base = WS.craft(w, { recipeId: "clover_sword", count: 1, picked: plainPicks, slipMul: 1 }, now, []);
-  assert.notEqual(base.quality, "fail");
+  const base = WS.craft(w, { recipeId: "clover_sword", count: 1, picked: selectedFor(w, "clover_sword"), slipMul: 1 }, now, []);
+  assert.equal(base.quality, "fine");
   assert.ok(w.workshop.goods.some((g) => g.recipeId === "clover_sword"));
   assert.equal(A.recipeComponents("clover_sword").length, 0);
   assert.equal(A.recipeComponents("clover_sword_agate").length, 3);

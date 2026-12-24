@@ -673,6 +673,23 @@ export function createGuildUI(deps: Deps) {
       body.append(row);
     }
 
+    // 2026-12-24 鱼鱼 fb:mxiumsn7：「achievement_claim 一次只能点一个 id，
+    // 我连点四个手都酸了，想要个一键领取」⇒ 总览顶上给一颗，一次领掉所有可领的。
+    const canAll = list.filter((a: any) => a && a.claimable).length;
+    if (canAll > 0) {
+      const strip = el("div", "", "ach-claim-all");
+      const b = el("button", `一键领取可领的 ${canAll} 条`, "primary") as HTMLButtonElement;
+      b.type = "button";
+      b.onclick = async () => {
+        if (await command("achievement_claim_all", {}, b)) {
+          notice(`领了 ${canAll} 条成就奖励`);
+          refresh();
+        }
+      };
+      strip.append(b);
+      body.append(strip);
+    }
+
     // ② 分类卡。这才是这一页的主角，紧跟累计成就后面。
     body.append(section("分类"));
     const grid = el("div", "", "ach-cat-grid");

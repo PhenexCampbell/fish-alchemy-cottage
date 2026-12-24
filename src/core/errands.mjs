@@ -32,6 +32,8 @@ import { cityInfo } from "./city.mjs";
 
 const STACK_MAX = 99;
 const GROWTH = 0.35;
+// 交日常时顺手掉一张「神秘的配方」的概率（%）。只从 randomShop 那批恶搞配方里抽。
+const MYSTERY_DROP_PCT = 22;
 
 // ── 阶位表（下标 = 阶位-1，2A 纯静态）──────────────────────────
 // 素材单：数量 / 炼金经验 / 金币。一阶 90 经验 ≈ 3 锅当量（用户 m02393 的保底口径）。
@@ -289,7 +291,7 @@ export function errandPanel(w, now) {
   return {
     day: e.day,
     total: e.history.length,
-    scrolls: e.scrolls.map((x) => ({ uid: x.uid, at: x.at, label: "未鉴定的小物配方" })),
+    scrolls: e.scrolls.map((x) => ({ uid: x.uid, at: x.at, label: x.label || "未鉴定的小物配方" })),
     parcel: w.travel?.current?.isParcel
       ? {
           dest: w.travel.current.parcelDest,
@@ -382,6 +384,21 @@ export function errandDeliver(w, args, now, events) {
     bump(w, "errandMaterial", 1);
   } else {
     bump(w, "errandHunt", 1);
+  }
+
+  // 偶尔顺手掉一张「神秘的配方」（用户 2026-12-23 拍板：商店随机卖 + 日常偶尔也给）。
+  // 用「日期:类型:第几单」做确定性判定 —— 同一天同一单读档重来结果不变，不能靠反复重交刷池子。
+  {
+    const roll = hash(`${dayOf(now)}:${type}:${e.seq[type] || 0}:mystery`) % 100;
+    if (roll < MYSTERY_DROP_PCT) {
+      const pool = RECIPES.filter((x) => x[5]?.randomShop === true);
+      if (pool.length) {
+        const pick = pool[hash(`${dayOf(now)}:${type}:${e.seq[type] || 0}:mystery-pick`) % pool.length];
+        const item = { uid: randomUUID(), recipeId: pick[0], at: now, label: "神秘的配方" };
+        e.scrolls.push(item);
+        bonus.push({ kind: "scroll", uid: item.uid, label: "神秘的配方" });
+      }
+    }
   }
 
   e.open[type] = null;

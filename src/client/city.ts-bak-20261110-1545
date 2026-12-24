@@ -1,0 +1,197 @@
+// 萨林城：点城池 → 弹说明 → 炼金工房/冒险者公会可直接进，其他地点触发当天随机事件。
+type Deps = {
+  open: (title: string) => number;
+  body: HTMLElement;
+  command: (type: string, args: any, button?: HTMLButtonElement) => Promise<boolean>;
+  notice: (text: string) => void;
+  world: () => any;
+  enter: (room: "living" | "workshop" | "guild") => void;
+};
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+export function createCityUI(deps: Deps) {
+  const { open, body, command, notice, world, enter } = deps;
+  let picked: string | null = null;
+
+  // 地图本体：底图 + 每个地点一个小圆点（带名字），点圆点看说明。
+  function map() {
+    const w = world();
+    const city = w?.city;
+    if (!city) {
+      body.append(el("p", "地图暂时打不开。", "subtle"));
+      return;
+    }
+    body.append(
+      el(
+        "p",
+        `${city.name} · ${city.kingdom}。${city.desc}`,
+        "subtle",
+      ),
+    );
+
+    const wrap = el("div", "", "city-map");
+    const art = el("img", "", "city-art") as HTMLImageElement;
+    art.src = "/assets/city-salin-small.webp";
+    art.alt = `${city.name}城的地图`;
+    art.draggable = false;
+    wrap.append(art);
+
+    // 建筑热区（用户 m00476 第 12 条）：直接盖在建筑本体上，不是一个飘着的圆点。
+    // 位置/大小都来自后端 city.mjs 的 x/y/w/h（百分比矩形）。
+    for (const p of city.places) {
+      const pin = el("button", "", "city-pin") as HTMLButtonElement;
+      pin.type = "button";
+      pin.style.left = p.x + "%";
+      pin.style.top = p.y + "%";
+      pin.style.width = (p.w ?? 16) + "%";
+      pin.style.height = (p.h ?? 14) + "%";
+      pin.dataset.place = p.id;
+      pin.title = p.label;
+      if (p.enter) pin.classList.add("is-enter");
+      if (p.visited) pin.classList.add("is-visited");
+      // 名字挂在热区下沿，不挡住建筑本身
+      pin.append(el("span", p.label, "city-pin-label"));
+      // 今天这儿有热闹、还没看过的话，右上角顶一个感叹号角标
+      // （用户 m04604：「随机事件可以加上一个感叹号的角标」）。
+      if (city.event?.placeId === p.id && !city.event?.done) {
+        pin.classList.add("has-event");
+        pin.append(el("span", "!", "city-pin-badge"));
+      }
+      pin.onclick = () => show(p.id);
+      wrap.append(pin);
+    }
+    body.append(wrap);
+
+    // 今日事件：只提示“在哪一带”，不剧透内容（走过去才看见）。
+    const ev = city.event;
+    if (ev && !ev.done) {
+      body.append(
+        el(
+          "p",
+          `今天${ev.placeLabel}那边好像有点动静。`,
+          "subtle city-hint",
+        ),
+      );
+    } else if (ev && ev.done) {
+      body.append(el("p", "今天城里那件热闹已经看过了。", "subtle"));
+    }
+  }
+
+  // 单个地点：说明 + （工房/公会）进去 + （其他）逛一逛。
+  function show(id: string) {
+    const w = world();
+    const city = w?.city;
+    const p = city?.places?.find((x: any) => x.id === id);
+    if (!p) {
+      map();
+      return;
+    }
+    picked = id;
+    open(p.label);
+
+    // 左图右文（用户 m04164 + m04466）：
+    // 左边一张单独的插画（不是从城区底图上裁的），右边一列从上到下是
+    // 「城市名 → 地点名/来过 → 说明 → 今日随机事件 → 两个按钮」，
+    // 按钮落在右下角。所有内容都在右列里，弹窗不用再挂单独一行按钮，
+    // 这样整块高度只取图和信息里较高的那个，不会顶出滚动条。
+    const split = el("div", "", "place-split");
+    const scene = el("img", "", "place-photo") as HTMLImageElement;
+    scene.src = `/assets/city-${id}.webp`;
+    scene.alt = p.label;
+    scene.draggable = false;
+    split.append(scene);
+
+    const info = el("div", "", "place-info");
+    info.append(el("p", `${city.name} · ${city.kingdom}`, "subtle"));
+
+    const head = el("div", "", "place-head");
+    head.append(
+      el("strong", p.label),
+      el("small", p.visited ? "来过" : "还没去过"),
+    );
+    info.append(head);
+    info.append(el("p", p.desc || "", "place-desc"));
+
+    // 今天是这儿的热闹吗？
+    const ev = city.event;
+    const isHere = ev && ev.placeId === id;
+    if (isHere && !ev.done) {
+      const box = el("div", "", "city-event");
+      box.append(
+        el("strong", ev.title),
+        el("p", ev.text, "subtle"),
+        el(
+          "small",
+          ev.kind === "item" ? "过去看看，说不定能拿到点什么。" : "过去看看，就是看个热闹。",
+          "subtle",
+        ),
+      );
+      info.append(box);
+    } else if (isHere && ev.done) {
+      info.append(el("p", "今天这儿的热闹已经看过了。", "subtle"));
+    }
+
+    // 右下角两个按钮（用户 m04332 + m04436「按钮太大了，右边宽度 1/4 就行了」）
+    const row = el("div", "", "confirm-row place-actions");
+    const back = el("button", "", "") as HTMLButtonElement;
+    back.type = "button";
+    back.textContent = "回地图";
+    back.onclick = () => {
+      open(`${city.name}城`);
+      map();
+    };
+    row.append(back);
+
+    if (p.enter) {
+      const go = el("button", "", "primary") as HTMLButtonElement;
+      go.type = "button";
+      go.textContent = "进去";
+      go.onclick = () => enter(p.enter);
+      row.append(go);
+    } else {
+      const go = el("button", "", "primary") as HTMLButtonElement;
+      go.type = "button";
+      go.textContent = "去逛逛";
+      go.disabled = !!ev?.done && isHere;
+      if (go.disabled) go.textContent = "今天看过了";
+      go.onclick = async () => {
+        go.disabled = true;
+        const ok = await command("city_visit", { place: id }, go);
+        if (ok) {
+          const now = world()?.city?.event;
+          if (now?.done && now.placeId === id)
+            notice(
+              now.kind === "item"
+                ? `${now.title}——东西拿到了。`
+                : `${now.title}，看了一会儿热闹。`,
+            );
+          open(p.label);
+          show(id);
+        } else go.disabled = false;
+      };
+      row.append(go);
+    }
+    info.append(row);
+
+    split.append(info);
+    body.append(split);
+  }
+
+  return {
+    open() {
+      const name = world()?.city?.name || "萨林";
+      open(`${name}城`);
+      map();
+    },
+    show,
+    get picked() {
+      return picked;
+    },
+  };
+}

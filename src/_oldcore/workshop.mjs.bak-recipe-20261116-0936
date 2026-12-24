@@ -1,0 +1,1597 @@
+// 炼金工房的运行时状态：储物箱、炼金锅、商品架、装备、金币、配方书。
+// world.mjs 只负责把命令转进来，具体规则都在这。
+import { createHash, randomUUID } from "node:crypto";
+import {
+  MATERIALS,
+  RECIPES,
+  START_RECIPES,
+  RECIPE_LEARN_FACTOR,
+  material,
+  recipe,
+  brew,
+  qualityOf,
+  qualityMultiplier,
+  priceOf,
+  effectsOf,
+  commissionFor,
+  commissionListFor,
+  weeklyCommissionFor,
+  weekKeyOf,
+  WEEKLY_NEED_COUNT,
+  WEEKLY_NEED_SCORE,
+  shopFor,
+  stallFor,
+  withinTier,
+  blueprintRewardFor,
+  marketFor,
+  marketPrice,
+  materialDesc,
+  recipeDesc,
+  describeEffect,
+  describeSkill,
+  skill,
+  SKILLS,
+  SKILL_CATS,
+  recipeTier,
+  skillTier,
+} from "./alchemy.mjs";
+import { commissionDayKey, bjHour } from "./clock.mjs";
+import { placesForTag, sourcesOf } from "./sources.mjs";
+import { ensureGarden, seedShopFor, seedLabel as gardenSeedLabel, seedForDay } from "./garden.mjs";
+import { ensurePond, fryShopFor } from "./fishpond.mjs";
+import {
+  ALCHEMY_EXP,
+  ALCHEMY_FAIL_EXP,
+  TIER_LABEL,
+  TIER_QUALITY_BONUS,
+  TIER_OVERSHOOT_PENALTY,
+  addExp,
+  levelGrowth,
+  levelsOf,
+  tierMinLevel,
+  tierOfLevel,
+} from "./levels.mjs";
+
+// 2026-11-12 用户 m16144：「储物箱不用上限，单素材99上限就行了」
+// 原来 999 格的总量上限取消（999 本来也等于没有），改成每样素材各自封顶 STACK_MAX 份。
+export const STACK_MAX = 99;
+export const STORAGE_BASE = 999;
+// 炸锅产出的「不明产物」用一张固定图，不用原配方的图标
+export const FAIL_ICON = "/assets/good-fail.webp";
+export const SHELF_LIMIT = 8; // 商品架最多摆 8 件，多了显得挤
+// 九个装备位（2026-11-08 用户 m07080）：
+// 「主手和手部你搞混了，主手是武器，手部是手套，饰品和工具栏可以各 2 个这样就是 9 个装备」
+// ⇒ 主手 / 副手 / 手部 / 护甲 / 脚部 各 1，工具 × 2，饰品 × 2，一共 9 个。
+// kind 是「这件东西属于哪一类」，recipe 的 effect.slot 写 kind；
+// id 是「穿在哪一格」，同 kind 的两格共用一套装备品类。
+export const SLOT_DEFS = [
+  { id: "hand", kind: "hand", label: "主手" },
+  { id: "offhand", kind: "offhand", label: "副手" },
+  { id: "gloves", kind: "gloves", label: "手部" },
+  { id: "charm", kind: "charm", label: "护甲" },
+  { id: "foot", kind: "foot", label: "脚部" },
+  { id: "tool1", kind: "tool", label: "工具一" },
+  { id: "tool2", kind: "tool", label: "工具二" },
+  { id: "trinket1", kind: "trinket", label: "饰品一" },
+  { id: "trinket2", kind: "trinket", label: "饰品二" },
+  // 2026-11-11 用户 m05265 + 拍板 24A：尾巴独占一格（第 10 格）。
+  // 原来九格是「5 行两列」、右下角空着一格，加上正好补齐 5+5，CSS 一行不用改。
+  { id: "tail", kind: "tail", label: "尾巴" },
+];
+export const SLOTS = SLOT_DEFS.map((d) => d.id);
+const SLOT_BY_ID = new Map(SLOT_DEFS.map((d) => [d.id, d]));
+const SLOT_LABEL = Object.fromEntries(SLOT_DEFS.map((d) => [d.id, d.label]));
+// 老存档的格子名 → 新的第一格。tool/trinket 拆成两格，老的那件留在「一」。
+const LEGACY_SLOT = { tool: "tool1", trinket: "trinket1" };
+export const kindOfSlot = (id) => SLOT_BY_ID.get(id)?.kind || null;
+const slotsOfKind = (kind) => SLOT_DEFS.filter((d) => d.kind === kind).map((d) => d.id);
+// 委托按「早上 6 点」换日（用户 m11068：「委托也是早上刷新」），
+// 市场/小卖部等别的地方仍用北京时间零点（它们各自用 alchemy 里的 dayOf）。
+const dayOf = (now) => commissionDayKey(now);
+
+// 周 key（2026-W45）→ 那一周周一中午（北京时间）的时间戳，用来给历史的周委托排序。
+// 注意：weekKeyOf 用的是 ISO 周（周一是第一天），所以基准要按 ISO 规则找年份里第一个周四。
+function weekStartAt(key) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(key);
+  if (!m) return 0;
+  const year = +m[1];
+  const no = +m[2];
+  // ISO 8601：1 月 4 日必定在第一周。
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const jan4Day = (jan4.getUTCDay() + 6) % 7; // 周一=0
+  const week1Mon = jan4.getTime() - jan4Day * 86400000;
+  return week1Mon + (no - 1) * 7 * 86400000 + 4 * 3600000; // +4h ≈ 北京时间中午
+}
+
+export function workshopInitial(now) {
+  return {
+    gold: 120,
+    materials: {}, // id → 数量
+    goods: [], // 成品，见 makeGood()
+    equipment: {
+      hand: null,
+      offhand: null,
+      gloves: null,
+      charm: null,
+      foot: null,
+      tool1: null,
+      tool2: null,
+      trinket1: null,
+      trinket2: null,
+      tail: null,
+    },
+    known: [...START_RECIPES],
+    skills: [], // 用技能卷轴学会的，永久可用
+    crafts: 0,
+    sales: [],
+    learnedAt: {},
+    found: {}, // 图鉴：素材 id → 第一次捡到的时间
+    fails: [], // 失败品收藏：每次炸锅留一条，纯记录，东西照样进成品库能卖
+    claimedDay: "",
+    claimedDaily: {}, // 每日委托一天多单：日期 → 已交的序号数组（2026-11-08）
+    weekClaimed: "", // 已经交过的周委托（周 key，如 2026-W46）
+    // 历史委托：每交一次记一条，委托面板底下的「历史委托」读它（2026-11-08 用户要求）
+    claimHistory: [],
+    shopBought: {}, // 工会小卖部：货品 id → 买过的日期（每天每种限一次）
+    stallBought: {}, // 集市摊子：货品 id → 买过的日期（用户 m20910）
+    seededAt: now,
+  };
+}
+
+const goodsById = (w) =>
+  new Map((w.workshop.goods || []).map((g) => [g.uid, g]));
+// 当前炼金阶位（等级系统，用户 m02685/m03197）。
+// 委托派单、配方门槛都用它 —— 别各处再自己算一遍 ceil(level/10)。
+const myTier = (w) => tierOfLevel(levelsOf(w).alchemy.level);
+export const effects = (w) => {
+  // 老存档（从旧小屋复制来的 world.db）里没有 workshop 字段，settle 一上来就会
+  // 通过这里问装备加成 —— 所以这里得先把结构补全，不能假定调用方已经 ensure 过。
+  const s = ensure(w);
+  const out = effectsOf(w.workshop.equipment, goodsById(w), s.skills);
+  // 战斗等级的属性成长（用户 m03383「战斗等级提升后属性值好像没加？」）。
+  // 加在这里而不是 fight() 里，是为了让面板显示的数、真正进战斗的数完全一致。
+  const growth = levelGrowth(levelsOf(w).battle.level);
+  out.atk += growth.atk;
+  out.mag += growth.mag;
+  out.def += growth.def;
+  out.mdef += growth.mdef;
+  out.spd += growth.spd;
+  // 2026-11-13 用户 m01589 拍板第 5 条 B「HP 加上等级加成」：每级 +2，
+  // 和装备/技能给的 hp 一起在 combat.fight() 里叠到精力上（见 maxHpOf）。
+  out.hp += growth.hp;
+  out.growth = growth;
+  return out;
+};
+
+export function ensure(w) {
+  if (!w.workshop || typeof w.workshop !== "object")
+    w.workshop = workshopInitial(Date.now());
+  const s = w.workshop;
+  if (!s.materials) s.materials = {};
+  if (!Array.isArray(s.goods)) s.goods = [];
+  if (!s.equipment) s.equipment = workshopInitial(Date.now()).equipment;
+  // 老存档只有四格（hand/foot/charm/tool），后来的档有六格（多了 offhand/trinket）。
+  // 工具和饰品现在各拆成两格：老的那件迁到「一」，第二格留空。
+  for (const [from, to] of Object.entries(LEGACY_SLOT)) {
+    if (Object.prototype.hasOwnProperty.call(s.equipment, from)) {
+      if (!s.equipment[to]) s.equipment[to] = s.equipment[from];
+      delete s.equipment[from];
+    }
+  }
+  for (const slot of SLOTS)
+    if (!Object.prototype.hasOwnProperty.call(s.equipment, slot))
+      s.equipment[slot] = null;
+  // 别处可能留着已经不认识的格子名，一并清掉，免得「穿在 ghost 上」看不见。
+  for (const key of Object.keys(s.equipment))
+    if (!SLOT_BY_ID.has(key)) delete s.equipment[key];
+  // 手套以前算「手上」，老档里它可能还挂在主手格 —— 按品类把位置纠正过来。
+  // 两段式：先把放错的都摘下来，再逐件找对应品类的空格，避免互相覆盖。
+  const byUid = new Map(s.goods.map((g) => [g.uid, g]));
+  const misplaced = [];
+  for (const id of SLOTS) {
+    const uid = s.equipment[id];
+    if (!uid) continue;
+    const g = byUid.get(uid);
+    // 悬空 uid（那件成品已经不在了）：直接清掉
+    if (!g) {
+      s.equipment[id] = null;
+      continue;
+    }
+    const kind = recipe(g.recipeId)?.[5]?.slot;
+    if (!kind || !slotsOfKind(kind).length) continue; // 看不出品类就先不动
+    if (kind !== SLOT_BY_ID.get(id).kind) {
+      s.equipment[id] = null;
+      misplaced.push([uid, kind]);
+    }
+  }
+  for (const [uid, kind] of misplaced) {
+    const targets = slotsOfKind(kind);
+    const to = targets.find((x) => !s.equipment[x]) || targets[0];
+    s.equipment[to] = uid;
+  }
+  if (!Array.isArray(s.known) || !s.known.length)
+    s.known = [...START_RECIPES];
+  if (!Array.isArray(s.skills)) s.skills = [];
+  // 2026-11-13 用户 m00440：技能卷轴那一整类配方取消了（技能改成买来即会 / 周委托给）。
+  // 老存档里可能还留着 skill_* 的「已学会配方」和没吃掉的卷轴成品 —— 那些 id 已经
+  // 在 RECIPES 里查不到了，留着会在配方架/成品库里渲染成一行空白，这里顺手清掉。
+  if (s.known.some((id) => !recipe(id)))
+    s.known = s.known.filter((id) => recipe(id));
+  if (s.goods.some((g) => g.category === "skill" || !recipe(g.recipeId)))
+    s.goods = s.goods.filter((g) => g.category !== "skill" && recipe(g.recipeId));
+  if (!Array.isArray(s.sales)) s.sales = [];
+  if (!s.found || typeof s.found !== "object") s.found = {};
+  if (!Array.isArray(s.fails)) s.fails = [];
+  if (typeof s.weekClaimed !== "string") s.weekClaimed = "";
+  if (!Array.isArray(s.claimHistory)) s.claimHistory = [];
+  // 每日委托从「一天一单」改成「一天三单」：老档的 claimedDay 表示那天的单已交，
+  // 迁到 claimedDaily（只算第 0 单，另外两单照常可接）。
+  if (!s.claimedDaily || typeof s.claimedDaily !== "object") s.claimedDaily = {};
+  if (s.claimedDay && !Array.isArray(s.claimedDaily[s.claimedDay]))
+    s.claimedDaily[s.claimedDay] = [0];
+  // 加「历史委托」之前交过的单没有记录，这里补回来：claimedDay / weekClaimed 还留着日期，
+  // 拿那天的委托公式重算一遍就能知道交的是哪件、拿了多少 —— 不补的话老档打开是空的。
+  if (s.claimedDay && !s.claimHistory.some((h) => !h.weekly && h.day === s.claimedDay)) {
+    const old = commissionFor(s.claimedDay, s.known);
+    if (old)
+      s.claimHistory.push({
+        at: Date.parse(s.claimedDay + "T12:00:00+08:00") || 0,
+        weekly: false,
+        day: s.claimedDay,
+        recipeId: old.recipeId,
+        label: recipe(old.recipeId)[1],
+        reward: old.reward,
+      });
+  }
+  if (s.weekClaimed && !s.claimHistory.some((h) => h.weekly && h.day === s.weekClaimed)) {
+    const oldW = weeklyCommissionFor(s.weekClaimed, s.known);
+    if (oldW)
+      s.claimHistory.push({
+        at: weekStartAt(s.weekClaimed),
+        weekly: true,
+        day: s.weekClaimed,
+        recipeId: oldW.recipeId,
+        label: recipe(oldW.recipeId)[1],
+        reward: oldW.reward,
+      });
+  }
+  if (!s.shopBought || typeof s.shopBought !== "object") s.shopBought = {};
+  // 集市（用户 m20910）是后来加的，老存档没这个字段。
+  if (!s.stallBought || typeof s.stallBought !== "object") s.stallBought = {};
+  // 从旧档补图鉴：箱子里已有的素材说明她捡到过，只是那时候还没有图鉴。
+  for (const id of Object.keys(s.materials))
+    if (!s.found[id]) s.found[id] = s.seededAt || Date.now();
+  return s;
+}
+
+export function storageUsed(w) {
+  const s = ensure(w);
+  return Object.keys(s.materials).length + s.goods.length;
+}
+export function storageMax(w) {
+  // 2026-11-12 用户 m16144：箱容量不再设上限（只按「多少格」展示，不做拦截）。
+  void w;
+  return Infinity;
+}
+
+// ── 采集回来的素材进箱 ───────────────────────────────
+export function addMaterials(w, ids, events, at, tripId) {
+  const s = ensure(w);
+  const added = [];
+  const dropped = [];
+  for (const id of ids) {
+    if (!material(id)) continue;
+    // 用户 m16144：总量不设限，但同一样素材最多 99 份，再多就装不下了。
+    if ((s.materials[id] || 0) >= STACK_MAX) {
+      dropped.push(id);
+      continue;
+    }
+    s.materials[id] = (s.materials[id] || 0) + 1;
+    if (!s.found[id]) s.found[id] = at;
+    // 用户 m03131「旅社…只能练成当前旅途中的材料」：记下每样料最后一次到手的时间，
+    // 旅社炼金只认「这趟上路之后」的料。
+    if (!w.matAt || typeof w.matAt !== "object") w.matAt = {};
+    w.matAt[id] = at;
+    added.push(id);
+  }
+  for (const id of added) {
+    events.push({
+      id: randomUUID(),
+      type: "material_gained",
+      at,
+      data: { item: id, tripId },
+    });
+  }
+  if (dropped.length) {
+    events.push({
+      id: randomUUID(),
+      type: "storage_full",
+      at,
+      data: { dropped, tripId },
+    });
+  }
+  return added;
+}
+
+// ── 炼金 ─────────────────────────────────────────────
+function makeGood(w, recipeId, result, now) {
+  const r = recipe(recipeId);
+  const s = ensure(w);
+  const g = {
+    uid: randomUUID(),
+    recipeId,
+    label: result.label,
+    baseLabel: r[1],
+    category: r[2],
+    score: result.score,
+    quality: result.quality,
+    qualityLabel: result.qualityLabel,
+    value: result.value,
+    price: null, // 非 null = 已上架
+    craftedAt: now,
+  };
+  s.goods.push(g);
+  return g;
+}
+
+// 一次最多炼 BATCH_MAX 份：素材按份数扣，每份独立摇品质（可能连炸两次）
+export const BATCH_MAX = 5;
+
+export function craft(w, args, now, events) {
+  const s = ensure(w);
+  // 便携式炼金套装（用户 m02471）：「背包额外加一个装备，便携式炼金套装，
+  // 可以途中搅大锅，不用等回来再炼成」。所以在外面也允许开锅，只要包里带着它。
+  const away = !!w.travel.current;
+  if (away && !(w.travel.current.backpack || []).includes("portable_pot"))
+    throw Error("她还在外面，炼金锅没人生火（带上便携式炼金套装就能在路上搅锅）");
+  const rid = args.recipeId;
+  if (!s.known.includes(rid)) throw Error("这张配方还没学会");
+  const picked = Array.isArray(args.picked) ? args.picked : [];
+  // 旅社里开锅（用户 m03131）：「背包（素材箱）只能练成当前旅途中的材料」——
+  // 在旅社借用大锅时，只认这趟上路之后到手的料，箱子里的陈年存货不给用。
+  if (args.atInn && w.travel?.current === null) {
+    const since = Number(w.journeySince) || 0;
+    const stale = picked.filter((id) => (Number(w.matAt?.[id]) || 0) < since);
+    if (stale.length) {
+      const names = stale.map((id) => material(id)?.[1] || id).join("、");
+      throw Error(`旅社的锅只烧这趟路上采的料，${names}是存货`);
+    }
+  }
+  const count = Math.max(
+    1,
+    Math.min(BATCH_MAX, Math.round(Number(args.count) || 1)),
+  );
+  // 批量要按份数校验：每样素材都得够 count 份
+  for (const id of picked) {
+    if (!(s.materials[id] > 0)) throw Error("储物箱里没有这种素材");
+    if (s.materials[id] < count)
+      throw Error(`素材不够，${count} 份要 ${count} 个这种素材`);
+  }
+  // 等级门槛（用户 m02685：「等级不够练成 2 级物品失败率提高」）：
+  // 不硬拦，越阶炼就扣品质分、还更容易炸锅。差 1 阶 -14，差 2 阶 -28。
+  const lv = levelsOf(w);
+  const rtier = recipeTier(rid);
+  const pTier = tierOfLevel(lv.alchemy.level);
+  const overshoot = Math.max(0, rtier - pTier);
+  // 熟练度奖励：做得越多，品质越稳（上限 +12）。
+  // 2026-11-09 用户 m12050 指出炼金围裙的「品质 +6」原来被整个丢掉了，
+  // 这里把装备加成叠进来（也一并受上限约束，别让它无限涨）。
+  const craftBonus = Math.min(16, Math.floor(s.crafts / 2) + effects(w).bonus);
+  // 等级给的那一档单独加，不跟熟练度抢那 16 分的上限（否则练满 20 锅以后等级毫无用处）。
+  const levelBonus = TIER_QUALITY_BONUS[pTier] - overshoot * TIER_OVERSHOOT_PENALTY;
+  const bonus = craftBonus + levelBonus;
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const result = brew(rid, picked, { bonus });
+    if (!result) throw Error("投料和配方对不上");
+    for (const id of picked) {
+      s.materials[id]--;
+      if (s.materials[id] <= 0) delete s.materials[id];
+    }
+    const good = makeGood(w, rid, result, now);
+    s.crafts++;
+    // 炼成经验（用户「一级的物品，每次+10点，二级+20点」）：
+    // 按产物的阶位给，跟投料好坏无关 —— 炼高阶本来就该更值钱。
+    const gain = result.quality === "fail" ? ALCHEMY_FAIL_EXP : ALCHEMY_EXP[rtier] || 10;
+    const grown = addExp(lv.alchemy, gain);
+    if (grown.levels) {
+      events.push({
+        id: randomUUID(),
+        type: "level_up",
+        at: now,
+        data: { track: "alchemy", level: grown.level, tiers: grown.levels },
+      });
+    }
+    // 炸锅留个念：失败品照样能卖，但会被单独收进「失败品收藏」。
+    if (result.quality === "fail") {
+      s.fails.push({
+        uid: good.uid,
+        recipeId: rid,
+        baseLabel: recipe(rid)?.[1] || rid,
+        label: result.label,
+        score: result.score,
+        at: now,
+      });
+      if (s.fails.length > 40) s.fails = s.fails.slice(-40);
+      events.push({
+        id: randomUUID(),
+        type: "brew_failed",
+        at: now,
+        data: { uid: good.uid, recipeId: rid, score: result.score },
+      });
+    }
+    events.push({
+      id: randomUUID(),
+      type: "brewed",
+      at: now,
+      data: {
+        uid: good.uid,
+        recipeId: rid,
+        score: result.score,
+        quality: result.quality,
+      },
+    });
+    results.push(good);
+  }
+  // 单份时保持原来的返回形状，批量时返回数组（apply 里也只是丢弃这个返回值）
+  return count === 1 ? results[0] : results;
+}
+
+// ── 商品架 ───────────────────────────────────────────
+export function shelf(w, args, now, events) {
+  const s = ensure(w);
+  const good = goodsById(w).get(args.uid);
+  if (!good) throw Error("没有这件成品");
+  if (good.price != null) throw Error("已经上架了");
+  if (Object.values(s.equipment).includes(good.uid))
+    throw Error("这件正装备着，先取下吧");
+  const listed = s.goods.filter((g) => g.price != null).length;
+  if (listed >= SHELF_LIMIT) throw Error("商品架摆满了");
+  const price = Math.round(Number(args.price));
+  if (!Number.isFinite(price) || price < 1 || price > 9999)
+    throw Error("定价要在 1~9999 之间");
+  good.price = price;
+  events.push({
+    id: randomUUID(),
+    type: "shelved",
+    at: now,
+    data: { uid: good.uid, price },
+  });
+  return good;
+}
+
+export function unshelf(w, args, now, events) {
+  const s = ensure(w);
+  const good = goodsById(w).get(args.uid);
+  if (!good) throw Error("没有这件成品");
+  if (good.price == null) return null;
+  good.price = null;
+  events.push({
+    id: randomUUID(),
+    type: "unshelved",
+    at: now,
+    data: { uid: good.uid },
+  });
+  return good;
+}
+
+// 卖掉：真扣货、真进钱。actor 记下是谁买的（群友来买时能看到）。
+export function sell(w, args, now, events, actor) {
+  const s = ensure(w);
+  const good = goodsById(w).get(args.uid);
+  if (!good) throw Error("没有这件成品");
+  if (good.price == null) throw Error("这件还没上架");
+  if (Object.values(s.equipment).includes(good.uid))
+    throw Error("这件正装备着");
+  // 上架标价只是标价，真正到手多少看当天行情（热门类目加价、滞销类压价）。
+  const market = marketFor(dayOf(now));
+  const paid = marketPrice(good.price, good.category, market);
+  s.gold += paid;
+  s.goods = s.goods.filter((g) => g.uid !== good.uid);
+  const sale = {
+    uid: good.uid,
+    label: good.label,
+    category: good.category,
+    asked: good.price,
+    price: paid,
+    at: now,
+    buyer: actor?.verifiedQQ ? "verified" : actor?.system ? "system" : "guest",
+  };
+  s.sales.push(sale);
+  if (s.sales.length > 60) s.sales = s.sales.slice(-60);
+  w.mood = {
+    ...w.mood,
+    value: Math.max(0, Math.min(100, (w.mood?.value ?? 60) + 2)),
+  };
+  events.push({ id: randomUUID(), type: "sold", at: now, data: sale });
+  return sale;
+}
+
+// 工会柜台直接卖：不用先上架，按当前行情估个价当场成交。
+// 上架那条路留着不动（工房里还能挂商品架给人看），这里是「省事那条」。
+export function sellDirect(w, args, now, events, actor) {
+  const s = ensure(w);
+  const good = goodsById(w).get(args.uid);
+  if (!good) throw Error("没有这件成品");
+  if (Object.values(s.equipment).includes(good.uid))
+    throw Error("这件正装备着，先取下来");
+  const market = marketFor(dayOf(now));
+  // 没上架就按成品自身的估价卖（上架过的按标价算，玩家自己定的价更值钱）
+  const base = good.price != null ? good.price : good.value;
+  const paid = marketPrice(base, good.category, market);
+  s.gold += paid;
+  s.goods = s.goods.filter((g) => g.uid !== good.uid);
+  const row = {
+    uid: good.uid,
+    label: good.label,
+    category: good.category,
+    asked: base,
+    price: paid,
+    at: now,
+    via: "guild",
+    buyer: actor?.verifiedQQ ? "verified" : actor?.system ? "system" : "guest",
+  };
+  s.sales.push(row);
+  if (s.sales.length > 60) s.sales = s.sales.slice(-60);
+  w.mood = {
+    ...w.mood,
+    value: Math.max(0, Math.min(100, (w.mood?.value ?? 60) + 2)),
+  };
+  events.push({ id: randomUUID(), type: "sold", at: now, data: row });
+  return row;
+}
+
+// ── 喝药水（用户 m14499 第 4 条选 A）────────────────────
+// 成品药水原来只能卖，`consume()` 只认冰箱里的食物 —— 一锅药炼出来除了换钱毫无用处。
+// 这里让药水真的能喝：按配方 effect 的 hunger/energy/mood 落到她身上。
+// 只收 potion 类；生效后就从成品库里消失（跟卖掉一样，但不进 sales）。
+export function drinkPotion(w, args, now, events) {
+  const s = ensure(w);
+  const good = goodsById(w).get(args.uid);
+  if (!good) throw Error("没有这件成品");
+  const r = recipe(good.recipeId);
+  if (!r) throw Error("这件东西不是药");
+  if (r[2] !== "potion") throw Error(`「${good.label}」不是能喝的药`);
+  if (Object.values(s.equipment).includes(good.uid))
+    throw Error("这件正装备着，先取下来");
+  const eff = r[5] || {};
+  const clamp = (n) => Math.max(0, Math.min(100, n));
+  // 品质越高，喝下去越补（和装备属性用同一套分档倍率，见 QUALITY_MULTIPLIER）
+  const q = qualityMultiplier(good.score || 0);
+  const gained = {};
+  if (eff.hunger) {
+    const v = Math.round(eff.hunger * q);
+    w.hunger = clamp((w.hunger || 0) + v);
+    gained.饱食 = v;
+  }
+  if (eff.energy) {
+    const v = Math.round(eff.energy * q);
+    w.energy = clamp((w.energy || 0) + v);
+    gained.精力 = v;
+  }
+  if (eff.mood) {
+    const v = Math.round(eff.mood * q);
+    w.mood = { ...w.mood, value: clamp((w.mood?.value ?? 60) + v) };
+    gained.心情 = v;
+  }
+  if (!Object.keys(gained).length) throw Error(`「${good.label}」喝下去没什么用`);
+  s.goods = s.goods.filter((g) => g.uid !== good.uid);
+  events.push({
+    id: randomUUID(),
+    type: "potion_drunk",
+    at: now,
+    data: { uid: good.uid, label: good.label, recipeId: good.recipeId, gained },
+  });
+  return { label: good.label, gained };
+}
+
+// ── 打工（用户 m14499 第 2 条选 A）──────────────────────
+// 「城内固定活：一次 40~90 金币，占 2 小时，她自己判断去」。
+// 不新建地点（城里九处还没做成能进的房间），而是当成一次「出门上班」：
+// 走 w.travel 那套，所以路程、回来时间、播报都自动复用。
+// ⚠️ 用户 m19507：零活必须跟着当地的店铺走。
+// 「霜脊关没有咖啡厅」—— 原来一份全局 JOBS 硬套五座城，在要塞里也能去咖啡厅端盘子。
+// 现在每个城只从自己城里真实存在的设施里挑活；place 必须是该城 cityPlacesOf() 里的 id。
+export const JOBS_BY_CITY = {
+  salin: [
+    ["harbor", "港口搬货", 228, "在码头帮人搬箱子上船，一箱一箱往上扛"],
+    ["eatery", "饭馆帮工", 156, "端盘子、擦桌子，顺带闻了一整天炖肉和烘焙的香味"],
+    ["market", "集市看摊", 192, "替摊主看了一会儿摊，把水果按大小摆整齐"],
+    ["library", "图书馆理书", 144, "把还回来的书按编号插回架子，踮脚够了半天"],
+    ["craft", "工匠街打下手", 264, "给铁匠递工具、拉风箱，火星子溅了一袖子"],
+    ["castle", "王城跑腿", 210, "往宫墙下送了几趟文书，卫兵只扫了一眼就放行"],
+  ],
+  frostgate: [
+    ["harbor", "城门口扛货", 216, "在城门洞里帮商队卸车，盐包压得肩膀发酸"],
+    ["market", "关下市集看摊", 174, "替皮货摊看了一下午，把盐袋码成一垛"],
+    ["guild", "军营帮工", 204, "给哨所搬了几箱箭矢，顺便听了一肚子山那边的事"],
+    ["alchemy", "军需工坊打下手", 252, "给修器械的师傅递锉刀、添炭，炉子一天没熄"],
+    ["school", "瞭望塔抄写", 138, "在哨塔下层替人抄了几页名册，窗户小，风从石缝灌进来"],
+    ["command", "指挥所传令", 186, "抱着口令条在中层石屋之间来回跑，腿都快跑断了"],
+  ],
+  mirror: [
+    ["port", "湖码头卸鱼", 210, "平底船靠岸就搭手卸鱼，一筐一筐往岸上递"],
+    ["market", "长街商铺看铺", 168, "守在鱼干铺门口，把油布叠得整整齐齐"],
+    ["orchard", "果园摘果", 180, "踩着梯子摘苹果和李子，衣襟上蹭了一片果汁"],
+    ["church", "教堂打扫", 132, "擦了一下午彩绘玻璃下的长凳，钟响了两回"],
+    ["guild", "湖畔公会帮工", 198, "把渔网摊在门口晾，顺手记了几笔委托"],
+    ["alchemy", "熔炉工房看火", 246, "替人守着半地下的熔炉，热气从格栅里一直往外冒"],
+  ],
+  hollow: [
+    ["windmill", "风车磨坊扛麦袋", 222, "把磨好的面粉一袋袋码到门口，眉毛都白了"],
+    ["stable", "马厩喂马", 150, "铡草、添料、刷马背，空气里全是草料味"],
+    ["alchemy", "铁匠铺拉风箱", 258, "给老铁匠鼓了一下午风，炭火味比城里的更糙"],
+    ["market", "石板集市看摊", 162, "替人看着鸡蛋和自酿酒的摊子，把菜码整齐"],
+    ["school", "教堂扫堂", 126, "把石板屋顶下那半间学堂扫了一遍，钟只有一口"],
+    ["port", "水车磨房推磨", 174, "帮着往磨眼里添谷子，水车咕噜咕噜转了一天"],
+  ],
+  redcliff: [
+    ["port", "海边绞盘推矿车", 270, "跟着铁链一起使劲，把矿车往船上推，手心全是锈"],
+    ["fishdock", "渔船码头卸鱼", 204, "渔船靠岸就搭手，渔网摊在岸上晒，鱼腥压过了硫磺味"],
+    ["market", "鱼市棚摆摊", 168, "早晨帮着摆鱼，其余时间守着杂货摊，棚顶还漏风"],
+    ["guild", "矿区公会抄账", 192, "替人抄了几页矿车账，墙上的结构图看得眼晕"],
+    ["alchemy", "熔炼坊筛矿渣", 264, "把矿渣筛了一遍又一遍，鼻子被熏得发酸"],
+    ["harbor", "矿洞口送灯油", 216, "往矿洞口送了两趟灯油，木支架被压得吱吱响"],
+  ],
+  // ── 用户 m04249 新加的三城（2026-11-13）──
+  // 报酬档次照旧五城的中上水平（×3 那批之后）：湖畔镇偏低、工匠城最高、山城中等。
+  mosstone: [
+    ["port", "码头搭手卸鱼", 192, "在石阶码头接船，一筐筐湖鱼往上递，鞋底全打湿了"],
+    ["market", "晒网集市看摊", 168, "替人守着一摊湖货，把渔网收拢再摊开，晒了一下午"],
+    ["harbor", "芦苇滩割苇", 150, "在浅滩割了一捆芦苇，裤脚被水泡透了"],
+    ["guild", "码头公会抄单", 174, "把进出港的船记在册子上，墨水被风吹干得很快"],
+    ["inn", "石阶旅社帮厨", 162, "削了一下午湖鱼和野根，灶上一直响着"],
+    ["quarry", "碎石坑搬料", 210, "把碎石坑里切好的料一块块搬上牛车，手套磨破了"],
+  ],
+  amberhold2: [
+    ["alchemy", "大锻炉拉风箱", 270, "替师傅鼓了一整天风，脸被炉火烤得发烫"],
+    ["rails", "矿车环道扶轨", 246, "顺着窄轨跟车跑，空车回来的时候得搭手扶一把"],
+    ["market", "铁砧集市看摊", 204, "守着一摊自家打的铁器，敲两下铁砧就当讲价"],
+    ["guild", "矿工公会抄账", 228, "把矿脉图和缺人的告示抄了一遍，手上全是石墨"],
+    ["harbor", "旧矿道清渣", 252, "把旧道里积的矿屑一车车推出来，衣服上一层灰"],
+    ["inn", "炉边旅社劈柴", 186, "把一整垛木料劈成细柴，走廊里堆到齐腰"],
+  ],
+  deercreek: [
+    ["port", "吊篮渡口扶绳", 216, "守着吊篮的绳，上下货的时候搭手，手心勒出红印"],
+    ["market", "绳桥集市传篮", 186, "隔着绳桥用篮子传东西，来回传到胳膊发酸"],
+    ["harbor", "藤桥补板", 228, "给缺了两块板的藤桥换上新的，蹲着敲了一下午钉子"],
+    ["roots", "巨木根须翻土", 174, "在树根缝里翻了一遍落叶，捡出一筐菌子"],
+    ["guild", "枝上公会送信", 204, "抱着几封信用吊篮和绳桥跑了一圈，腿都是软的"],
+    ["alchemy", "树洞工房刮胶", 240, "把树洞里熏了半年的树胶一块块刮下来，手上黏得张不开"],
+  ],
+};
+export const JOBS = JOBS_BY_CITY.salin;
+export const JOB_HOURS = 2;
+
+export function jobsOf(city = "salin") {
+  return JOBS_BY_CITY[city] || JOBS_BY_CITY.salin;
+}
+
+export function jobFor(day, seed = "", city = "salin") {
+  const pool = jobsOf(city);
+  const sorted = [...pool].sort((a, b) =>
+    createHash("sha256")
+      .update("job:" + day + (city || "") + seed + a[0])
+      .digest("hex")
+      .localeCompare(
+        createHash("sha256").update("job:" + day + (city || "") + seed + b[0]).digest("hex"),
+      ),
+  );
+  const [place, label, pay, wish] = sorted[0];
+  return { place, label, pay, wish, city };
+}
+
+export function work(w, args, now, events) {
+  const s = ensure(w);
+  if (w.travel.current) throw Error("她还在外面呢");
+  if (w.mood?.value != null && w.mood.value < 25)
+    throw Error("今天实在提不起劲，先歇一会儿吧");
+  if ((w.energy || 0) < 25) throw Error("太累了，先吃点东西睡一觉");
+  const job = jobFor(dayOf(now), args?.seed || "", w.base || "salin");
+  const hours = JOB_HOURS * (effects(w).duration || 1);
+  const back = now + Math.round(hours * 3600000);
+  // 走 travel 那套：这样「在外面」的状态、回家播报、便条全都能复用，
+  // 不用为打工单独造一套状态机。
+  w.travel.current = {
+    id: randomUUID(),
+    place: {
+      id: job.place,
+      label: job.label,
+      kind: "city",
+      action: "work",
+      actionLabel: "干活",
+    },
+    intent: { action: "work", destination: job.place, reason: job.label, wish: job.wish },
+    departedAt: now,
+    returnAt: back,
+    note: `去${job.label}，${JOB_HOURS} 小时后回来`,
+    phase: "away",
+    isJob: true,
+    jobPay: job.pay,
+  };
+  // workshop 里没有 world 的 `event()` 帮手（那在 world.mjs），直接 push 同形状的。
+  events.push({
+    id: randomUUID(),
+    type: "departed",
+    at: now,
+    data: { tripId: w.travel.current.id, intent: w.travel.current.intent },
+  });
+  return { label: job.label, pay: job.pay, back };
+}
+
+export function finishJob(w, now, events) {
+  const trip = w.travel.current;
+  if (!trip?.isJob) return null;
+  const s = ensure(w);
+  const pay = Math.max(20, Math.round((trip.jobPay || 50) * (0.9 + Math.random() * 0.2)));
+  s.gold += pay;
+  w.energy = Math.max(0, (w.energy || 0) - 18);
+  w.travel.current = null;
+  w.travel.lastReturnedAt = now;
+  w.travel.history = Array.isArray(w.travel.history) ? w.travel.history : [];
+  w.travel.history.push({ ...trip, returnedAt: now, earned: pay });
+  if (w.travel.history.length > 80) w.travel.history = w.travel.history.slice(-80);
+  events.push({
+    id: randomUUID(),
+    type: "job_done",
+    at: now,
+    // tripId 必须带上：播报要按它找回这条行程（2026-11-10 修，以前只有 label/pay，
+    // payload 里 tripId 是 undefined，播报端 findTrip 直接落空）。
+    data: { tripId: trip.id, label: trip.place.label, pay },
+  });
+  return { label: trip.place.label, pay };
+}
+
+// ── 装备 ─────────────────────────────────────────────
+// 穿的时候槽位可以不指定：给了 kind（或只给 uid）就自己找空位，
+// 两个工具/两个饰品都是这么填进去的。指定 slot 时必须是同一 kind 的格子。
+export function equip(w, args, now, events) {
+  const s = ensure(w);
+  let slot = args.slot;
+  if (slot && !SLOT_BY_ID.has(slot)) throw Error("装备位无效");
+  if (args.uid === null || args.uid === undefined || args.uid === "") {
+    if (!slot) throw Error("取下时要说是哪个装备位");
+    const prev = s.equipment[slot];
+    s.equipment[slot] = null;
+    if (prev)
+      events.push({
+        id: randomUUID(),
+        type: "unequipped",
+        at: now,
+        data: { slot, uid: prev },
+      });
+    return null;
+  }
+  const good = goodsById(w).get(args.uid);
+  if (!good) throw Error("没有这件成品");
+  if (good.price != null) throw Error("在架上卖着，卖完再说吧");
+  const r = recipe(good.recipeId);
+  if (r?.[2] !== "gear") throw Error("这件不是装备");
+  const kind = r[5]?.slot;
+  const targets = slotsOfKind(kind);
+  if (!targets.length) throw Error("这件不知道穿哪儿");
+  if (slot) {
+    if (!targets.includes(slot))
+      throw Error(`这件是${SLOT_BY_ID.get(slot).label}，穿不到别的位置`);
+  } else {
+    // 没指定：已经在某一格穿着就换那格；否则找空格；都满就顶掉第一格。
+    slot =
+      targets.find((id) => s.equipment[id] === good.uid) ||
+      targets.find((id) => !s.equipment[id]) ||
+      targets[0];
+  }
+  // 同一件不能同时占两格（两个工具位很容易踩）。
+  for (const id of SLOTS) if (s.equipment[id] === good.uid) s.equipment[id] = null;
+  s.equipment[slot] = good.uid;
+  events.push({
+    id: randomUUID(),
+    type: "equipped",
+    at: now,
+    data: { slot, kind, uid: good.uid, label: good.label },
+  });
+  return good;
+}
+
+// ── 学会一个技能 ─────────────────────────────────────
+// 2026-11-13 用户 m00440：「技能时买来就能学会，为什么还要练成？？？？
+// 把技能练成取消掉，直接改成售卖图纸或者任务给（周长才给）」
+// ⇒ 原来「先炼出技能卷轴成品 → 拿卷轴吃掉」那条链路整个取消：
+//   现在只有两个入口 —— ①工会小卖部直接买（buy() 里 kind==="skill" 当场 push）
+//   ②周委托任务奖励（claimWeekly() 里给）。这个函数只保留「校验 + 学会」的规则部分，
+//   不再需要 uid、不再消耗任何成品。
+export function learnSkill(w, args, now, events) {
+  const s = ensure(w);
+  const sk = skill(args.skillId);
+  if (!sk) throw Error("没有这个技能");
+  if (s.skills.includes(args.skillId)) throw Error("这个技能已经学会了");
+  // 等级门槛（用户 m02685：「10级以下只能学习一级…技能 20级学习2级 30级3级」）：
+  // 学技能归「战斗等级」管，因为一半技能是打怪用的。硬拦，不给越阶学的机会。
+  const lv = levelsOf(w);
+  const needTier = skillTier(args.skillId);
+  const myTier = tierOfLevel(lv.battle.level);
+  if (needTier > myTier)
+    throw Error(
+      `这个技能要${TIER_LABEL[needTier]}（战斗等级 ${(needTier - 1) * 10 + 1} 级）`,
+    );
+  s.skills.push(args.skillId);
+  events.push({
+    id: randomUUID(),
+    type: "skill_learned",
+    at: now,
+    data: { skillId: args.skillId },
+  });
+  return { skillId: args.skillId, label: sk.label };
+}
+
+// ── 配方书 ───────────────────────────────────────────
+export function learn(w, args, now, events) {
+  const s = ensure(w);
+  const rid = args.recipeId;
+  const r = recipe(rid);
+  if (!r) throw Error("没有这张配方");
+  if (s.known.includes(rid)) throw Error("已经学会了");
+  // 等级门槛（用户 m02685）：高阶配方要炼金等级够才学得会，硬拦。
+  const lv = levelsOf(w);
+  const needTier = recipeTier(rid);
+  const myTier = tierOfLevel(lv.alchemy.level);
+  if (needTier > myTier)
+    throw Error(
+      `这张要${TIER_LABEL[needTier]}配方（炼金等级 ${(needTier - 1) * 10 + 1} 级）`,
+    );
+  const cost = r[4] * RECIPE_LEARN_FACTOR;
+  if (s.gold < cost) throw Error(`金币不够，要 ${cost} 枚`);
+  s.gold -= cost;
+  s.known.push(rid);
+  s.learnedAt[rid] = now;
+  events.push({
+    id: randomUUID(),
+    type: "recipe_learned",
+    at: now,
+    data: { recipeId: rid, cost },
+  });
+  return { recipeId: rid, cost };
+}
+
+// ── 每日委托（一天三单，2026-11-08 用户 m06987「每日委托要多条」）──
+// 每城独立（用户 m03131）：「每个城市的委托是独立的，每天也不一样（按照城市附近特产）」。
+// 记账 key 用「城:日期」，于是霜脊关的单不会占掉萨林的额度。
+function commissionKey(w, now) {
+  const city = w?.base || "salin";
+  return `${city}:${dayOf(now)}`;
+}
+export function commissionList(w, now) {
+  const s = ensure(w);
+  const city = w.base || "salin";
+  const day = dayOf(now);
+  const claimed = s.claimedDaily?.[commissionKey(w, now)] || [];
+  // 正穿在身上的那件不能拿去交委托（claim 里会抛「这件正装备着」）。
+  // 以前 have 只数「库里有几件」，没排除装备中的，于是自动打工每 5 分钟
+  // 把同一单反复挑出来、反复撞 400（2026-11-10 修，用户 m00790 选 A）。
+  const equipped = new Set(Object.values(s.equipment || {}).filter(Boolean));
+  return commissionListFor(day, s.known, myTier(w), city).map((c) => ({
+    ...c,
+    claimed: claimed.includes(c.index),
+    have: s.goods.some(
+      (g) => g.recipeId === c.recipeId && !equipped.has(g.uid),
+    ),
+  }));}
+// 老接口：给「今天还有没有活」这类判断用，返回第一单未交的，全交完返回 null。
+export function commission(w, now) {
+  const list = commissionList(w, now).filter((c) => !c.claimed);
+  return list[0] || null;
+}
+export function claim(w, now, events, args = {}) {
+  const s = ensure(w);
+  const city = w.base || "salin";
+  const day = dayOf(now);
+  const key = commissionKey(w, now);
+  const list = commissionListFor(day, s.known, myTier(w), city);
+  if (!list.length) throw Error("今天没有委托");
+  const idx =
+    typeof args.index === "number"
+      ? args.index
+      : args.id
+        ? list.findIndex((c) => c.id === args.id)
+        : list.findIndex((c) => !(s.claimedDaily?.[key] || []).includes(c.index));
+  const c = list[idx];
+  if (!c) throw Error("没有这一单");
+  const done = s.claimedDaily?.[key] || [];
+  if (done.includes(c.index)) throw Error("这一单已经交过了");
+  const r = recipe(c.recipeId);
+  // 优先挑没穿在身上的那件；全都穿着才算真的交不了。
+  const owned = s.goods
+    .filter((g) => g.recipeId === c.recipeId)
+    .sort((a, b) => b.score - a.score);
+  const cand =
+    owned.find((g) => !Object.values(s.equipment).includes(g.uid)) || owned[0];
+  if (!cand) throw Error(`库里没有「${r[1]}」，先做一件出来`);
+  if (Object.values(s.equipment).includes(cand.uid))
+    throw Error("这件正装备着，先取下来再交");
+  s.goods = s.goods.filter((g) => g.uid !== cand.uid);
+  s.gold += c.reward;
+  if (!s.claimedDaily || typeof s.claimedDaily !== "object") s.claimedDaily = {};
+  s.claimedDaily[key] = [...done, c.index];
+  // 兼容老字段：第一单交掉时也写上 claimedDay（历史回填、旧代码都读它）
+  if (c.index === 0) s.claimedDay = day;
+  // 2026-11-09 用户 m12050：限量素材从委托里出 —— 每单搭一份采集地拿不到的素材。
+  const bonusGained = [];
+  if (c.bonusMaterial && material(c.bonusMaterial)) {
+    // 用户 m16144：单素材 99 份上限，委托搭赠同样受它约束。
+    if ((s.materials[c.bonusMaterial] || 0) < STACK_MAX)
+      s.materials[c.bonusMaterial] = (s.materials[c.bonusMaterial] || 0) + 1;
+    if (!s.found[c.bonusMaterial]) s.found[c.bonusMaterial] = now;
+    bonusGained.push(c.bonusMaterial);
+    events.push({
+      id: randomUUID(),
+      type: "material_gained",
+      at: now,
+      data: { item: c.bonusMaterial, from: "commission" },
+    });
+  }
+  // 用户 m13588「种子可以在…委托…获得」：第二单额外搭一包种子。
+  // 种子单独一份存货，不能混进 materials（否则会被配方当素材抓走）。
+  if (c.index === 1) {
+    const seedId = seedForDay(day);
+    const gd = ensureGarden(w);
+    gd.seeds[seedId] = (gd.seeds[seedId] || 0) + 1;
+    events.push({
+      id: randomUUID(),
+      type: "garden_seed_gained",
+      at: now,
+      data: { seed: seedId, label: gardenSeedLabel(seedId), from: "commission" },
+    });
+  }
+  // 用户 m18422「你需要再任务给图纸奖励…任务奖励不能超过不然会直接学会」：
+  // 第一单再搭一张图纸。这里**只是把图纸给到她手里**（记进已知配方），
+  // 不扣学费、也不经过 learn() 的阶位闸 —— 所以阶位必须在派单时就用 maxTier 卡死
+  // （见 alchemy.blueprintRewardFor）。拿到手直接能炼，这正是「图纸奖励」的意思。
+  const bonusRecipe = c.bonusRecipe || "";
+  if (bonusRecipe && recipe(bonusRecipe) && !s.known.includes(bonusRecipe)) {
+    s.known.push(bonusRecipe);
+    s.learnedAt[bonusRecipe] = now;
+    events.push({
+      id: randomUUID(),
+      type: "recipe_learned",
+      at: now,
+      data: { recipeId: bonusRecipe, cost: 0, from: "commission" },
+    });
+  }
+  s.claimHistory.push({
+    at: now,
+    weekly: false,
+    // index 以前没存，历史里只能靠 recipeId 认（用户在查「第几单」时对不上）
+    index: c.index,
+    day,
+    recipeId: c.recipeId,
+    label: r[1],
+    reward: c.reward,
+    quality: cand.quality,
+    qualityLabel: cand.qualityLabel,
+    score: cand.score,
+    bonusLabel: c.bonusLabel || "",
+  });
+  events.push({
+    id: randomUUID(),
+    type: "commission_claimed",
+    at: now,
+    data: {
+      recipeId: c.recipeId,
+      reward: c.reward,
+      uid: cand.uid,
+      bonusMaterial: c.bonusMaterial || "",
+      bonusLabel: c.bonusLabel || "",
+    },
+  });
+  return {
+    recipeId: c.recipeId,
+    reward: c.reward,
+    index: c.index,
+    bonusMaterial: c.bonusMaterial || "",
+    bonusLabel: c.bonusLabel || "",
+    bonusRecipe,
+    bonusRecipeLabel: bonusRecipe ? recipe(bonusRecipe)?.[1] || "" : "",
+  };
+}
+
+// ── 每周委托：一周一单，奖励是日委托的两倍多 ──────────
+export function weeklyCommission(w, now) {
+  const s = ensure(w);
+  // 每周委托也按据点城分开（用户 m15791）。
+  // 2026-11-13 用户 m00440：顺带把「还没学会的技能」当奖励带上（周长才给技能）。
+  return weeklyCommissionFor(
+    weekKeyOf(now),
+    s.known,
+    myTier(w),
+    w.base || "salin",
+    s.skills,
+    tierOfLevel(levelsOf(w).battle.level),
+  );
+}
+// 「够格能交的周委托成品」——面板和交货必须共用这一个函数，否则两边口径会打架。
+// includeEquipped=false（默认）：能交的（穿在身上的不算，交出去人就裸了）。
+// includeEquipped=true：只数「够格但正穿着」的，用来告诉面板「另外还有 N 件穿着」。
+function qualifiedWeekly(s, recipeId, minScore, includeEquipped = false) {
+  const equipped = new Set(Object.values(s.equipment).filter(Boolean));
+  return s.goods.filter((g) => {
+    if (g.recipeId !== recipeId) return false;
+    if (g.score < minScore) return false;
+    const worn = equipped.has(g.uid);
+    return includeEquipped ? worn : !worn;
+  });
+}
+export function claimWeekly(w, now, events) {
+  const s = ensure(w);
+  const key = weekKeyOf(now);
+  const c = weeklyCommission(w, now);
+  if (!c) throw Error("这周没有周委托");
+  if (s.weekClaimed === key) throw Error("这周的委托已经交过了");
+  const r = recipe(c.recipeId);
+  // 周委托加难：要三件，品质得在「优良」以上（用户 m06987；阈值走 QUALITY_TIERS 的 good.min）
+  const need = c.need || WEEKLY_NEED_COUNT;
+  const minScore = c.minScore ?? WEEKLY_NEED_SCORE;
+  const pool = qualifiedWeekly(s, c.recipeId, minScore).sort(
+    (a, b) => b.score - a.score,
+  );
+  if (pool.length < need) {
+    const worn = qualifiedWeekly(s, c.recipeId, minScore, true).length;
+    const extra = worn ? `（另有 ${worn} 件够格但正穿着，先取下就能交）` : "";
+    throw Error(
+      `周委托要 ${need} 件「${r[1]}」，品质得优良以上（分数 ≥${minScore}），库里只有 ${pool.length} 件够格${extra}`,
+    );
+  }
+  const take = pool.slice(0, need);
+  const uids = new Set(take.map((g) => g.uid));
+  s.goods = s.goods.filter((g) => !uids.has(g.uid));
+  s.gold += c.reward;
+  s.weekClaimed = key;
+  // 2026-11-13 用户 m00440「直接改成售卖图纸或者任务给（周长才给）」：
+  // 交周委托顺带学会一个技能（c.skillId 已按「没学会 + 战斗阶够得着」筛过）。
+  let skillId = "";
+  if (c.skillId && !s.skills.includes(c.skillId)) {
+    s.skills.push(c.skillId);
+    skillId = c.skillId;
+    events.push({
+      id: randomUUID(),
+      type: "skill_learned",
+      at: now,
+      data: { skillId: c.skillId, from: "weekly" },
+    });
+  }
+  s.claimHistory.push({
+    at: now,
+    weekly: true,
+    day: key,
+    recipeId: c.recipeId,
+    label: r[1],
+    reward: c.reward,
+    quality: take[0].quality,
+    qualityLabel: take[0].qualityLabel,
+    score: take[0].score,
+    count: need,
+    skillId,
+  });
+  events.push({
+    id: randomUUID(),
+    type: "commission_claimed",
+    at: now,
+    data: { recipeId: c.recipeId, reward: c.reward, uid: take[0].uid, weekly: true },
+  });
+  return {
+    recipeId: c.recipeId,
+    reward: c.reward,
+    week: key,
+    count: need,
+    skillId,
+    skillLabel: skillId ? skill(skillId)?.label || skillId : "",
+  };
+}
+
+// ── 工会小卖部：买东西 ───────────────────────────────
+// 每天每种限买一次（shopBought 记日期），货单本身每天重摇（见 alchemy.shopFor）。
+export function shop(w, now) {
+  const s = ensure(w);
+  const day = dayOf(now);
+  // 用户 m15791「每个城镇的工会贩卖物品…不一样」：货单按据点城摇，
+  // 素材优先本地货（见 alchemy.shopFor 的 city 参数）。
+  // 用户 m18422：越阶的技能书/配方不上架 —— 阶位由这里算好传进去，
+  // 免得 shopFor 自己去猜炼金/战斗等级（它只有 known/skills 两个数组）。
+  const lv = levelsOf(w);
+  const base = shopFor(day, {
+    known: s.known,
+    skills: s.skills,
+    city: w.base || "salin",
+    alchemyTier: tierOfLevel(lv.alchemy.level),
+    battleTier: tierOfLevel(lv.battle.level),
+  });
+  // 后花园的种子（用户 m13588「种子可以在市场买」）：每天固定两种，
+  // 不占 shopFor 那 7 件的位置 —— 种子是长期玩法，不该跟技能书抢格子。
+  // 后院鱼苗（用户 m00703 第 11 条）：每天一种，再单开一格。
+  return [...base, ...seedShopFor(day, 2), ...fryShopFor(day, 1)].map((it) => ({
+    ...it,
+    bought: s.shopBought[it.id] === day,
+  }));
+}
+
+export function buy(w, args, now, events) {
+  const s = ensure(w);
+  const day = dayOf(now);
+  const list = shop(w, now);
+  const item = list.find((it) => it.id === args.itemId);
+  if (!item) throw Error("货架上没有这件");
+  if (s.shopBought[item.id] === day) throw Error("今天这件已经买过了");
+  // 用户 m18422「不能售卖…高于当前炼金或者战斗阶级的」第二道闸。
+  // 货单那边已经过滤过，这里再拦一次：技能书看战斗阶、配方和成品看炼金阶。
+  // 必须在扣钱之前 —— 不然被拦了还白掉金币。
+  if (item.kind === "skill" || item.kind === "recipe" || item.kind === "gear") {
+    const lv = levelsOf(w);
+    const isSkill = item.kind === "skill";
+    const needTier = isSkill ? skillTier(item.skillId) : recipeTier(item.recipeId);
+    const myTier = isSkill
+      ? tierOfLevel(lv.battle.level)
+      : tierOfLevel(lv.alchemy.level);
+    if (needTier > myTier) {
+      const which = isSkill ? "战斗" : "炼金";
+      throw Error(
+        `这件要${TIER_LABEL[needTier]}（${which}等级 ${(needTier - 1) * 10 + 1} 级），现在还买不了`,
+      );
+    }
+  }
+  if (s.gold < item.price) throw Error(`金币不够，要 ${item.price} 枚`);
+  s.gold -= item.price;
+  s.shopBought[item.id] = day;
+
+  if (item.kind === "skill") {
+    if (s.skills.includes(item.skillId)) throw Error("这个技能已经学会了");
+    s.skills.push(item.skillId);
+  } else if (item.kind === "recipe") {
+    if (s.known.includes(item.recipeId)) throw Error("这张配方已经学会了");
+    s.known.push(item.recipeId);
+    s.learnedAt[item.recipeId] = now;
+  } else if (item.kind === "material") {
+    // 用户 m16144：单素材封顶 99 份 —— 已经满了就别让人白花钱。
+    const room = STACK_MAX - (s.materials[item.materialId] || 0);
+    if (room < (item.count || 1))
+      throw Error(`这个素材箱里已经存了 ${STACK_MAX} 份，装不下了`);
+    s.materials[item.materialId] = (s.materials[item.materialId] || 0) + item.count;
+    if (!s.found[item.materialId]) s.found[item.materialId] = now;
+  } else if (item.kind === "seed") {
+    // 种子单独一份存货（不进炼金素材箱，否则会被配方当素材抓走）
+    const g = ensureGarden(w);
+    g.seeds[item.seedId] = (g.seeds[item.seedId] || 0) + (item.count || 1);
+  } else if (item.kind === "fry") {
+    // 鱼苗同理，单独放池子的存货里
+    const p = ensurePond(w);
+    p.fries[item.fryId] = (p.fries[item.fryId] || 0) + (item.count || 1);
+  } else if (item.kind === "gear") {
+    // 买成品：直接按「优良」品质造一件放成品库。
+    // 2026-11-09 品质分档后顺手对齐：原来 score=82 落在「精品」档、label 却写死「优良」，
+    // 分档倍率一上来这件货会白拿精品档的 ×1.4。改成 70（优良档）+ label 从 quality 取，别再对不上。
+    const r = recipe(item.recipeId);
+    const score = 70;
+    const quality = qualityOf(score);
+    s.goods.push({
+      uid: randomUUID(),
+      recipeId: item.recipeId,
+      label: r[1],
+      baseLabel: r[1],
+      category: r[2],
+      score,
+      quality: quality.key,
+      qualityLabel: quality.label,
+      value: priceOf(r[4], score),
+      price: null,
+      craftedAt: now,
+      fromShop: true,
+    });
+    s.crafts += 0;
+  } else {
+    throw Error("这件买不了");
+  }
+
+  events.push({
+    id: randomUUID(),
+    type: "shop_bought",
+    at: now,
+    data: { itemId: item.id, kind: item.kind, price: item.price, label: item.label },
+  });
+  return { itemId: item.id, label: item.label, price: item.price, kind: item.kind };
+}
+
+// ── 集市（用户 m20910）──────────────────────────────────
+// 「集市也可以买卖东西…只有店铺的菜单，东西随机（素材居多），不要和工会重复」
+// 货单来自 alchemy.stallFor（和小卖部互斥）；猜价 / 砍价也在这边。
+// 每天每一摊限买一次（stallBought 记日期），换城会刷新成另一批。
+export function stall(w, now) {
+  const s = ensure(w);
+  const day = dayOf(now);
+  if (!s.stallBought || typeof s.stallBought !== "object") s.stallBought = {};
+  const lv = levelsOf(w);
+  const list = stallFor(day, {
+    known: s.known,
+    skills: s.skills,
+    city: w.base || "salin",
+    alchemyTier: tierOfLevel(lv.alchemy.level),
+    battleTier: tierOfLevel(lv.battle.level),
+  });
+  return list.map((it) => ({ ...it, bought: s.stallBought[it.id] === day }));
+}
+
+export function stallBuy(w, args, now, events) {
+  const s = ensure(w);
+  const day = dayOf(now);
+  if (!s.stallBought || typeof s.stallBought !== "object") s.stallBought = {};
+  const item = stall(w, now).find((it) => it.id === args.itemId);
+  if (!item) throw Error("这个摊子上没有这件");
+  if (s.stallBought[item.id] === day) throw Error("这件今天已经从集上买过了");
+  if (s.gold < item.price) throw Error(`金币不够，要 ${item.price} 枚`);
+  s.gold -= item.price;
+  s.stallBought[item.id] = day;
+
+  if (item.kind === "material") {
+    const room = STACK_MAX - (s.materials[item.materialId] || 0);
+    if (room < (item.count || 1))
+      throw Error(`这个素材箱里已经存了 ${STACK_MAX} 份，装不下了`);
+    s.materials[item.materialId] = (s.materials[item.materialId] || 0) + item.count;
+    if (!s.found[item.materialId]) s.found[item.materialId] = now;
+  } else if (item.kind === "craft") {
+    // 现成的药水/杂货：直接造一件「优良」品质成品，进储物箱。
+    const r = recipe(item.recipeId);
+    const score = 70;
+    const quality = qualityOf(score);
+    s.goods.push({
+      uid: randomUUID(),
+      recipeId: item.recipeId,
+      label: r[1],
+      baseLabel: r[1],
+      category: r[2],
+      score,
+      quality: quality.key,
+      qualityLabel: quality.label,
+      value: priceOf(r[4], score),
+      price: null,
+      craftedAt: now,
+      fromStall: true,
+    });
+  } else {
+    throw Error("这件买不了");
+  }
+
+  events.push({
+    id: randomUUID(),
+    type: "stall_bought",
+    at: now,
+    data: { itemId: item.id, kind: item.kind, price: item.price, label: item.label },
+  });
+  return { itemId: item.id, label: item.label, price: item.price, kind: item.kind };
+}
+
+// 集市卖东西：和小卖部柜台同一个价（按当天行情），只是回执文案不同。
+// 用户 m20910「集市也可以买卖东西」—— 卖的那一侧不该再开一套算法。
+export function stallSell(w, args, now, events, actor) {
+  const row = sellDirect(w, args, now, events, actor);
+  return { ...row, via: "stall" };
+}
+
+// ── 给前端的快照 ─────────────────────────────────────
+const MAT_BY_ID = new Map(MATERIALS.map((m) => [m[0], m]));
+
+export function publicWorkshop(w, now) {
+  const s = ensure(w);
+  const eff = effects(w);
+  const equipped = new Set(Object.values(s.equipment).filter(Boolean));
+  const day = dayOf(now);
+  const weekKey = weekKeyOf(now);
+  const commissions = commissionList(w, now);
+  const c = commissions.find((x) => !x.claimed) || commissions[0] || null;
+  const tR = c ? recipe(c.recipeId) : null;
+  const weekly = weeklyCommissionFor(
+    weekKey,
+    s.known,
+    myTier(w),
+    w.base || "salin",
+    s.skills,
+    tierOfLevel(levelsOf(w).battle.level),
+  );
+  const market = marketFor(day);
+  const perRecipe = new Map();
+  for (const g of s.goods)
+    perRecipe.set(g.recipeId, (perRecipe.get(g.recipeId) || 0) + 1);
+
+  return {
+    gold: s.gold,
+    // 今天轮到哪份零活（用户 m14499 第 2 条 A）：面板要能显示「去哪、给多少」。
+    jobToday: jobFor(day, "", w.base || "salin"),
+    capacity: { used: storageUsed(w), max: storageMax(w) },
+    materials: MATERIALS.map(([id, label, tier, value, tags]) => ({
+      id,
+      label,
+      tier,
+      value,
+      tags,
+      count: s.materials[id] || 0,
+      icon: `/assets/mat-${id}.webp`,
+      desc: materialDesc(id),
+    })).filter((m) => m.count > 0),
+    goods: s.goods.map((g) => {
+      const r = recipe(g.recipeId);
+      return {
+        uid: g.uid,
+        recipeId: g.recipeId,
+        label: g.label,
+        category: g.category,
+        score: g.score,
+        quality: g.quality,
+        qualityLabel: g.qualityLabel,
+        value: g.value,
+        price: g.price,
+        icon: g.quality === "fail" ? FAIL_ICON : `/assets/good-${g.recipeId}.webp`,
+        equipped: equipped.has(g.uid),
+        equippedSlot:
+          Object.keys(s.equipment).find((k) => s.equipment[k] === g.uid) || null,
+        desc:
+          g.quality === "fail"
+            ? "炸锅之后刮下来的东西，颜色说不清。能卖，但没人知道它有什么用。"
+            : recipeDesc(g.recipeId),
+        effectText:
+          g.quality === "fail"
+            ? "没什么用"
+            : describeEffect(r?.[5], g.score),
+      };
+    }),
+    shelf: s.goods
+      .filter((g) => g.price != null)
+      .map((g) => {
+        const paid = marketPrice(g.price, g.category, market);
+        return {
+          uid: g.uid,
+          label: g.label,
+          price: g.price,
+          paid,
+          rate: g.price ? Math.round((paid / g.price - 1) * 100) : 0,
+          quality: g.quality,
+          qualityLabel: g.qualityLabel,
+          category: g.category,
+          icon:
+            g.quality === "fail"
+              ? FAIL_ICON
+              : `/assets/good-${g.recipeId}.webp`,
+          desc:
+            g.quality === "fail"
+              ? "炸锅之后刮下来的东西，颜色说不清。"
+              : recipeDesc(g.recipeId),
+        };
+      }),
+    // 图鉴：30 种素材全部列出，没捡到过的显示成灰格子 —— 让她知道还差什么。
+    codex: MATERIALS.map(([id, label, tier, value, tags]) => ({
+      id,
+      label,
+      tier,
+      value,
+      tags,
+      icon: `/assets/mat-${id}.webp`,
+      found: !!s.found[id],
+      count: s.materials[id] || 0,
+      desc: materialDesc(id),
+    })),
+    codexFound: MATERIALS.filter(([id]) => s.found[id]).length,
+    codexTotal: MATERIALS.length,
+    shelfLimit: SHELF_LIMIT,
+    equipment: { ...s.equipment },
+    slots: SLOT_DEFS.map((d) => ({ id: d.id, kind: d.kind, label: d.label })),
+    effects: {
+      rare: Math.round(eff.rare * 100),
+      duration: Math.round((eff.duration - 1) * 100),
+      energy: Math.round((1 - eff.energy) * 100),
+      // 2026-11-09 m12050：扩容改成「每趟多带一件的概率」，用百分比给前端
+      extra: Math.round(eff.extra * 100),
+      bonus: eff.bonus,
+      // 战斗四属性 + 速度（面板上直接显示，不让人猜）
+      atk: eff.atk,
+      mag: eff.mag,
+      def: eff.def,
+      mdef: eff.mdef,
+      spd: eff.spd,
+      hp: eff.hp || 0,
+      night: eff.night,
+      // 等级带来的那部分（用户 m03383）：面板要能把「等级加成」和「装备加成」分开说清。
+      growth: eff.growth || null,
+    },
+    // 技能栏：2026-11-13 用户 m00440「技能直接在技能那个仓库显示，直接显示已学会未学会」
+    // ⇒ 改成列全部 36 个技能，每个带 owned 标记（已学会 / 未学会），
+    //   前端就能一屏看全、不用再去配方架翻。source 区分「永久学会」和「靠装备临时有」。
+    skills: Object.keys(SKILLS).map((id) => {
+      const sk = skill(id);
+      const fromGear = s.goods.some(
+        (g) =>
+          Object.values(s.equipment).includes(g.uid) &&
+          (recipe(g.recipeId)?.[5]?.skill === id),
+      );
+      const learned = s.skills.includes(id);
+      return {
+        id,
+        label: sk?.label || id,
+        kind: sk?.kind || "life",
+        cat: sk?.cat || "life",
+        catLabel: SKILL_CATS[sk?.cat] || "生活",
+        // 卡片副标题要一眼看出「这个技能干什么」，不能只写 kind
+        // （铁壁是战斗系、kind 是 life，写成「生活」会自相矛盾）。
+        effectText: describeSkill(id),
+        desc: sk?.desc || "",
+        // 技能图标是「她放这个技能的动作」立绘，比抽象符号直观
+        icon: `/assets/skill-${id}.webp`,
+        tier: skillTier(id),
+        tierLabel: TIER_LABEL[skillTier(id)],
+        owned: learned,
+        source: learned ? "learned" : fromGear ? "gear" : "",
+      };
+    }),
+    recipes: RECIPES.map(([id, label, category, slots, base, effect]) => {
+      // 逐槽位算「还差几件」，并且带上「这玩意儿去哪儿采」——
+      // 用户 m11917：箱子里没料的时候要告诉人上哪儿弄（别再只是一句「没有合适的素材」）。
+      const left = { ...s.materials };
+      const slotInfo = slots.map(([want, n]) => {
+        let got = 0;
+        for (const [mid, cnt] of Object.entries(left)) {
+          if (got >= n) break;
+          const m = MAT_BY_ID.get(mid);
+          if (!m) continue;
+          if (mid !== want && !m[4].includes(want)) continue;
+          const use = Math.min(cnt, n - got);
+          got += use;
+          left[mid] = cnt - use;
+        }
+        return {
+          want,
+          need: n,
+          have: got,
+          sources: MAT_BY_ID.has(want)
+            ? sourcesOf(want)
+            : placesForTag(want),
+        };
+      });
+      const myT = tierOfLevel(levelsOf(w).alchemy.level);
+      const rt = recipeTier(id);
+      return {
+        id,
+        label,
+        category,
+        slots,
+        slotInfo,
+        base,
+        effect,
+        known: s.known.includes(id),
+        cost: base * RECIPE_LEARN_FACTOR,
+        icon: `/assets/good-${id}.webp`,
+        owned: perRecipe.get(id) || 0,
+        desc: recipeDesc(id),
+        effectText: describeEffect(effect),
+        craftable: slotInfo.every((x) => x.have >= x.need),
+        // 等级（用户 m02685/m03197）：这一张属于几阶、现在等级够不够
+        tier: rt,
+        tierLabel: TIER_LABEL[rt],
+        lockedTier: rt > myT,
+        // 用户 m08379：卡片上要写「需要 Lv.20」，别让前端自己拼等级。
+        tierMinLevel: tierMinLevel(rt),
+      };
+    }),
+    crafts: s.crafts,
+    // 今日行情：谁抢手、谁滞销。前端只按 rows 上色，不用自己算。
+    market: {
+      day,
+      hot: market.hot,
+      cold: market.cold,
+      rows: market.rows.map((r) => ({
+        category: r.category,
+        rate: Math.round(r.rate * 100),
+      })),
+    },
+    // 失败品收藏：炸过一次就算一件，最多留 40 条。
+    // 图标用固定的那张「不明产物」，不再套用原配方图 —— 炸了就该长得不像。
+    fails: s.fails.slice(-12).reverse().map((f) => ({
+      uid: f.uid,
+      recipeId: f.recipeId,
+      label: f.label,
+      baseLabel: f.baseLabel,
+      score: f.score,
+      at: f.at,
+      icon: FAIL_ICON,
+      owned: s.goods.some((g) => g.uid === f.uid),
+      desc: `本来是要做「${f.baseLabel}」的，火候没看住，就成了这么一块东西。分数 ${f.score}。`,
+    })),
+    failTotal: s.fails.length,
+    sales: s.sales.slice(-12).reverse(),
+    // 每日委托现在是一天三单（2026-11-08 用户 m06987「每日委托要多条」）。
+    // commissions 是完整列表；commission 保留第一单未交的（老代码兼容）。
+    commissions: commissions.map((x) => ({
+      id: x.id,
+      index: x.index,
+      recipeId: x.recipeId,
+      label: recipe(x.recipeId)[1],
+      // 用户 m02685：委托不能超过当前等级。派单时已经按阶过滤过了，
+      // 这里把阶位一起给出去，面板和鱼鱼都能直接说「这是二阶单」。
+      tier: recipeTier(x.recipeId),
+      tierLabel: TIER_LABEL[recipeTier(x.recipeId)],
+      reward: x.reward,
+      claimed: x.claimed,
+      have: x.have,
+      // 2026-11-09 m12050：每单额外送一份限量素材（采集地拿不到的）
+      bonusMaterial: x.bonusMaterial || "",
+      bonusLabel: x.bonusLabel || "",
+      bonusIcon: x.bonusMaterial ? `/assets/mat-${x.bonusMaterial}.webp` : "",
+      // 用户 m18422「你需要再任务给图纸奖励」：第一单搭的那张图纸（阶位已按当前炼金阶卡过）
+      bonusRecipe: x.bonusRecipe || "",
+      bonusRecipeLabel: x.bonusRecipeLabel || "",
+    })),
+    commission: c
+      ? {
+          id: c.id,
+          index: c.index,
+          recipeId: c.recipeId,
+          label: tR[1],
+          reward: c.reward,
+          claimed: c.claimed,
+          have: c.have,
+        }
+      : null,
+    weekly: weekly
+      ? {
+          week: weekKey,
+          recipeId: weekly.recipeId,
+          label: recipe(weekly.recipeId)[1],
+          // 用户 m02685：周委托同样不许超过当前等级，派单时按阶过滤，这里带上阶位。
+          tier: recipeTier(weekly.recipeId),
+          tierLabel: TIER_LABEL[recipeTier(weekly.recipeId)],
+          reward: weekly.reward,
+          need: weekly.need || WEEKLY_NEED_COUNT,
+          minScore: weekly.minScore ?? WEEKLY_NEED_SCORE,
+          // 2026-11-13 用户 m00440：周委托附带奖励一个还没学会的技能（周长才给技能）。
+          skillId: weekly.skillId || "",
+          skillLabel: weekly.skillId ? skill(weekly.skillId)?.label || "" : "",
+          skillIcon: weekly.skillId ? `/assets/skill-${weekly.skillId}.webp` : "",
+          claimed: s.weekClaimed === weekKey,
+          // 周委托要几件够格的，所以 have 得按「够格件数」算，不是有没有。
+          // 2026-11-09：必须和 claimWeekly() 用同一套口径 —— 穿在身上的不算可交。
+          // 原来这里没排除装备、claimWeekly 排除了，迟早出现「面板 3/3、点交货说只有 2 件」。
+          have: qualifiedWeekly(
+            s,
+            weekly.recipeId,
+            weekly.minScore ?? WEEKLY_NEED_SCORE,
+          ).length,
+          // 另外报一下「够格但正穿着」的件数，别让她以为差一件
+          haveEquipped: qualifiedWeekly(
+            s,
+            weekly.recipeId,
+            weekly.minScore ?? WEEKLY_NEED_SCORE,
+            true,
+          ).length,
+        }
+      : null,
+    // 历史委托：交过的每一单都记着，最新的在前（2026-11-08 用户要求）
+    claimHistory: s.claimHistory
+      .slice()
+      .sort((a, b) => (b.at || 0) - (a.at || 0))
+      .slice(0, 30)
+      .map((h) => ({
+        at: h.at,
+        weekly: !!h.weekly,
+        day: h.day,
+        recipeId: h.recipeId,
+        label: h.label,
+        reward: h.reward,
+        qualityLabel: h.qualityLabel || "",
+        score: h.score,
+        icon:
+          h.quality === "fail"
+            ? FAIL_ICON
+            : `/assets/good-${h.recipeId}.webp`,
+      })),
+    // 注意：必须走 shop(w, now) 而不是 shopFor(...)。shop() 才会把后院的
+    // 种子（seedShopFor）和鱼苗（fryShopFor）拼进货架；直接调 shopFor 会让
+    // 前端的货架少掉这两类 —— 而 buy() 用的是 shop()，于是「买得到但看不见」。
+    shop: shop(w, now),
+    // 集市（用户 m20910）：货单和小卖部完全独立，前端只用「店铺菜单」那一段。
+    // 城名前端从 world.city.name 拿，这里不重复算。
+    stall: stall(w, now),
+    stallCity: w.base || "salin",
+  };
+}

@@ -1323,13 +1323,19 @@ export function apply(w, command, actor, now, events) {
         .map((g) => g.uid),
     );
     const ok = (id) => PACK.includes(id) || toolUids.has(id);
-    if (
-      !Array.isArray(args.items) ||
-      args.items.length > PACK_MAX ||
-      new Set(args.items).size !== args.items.length ||
-      args.items.some((x) => !ok(x))
-    )
-      throw Error(`工具栏最多 ${PACK_MAX} 件不同的物品`);
+    // 2026-12-23 鱼鱼反馈 fb:mxzux3en：原来四种原因（不是数组/超件数/重复/uid 失效）
+    // 共用一句「工具栏最多 12 件」，查问题时会被带到沟里。这里分开报。
+    if (!Array.isArray(args.items)) throw Error("工具栏列表的格式不对，刷新一下再试");
+    if (new Set(args.items).size !== args.items.length)
+      throw Error("工具栏里放了重复的东西，每件只能占一格");
+    // 先看件数（件数超了说「超了」，别把多余的当成「已失效」）
+    if (args.items.length > PACK_MAX)
+      throw Error("工具栏最多放 " + PACK_MAX + " 件，现在选了 " + args.items.length + " 件");
+    const gone = args.items.filter((x) => !ok(x));
+    if (gone.length)
+      throw Error(
+        "这几件已经不在你的成品里了（可能已经装到别处，或者已经用掉）：" + gone.join("、"),
+      );
     if (args.menuDay !== undefined) {
       const today = dailySupply(now);
       if (args.menuDay !== today.day)

@@ -1,0 +1,1515 @@
+// 采集途中的遭遇战。纯规则、纯随机，不碰 world 的状态；world.mjs 才负责扣东西。
+// 设计原则：
+//   · 血量直接用 energy —— 不新增资源条，打累了就是「太累不能出门」那条循环。
+//   · 三结果：躲过 / 打退 / 被打退。被打退是「轻」代价：收获减半、扣精力、掉心情，不丢装备。
+//   · 技能只从两处来：穿着的装备自带，或者花卷轴学会。
+import { skill, skillAllowed, weaponKindOf, needSeriesOk } from "./alchemy.mjs";
+import { PLACES } from "./places.mjs";
+import { vitalsMax, pickVital, costVital, costVitals } from "./vitals.mjs";
+import { MAX_TIER } from "./levels.mjs";
+
+/** 出没地 id → 中文名。places.mjs 只导出 PLACES，这里建一次表就够了。 */
+const PLACE_LABELS = {};
+for (const p of PLACES) PLACE_LABELS[p.id] = p.label;
+
+// 每类地点的遭遇率（百分比）。越深越危险。
+// 2026-11-08 用户口径：
+//   · 「地下城哥布林洞穴这种基本上就是100%」→ 深地点顶到 100 / 88
+//   · 「安全区域基本上就极少遇上战斗或者怪物很弱」→ 森林边/泉眼/滩涂压到个位数
+//   · 「当然丢骰子还是有可能被史莱姆打败的」→ 概率低不等于零，精力见底时照样会输
+export const DANGER = {
+  meadow: 4,
+  forest: 18,
+  spring: 5,
+  backhill: 40,
+  goblin: 88,
+  ruins: 65,
+  dungeon: 100,
+  island: 12,
+  starshore: 3,
+  frostridge: 92,
+  mirrorlake: 35,
+  sunkentower: 85,
+  greenhollow: 10,
+  barn: 10,
+  redcliff: 10,
+  pinefoot: 50,
+  lakeshore: 10,
+  cliffbeach: 10,
+  lighthouse: 10,
+  icespring: 60,
+  kassnow: 85,
+  redridge: 80,
+  dragonsleep: 100,
+  foothill: 18,
+  scree: 55,
+  oldwall: 12,
+  moonforest: 45,
+  moundmirror: 54,
+  fishspot: 25,
+  shallowbank: 38,
+  jadeforest: 55,
+  reedmarsh: 45,
+  mysticmine: 75,
+  abandonmine: 45,
+  highforest: 48,
+  silverbeach: 10,
+  oldlight: 25,
+  // 2026-11-14 用户新摆的 5 个点（草稿 danger 直接搬过来，别落回缺省 10）
+  mosstoneswamp: 78,
+  mosstonebackwoods: 36,
+  amberbackhill: 56,
+  deercreekferry: 10,
+  deercreekgreatwood: 57,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  mosstonelake: 12,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  mosstonepier: 10,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  deercreekbridge: 14,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  deercreekmush: 18,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  mosstonetrail: 35,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  mosstonestone: 52,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  amberlumber: 40,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  deercreeklog: 42,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  deercreektrail: 46,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  deercreekcreek: 38,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  ambermine: 72,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  ambersnow: 68,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  amberpeak: 80,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  eldergrove: 88,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  magmaforge: 92,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  emberdeep: 90,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  cinderrift: 87,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  glacierheart: 89,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  starlitmire: 86,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  hollowdeep: 91,
+  frostaltar: 82,
+  embercave: 84,
+  moonshrine: 83,
+  reedmaze: 80,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  worldroot: 98,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  starfallcrater: 97,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  dragonspire: 100,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  mirrorabyss: 96,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  abyssgate: 99,
+  // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
+  voidloom: 100,
+};
+
+// 安全区：只有弱怪，且怎么穿装备都躲不成 0 —— 骰子还是要丢的。
+export const SAFE = { meadow: 1, spring: 1, starshore: 1, island: 1 };
+
+// 深地点（≥60%）就算穿了轻装也躲不掉，只削一点点；浅地点才吃速度减免。
+const DEEP = 60;
+
+// 敌人：[id, 名称, 血量, 物攻, 魔攻, 物防, 魔防, 速度, 价值, 出没地]
+// 数值口径：玩家裸装 def≈3、毕业 def≈16，所以怪物的 atk 必须远高于这个量级才有威胁。
+// 出没地遵守「安全区不出硬茬」：meadow 只有苔藓团/野蜂/田鼠，spring 只有野蜂/溪鱼/巨蛙，
+// starshore 只有溪鱼/礁蟹/水母。
+// 2026-11-09 用户 m03197 第 4 条「每个地图的随机出怪物，每个地图多种类型」：
+// 从 9 种扩到 24 种，每张图至少 2 种、深的 3~4 种，阶位由强度自动算（见 enemyTier）。
+export const ENEMIES = [
+  ["slime", "苔藓团", 108, 13, 6, 2, 1, 2, 1, ["meadow", "forest", "shallowbank"], ["草", "菌", "木"]],
+  ["bee", "野蜂群", 76, 19, 0, 1, 1, 12, 1, ["meadow", "forest", "spring", "moundmirror"], ["草", "花", "甜"]],
+  ["fish", "咬钩的大鱼", 98, 17, 10, 3, 2, 6, 1, ["spring", "island", "starshore", "fishspot", "silverbeach"], ["鱼", "水"]],
+  ["mouse", "田埂土鼠", 87, 15, 0, 3, 1, 8, 1, ["meadow", "foothill", "barn"], ["谷", "土", "兽"]],
+  ["frog", "泉边巨蛙", 141, 21, 4, 4, 2, 5, 1, ["spring", "mirrorlake", "shallowbank", "reedmarsh"], ["水", "兽"]],
+  ["gull", "抢食的巨鸥", 119, 25, 0, 2, 1, 14, 1, ["island", "starshore", "lighthouse", "oldlight"], ["海", "羽", "风"]],
+  ["jelly", "星落水母", 152, 10, 30, 1, 6, 3, 2, ["starshore", "silverbeach"], ["海", "水", "星"]],
+  ["bat", "洞顶的蝙蝠", 130, 23, 13, 3, 4, 10, 2, ["goblin", "dungeon", "abandonmine"], ["矿", "菌", "羽"]],
+  ["snowhare", "雪原兔", 576, 22, 0, 6, 3, 16, 2, ["kassnow", "foothill", "frostridge"], ["冰", "兽", "毛"]],
+  ["icesprite", "冰晶精灵", 416, 19, 42, 8, 22, 14, 4, ["icespring", "kassnow", "dragonsleep"], ["冰", "晶", "灵"]],
+  ["crab", "礁石上的蟹", 490, 24, 0, 19, 3, 4, 2, ["island", "starshore", "cliffbeach", "silverbeach"], ["海", "盐", "石"]],
+  ["wisp", "游荡的鬼火", 519, 10, 40, 4, 16, 9, 3, ["ruins", "dungeon", "mysticmine"], ["魔", "灵", "火"]],
+  ["goblin", "哥布林", 663, 30, 10, 8, 3, 6, 3, ["goblin", "ruins", "redridge"], ["兽", "矿", "机"]],
+  ["shaman", "哥布林萨满", 605, 16, 38, 5, 12, 7, 4, ["goblin", "reedmarsh"], ["魔", "灵", "水"]],
+  ["wolf", "洞窟灰狼", 749, 35, 0, 6, 3, 11, 3, ["backhill", "goblin", "highforest"], ["兽", "骨", "毛"]],
+  ["vine", "缠人的藤蔓", 835, 29, 6, 12, 6, 2, 3, ["forest", "jadeforest", "moonforest"], ["木", "草", "菌"]],
+  ["goat", "岩角山羊", 778, 34, 0, 11, 3, 9, 3, ["backhill", "redridge", "scree"], ["石", "兽", "骨"]],
+  ["ghost", "沉塔幽灵", 691, 13, 43, 4, 18, 8, 4, ["sunkentower", "oldwall", "oldlight"], ["灵", "魔", "星辉"]],
+  ["minespider", "矿洞巨蛛", 474, 42, 6, 14, 6, 13, 4, ["abandonmine", "mysticmine", "scree"], ["矿", "兽", "酸"]],
+  ["emberbat", "火翼蝠", 435, 29, 32, 8, 10, 15, 4, ["mysticmine", "scree", "redridge"], ["火", "羽", "矿"]],
+  ["windrider", "高林风隼", 512, 45, 13, 10, 8, 20, 4, ["highforest", "moonforest"], ["风", "羽", "木"]],
+  ["seahag", "灯塔海婆", 599, 38, 35, 12, 16, 6, 4, ["lighthouse", "oldlight", "silverbeach"], ["海", "水", "灵"]],
+  ["marshlamia", "沼泽水妖", 619, 32, 45, 12, 20, 7, 5, ["reedmarsh", "shallowbank", "fishspot"], ["水", "魔", "兽"]],
+  ["drake", "冰鳞幼龙", 677, 48, 29, 18, 12, 8, 6, ["kassnow", "dragonsleep"], ["龙", "冰", "皮"]],
+  ["golem", "碎石傀儡", 483, 40, 0, 20, 6, 2, 4, ["backhill", "ruins", "dungeon", "scree"], ["石", "矿", "机"]],
+  ["knight", "锈甲守卫", 609, 50, 19, 24, 12, 5, 5, ["dungeon", "mysticmine"], ["机", "矿", "火"]],
+  ["sentinel", "石像哨兵", 648, 45, 10, 26, 10, 3, 5, ["ruins", "oldwall"], ["石", "矿", "光"]],
+  ["shadow", "深渊之影", 570, 32, 48, 10, 16, 12, 5, ["dungeon", "mysticmine"], ["魔", "灵", "酸"]],
+  ["beast", "霜原巨兽", 744, 53, 6, 22, 8, 6, 6, ["frostridge", "kassnow"], ["兽", "冰", "毛"]],
+  ["yeti", "雪线雪怪", 841, 58, 16, 20, 12, 5, 6, ["frostridge", "kassnow"], ["冰", "兽", "毛"]],
+  ["warden", "湖心守望者", 802, 38, 45, 18, 18, 7, 6, ["mirrorlake", "lakeshore"], ["水", "鱼", "魔"]],
+  ["tower", "塔灵·奥瑞", 889, 48, 42, 20, 20, 9, 7, ["sunkentower"], ["灵", "魔", "星辉"]],
+  ["wyvern", "霜翼飞龙", 880, 61, 32, 16, 14, 12, 7, ["dragonsleep", "frostridge"], ["龙", "冰", "羽"]],
+  ["dragonlord", "龙眠守望", 2363, 55, 41, 30, 24, 10, 10, ["dragonsleep"], ["龙", "魔", "星辉"]],
+  // ── 变种怪（用户 m05364）────────────────────────────────────────────
+  // 「怪物可以复用，比如哥布林，高地哥布林，山地哥布林，洞穴哥布林，冰霜哥布林，
+  //  森林哥布林等，图标换一个颜色就行了，掉落素材或者元素抗性，战斗力等略有不同」
+  // 做法：同族共用一张底图（_mk_foeicons.mjs 按色相偏移生成），数值微调，
+  // tags 换成本地环境标签 —— poolFor() 靠 tags 判断「这地方搭不搭」，
+  // 所以雪山上永远刷不出低地哥布林。掉落差异见 ENEMY_DROPS。
+  ["highgoblin", "高地哥布林", 720, 34, 10, 9, 3, 7, 3, ["redridge","foothill","backhill"], ["兽","矿","机","石"]],
+  ["mountgoblin", "山地哥布林", 778, 35, 6, 12, 3, 5, 3, ["scree","backhill","ambermine","mosstonestone"], ["兽","矿","石","骨"]],
+  ["cavegoblin", "洞穴哥布林", 634, 29, 8, 8, 4, 6, 2, ["goblin","abandonmine","mysticmine"], ["兽","矿","菌","酸"]],
+  ["frostgoblin", "冰霜哥布林", 396, 37, 13, 10, 8, 6, 3, ["kassnow","frostridge","ambersnow","icespring"], ["兽","冰","毛","矿"]],
+  ["forestgoblin", "森林哥布林", 605, 27, 8, 7, 4, 7, 3, ["forest","pinefoot","jadeforest","mosstonetrail"], ["兽","木","草","羽"]],
+  ["goblinlord", "哥布林酋长", 648, 48, 16, 16, 8, 7, 5, ["goblin","mysticmine","dungeon"], ["兽","矿","机","星辉"]],
+  ["snowwolf", "雪原狼", 406, 38, 0, 8, 4, 13, 3, ["kassnow","frostridge","ambersnow"], ["冰","兽","毛"]],
+  ["marshwolf", "沼地狼", 807, 37, 5, 7, 5, 10, 3, ["reedmarsh","shallowbank","lakeshore"], ["水","兽","毛","草"]],
+  ["forestwolf", "林狼", 691, 32, 0, 6, 3, 13, 2, ["forest","highforest","deercreeklog"], ["兽","木","草","毛"]],
+  ["direwolf", "霜鬃巨狼", 619, 48, 0, 14, 8, 12, 5, ["dragonsleep","kassnow","amberpeak"], ["冰","兽","毛","骨"]],
+  ["cavespider", "洞穴蛛", 435, 38, 6, 12, 6, 12, 3, ["abandonmine","goblin","ambersnow","hollowdeep"], ["矿","兽","酸","菌"]],
+  ["frostspider", "霜结蛛", 532, 43, 16, 15, 12, 11, 4, ["icespring","ambersnow","frostridge"], ["冰","晶","兽","酸"]],
+  ["ruinspider", "遗迹蛛", 483, 40, 13, 14, 10, 12, 4, ["ruins","oldwall","sunkentower"], ["石","兽","酸","灵"]],
+  ["frostbat", "霜翼蝠", 490, 22, 19, 6, 10, 11, 2, ["icespring","ambersnow","amberpeak"], ["冰","羽","菌"]],
+  ["swampbat", "沼翼蝠", 432, 21, 14, 5, 7, 10, 2, ["reedmarsh","shallowbank","lakeshore"], ["水","羽","菌"]],
+  ["cavebat", "洞穴蝠群", 403, 21, 10, 4, 5, 12, 2, ["goblin","abandonmine","mysticmine"], ["矿","菌","羽"]],
+  ["mudslime", "泥沼团", 163, 17, 8, 4, 3, 2, 1, ["shallowbank","reedmarsh","greenhollow"], ["土","草","水"]],
+  ["iceslime", "冰晶团", 141, 15, 19, 3, 8, 2, 1, ["icespring","ambersnow","kassnow"], ["冰","晶","水"]],
+  ["stoneslime", "石苔团", 173, 19, 4, 8, 2, 1, 1, ["scree","mosstonestone","redcliff"], ["石","矿","草"]],
+  ["icegolem", "冰岩傀儡", 580, 45, 0, 24, 10, 2, 5, ["frostridge","ambersnow","amberpeak","icespring"], ["冰","石","矿"]],
+  ["ruinsgolem", "遗迹傀儡", 532, 42, 6, 22, 10, 2, 4, ["oldwall","ruins","sunkentower"], ["石","矿","光","灵"]],
+  ["minegolem", "矿脉傀儡", 512, 43, 0, 20, 6, 3, 4, ["mysticmine","abandonmine","ambermine"], ["矿","石","机"]],
+  ["sandcrab", "沙蟹", 432, 21, 0, 16, 2, 4, 1, ["silverbeach","cliffbeach"], ["海","盐","石"]],
+  ["reefcrab", "礁甲蟹", 605, 27, 6, 23, 5, 4, 2, ["island","starshore","cliffbeach"], ["海","盐","石","晶"]],
+  ["pike", "铁齿梭鱼", 432, 22, 5, 6, 4, 8, 1, ["mirrorlake","fishspot","deercreekcreek"], ["鱼","水"]],
+  ["eel", "电光鳗", 375, 16, 22, 4, 10, 7, 1, ["spring","shallowbank","deercreekbridge"], ["鱼","水","魔"]],
+  ["bogfrog", "沼泽巨蛙", 547, 22, 6, 6, 4, 4, 2, ["reedmarsh","shallowbank"], ["水","兽","草"]],
+  ["cliffhawk", "崖隼", 634, 29, 0, 6, 3, 17, 2, ["scree","redcliff","amberpeak"], ["风","羽","石"]],
+  ["frostwisp", "霜灯鬼火", 576, 10, 35, 5, 14, 10, 3, ["icespring","ambersnow","frostridge"], ["冰","灵","魔"]],
+  ["ruinswisp", "古墙鬼火", 605, 11, 38, 5, 16, 9, 3, ["oldwall","ruins","sunkentower"], ["灵","魔","石"]],
+  ["gateknight", "钢门守卫", 735, 54, 26, 26, 14, 5, 6, ["mysticmine","dungeon","ambermine"], ["机","矿","火","光"]],
+  ["treant", "巨木守卫", 599, 42, 10, 18, 8, 3, 4, ["jadeforest","highforest","deercreeklog"], ["木","草","兽"]],
+  // ── 2026-11-16 用户 m01148「素材和怪物再次扩展一批」──
+  // 前 3 只补「14 条没有任何怪能掉的动物素材」的源头；后面是五阶/六阶。
+  ["silkworm", "织林天蚕", 576, 19, 13, 6, 6, 6, 3,["jadeforest","mosstonebackwoods","deercreekgreatwood","eldergrove"],["木","兽","布"]],
+  ["egret", "浅滩白鹭", 432, 22, 3, 4, 4, 16, 2,["fishspot","shallowbank","reedmarsh","mosstonepier"],["羽","水","风"]],
+  ["deeppearl", "深海珠母", 445, 29, 32, 16, 14, 4, 4,["oldlight","silverbeach","lighthouse"],["海","珍珠","水"]],
+  ["lavagolem", "熔岩巨像", 3220, 70, 36, 42, 20, 6, 12,["magmaforge","redcliff","amberpeak","cinderrift"],["火","石","矿"]],
+  ["frostmaw", "霜噬巨狼", 2940, 74, 31, 36, 24, 16, 12,["glacierheart","frostridge","ambersnow"],["冰","兽","毛"]],
+  ["abysskraken", "深渊巨妖", 3360, 67, 53, 34, 30, 10, 13,["hollowdeep","mirrorabyss","abyssgate"],["海","水","灵"]],
+  ["starfallgolem", "星陨傀儡", 3080, 65, 48, 40, 28, 8, 13,["starfallcrater","starlitmire","moonforest"],["星","石","机"]],
+  ["voidwalker", "虚空行者", 2800, 70, 62, 30, 36, 18, 14,["mirrorabyss","hollowdeep","voidloom"],["魔","灵","晶"]],
+  ["phoenixember", "凤凰余烬", 2876, 72, 58, 32, 30, 20, 14,["cinderrift","emberdeep","amberpeak"],["火","羽","光"]],
+  ["elderroot", "太古树须", 3640, 60, 48, 44, 26, 4, 13,["eldergrove","deercreekgreatwood","worldroot"],["木","草","光"]],
+  ["thunderbeast", "雷纹兽", 3016, 79, 41, 34, 24, 22, 13,["cinderrift","magmaforge","starlitmire"],["风","兽","矿"]],
+  ["worldtreeshade", "世界树之影", 3363, 82, 60, 56, 48, 14, 30,["worldroot","eldergrove"],["木","光","灵"]],
+  ["abysslord", "深渊之主", 3186, 88, 66, 52, 46, 16, 32,["abyssgate","hollowdeep"],["魔","灵","海"]],
+  ["frostwarden", "霜祭守卫", 2170, 50, 36, 28, 24, 9, 16,["frostaltar","frostridge","glacierheart"],["冰","骨","石","灵"]],
+  ["magmahound", "熔岩猎犬", 1969, 58, 26, 26, 16, 14, 15,["embercave","magmaforge","cinderrift"],["火","兽","矿"]],
+  ["moonpriest", "月沉祭司", 2074, 43, 48, 22, 32, 10, 17,["moonshrine","moonforest","starfallcrater"],["光","星","灵","魔"]],
+  ["mireling", "迷泽水鬼", 2258, 53, 34, 30, 22, 8, 15,["reedmaze","reedmarsh","starlitmire"],["水","兽","草","灵"]],
+  ["eternalkeeper", "永恒守卫", 3540, 80, 56, 60, 44, 10, 32,["starfallcrater","glacierheart"],["光","石","晶"]],
+  ["dragonheartbeast", "古龙之心", 3717, 92, 70, 58, 50, 18, 40,["dragonspire","dragonsleep"],["龙","火","晶"]],
+  // ── 2026-11-17 用户 m04886「还有怪物类型的补充」──
+  // 按「族 × 阶 × 地形」的覆盖矩阵补 15 只：巨人/飞龙原来各 1 只，六阶只有 4 族，
+  // 崖下滩只有野兽、后山雪林只有地精。数值贴该阶中位 ±10%，不动既有标定。
+  ["goblinking", "哥布林王", 2180, 54, 34, 26, 20, 11, 16, ["redridge","amberpeak","mosstoneswamp"], ["兽","矿","机","骨"]],
+  ["frostwyvern", "霜羽飞龙", 2250, 52, 38, 24, 26, 15, 17, ["frostaltar","dragonsleep"], ["龙","冰","羽","风"]],
+  ["duskpriest", "暮色祭司", 2050, 46, 44, 20, 30, 9, 18, ["moonshrine","reedmaze"], ["光","灵","魔","星"]],
+  ["titanwanderer", "漂泊巨灵", 3300, 72, 44, 40, 26, 8, 14, ["emberdeep","cinderrift"], ["石","火","骨","兽"]],
+  ["voidwyvern", "虚空飞龙", 3050, 72, 52, 30, 34, 18, 15, ["mirrorabyss","hollowdeep"], ["龙","魔","灵","晶"]],
+  ["fayqueen", "妖精女皇", 2950, 62, 55, 26, 38, 14, 15, ["starlitmire","eldergrove"], ["灵","光","草","星"]],
+  ["goblinwarlord", "地精督军", 3150, 74, 40, 38, 24, 12, 14, ["cinderrift","magmaforge"], ["兽","矿","机","火"]],
+  ["marshspecter", "沼泽幽影", 2980, 60, 54, 24, 36, 13, 13, ["starlitmire","mosstoneswamp"], ["灵","水","草","魔"]],
+  ["worldtitan", "世界巨灵", 3800, 90, 62, 62, 44, 9, 34, ["worldroot","starfallcrater"], ["石","光","灵","晶"]],
+  ["astralwyrm", "星穹飞龙", 3600, 86, 72, 50, 52, 20, 33, ["dragonspire","abyssgate"], ["龙","星","风","光"]],
+  ["voidsiren", "虚空妖后", 3400, 78, 74, 44, 58, 15, 33, ["voidloom","mirrorabyss"], ["灵","魔","光","晶"]],
+  ["goblinemperor", "地精帝王", 3650, 88, 60, 60, 40, 13, 32, ["abyssgate","voidloom"], ["兽","矿","机","魔"]],
+  ["soulwraith", "亡魂织者", 3500, 82, 72, 46, 56, 17, 32, ["voidloom","abyssgate"], ["灵","魔","骨","星辉"]],
+  ["shoresprite", "潮沫小妖", 135, 17, 8, 3, 3, 7, 2, ["cliffbeach","silverbeach","lighthouse"], ["水","海","灵"]],
+  ["snowfox", "雪原狐", 600, 23, 9, 6, 4, 11, 3, ["amberbackhill","kassnow","ambersnow"], ["冰","兽","毛"]],
+];
+
+/**
+ * 怪物类型（用户 m04886「还有怪物类型的补充」）。
+ *
+ * 分类沿用 2026-11-16 那轮跟用户对过的 11 类（野兽/昆虫/巨龙/飞龙/鱼/飞鸟/巨人/
+ * 妖精/地精/恶魔/幽灵/元素生物），外加我按覆盖率建议的「植物」（藤蔓/巨木守卫/
+ * 太古树须/世界树之影）和「构造体」（傀儡/守卫/哨兵）—— 原 11 类装不下它们，
+ * 顺手把新扩到 85 只的五/六阶怪一并归类。实测 85/85 全落位、无空格。
+ *
+ * 这不是「这只怪长什么样」，而是「它算哪一族」：属性克制（attrMultiplier）和
+ * 掉落表都已经按族独立，将来做「对某某族伤害提高」的装备/技能也认这张表。
+ */
+export const ENEMY_TYPE = {
+  slime: "元素生物",
+  bee: "昆虫",
+  fish: "鱼",
+  mouse: "野兽",
+  frog: "野兽",
+  gull: "飞鸟",
+  jelly: "元素生物",
+  bat: "野兽",
+  snowhare: "野兽",
+  icesprite: "妖精",
+  crab: "野兽",
+  wisp: "幽灵",
+  goblin: "地精",
+  shaman: "地精",
+  wolf: "野兽",
+  vine: "植物",
+  goat: "野兽",
+  ghost: "幽灵",
+  minespider: "昆虫",
+  emberbat: "野兽",
+  windrider: "飞鸟",
+  seahag: "妖精",
+  marshlamia: "妖精",
+  drake: "巨龙",
+  golem: "构造体",
+  knight: "构造体",
+  sentinel: "构造体",
+  shadow: "恶魔",
+  beast: "野兽",
+  yeti: "巨人",
+  warden: "元素生物",
+  tower: "幽灵",
+  wyvern: "飞龙",
+  dragonlord: "巨龙",
+  highgoblin: "地精",
+  mountgoblin: "地精",
+  cavegoblin: "地精",
+  frostgoblin: "地精",
+  forestgoblin: "地精",
+  goblinlord: "地精",
+  snowwolf: "野兽",
+  marshwolf: "野兽",
+  forestwolf: "野兽",
+  direwolf: "野兽",
+  cavespider: "昆虫",
+  frostspider: "昆虫",
+  ruinspider: "昆虫",
+  frostbat: "野兽",
+  swampbat: "野兽",
+  cavebat: "野兽",
+  mudslime: "元素生物",
+  iceslime: "元素生物",
+  stoneslime: "元素生物",
+  icegolem: "构造体",
+  ruinsgolem: "构造体",
+  minegolem: "构造体",
+  sandcrab: "野兽",
+  reefcrab: "野兽",
+  pike: "鱼",
+  eel: "鱼",
+  bogfrog: "野兽",
+  cliffhawk: "飞鸟",
+  frostwisp: "幽灵",
+  ruinswisp: "幽灵",
+  gateknight: "构造体",
+  treant: "植物",
+  silkworm: "昆虫",
+  egret: "飞鸟",
+  deeppearl: "鱼",
+  lavagolem: "构造体",
+  frostmaw: "野兽",
+  abysskraken: "鱼",
+  starfallgolem: "构造体",
+  voidwalker: "恶魔",
+  phoenixember: "飞鸟",
+  elderroot: "植物",
+  thunderbeast: "野兽",
+  worldtreeshade: "植物",
+  abysslord: "恶魔",
+  frostwarden: "构造体",
+  magmahound: "野兽",
+  moonpriest: "妖精",
+  mireling: "幽灵",
+  eternalkeeper: "构造体",
+  dragonheartbeast: "巨龙",
+  goblinking: "地精",
+  frostwyvern: "飞龙",
+  duskpriest: "妖精",
+  titanwanderer: "巨人",
+  voidwyvern: "飞龙",
+  fayqueen: "妖精",
+  goblinwarlord: "地精",
+  marshspecter: "幽灵",
+  worldtitan: "巨人",
+  astralwyrm: "飞龙",
+  voidsiren: "妖精",
+  goblinemperor: "地精",
+  soulwraith: "幽灵",
+  shoresprite: "元素生物",
+  snowfox: "野兽",
+};
+
+const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
+
+/**
+ * 一个地点会出哪些怪。
+ * 2026-11-13 用户 m20052：「现在海边矿洞有冰系巨人就很奇怪…我选对应素材属性的时候
+ * 怪物属性也要跟着对应」—— 所以除了显式出没地，还要拿地点的 env 标签跟怪的属性对一遍：
+ * 出没地表里写了、但这只怪的属性跟这一带环境完全不搭的，直接剔掉。
+ */
+function poolFor(place) {
+  const id = place?.id;
+  const env = new Set(place?.env || []);
+  const tier = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const etier = (e) => ENEMY_TIER[e[0]] || 1;
+  const hits = (e) => (e[10] || []).filter((t) => env.has(t)).length;
+  // 阶位窗口：一阶地点最多碰二阶，其余上下各一阶。
+  const inWindow = (e) => {
+    const et = etier(e);
+    if (tier === 1) return et <= 2;
+    return Math.abs(et - tier) <= 1;
+  };
+  // 2026-11-17：地形这一层（用户 m00568「地形+怪物类型+属性决定怪物」）。
+  // 分两处用，因为「显式写进出没地表」和「临时补足」的可信度不一样：
+  //   · listed（作者亲手写进这张表的）：地形只当排序偏好，命中了排前面，但不清掉 ——
+  //     作者写「月镜湖有灯塔海婆」就是有，不该被我的地形表否掉。
+  //   · near（没写进表、纯靠补足的）：这里才是「海边蹦出冰巨人」的入口，所以按地形硬筛，
+  //     筛不够再退回全体（绝不留空池）。
+  const terrain = place?.terrain || "";
+  const famOf = (e) => ENEMY_TYPE[e[0]] || "野兽";
+  const tOK = (e) => (terrainAllows(terrain, famOf(e)) ? 1 : 0);
+  const listed = ENEMIES.filter((e) => e[9].includes(id) && inWindow(e));
+  const nearAll = ENEMIES.filter(inWindow);
+  const nearFit = nearAll.filter((e) => tOK(e) === 1);
+  const near = nearFit.length >= 3 ? nearFit : nearAll;
+
+  // 2026-11-13 收拢：原来「listed 不足 2 只就整体退化成 near」会让完全不搭的怪混进来
+  // （月镜湖边蹦出海婆、风隼林只剩一种）。改成逐档补齐，永远优先「属性命中多」的。
+  const out = [];
+  const MAX = 4;
+  const push = (e) => {
+    if (e && !out.includes(e) && out.length < MAX) out.push(e);
+  };
+  // 排序键：先在「地形对得上」的那批里挑，再看属性命中数，最后看阶位接近程度。
+  const byHits = (a, b) => tOK(b) - tOK(a) || hits(b) - hits(a) || Math.abs(etier(a) - tier) - Math.abs(etier(b) - tier);
+
+  // ① 出没地表里写了、属性命中 ≥2 —— 最搭
+  listed.filter((e) => hits(e) >= 2).sort(byHits).forEach(push);
+  // ② 出没地表里写了、属性命中 1 —— 可接受
+  listed.filter((e) => hits(e) === 1).sort(byHits).forEach(push);
+  // ③ 属性命中 ≥2 但没写进这张表的，补足（每张表最多补 2 只，别把整片大陆的怪搬来）
+  let extra = 0;
+  if (out.length < 3) {
+    near
+      .filter((e) => hits(e) >= 2 && !out.includes(e))
+      .sort(byHits)
+      .forEach((e) => {
+        // 用户 m05364 加了一大批地形变种怪：命中 ≥2 的往往有 3 只（苔藓团/藤蔓/森林哥布林），
+        // 上限 2 会把最对题的那只挤掉，改成 3。
+        if (out.length < MAX && extra < 3) { push(e); extra++; }
+      });
+  }
+  // ④ 还是不够，就用「命中 1 个标签」的补满 —— 到这一步为止，每一只都至少跟这一带有一处对得上。
+  if (out.length < 3) {
+    near
+      .filter((e) => hits(e) === 1 && !out.includes(e))
+      .sort(byHits)
+      .forEach((e) => { if (out.length < 3) push(e); });
+  }
+  // ⑤ 极端兜底（环境标签太冷门、配不出 3 只时）：窗口内按「地形对得上」优先补满，绝不留 1~2 只的残池。
+  //    2026-11-17 修：原来是 `if (!out.length)`，于是只有 1 只的地点（遗迹·古墙）会一直卡在 1 只。
+  if (out.length < 3) {
+    near.filter((e) => !out.includes(e)).sort(byHits).forEach((e) => { if (out.length < 3) push(e); });
+  }
+
+  return out.length ? out : ENEMIES.slice(0, 3);
+}
+
+// 强度打分：血量 + 物攻×3 + 物防×2 + 魔攻×2 + 速度。阶位按这个自动分，
+// 免得以后调数值时「名字写着二阶、实际打不过一阶怪」。
+const strengthOf = (e) => e[2] + e[3] * 3 + e[5] * 2 + e[4] * 2 + e[7];
+// 2026-11-16 用户 m01157 把阶位从 4 档扩到 6 档：四阶收在 520（龙眠守望 456 仍在四阶），
+// 五阶 521~820，六阶 820 以上。新增的高阶怪按这条自动归位，不用手写阶位。
+// 2026-11-16 用户 m03298「调整强度，之前都是一击秒杀这样就没意义了」：
+// 数值整体按阶放大后，靠 strengthOf 自动分档会串阶（一阶怪冲到二阶区间），
+// 所以改成显式表 —— 每只怪的阶位固定，调数值不再影响归属。
+export const ENEMY_TIER = {
+  slime: 1,
+  bee: 1,
+  fish: 1,
+  mouse: 1,
+  frog: 1,
+  gull: 1,
+  jelly: 1,
+  bat: 1,
+  snowhare: 2,
+  icesprite: 3,
+  crab: 2,
+  wisp: 2,
+  goblin: 2,
+  shaman: 2,
+  wolf: 2,
+  vine: 2,
+  goat: 2,
+  ghost: 2,
+  minespider: 3,
+  emberbat: 3,
+  windrider: 3,
+  seahag: 3,
+  marshlamia: 3,
+  drake: 3,
+  golem: 3,
+  knight: 3,
+  sentinel: 3,
+  shadow: 3,
+  beast: 3,
+  yeti: 3,
+  warden: 3,
+  tower: 3,
+  wyvern: 3,
+  dragonlord: 4,
+  highgoblin: 2,
+  mountgoblin: 2,
+  cavegoblin: 2,
+  frostgoblin: 3,
+  forestgoblin: 2,
+  goblinlord: 3,
+  snowwolf: 3,
+  marshwolf: 2,
+  forestwolf: 2,
+  direwolf: 3,
+  cavespider: 3,
+  frostspider: 3,
+  ruinspider: 3,
+  frostbat: 2,
+  swampbat: 2,
+  cavebat: 2,
+  mudslime: 1,
+  iceslime: 1,
+  stoneslime: 1,
+  icegolem: 3,
+  ruinsgolem: 3,
+  minegolem: 3,
+  sandcrab: 2,
+  reefcrab: 2,
+  pike: 2,
+  eel: 2,
+  bogfrog: 2,
+  cliffhawk: 2,
+  frostwisp: 2,
+  ruinswisp: 2,
+  gateknight: 3,
+  treant: 3,
+  silkworm: 2,
+  egret: 2,
+  deeppearl: 3,
+  lavagolem: 5,
+  frostmaw: 5,
+  abysskraken: 5,
+  starfallgolem: 5,
+  voidwalker: 5,
+  phoenixember: 5,
+  elderroot: 5,
+  thunderbeast: 5,
+  worldtreeshade: 6,
+  abysslord: 6,
+  frostwarden: 4,
+  magmahound: 4,
+  moonpriest: 4,
+  mireling: 4,
+  eternalkeeper: 6,
+  dragonheartbeast: 6,
+  goblinking: 4,
+  frostwyvern: 4,
+  duskpriest: 4,
+  titanwanderer: 5,
+  voidwyvern: 5,
+  fayqueen: 5,
+  goblinwarlord: 5,
+  marshspecter: 5,
+  worldtitan: 6,
+  astralwyrm: 6,
+  voidsiren: 6,
+  goblinemperor: 6,
+  soulwraith: 6,
+  shoresprite: 1,
+  snowfox: 2,
+};
+export function enemyTier(id) {
+  return ENEMY_TIER[id] || 1;
+}
+
+/** 头目数值倍率（按阶查表）。
+ *  2026-11-16 实测标定：一阶玩家输出低，boss 一加血就打满 12 回合还赢不了，只能压低血、拉高攻；
+ *  四阶往上玩家魔攻溢出，必须靠加血来拖回合。所以这张表是逐阶算出来的，不是统一系数。
+ *  验收：5 场+BOSS 胜率 56~70%、3 场+BOSS 96~100%。 */
+// 每阶基准值（该阶全部怪的中位）：用来把「poolFor 抽到的异阶怪」归一回本地点阶。
+// 一阶点抽到二阶怪时，血会被压回 130 档 —— 否则同为 1 阶的点会出现 100% 与 0% 的胜率差。
+// atk / mag 是**标定值**，不是中位数：因为 damageOf 用 def/(def+25) 减伤会饱和，
+// 玩家 def 从一阶 35 涨到二阶 88（减伤 58%→78%），怪 atk 线性涨就跟不上，
+// 高阶层反而每回合只掉 1.8~4% 血、永远打不死（实测）。所以按「该阶玩家 def 下每回合掉 8% 血」反算：
+//   atk = hp * 0.08 * (def + 25) / 25
+export const TIER_NORM = {
+  1: { hp: 82, atk: 59, mag: 39 },
+  2: { hp: 292, atk: 177, mag: 110 },
+  // 3: 血 708 → 425（2026-11-21 用户 m00321 拍板「只压 t3 血 ×0.6」）。
+  // 死因是 combat.mjs 的 12 回合硬上限：t3 玩家 HP340、怪 group HP 730~780，
+  // 平均要打 24 回合才杀死，压 atk/mag 一点用没有（压到 1/20 也照样超时）。
+  // 压血后 t3 普通场 69% → 100%、回合 24.0 → 14.9，头目墙也自动拆了。
+  3: { hp: 425, atk: 458, mag: 264 },
+  4: { hp: 669, atk: 438, mag: 1263 },
+  5: { hp: 2223, atk: 522, mag: 1142 },
+  6: { hp: 2506, atk: 955, mag: 2279 },
+};
+
+// 各阶「怪自己」的中位数（用来保留同阶内部的强弱差异：血厚的那只还是厚，只是整阶被归一到目标档）
+export const TIER_MEDIAN = {
+  1: { hp: 133, atk: 17, mag: 7 },
+  2: { hp: 605, atk: 22, mag: 8 },
+  3: { hp: 580, atk: 42, mag: 16 },
+  4: { hp: 2175, atk: 53, mag: 37 },
+  5: { hp: 3050, atk: 70, mag: 48 },
+  6: { hp: 3540, atk: 86, mag: 66 },
+};
+
+// 头目倍率（按阶）：1.8 会让高阶头目直接顶到 12 回合上限判负（t3 实测只剩 6% 胜率），
+// 1.2 又太软（全程 100% 胜率，头目没有存在感）。
+// 2026-11-21 重标了 t2/t3（见下面各行注释），其余阶维持原解算值：
+// t4 1.5 → 100% / t5 1.5 → 100% / t6 1.0×1.5 → 100%。
+// 越往后普通场越多，头目得相对更硬才不会变成白送。
+export const BOSS_SCALE = {
+  1: { hp: 2, atk: 1.1 },
+  // 2: 血 2 → 1.6（2026-11-21 重标）。原值让哥布林洞穴头目 HP723 对玩家 HP197，
+  //    本阶 80/80 全战死、整趟 0%；高一阶号却是 100% —— 死墙。1.6/1.1 实测 66%，1.6/1.2 62%。
+  2: { hp: 1.6, atk: 1.1 },
+  // 3: 血 1 → 1.3（2026-11-21 重标）。配合 TIER_NORM[3].hp=425 后，原值 {1,1} 会让
+  //    全部 7 个头目地点 100%（墙消失）；1.3/1.0 时硬的那批（地下城 53%、沉塔遗迹 57%、
+  //    卡斯雪山 88%）保留墙感，偏弱的 4 个地点仍 100%，均 85%/低 53%。
+  3: { hp: 1.3, atk: 1 },
+  4: { hp: 1.5, atk: 1 },
+  5: { hp: 1.5, atk: 1 },
+  6: { hp: 1, atk: 1.5 },
+};
+
+// 一趟出行打几场（用户 m03197 第 4 条：「地下城可以 3 场，但是概率递减 100% 80% 60%」）。
+// 算法：按地点危险度定「最多几场」和「每一场还打不打的概率」。第一场必打（真的遇上了），
+// 后面每场按概率递减 —— 所以深度地图才可能连战，安全区永远只有一场。
+//
+// 2026-11-11 用户 m05495 拍板 15A+C「每趟保底 1 场」：连安全区也一定打一场，
+// 不然她一天在附近森林转 11 趟、一场都碰不上，战斗经验永远不涨（实测 70 趟只打 7 场）。
+// 保底由调用方（world.mjs 的 arrive）对第一场传 rollEncounter(..., force=true) 实现。
+// 2026-11-16 用户 m02585「越高级的采集点，怪物就越强，轮数就越多，额外加个boss选项，
+// 如果有boss就更难打」/ m02603「要加上可以配置战斗轮次和是否有boss」：
+// 场次不再从危险度猜，改成读地点自己的 battles 字段（地图编辑器可配）。
+// 危险度只留作旧数据 / 没写 battles 时的兜底。
+export function encounterPlan(place) {
+  const danger = DANGER[place?.id] ?? 10;
+  const boss = !!place?.boss;
+  // 安全区永远 1 场，而且不吃 boss
+  if (SAFE[place?.id]) return { max: 1, chances: [1], boss: false };
+  const configured = Number(place?.battles);
+  const max = Number.isFinite(configured) && configured > 0
+    ? Math.min(MAX_TIER + 1, Math.round(configured))
+    : danger >= DEEP
+      ? 3
+      : danger >= 20
+        ? 2
+        : 1;
+  // 递减概率：第一场必打，之后按 0.8 / 0.7 / 0.6 / 0.5 走，最低不低于 0.45
+  // （高阶点场次多，但越往后越像「走到深处才撞上」，不至于每一场都必打）。
+  const chances = [];
+  for (let i = 0; i < max; i++) {
+    chances.push(i === 0 ? 1 : Math.max(0.45, 1 - i * 0.15));
+  }
+  return { max, chances, boss };
+}
+
+/** 这个地点会不会碰上东西；返回遭遇对象或 null。
+ * factor：连战时第 2、3 场的概率系数（用户 m03197：100% / 80% / 60%）。
+ * force：跳过概率掷骰，一定撞上（用户 m05495 拍板 15A「每趟保底 1 场」）。
+ * boss：这一场是头目战（用户 m02585）。头目从本点怪池里挑最强的那只，血/攻拔高，
+ *       掉落按 3 倍 value 记，并标 isBoss —— 前端和战斗结算靠这个字段区分。 */
+export function rollEncounter(place, stats, rand = Math.random, factor = 1, force = false, boss = false) {
+  const base = DANGER[place?.id] ?? 10;
+  // 出手轻的装备能少惹事（速度越高越容易绕开），但深地点只削一半减免，且保底九成。
+  const raw = Math.min(0.35, (stats?.spd || 0) * 0.02);
+  const spdCut = base >= DEEP ? raw * 0.5 : raw;
+  // 轻步 / 摇篮曲 / 风爆这类「少惹事」的技能：直接按比例压低遭遇率（2026-11-09）
+  const fleeCut = Math.min(0.5, stats?.flee || 0);
+  const floor = base >= DEEP ? Math.round(base * 0.9) : 2;
+  const chance = Math.max(
+    floor,
+    Math.min(100, Math.round(base * (1 - spdCut) * (1 - fleeCut))),
+  );
+  // 连战递减：第一场 factor=1（原概率），第二场 0.8，第三场 0.6。
+  // 直接乘在最终概率上 —— 不然「必遇」的深地点后面几场也永远必遇，就没有递减感。
+  const scaled = Math.max(0, Math.min(100, Math.round(chance * factor)));
+  if (!force && rand() * 100 >= scaled) return null;
+  const list = poolFor(place);
+  // 头目：挑本点能出的最强那只（strengthOf 最大）；没有怪池就退回全表最强。
+  const picked = boss
+    ? list.slice().sort((a, b) => strengthOf(b) - strengthOf(a))[0] || ENEMIES.slice().sort((a, b) => strengthOf(b) - strengthOf(a))[0]
+    : list[Math.floor(rand() * list.length) % list.length];
+  // 头目数值按「地点阶」查表（不是按抽到那只怪的阶）：poolFor 允许 ±1 阶，
+  // 五阶点有机会抽出六阶怪，若按怪的阶查表会让同一个点内的头目难度忽高忽低。
+  // 按地点阶查 = 同一阶的点难度一致，曲线才能平滑。
+  const placeTier = Math.max(1, Math.min(6, Math.round(place?.tier || ENEMY_TIER[picked[0]] || 1)));
+  const bK = BOSS_SCALE[placeTier] || BOSS_SCALE[1];
+  const k = boss ? 1 : 0;
+  // 同一阶的地点必须一样难（用户 m04465 实测：同为 1 阶，meadow 100%、cliffbeach 0%）。
+  // 根因是 poolFor 允许 ±1 阶 —— 一阶点会抽到二阶怪，而二阶怪血是一阶的 4.6 倍。
+  // 所以按「地点阶」把抽到的怪归一到该阶的基准值（只归一 hp/atk/mag，def/spd 保留个性）。
+  const norm = TIER_NORM[placeTier] || TIER_NORM[1];
+  const ownTier = ENEMY_TIER[picked[0]] || 1;
+  const ownBase = TIER_MEDIAN[ownTier] || TIER_MEDIAN[placeTier] || TIER_MEDIAN[1];
+  const clampK = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // 血：按「该阶中位」等比缩放到标定值 —— 夹子必须很宽，否则标定值一旦超出
+  // 0.6~1.6 倍中位就被截断，TIER_NORM.hp 改了等于没改（实测 t4 标到 17730 仍只有 3.4 回合）。
+  // 归一后同一阶的点血线一致，怪之间的厚薄比例仍然保留。
+  const hpK = clampK(norm.hp / Math.max(1, ownBase.hp), 0.05, 40);
+  // 攻/魔：**不拿怪的原值当基数**（原值是按另一套尺度写死的，直接比会被夹死）。
+  // 改成「相对同阶中位偏强/偏弱」，只给 ±30% 的个体差异，绝对值完全由 TIER_NORM 说了算。
+  const atkFit = clampK((picked[3] || 1) / Math.max(1, ownBase.atk), 0.7, 1.3);
+  const magFit = clampK((picked[4] || 1) / Math.max(1, ownBase.mag), 0.7, 1.3);
+  const hp = Math.round(picked[2] * hpK * (boss ? bK.hp : 1));
+  return {
+    enemy: picked[0],
+    label: boss ? `${picked[1]} · 头目` : picked[1],
+    hp,
+    maxHp: hp,
+    // 攻/魔绝对值直接取标定值 × 个体差异（不再乘 picked[3]，那个是旧尺度写死的数）
+    atk: Math.max(1, Math.round(norm.atk * atkFit * (boss ? bK.atk : 1))),
+    mag: Math.max(1, Math.round(norm.mag * magFit * (boss ? bK.atk : 1))),
+    def: Math.round(picked[5] * (1 + 0.15 * k)),
+    mdef: Math.round(picked[6] * (1 + 0.15 * k)),
+    spd: picked[7],
+    worth: Math.round(picked[8] * (1 + 2 * k)),
+    isBoss: !!boss,
+    drops: enemyDrops(picked[0]),
+  };
+}
+
+/**
+ * 这个地点会出哪些怪（用户 m04332：出城详情要先把怪物类型列出来）。
+ * 只给 id / 名字 / 阶位，不给数值 —— 面板上写「会碰上什么」就够，
+ * 具体血量攻击力让她自己去撞。
+ */
+export function enemiesAt(placeId, place) {
+  return poolFor(place || { id: placeId }).map((e) => ({
+    id: e[0],
+    label: e[1],
+    tier: ENEMY_TIER[e[0]] || 1,
+    /* 用户 m04886「还有怪物类型的补充」：采集点详情页也要能看到「这一带是哪一族」。 */
+    type: ENEMY_TYPE[e[0]] || "野兽",
+  }));
+}
+
+/**
+ * 怪物图鉴（用户 m04313：「在战斗经验条这边加一个怪物的图鉴，类似炼金图鉴」）。
+ * 跟素材图鉴一个套路：全部列出来、没见过的是灰的，见过了才露名字和数值。
+ * 出没地用的是采集点中文名，别把 meadow 这种 id 漏到界面上。
+ *
+ * 2026-11-18 用户 m05744 第 4 条：「怪物图鉴要显示遇到过的地方，还有击败次数（以后做成就用）」
+ * ⇒ 多两本账，都由 world.mjs 的战斗循环维护：
+ *    metPlaces：怪物 id → 真正撞见过它的地点名（不是「它可能出现在哪儿」的全量表）
+ *    beaten   ：怪物 id → 打赢过几次
+ * places（全量出没地）保留不动，前端把两者分开显示。
+ */
+export function enemyBook(seen = {}, metPlaces = {}, beaten = {}) {
+  return ENEMIES.map((e) => {
+    const met = Array.isArray(metPlaces[e[0]]) ? metPlaces[e[0]] : [];
+    return {
+      id: e[0],
+      label: e[1],
+      tier: ENEMY_TIER[e[0]] || 1,
+      /* 用户 m04886「还有怪物类型的补充」：图鉴上标出族类，方便对着装备/属性看该带什么。 */
+      type: ENEMY_TYPE[e[0]] || "野兽",
+      hp: e[2],
+      atk: e[3],
+      mag: e[4],
+      def: e[5],
+      mdef: e[6],
+      spd: e[7],
+      worth: e[8],
+      places: e[9].map((pid) => PLACE_LABELS[pid] || pid),
+      // 实际遇见过的地方（按第一次撞上的先后）
+      metPlaces: met,
+      // 打赢过几次（以后做成就用）
+      beaten: Number(beaten[e[0]]) || 0,
+      seen: !!(seen && seen[e[0]]),
+    };
+  });
+}
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/**
+ * 开打时的血量上限（2026-11-13 用户 m01589 拍板第 5 条 B「HP 加上等级加成」）。
+ *
+ * 以前血量 = 精力，上限硬顶 100 —— 三阶怪 atk 30 上下，每回合挨 15~18，
+ * 六回合就被打穿，等级涨到头也没用。现在多一条加法通道：
+ *   血量 = 精力（20~100 的保底） + 装备 hp + 技能 hp + 等级 hp（每级 +2）
+ * `stats` 来自 workshop.effects()，等级那部分已经加在 stats.hp 里了，这里不再重复算。
+ * world.mjs 的战斗评级要用同一个数，所以抽成函数导出，别两边各写一遍。
+ */
+export function maxHpOf(stats) {
+  // 2026-11-16 用户 m14267：血条从「精力」里拆出来了，现在是独立的一条 HP。
+  // 上限 = 100 + 装备/等级/技能给的 hp（和以前满精力时一样宽，见 core/vitals.mjs）。
+  // 老调用方（没有 hp 加成的）也还能拿到 100，不会因为拆分忽然变成 0 血。
+  return vitalsMax(stats).hp;
+}
+
+/** 三条上限。world.mjs 要拿它去填存档和前端，所以一起导出。 */
+export function maxVitalsOf(stats) {
+  return vitalsMax(stats);
+}
+
+/**
+ * 技能属性 → 装备给的加成（2026-11-17 用户 m02423）。
+ * `attrBoost` 形如 `{烈焰: 0.2, 星辰: 0.2}`（来自四叶草/魔女武装的赋色后缀）；
+ * 技能 `attr` 可能是「战技·星辰」这种复合串，所以按「·」拆开逐个匹配，
+ * 取其中最大的一条（不累加 —— 否则双属性件配双属性技能会爆）。
+ */
+export function attrMultiplierFor(attrBoost, attr) {
+  if (!attrBoost || typeof attrBoost !== "object" || !attr) return 0;
+  const parts = String(attr).split("·").map((s) => s.trim()).filter(Boolean);
+  let best = 0;
+  for (const p of parts) {
+    const v = Number(attrBoost[p]) || 0;
+    if (v > best) best = v;
+  }
+  return best;
+}
+
+/**
+ * 「某系战斗技能伤害 +X%」—— 2026-11-20 用户 m07185 的备注：
+ * 「奥义·星光之舞：星辰战斗系的技能伤害提升20%」「奥义·暗夜之舞：暗影…」
+ * 「奥义·虚空之舞：虚空…」「奥义·元素之舞：元素战斗系的伤害提升20%（冰火雷这些）」。
+ *
+ * 与 attrMultiplierFor（装备赋色）分开：那个是「属性对应的装备」，这个是
+ * 「学派对应的招式」，两个可以同时吃，但同一个池子里取最大不累加。
+ * 「元素战斗系」在 effectsOf 里已经展开成烈焰/冰霜/雷电/风暴/大地/海洋/奥术/元素九个键。
+ */
+export function seriesMultiplierFor(seriesBoost, attr) {
+  if (!seriesBoost || typeof seriesBoost !== "object" || !attr) return 0;
+  const parts = String(attr).split("·").map((s) => s.trim()).filter(Boolean);
+  let best = 0;
+  for (const p of parts) {
+    const v = Number(seriesBoost[p]) || 0;
+    if (v > best) best = v;
+  }
+  return best;
+}
+
+/**
+ * 复合技能：「战技·星辰」「战技·大地」这种 —— 2026-11-17 用户 m02472 第 3 条
+ * 「看设定集，这种复合技能是物伤+魔伤 你估计要算一下这个加成」。
+ *
+ * 设定集里的括号写法决定它是哪一类：
+ *   · 「战技·X」  = 拿兵器打、但掺了 X 系的力量 ⇒ **物理 + 魔法两段伤害**
+ *     （星辉斩挥刀是物理，刀上那层星辰是魔法，两边各挨对方一记防御）
+ *   · 「X·Y」     = 纯法术复合（烈焰·风暴、暗影·雷电…）⇒ 两段都是魔法，
+ *     打在同一个 mdef 上，拆开算只是把同一个数加两遍，所以**不拆**，仍走单段。
+ *   · 「战技」    = 纯武技 ⇒ 单段物理。
+ *
+ * 权重：主武技所以物理占大头 —— 见 COMPOSITE_SPLIT。
+ * 两段各自减伤、各自取整、各自吃暴击，所以「高物防低魔防」的怪会被魔法那一段吃掉，
+ * 「高魔防」的怪反过来 —— 这正是复合技该有的手感。
+ */
+export function isCompositeSkill(use) {
+  if (!use || !use.attr) return false;
+  const parts = String(use.attr).split("·").map((s) => s.trim()).filter(Boolean);
+  if (!parts.includes("战技")) return false;
+  return parts.some((p) => p !== "战技");
+}
+
+/** 「战技·X」两段的功率权重：物理 60% / 魔法 40%。 */
+export const COMPOSITE_SPLIT = { physical: 0.6, magic: 0.4 };
+
+/**
+ * 一次伤害：物理打 def、魔法打 mdef，最低 1 点。
+ * 防御按「减伤比例」算，不是直接抵扣 —— 否则高防角色会被完全免疫，双方永远打不死。
+ */
+export function damageOf(attack, defense, power = 1, rand = Math.random) {
+  const mit = defense / (defense + 25);
+  const raw = attack * power * (1 - mit) * (0.85 + rand() * 0.3);
+  return Math.max(1, Math.round(raw));
+}
+
+/**
+ * 主手武器的「族」—— 2026-11-16 用户 m13207 要的「技能要和装备绑定」。
+ * 旧版主手只有 8 件（法杖 4 / 剑 3 / 匕首 1），所以族只有三种。
+ * 判定不靠写死的 id 表（以后加新武器还要改两处），而是：
+ *   有 mag 没 atk → staff；有 atk 没 mag → melee；两边都有 → hybrid。
+ * id 表只用来给匕首这类「atk 有、但不算正经剑」的补一刀。
+ */
+// 兵种判定表跟技能门槛都住在 alchemy.mjs（那边是数据源，这边只是用）。
+// 原先写在这里会跟 alchemy → combat 的反向引用成环，2026-11-16 挪走，这里 re-export 保持旧名字可用。
+export {
+  WEAPON_KIND,
+  WEAPON_LABEL,
+  weaponKindOf,
+  skillAllowed,
+} from "./alchemy.mjs";
+
+/**
+ * 打一场。stats = {atk, mag, def, mdef, spd, skills, energy, guard, weaken, first, pierce, hand}。
+ * 返回 { outcome: "won" | "lost", rounds, hpLeft, enemyLeft, log[] }。
+ * 不修改任何外部状态 —— 扣精力、掉收获由调用方做。
+ */
+/**
+ * 白板四属性（2026-11-18 用户 m03116 第 4 条「把所有属性全部显示，前面是总属性」）。
+ *
+ * 以前这几个数直接写死在 fight() 里（`atk: 6 + stats.atk`），面板那边拿不到，
+ * 只能显示「加成值」——于是装备页写着「魔力 6」、状态条写着「46/46」，看着像 bug。
+ * 抽成常量之后面板能算真正的总值，战斗里的算法也一个字没变。
+ */
+export const BASE_STATS = { atk: 6, mag: 4, def: 3, mdef: 2, spd: 4 };
+
+export function fight(enemy, stats, rand = Math.random) {
+  // 2026-11-16 用户 m14267：战斗改成吃三条资源（HP 血 / MP 魔 / SP 体力），
+  // 不再是「血量 = 精力」。三条的当前值都从 stats 里带进来（world.mjs 填），
+  // 打完把剩多少写回返回结果，由调用方落回存档。
+  const caps = vitalsMax(stats);
+  const mine = {
+    hp: pickVital(stats?.hp, caps.hp),
+    maxHp: caps.hp,
+    mp: pickVital(stats?.mp, caps.mp),
+    maxMp: caps.mp,
+    sp: pickVital(stats?.sp, caps.sp),
+    maxSp: caps.sp,
+    atk: BASE_STATS.atk + (stats.atk || 0),
+    mag: BASE_STATS.mag + (stats.mag || 0),
+    def: BASE_STATS.def + (stats.def || 0),
+    mdef: BASE_STATS.mdef + (stats.mdef || 0),
+    spd: BASE_STATS.spd + (stats.spd || 0),
+  };
+  const foe = { ...enemy };
+  // ── 头目机制（2026-11-17 用户 m06688「1. BOSS 加机制」）──────────────────
+  // 以前头目只是「血更厚、打更疼」的同一种怪，所以只能靠 BOSS_SCALE 硬凑阶梯。
+  // 结果二阶头目因为玩家血薄（cap 220）被压成断崖：atk 从 1.15 到 1.3，胜率直接
+  // 100% → 0%，不存在「80% 胜率 + 50% 剩血」的可解点（_calib15/16 扫全表确认）。
+  // 现在给它三条真机制，让头目战变成「有节奏的一仗」而不是数值对撞：
+  //   ① 架势条：被打就掉，掉光 → 硬直一回合（不还手、挨打 +35%），醒来回 60% 架势。
+  //   ② 蓄力重击：每 3 回合蓄一次，蓄力那一手只出半力，下一手打 1.7 倍（有尖峰）。
+  //   ③ 换形态：血量跌破一半时物理↔魔法互换、架势回满 —— 后半段是另一场仗。
+  // 三条都只在 isBoss 时生效，普通怪一点都不受影响。
+  const isBoss = !!enemy.isBoss;
+  const bossBase = Math.max(30, Math.round((enemy.maxHp || enemy.hp || 1) * 0.22));
+  const boss = isBoss
+    ? {
+        poiseMax: bossBase,
+        poise: bossBase,
+        stagger: 0,
+        charge: 0,
+        charged: false,
+        phase: 1,
+        magicForm: (enemy.mag || 0) > (enemy.atk || 0),
+        short: String(enemy.label || "头目").split(" · ")[0],
+      }
+    : null;
+  // 技能的被动减益：削弱（weaken）直接压敌人攻击，减伤（guard）按比例吃伤害。
+  const weaken = clamp(stats.weaken || 0, 0, 0.6);
+  if (weaken > 0) {
+    foe.atk = Math.max(1, Math.round(foe.atk * (1 - weaken)));
+    foe.mag = Math.max(1, Math.round(foe.mag * (1 - weaken)));
+  }
+  const guard = clamp(stats.guard || 0, 0, 0.7);
+  const first = clamp(stats.first || 0, 0, 1);
+  const pierce = clamp(stats.pierce || 0, 0, 0.6);
+  // 2026-11-17 尾巴整批删除（用户 m02472）⇒ 尾击（条件追击）机制移除。
+  // 2026-11-16 用户 m03586「加个天赋 战斗冥想，每回合回复5%的MP」/
+  //   m03595「或者加个节约魔力消耗」：给战斗加两个资源侧的天赋口径。
+  //   mpRegen = 每回合结束回「魔上限的百分比」；mpCostRate/spCostRate = 技能消耗倍率（<1 就是省）。
+  const mpRegen = clamp(stats.mpRegen || 0, 0, 0.3);
+  const mpCostRate = clamp(stats.mpCostRate ?? 1, 0.3, 1);
+  const spCostRate = clamp(stats.spCostRate ?? 1, 0.3, 1);
+  // 2026-11-16 用户 m03609「你高阶了，魔女武装都到手了，就可以同时放魔法和物理，或者混合技能」/
+  //   m03625「你可以魔力体力混着用」：拿魔导器（hybrid）时魔法/物理两边都放得出来，
+  //   但**不能只烧一边** —— 交替出手，让 MP 和 SP 都在耗，不然蓝一见底就只能普攻。
+  //   （handKind 在下面算出来，这里先留空，挑技能前再填）
+  const log = [];
+  // 2026-11-17 用户 m03193/m03928：天赋四系的战斗侧（战斗/魔法）在这里生效。
+  // 分两类：
+  //  ① 常驻类（破甲/施法加速/魔力涌流/属性放大）已经在 workshop.effects() 里
+  //     拍进了 pierce/first/外层；这里只读 stats.talent 拿原值。
+  //  ② 动态类（连击/怒气转伤/绝境反杀/元素共鸣/双属性叠加/反击）必须按回合算，
+  //     否则「血低于三成 +75%」会变成常驻 +75%。
+  const talent = stats.talent || {};
+  const tCombo = clamp(talent.combo || 0, 0, 0.3);
+  const tCounter = clamp(talent.counter || 0, 0, 0.6);
+  const tRage = clamp(talent.rage || 0, 0, 0.3);
+  const tLastStand = clamp(talent.lastStand || 0, 0, 0.8);
+  const tResonance = clamp(talent.resonance || 0, 0, 0.4);
+  const tDualAttr = clamp(talent.dualAttr || 0, 0, 0.5);
+  const tAttrPower = clamp(talent.attrPower || 0, 0, 0.5);
+  let comboStacks = 0;
+  let spSpent = 0;
+  let lastMagicSkill = null;
+  // ── 挑技能（2026-11-16 用户 m13207 ③④）──
+  // 改之前是「把攻击技能按 power 排个序，取最高的那条」，等于她闭着眼放大招：
+  // 打高物防的怪照样抡拳头、手里没杖照样放火球。
+  // 现在的口径：
+  //   1) 先用手里那件东西过一道资格（法杖→魔法、兵器→近战、魔导器→都能）；
+  //      过不了的技能不算，但要留一句解释给她，不然玩家会觉得技能凭空消失。
+  //   2) 过了资格的攻击技能，按「对着眼前这只怪能打出多少」排序 ——
+  //      物理打 def、魔法打 mdef，所以打铁皮怪时她会自己换法术，打高魔防的会改抡兵器。
+  const handKind = stats.handKind !== undefined ? stats.handKind : weaponKindOf(stats.hand);
+  // 2026-11-20 用户 m07185「战意怒吼：本轮物理伤害+10%防御-10%」——
+  // effectsOf 已经把这些百分比汇总成 stats.atkPct / stats.defPct（整场生效）。
+  // 这里直接乘到自己身上，别再开一套 buff 队列：这套技能都是「学会就常驻」，
+  // 不存在「这一回合才有」的时效，做成常驻反而和面板上的数字对得上。
+  if (stats.atkPct) mine.atk = Math.max(1, Math.round(mine.atk * (1 + stats.atkPct)));
+  if (stats.defPct) mine.def = Math.max(0, Math.round(mine.def * (1 + stats.defPct)));
+  // 2026-11-16 用户 m03609「魔女武装都到手了，就可以同时放魔法和物理」/ m03625「魔力体力混着用」：
+  // 拿魔导器（hybrid）时两边都放得出来，改成「上一手放魔法、这一手挑物理」交替，
+  // 让 MP 和 SP 一起往下走，不会出现「蓝空了但体力满着只能普攻」。
+  const mixedReady = handKind === "hybrid";
+  const handName = stats.hand?.label || "";
+  const allSkills = (stats.skills || []).map((id) => ({ id, ...(skill(id) || {}) }));
+  const blocked = allSkills.filter(
+    (s) => s.kind === "attack" && s.power && !skillAllowed(s, handKind),
+  );
+  // 2026-11-20 用户 m07185：「附加圣神伤害，需要学会同等级圣神魔法」——
+  // 圣击 / 圣刃 / 神圣风暴 / 奥义·神圣审判 四条挂了 needSeries。
+  // 没学会对应系的同阶魔法就当这条不存在（也不进 blocked 的提示，那是「手上没家伙」才说的）。
+  const learnedIds = stats.skills || [];
+  const seriesOk = (s) => !s.needSeries || needSeriesOk(s.needSeries, s.tier, learnedIds);
+  const attackSkills = allSkills.filter(
+    (s) => s.kind === "attack" && s.power && skillAllowed(s, handKind) && seriesOk(s),
+  );
+  const missingSeries = allSkills.filter(
+    (s) => s.kind === "attack" && s.power && s.needSeries && !seriesOk(s),
+  );
+  // ── 炼金装备（用户 m03116 第 1 条）──────────────────────────────────────
+  // 「3个炼金装备（使用类的，比如爆弹，强酸药剂，魔法炮等等，一轮战斗（到打完BOSS）
+  //   每种只能使用一次，相当于2次技能）；炼金装备不加消耗永久使用，不然太麻烦了」
+  // ⇒ 它们不进 attackSkills（不参与每回合挑招），而是像一张「额外的手牌」：
+  //   第 1 回合先用掉一件，第 2 回合再用一件，三件最多撑头三回合；
+  //   不扣 MP / SP；用过的记在 usedAlchemy 里，同一场不会再出现。
+  //   `stats.alchemyGear` 由 workshop.effects() 汇总（见那里），每条长这样：
+  //   { uid, label, use, element, power, pierce, weaken }。
+  const alchemyGear = (stats.alchemyGear || []).slice();
+  // 用户 m03116 第 1 条说的「一轮战斗（到打完BOSS）每种只能用一次」，
+  // 原来这个 Set 建在 fight() 里 —— 而连战是每只怪各调一次 fight()，
+  // 于是第二只怪又能把同一件装备再放一次，「到打完 BOSS」这句被违反（2026-11-19 修）。
+  // 改成挂在 stats 上，由 world.mjs 每趟（一次出门遭遇的所有连战）新建一次：
+  // 单独打一场时 stats 上没有这个字段，就地建，行为与以前一致。
+  const usedAlchemy =
+    stats.__usedAlchemy || (stats.__usedAlchemy = new Set());
+  // 记账键：uid 是「这一件用过了」，kind 是「这一款用过了」。
+  // 用户 m03116 第 1 条说的是「每种只能使用一次」，所以两把同款爆弹只能算一次；
+  // 一件实体（uid）自然是它自己那一款的实例，两个键都要记。
+  // 老存档里可能没有 recipeId（2026-11-19 之前在 workshop.effects() 里没带上），
+  // 那种情况退回 label 当种类键 —— 同一款的名字是一样的，够用。
+  const kindKeyOf = (x) => "kind:" + (x.recipeId || x.label || x.uid);
+  // 估算一条技能对这只怪造成多少（不含暴击/破防这些随机量，够排序了）
+  // 2026-11-17 用户 m02472 第 3 条之后，`战技·X` 是物伤 + 魔伤两段，
+  // 估算也要按两段加，否则「高物防低魔防」的怪会低估复合技、自动挑错招。
+  const estimate = (s, turn = 1) => {
+    const p = s.power || 1;
+    // 2026-11-20 用户 m07185：挑招要认新数值，否则「奥义·虚空湮灭」（无视防御、
+    // 倍率不高）会被当成弱招放着不用，「元素附魔」这种附赠伤害也估不出来。
+    // 这里按「这一手大概打多少」把附加部分乘进去，只用于排序，不影响真实结算。
+    let mult = 1;
+    const sm = seriesMultiplierFor(stats.seriesBoost, s.attr);
+    if (sm > 0) mult *= 1 + sm;
+    mult *= 1 + (s.rndMagic || 0) + (s.chase || 0);
+    if (s.firstStrike && turn === 1) mult *= 1 + 0.5 * s.firstStrike;
+    const split = isCompositeSkill(s);
+    if (split) {
+      const pDef = s.ignoreDef ? 0 : foe.def, mDef = s.ignoreDef ? 0 : foe.mdef;
+      return mult * (
+        mine.atk * p * COMPOSITE_SPLIT.physical * (1 - pDef / (pDef + 25)) +
+        mine.mag * p * COMPOSITE_SPLIT.magic * (1 - mDef / (mDef + 25))
+      );
+    }
+    const magic = s.element === "magic";
+    const atk2 = magic ? mine.mag : mine.atk;
+    const raw2 = magic ? foe.mdef : foe.def;
+    const def2 = s.ignoreDef ? 0 : raw2 * (1 - pierce);
+    return mult * atk2 * p * (1 - def2 / (def2 + 25));
+  };
+  const best =
+    attackSkills.sort((a, b) => estimate(b) - estimate(a))[0] || null;
+  // 只在她「本来能用、现在因为手里没那件而放不出来」时说一句。
+  // 拿剑的人放不出火球不是意外，是常识，不用说；但玩家花了卷轴学的技能
+  // 忽然在战斗里不出现，得有句话交代，否则以为是 bug。
+  if (blocked.length && handKind) {
+    const b = blocked[0];
+    log.push(`${handName ? "「" + handName + "」" : "空着手"}用不出${b.label}，换个打法`);
+  } else if (blocked.length) {
+    log.push(`空着手放不出${blocked[0].label}，只能硬上`);
+  }
+  // 「需要学会同等级圣神魔法」没达标的招 —— 学都学了，得说一句为什么不出手
+  if (missingSeries.length) {
+    log.push(`${missingSeries[0].label}要同阶神术配合，这一手放不出`);
+  }
+  if (guard > 0 && best?.label) log.push(`「${best.label.split("")[0]}」…先摆好架势`);
+  else if (guard > 0) log.push("先摆好架势");
+
+  let turns = 0;
+  // 头目机制的三个小工具（普通怪时 boss 是 null，这些调用点全部短路）。
+  // ① 掉架势：一击打掉「伤害占目标血量的比例 × 架势上限」，另有保底，
+  //    免得高防角色一顿刮痧永远打不出硬直。
+  const chipPoise = (dmg) => {
+    if (!boss || boss.stagger > 0) return false;
+    const ratio = dmg / Math.max(1, foe.maxHp);
+    const cut = Math.max(boss.poiseMax * 0.07, boss.poiseMax * ratio * 2.2);
+    boss.poise = Math.max(0, boss.poise - cut);
+    if (boss.poise > 0) return false;
+    // 架势打空 → 硬直：这一回合不还手，下次挨打更疼
+    boss.stagger = 1;
+    log.push(`「${boss.short}」架势被打散了`);
+    return true;
+  };
+  // ③ 换形态：跌破一半血就换一套打法，同时把架势回满（后半段是另一场仗）
+  const checkPhase = () => {
+    if (!boss || boss.phase >= 2) return false;
+    if (foe.hp > foe.maxHp * 0.5) return false;
+    boss.phase = 2;
+    boss.magicForm = !boss.magicForm;
+    boss.poise = boss.poiseMax;
+    boss.stagger = 0;
+    boss.charge = 0;
+    boss.charged = false;
+    log.push(
+      `「${boss.short}」换了个架势，${boss.magicForm ? "周身泛起魔力" : "握紧了兵器"}`,
+    );
+    return true;
+  };
+  // 2026-11-16 用户 m03609/m03625：魔导器可以「魔力体力混着用」。
+  // ⚠️ 2026-11-17 修正：最早写的是「上一手魔法、这一手一定挑物理」的硬交替，
+  // 实测这是**负收益** —— 魔女武装 mag 50 而 atk 16，硬塞一手物理等于拿 1/3 的
+  // 伤害换「SP 也掉一点」，4 阶 5 连战从法杖的 100% 直接掉到 10%。
+  // 正确口径：**先挑这一手能打出最高伤害的那条**（不分工种），
+  // 只有当「这条要用的资源已经见底」时，才让位给另一边 ——
+  // 这才是「魔力和体力混着用」本来的意思：两条资源都不浪费，
+  // 而不是轮流硬用弱的那一侧。
+  let lastWasMagic = null;
+  while (mine.hp > 0 && foe.hp > 0 && turns < 12) {
+    turns++;
+    // ── 我方出手 ──
+    // 2026-11-16 用户 m14267「SP 用于是否近战/远程技能」：每回合都重挑一次 ——
+    // 蓝/体力见底之后就打普攻，不能出现「没蓝了还在放火球」。
+    const pick = () => {
+      // 资源够不够：双属性技（战技·星辰）两边都要够
+      const afford = (s) => {
+        const c = costVitals(s);
+        return Math.ceil(c.sp * spCostRate) <= mine.sp && Math.ceil(c.mp * mpCostRate) <= mine.mp;
+      };
+      const usable = attackSkills.filter(afford);
+      if (!usable.length) return null;
+      // 见底阈值：低于三成上限就算「这条快没了」，该换另一边
+      const mpLow = mine.mp <= mine.maxMp * 0.3;
+      const spLow = mine.sp <= mine.maxSp * 0.3;
+      if (mixedReady && (mpLow || spLow)) {
+        // 一边见底时，优先挑「不吃那条资源」的技能，把另一边用起来
+        const prefer = (s) => {
+          const c = costVitals(s);
+          if (mpLow && c.mp === 0) return 1;
+          if (spLow && c.sp === 0) return 1;
+          return 0;
+        };
+        const scored = usable
+          .map((s) => ({ s, p: prefer(s), d: estimate(s, turns) }))
+          .sort((a, b) => b.p - a.p || b.d - a.d);
+        return scored[0].s;
+      }
+      // 正常情况：打伤害最高的那条（魔导器/魔女武装就是靠这一步拿到「物理魔法都能用」的好处）
+      return usable.slice().sort((a, b) => estimate(b, turns) - estimate(a, turns))[0];
+    };
+    // ⚠️ 别写 `pick() || best` —— 资源不够时 pick() 会返回 null，回退到 best
+    // 就等于「没蓝了还在放火球」（实测过一次：mp=0 依然每回合放雷击）。
+    // 返回 null = 这一下真的打不出技能，只能普攻；日志那边已经处理了 null。
+    // 2026-11-17 用户 m03116 第 1 条：炼金装备是「额外的一手」，优先于普通技能。
+    // 三件各自每场只能用一次（usedAlchemy 记账），用掉就轮到下一件；
+    // 不扣 MP / SP（「不加消耗永久使用」），但**仍然吃掉这一个回合** ——
+    // 敌人照样还手，不然三件白送三下伤害就太肥了。
+    const gearUse = alchemyGear.find(
+      (x) => !usedAlchemy.has(x.uid) && !usedAlchemy.has(kindKeyOf(x)),
+    );
+    // 这一回合放炼金装备时不做普通挑招，也就不用为技能扣资源（下面 `if (use)` 会跳过）。
+    const use = gearUse ? null : pick();
+    const useMagic = use && use.element === "magic";
+    // 扣资源（这一次放技能要付的账）
+    if (use) {
+      const c = costVitals(use);
+      const needSp = Math.ceil(c.sp * spCostRate);
+      const needMp = Math.ceil(c.mp * mpCostRate);
+      if (needSp > 0) mine.sp = Math.max(0, mine.sp - needSp);
+      if (needMp > 0) mine.mp = Math.max(0, mine.mp - needMp);
+      spSpent += needSp;
+      // 「混着用」的交替节奏只认魔法那一侧（纯物理/双属性都算「这一手不是纯法术」）
+      lastWasMagic = needMp > 0 && needSp === 0;
+      if (use.element === "magic") lastMagicSkill = use.attr || use.label || null;
+    }
+    const atk = useMagic ? mine.mag : mine.atk;
+    // 破防：只按 (1-pierce) 算敌人防御
+    const rawDef = useMagic ? foe.mdef : foe.def;
+    // 2026-11-20 用户 m07185 备注「奥义·虚空湮灭：本次攻击无视防御」——
+    // 这一招的防御直接按 0 算（比 pierce 60% 更彻底，是它存在的理由）。
+    const def = use?.ignoreDef ? 0 : rawDef * (1 - pierce);
+    let power = use?.power || 1;    // 先手：第一回合格外疼
+    if (turns === 1 && first > 0) power *= 1 + first;
+    // 2026-11-17 用户 m02423「按后缀加成属性，比如火系 +20% 伤害」：
+    // 赋了色的四叶草/魔女武装会把「烈焰 +20%」这类加成带进 attrBoost，
+    // 放对应属性的技能时才吃得到（战技·星辰 这种双属性，两边都算）。
+    // 「元素转化」天赋再把这份加成放大一成。
+    const attrBoost = attrMultiplierFor(stats.attrBoost, use?.attr) * (1 + tAttrPower);
+    if (attrBoost > 0) power *= 1 + attrBoost;
+    // 2026-11-20 用户 m07185 的备注：「奥义·星光之舞 / 暗夜之舞 / 虚空之舞 /
+    //   元素之舞」= 某一系战斗技能伤害 +20%。
+    // stats.seriesBoost 是 `{星辰: 0.2, 暗影: 0.2, ...}`（effectsOf 汇总，封顶 60%），
+    // 按技能 attr 的每一段去查、取最大 —— 和 attrBoost 一个口径
+    //（不累加，否则「元素之舞」+「星光之舞」放一条「战技·星辰」会吃两份）。
+    const seriesBoost = seriesMultiplierFor(stats.seriesBoost, use?.attr);
+    if (seriesBoost > 0) power *= 1 + seriesBoost;
+    // 2026-11-22 用户 m02702：技能树备注「按照同阶学会的 6 个元素属性数量加成，
+    //   每学会一个加成就多一层」—— 魔法射手 / 元素弹雨 / 聚焦之虹 三条挂了 scaleByElements。
+    //   层数取「这一招同阶位的六元素系已学条数」（0~6），每层加 scaleByElements 倍率。
+    //   一阶就得一层都没有的话不惩罚，power 原样出去（备注里是「多一层」，不是「少一层」）。
+    if (use?.scaleByElements) {
+      const perTier = stats.elementTierCount || {};
+      const n = Math.max(0, Math.min(6, Number(perTier[use.tier] || 0)));
+      if (n > 0) power *= 1 + use.scaleByElements * n;
+    }
+    // ── 战斗天赋的动态部分（2026-11-17）──
+    // 连击：这一场里连续出手一次叠一层，最多 3 层（死了/断了就归零）。
+    if (tCombo > 0 && use) {
+      comboStacks = Math.min(3, comboStacks + 1);
+      power *= 1 + tCombo * comboStacks;
+    }
+    // 怒气转伤：这一场累计消耗的体力 × 每 10 点 +X%
+    if (tRage > 0 && spSpent > 0) power *= 1 + tRage * (spSpent / 10);
+    // 绝境反杀：血量低于三成时更凶
+    if (tLastStand > 0 && mine.hp <= mine.maxHp * 0.3) power *= 1 + tLastStand;
+    // 元素共鸣：连着放同一系技能
+    if (tResonance > 0 && lastMagicSkill && use && use.attr && use.attr === lastMagicSkill) {
+      power *= 1 + tResonance;
+    }
+    // 双属性叠加：「战技·星辰」这类复合技额外吃一份
+    if (tDualAttr > 0 && use?.attr && String(use.attr).includes("·")) power *= 1 + tDualAttr;
+    // 2026-11-17 用户 m02472 第 3 条「看设定集，这种复合技能是物伤+魔伤 你估计要算一下
+    // 这个加成」：`战技·X` 拆成物理 + 魔法两段，各打各的防御。
+    // 不是这类技能的走原来那条单段（含 `烈焰·风暴` 这种纯法术复合 —— 两段都是魔法，
+    // 打在同一个 mdef 上，拆了只是把同一个数加两遍，没意义）。
+    const crit = use?.crit && rand() < use.crit;
+    let dmg;
+    let dmgNote = "";
+    if (gearUse) {
+      // 用户 m03116 第 1 条「每种只能使用一次」：
+      // 同时记 uid（这一件用掉了）和种类键（这一款用掉了）。
+      // 只记 uid 的话，带两件同款爆弹就能放两次 —— 那不是「每种一次」。
+      usedAlchemy.add(gearUse.uid);
+      usedAlchemy.add(kindKeyOf(gearUse));
+      const gm = gearUse.element === "magic";
+      const gDef = (gm ? foe.mdef : foe.def) * (1 - (gearUse.pierce || 0));
+      dmg = damageOf(gm ? mine.mag : mine.atk, gDef, gearUse.power || 1, rand);
+      // 强酸这类「用过一次就削一层」的效果
+      if (gearUse.weaken) {
+        foe.atk = Math.max(1, Math.round(foe.atk * (1 - gearUse.weaken)));
+        foe.mag = Math.max(1, Math.round(foe.mag * (1 - gearUse.weaken)));
+      }
+      dmgNote = "（炼金装备，这一场用掉了）";
+    } else if (isCompositeSkill(use)) {
+      // 破防对两段都生效（穿透是「找缝」，不是「只对物理有效」）
+      // 无视防御（奥义·虚空湮灭）同样两段都吃。
+      const pDef = use?.ignoreDef ? 0 : foe.def * (1 - pierce);
+      const mDef = use?.ignoreDef ? 0 : foe.mdef * (1 - pierce);
+      let phys = damageOf(mine.atk, pDef, power * COMPOSITE_SPLIT.physical, rand);
+      let mag = damageOf(mine.mag, mDef, power * COMPOSITE_SPLIT.magic, rand);
+      if (crit) {
+        phys = Math.round(phys * 1.6);
+        mag = Math.round(mag * 1.6);
+      }
+      dmg = phys + mag;
+      dmgNote = `（物理 ${phys} + 魔法 ${mag}）`;
+    } else {
+      dmg = damageOf(atk, def, power, rand);
+      if (crit) dmg = Math.round(dmg * 1.6);
+    }
+    // ── 2026-11-20 用户 m07185 备注里的三类「招式中附带的额外伤害」──
+    // 都不占回合，跟着这一手一起结算：
+    //   ① 元素附魔「每次攻击随机附带一次魔法伤害」
+    //   ② 电光一闪「被动技能，冲刺后附带额外攻击」
+    //   ③ 冲刺「第一回合先手进行一次攻击」—— 只在第 1 回合多打一次
+    // 全部按「这一手的伤害 × 系数」算，不再单独走一遍防御公式
+    //（否则同一条技能要吃两次 def，在高防怪身上会出现「附赠伤害比本体还高」的怪相）。
+    const bonusBits = [];
+    const addExtra = (ratio, tag) => {
+      if (!ratio) return;
+      const extra = Math.max(1, Math.round(dmg * ratio));
+      dmg += extra;
+      bonusBits.push(`${tag} +${extra}`);
+    };
+    // ①② 是**被动**（「每次攻击都附带」），所以读 stats 上的汇总值，不看这一手放的是哪条：
+    //   stats.rndMagic ← 元素附魔「每次攻击随机附带一次魔法伤害」
+    //   stats.chase    ← 电光一闪「被动技能，冲刺后附带额外攻击」
+    // 挂在 use 上就会变成「只有放这一招时才有」，那就不是被动了。
+    if (stats.rndMagic) addExtra(stats.rndMagic, "附魔");
+    if (stats.chase) addExtra(stats.chase, "追击");
+    if (use?.firstStrike && turns === 1) addExtra(0.5 * use.firstStrike, "先手");
+    if (bonusBits.length) dmgNote += `（${bonusBits.join(" / ")}）`;
+    foe.hp -= dmg;
+    log.push(
+      `${gearUse ? "「" + gearUse.label + "」" : use ? "「" + use.label + "」" : "普攻"} ${dmg} 点${crit ? "（暴击）" : ""}${dmgNote}`,
+    );
+    // 头目机制：这一击打掉多少架势 / 有没有跌破半血换形态
+    chipPoise(dmg);
+    checkPhase();
+    if (foe.hp <= 0) break;
+    // ── 敌人出手：魔法型打 mdef ──
+    // 头目有形态之分（②③），普通怪仍是「魔高打魔、物高打物」。
+    const foeMagic = boss ? boss.magicForm : foe.mag > foe.atk;
+    if (boss && boss.stagger > 0) {
+      // 架势刚被打散：这一手它动不了（① 硬直的收益就在这一回合）
+      boss.stagger = 0;
+      boss.poise = Math.max(1, Math.round(boss.poiseMax * 0.6));
+      log.push(`「${boss.short}」被架势压住，这一手没能还击`);
+    } else {
+      // ② 蓄力重击：每隔三手蓄一次，蓄力那一下只出半力，下一手打 1.7 倍。
+      //    这样头目战有「尖峰」，玩家会记得该在它蓄力时防御/吸血。
+      boss && boss.charge++;
+      let ePower = 1;
+      if (boss) {
+        if (boss.charged) {
+          ePower = 1.7;
+          boss.charged = false;
+          boss.charge = 0;
+        } else if (boss.charge >= 3) {
+          ePower = 0.5;
+          boss.charged = true;
+          log.push(`「${boss.short}」开始蓄力`);
+        }
+      }
+      let eDmg = damageOf(
+        foeMagic ? foe.mag : foe.atk,
+        foeMagic ? mine.mdef : mine.def,
+        ePower,
+        rand,
+      );
+      if (guard > 0) eDmg = Math.max(1, Math.round(eDmg * (1 - guard)));
+      mine.hp -= eDmg;
+      log.push(
+        `${foe.label}还手 ${eDmg} 点${guard > 0 ? "（被挡住一些）" : ""}${
+          ePower > 1 ? "（重击）" : ""
+        }`,
+      );
+      // 硬直在「这一手没还击」那个分支里就撤掉了，这里不用再收尾。
+    }
+    // 反击天赋（2026-11-17 用户 m03193）：挨打之后有概率回一手。
+    if (tCounter > 0 && mine.hp > 0 && rand() < 0.35) {
+      const cDmg = damageOf(mine.atk, foe.def, 0.6, rand);
+      foe.hp -= cDmg;
+      log.push(`反手 ${cDmg} 点`);
+    }
+    // 连击断档：这一手没放出技能（只能普攻）就归零
+    if (tCombo > 0 && !use) comboStacks = 0;
+    // ── 每回合的资源回复（2026-11-16 用户 m03586「战斗冥想，每回合回复5%的MP」）──
+    // 只回 MP，回的是「上限的百分比」，满蓝时不会溢出，也不会救场 —— 纯续航天赋。
+    if (mpRegen > 0 && mine.mp < mine.maxMp) {
+      const back = Math.min(mine.maxMp - mine.mp, Math.max(1, Math.round(mine.maxMp * mpRegen)));
+      mine.mp = Math.min(mine.maxMp, mine.mp + back);
+      if (turns === 1) log.push(`「战斗冥想」续上 ${back} 点魔力`);
+    }
+  }
+  const outcome = foe.hp <= 0 ? "won" : "lost";
+  // 治愈类：赢了才回血，输了不额外惩罚。装备与技能两处的 heal 叠加。
+  const healSkills = (stats.skills || [])
+    .map((id) => ({ id, ...(skill(id) || {}) }))
+    .filter((s) => s.heal);
+  const skillHeal = healSkills.reduce((a, s) => a + (s.heal || 0), 0);
+  const totalHeal = skillHeal + (stats.heal || 0);
+  if (outcome === "won" && totalHeal > 0)
+    log.push(
+      `用「${healSkills[0]?.label || "包扎"}」回了一点血`,
+    );
+  return {
+    outcome,
+    rounds: turns,
+    hpLeft: Math.max(0, mine.hp),
+    mpLeft: Math.max(0, mine.mp),
+    spLeft: Math.max(0, mine.sp),
+    enemyLeft: Math.max(0, foe.hp),
+    heal: outcome === "won" ? totalHeal : 0,
+    log,
+  };
+}
+
+// 被打退的代价（「轻」档）：收获减半、精力扣一截、心情掉一点。
+// 2026-11-11 用户 m05495 拍板 16A：保底一场后失败变多，心情惩罚从 8 降到 5。
+export const DEFEAT = {
+  lootKeep: 0.5,
+  energy: 18,
+  mood: 5,
+};
+
+// 打退的收获：多给一件（越强的怪越值），心情也好一点。
+// 2026-11-11 用户 m05495 拍板 16A：保底一场后每趟都扣 4 点精力太狠，降到 2。
+export const VICTORY = {
+  extraLoot: 1,
+  mood: 4,
+  energy: 2,
+};
+
+/** 把一场战斗压成一句话，给播报/便条/相册用。 */
+export function describeBattle(enc, result) {
+  if (!enc) return "";
+  if (result.outcome === "won") {
+    return `在${enc.placeLabel || "路上"}碰上${enc.label}，${result.rounds} 个回合把它打退了。`;
+  }
+  return `在${enc.placeLabel || "路上"}被${enc.label}打退了，捡到的东西撒了一半。`;
+}
+
+
+// 每只怪打赢了额外掉什么（用户 m05364：「掉落素材…略有不同」）。
+// 同族的变种怪共用底图，靠这里区分：冰霜系掉冰晶毛皮、沼泽系掉水草骨、矿洞系掉矿渣酸液。
+// 素材 id 全部取自 MATERIALS，写错的 id 会被 world.mjs 侧过滤掉，不会崩。
+export const ENEMY_DROPS = {
+  slime: ["moss3","grass1"],
+  bee: ["honey2","wax1"],
+  fish: ["fish1","fish2"],
+  mouse: ["grain1","nut1"],
+  frog: ["meat1","water1"],
+  gull: ["feather1","meat1","egg1"],
+  jelly: ["water2","salt1"],
+  bat: ["feather1","cap2"],
+  snowhare: ["wool2","meat1","snow1"],
+  icesprite: ["ice2","crystal1"],
+  crab: ["shell1","salt1","crab2"],
+  wisp: ["ink1","pow2"],
+  goblin: ["scrap1","stone1","fang1"],
+  shaman: ["pow2","herb2","fang1"],
+  wolf: ["tail1","meat2","claw2"],
+  vine: ["wood2","herb1"],
+  goat: ["horn2","tail1"],
+  ghost: ["pow2","ink1"],
+  minespider: ["silk2","ore2"],
+  emberbat: ["feather1","sulphur2"],
+  windrider: ["feather3","grass2","egg1","feather2"],
+  seahag: ["pearl3","fish2","deepcoral3","shell3"],
+  marshlamia: ["fish2","pow2"],
+  drake: ["dragon3","ice3","dragon1","dragon2","scale2"],
+  golem: ["stone3","ore2"],
+  knight: ["gear2","scrap1"],
+  sentinel: ["stone2","crystal1"],
+  shadow: ["pow2","ink1"],
+  beast: ["hide3","meat2","tusk3"],
+  yeti: ["bone3","meat2","tusk3"],
+  warden: ["pearl3","fish2","deepcoral3"],
+  tower: ["essence3","starstone3"],
+  wyvern: ["dragon3","feather3","dragon1","scale2"],
+  dragonlord: ["dragon4","essence3","starstone3"],
+  highgoblin: ["scrap1","ore2","hide1","fang1"],
+  mountgoblin: ["ore2","stone2","bone2","fang1"],
+  cavegoblin: ["ore2","cap2","lemon1","fang1"],
+  frostgoblin: ["ice1","hide2","ore2"],
+  forestgoblin: ["wood1","leaf1","feather1","fang1"],
+  goblinlord: ["gear2","gem2","scrap1","fang1"],
+  snowwolf: ["wool2","hide2","meat2","claw2"],
+  marshwolf: ["hide1","meat2","reed1","claw2"],
+  forestwolf: ["tail1","meat2","claw2"],
+  direwolf: ["wool2","hide3","bone2","claw2"],
+  cavespider: ["silk2","lemon1","ore2"],
+  frostspider: ["silk2","ice2","crystal1","silk3"],
+  ruinspider: ["silk2","bone2","scrap1"],
+  frostbat: ["feather1","ice1","cap2"],
+  swampbat: ["feather1","reed1","cap1"],
+  cavebat: ["feather1","cap2","stone1"],
+  mudslime: ["clay1","grass1","water1"],
+  iceslime: ["ice1","water1","crystal1"],
+  stoneslime: ["stone1","moss3","stone2"],
+  icegolem: ["ice2","stone3","ore3"],
+  ruinsgolem: ["stone3","gear2","bone2"],
+  minegolem: ["ore3","gear2","stone2"],
+  sandcrab: ["shell1","salt1","sand1","crab2"],
+  reefcrab: ["shell2","salt2","coral2","crab2","shell3"],
+  pike: ["fish1","meat1"],
+  eel: ["fish2","ink1"],
+  bogfrog: ["meat1","water1","reed1"],
+  cliffhawk: ["feather1","meat1","egg1","feather2"],
+  frostwisp: ["ice2","pow2","ink1"],
+  ruinswisp: ["pow2","ink1"],
+  gateknight: ["gear2","ore3","pow2"],
+  treant: ["wood3","resin2","leaf1"],
+  frostwarden: ["ice4","ice3","moontear5","bone3"],
+  magmahound: ["fire3","ember2","ore4","sulphur2"],
+  moonpriest: ["moonstone3","starstone3","magic3","essence3"],
+  mireling: ["fish3","moss3","herb4","slime2"],
+  silkworm: ["silk3","silk2"],
+  egret: ["plume2","feather1"],
+  deeppearl: ["deepcoral3","pearl3","shell3"],
+  lavagolem: ["thunderore5","fire3","core3"],
+  frostmaw: ["frostcore5","ice4","ice3"],
+  abysskraken: ["abyssscale5","deepcoral3","voidbloom5"],
+  starfallgolem: ["stariron5","starfall6","goldsand5"],
+  voidwalker: ["voidbloom5","voidcore6","essence3"],
+  phoenixember: ["phoenixfeather5","phoenixheart6","fire3"],
+  elderroot: ["spiritwood5","worldbark6","resin2"],
+  thunderbeast: ["thunderore5","aether5","sulphur2"],
+  worldtreeshade: ["worldstone6","worldbark6","lifeseed6"],
+  abysslord: ["abyssgate6","soulgem6","abyssscale5"],
+  eternalkeeper: ["eternal6","goldsand5","frosteternal6"],
+  dragonheartbeast: ["dragonheart6","titanbone6","phoenixheart6"],
+  goblinking: ["hide3","bone3","gear2"],
+  frostwyvern: ["dragon3","ice3","feather3"],
+  duskpriest: ["moonstone3","essence3","flower4"],
+  titanwanderer: ["titanbone6","stariron5","bone3"],
+  voidwyvern: ["abyssscale5","voidcore6","dragon3"],
+  fayqueen: ["eternal6","lifeseed6","moontear5"],
+  goblinwarlord: ["stariron5","gear2","hide3"],
+  marshspecter: ["abyssgate6","soulgem6","essence3"],
+  worldtitan: ["titanbone6","worldstone6","soulgem6"],
+  astralwyrm: ["starfall6","dragonheart6","phoenixheart6"],
+  voidsiren: ["voidcore6","soulgem6","eternal6"],
+  goblinemperor: ["titanbone6","abyssgate6","stariron5"],
+  soulwraith: ["soulgem6","voidcore6","abyssgate6"],
+  shoresprite: ["shell1","water1","salt1"],
+  snowfox: ["hide2","wool2","frostmoss2"],
+};
+export const enemyDrops = (id) => ENEMY_DROPS[id] || [];
+
+/** 怪的族类。找不到就按野兽算 —— 新增怪忘了登记类型时不会崩，只会掉进最常见那一族。 */
+export const enemyTypeOf = (id) => ENEMY_TYPE[id] || "野兽";
+
+// 2026-11-17 补齐用户 m00568 的前半句「地形 + 怪物类型 + 属性决定怪物」：
+// 之前 combat.mjs 里一次都没有 terrain —— poolFor 只看 env 标签，所以雪山上会蹦低地哥布林、
+// 海边矿洞能出冰巨人（用户 m20052 吐槽过）。这里给每种地形配一组「这一带该有什么族」，
+// poolFor 先按它筛，筛空才退回环境标签那套兜底，保证绝不出空池。
+//   · 一条采集点只有一个地形（places.mjs 的 TERRAINS），所以这张表就是「地形 → 族系」的唯一口径。
+//   · 每格的覆盖实测量见 workspace 的 _terrainsim.mjs：78 格全都有 ≥3 只，真实采集点里池子不足 3 只的为 0 个。
+export const TERRAIN_FAMILY = {
+  forest: ["植物", "野兽", "昆虫", "妖精", "地精", "元素生物"],
+  field: ["野兽", "昆虫", "飞鸟", "地精", "巨人", "元素生物", "植物"],
+  mountain: ["野兽", "巨龙", "飞龙", "巨人", "构造体", "幽灵"],
+  cliff: ["飞鸟", "野兽", "飞龙", "构造体", "元素生物", "地精"],
+  cave: ["昆虫", "构造体", "恶魔", "幽灵", "地精", "野兽"],
+  mine: ["构造体", "地精", "恶魔", "元素生物", "野兽"],
+  ruins: ["幽灵", "构造体", "妖精", "恶魔", "昆虫"],
+  dungeon: ["恶魔", "幽灵", "构造体", "地精", "巨龙", "昆虫"],
+  lake: ["鱼", "元素生物", "妖精", "植物", "飞鸟"],
+  river: ["鱼", "昆虫", "元素生物", "野兽", "飞鸟"],
+  spring: ["元素生物", "妖精", "鱼", "幽灵", "野兽", "昆虫", "构造体"],
+  marsh: ["植物", "幽灵", "昆虫", "恶魔", "鱼", "野兽", "妖精", "地精"],
+  sea: ["鱼", "飞鸟", "元素生物", "巨龙", "野兽"],
+};
+
+/** 这个地形能不能出这一族的怪。地形没登记（未来新增）就一律放行，不让新地形变成空池。 */
+export const terrainAllows = (terrain, type) => {
+  const allow = TERRAIN_FAMILY[terrain];
+  if (!allow || !allow.length) return true;
+  return allow.indexOf(type || "野兽") >= 0;
+};
+
+export { ENEMY_BY_ID };

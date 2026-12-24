@@ -1098,6 +1098,10 @@ export function shelf(w, args, now, events) {
   if (good.price != null) throw Error("已经上架了");
   if (Object.values(s.equipment).includes(good.uid))
     throw Error("这件正装备着，先取下吧");
+  // 2026-12-24（鱼鱼 fb:my0vudk9）：工具栏里的东西能摆上货架就迟早被卖掉，
+  // 卖完 uid 从 backpack 失效，看着像整件工具蒸发了。统一在入口拦住。
+  if ((Array.isArray(w.backpack) ? w.backpack : []).includes(good.uid))
+    throw Error("这件正放在工具栏里，先拿下来再上架");
   const noSell = noSellReason(good.recipeId);
   if (noSell) throw Error(`「${good.label}」是${noSell}，不能摆上货架`);
   const listed = s.goods.filter((g) => g.price != null).length;
@@ -1138,6 +1142,8 @@ export function sell(w, args, now, events, actor) {
   if (good.price == null) throw Error("这件还没上架");
   if (Object.values(s.equipment).includes(good.uid))
     throw Error("这件正装备着");
+  if ((Array.isArray(w.backpack) ? w.backpack : []).includes(good.uid))
+    throw Error("这件正放在工具栏里，先拿下来再卖");
   const noSell = noSellReason(good.recipeId);
   if (noSell) throw Error(`「${good.label}」是${noSell}，不能卖`);
   // 上架标价只是标价，真正到手多少看当天行情（热门类目加价、滞销类压价）。
@@ -1176,6 +1182,8 @@ export function sellDirect(w, args, now, events, actor) {
   if (!good) throw Error("没有这件成品");
   if (Object.values(s.equipment).includes(good.uid))
     throw Error("这件正装备着，先取下来");
+  if ((Array.isArray(w.backpack) ? w.backpack : []).includes(good.uid))
+    throw Error("这件正放在工具栏里，先拿下来再卖");
   const noSell = noSellReason(good.recipeId);
   if (noSell) throw Error(`「${good.label}」是${noSell}，不能卖`);
   const market = marketFor(dayOf(now));

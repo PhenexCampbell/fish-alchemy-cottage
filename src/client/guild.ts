@@ -800,6 +800,7 @@ export function createGuildUI(deps: Deps) {
         "subtle",
       ),
     );
+    body.append(el("p", "交单的时候偶尔会掉一张「神秘的配方」，去配方小铺也能花 260 金买一张。", "subtle"));
 
     for (const t of E.types) {
       const row = el("div", "", "slot-row");
@@ -1190,6 +1191,8 @@ export function createGuildUI(deps: Deps) {
       paintTier(card, it.tier);
       // 用户 m07369：「已经学会的不给再买，能看到买不了」⇒ 学会的卡照样画，灰掉标「已学会」。
       const learned = !!it.known;
+      // 2026-12-23：《神秘的配方》是封着的卷，不算「未学会」，标签单独写。
+      const sealed = !!(it.effect && it.effect.mystery);
       const affordable = w.workshop.gold >= it.price && !it.bought && !learned;
       if (it.bought || learned) card.classList.add("unaffordable");
       if (it.id === pendingBuy) card.classList.add("pending");
@@ -1199,6 +1202,7 @@ export function createGuildUI(deps: Deps) {
         priceTag(it, "配方"),
       );
       if (learned) card.append(el("em", "已学会", "market-tag cold"));
+      else if (sealed) card.append(el("em", "封着", "market-tag warm"));
       else card.append(el("em", "未学会", "market-tag"));
       card.title = it.desc || "";
       card.onclick = async () => {
@@ -1240,7 +1244,9 @@ export function createGuildUI(deps: Deps) {
         const ok = await command("buy_recipe", { itemId: id }, yes);
         if (ok) {
           pendingBuy = null;
-          lastBought = `买下「${label}」，花了 ${price} 金币。`;
+          lastBought = picked.effect && picked.effect.mystery
+            ? `买下「${label}」，花了 ${price} 金币。去「委托 → 日常」里拆开看是什么。`
+            : `买下「${label}」，花了 ${price} 金币。`;
           notice(lastBought);
           refresh();
         }

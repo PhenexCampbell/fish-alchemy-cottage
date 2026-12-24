@@ -1,0 +1,465 @@
+// 冒险者工会的面板层。房间切换和热区绑定在 main.ts，这里只负责"点开之后看到什么"。
+// 三块：委托板（每日 + 每周）、前台（交委托）、小卖部（买）+ 卖东西。
+// 数据全部来自 world.workshop（服务端 publicWorkshop 的快照），前端不自己算数值。
+import { splitPanelScroll } from "./panel-layout";
+
+type Deps = {
+  open: (title: string) => number;
+  body: HTMLElement;
+  command: (
+    type: string,
+    args: any,
+    button?: HTMLButtonElement,
+  ) => Promise<boolean>;
+  notice: (text: string) => void;
+  world: () => any;
+};
+
+const KIND_LABEL: Record<string, string> = {
+  skill: "技能书",
+  recipe: "配方",
+  material: "素材",
+  gear: "成品",
+  seed: "种子",
+  fry: "鱼苗",
+};
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  text = "",
+  cls = "",
+) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function image(src: string, alt = "") {
+  const img = el("img");
+  img.src = src;
+  img.alt = alt;
+  img.loading = "lazy";
+  img.draggable = false;
+  return img;
+}
+
+export function createGuildUI(deps: Deps) {
+  const { open, body, command, notice, world } = deps;
+  let spot = "quest";
+  // 小卖部点了某件之后先挂在这儿，等「确认买下」才真的扣钱。
+  let pendingBuy: string | null = null;
+  // 买完的提示要画在面板里 —— 全局 #notice 在弹窗背后，被遮罩挡住看不见。
+  let lastBought: string | null = null;
+
+  const section = (text: string) => el("h3", text, "panel-section");
+
+  function goldLine(w: any) {
+    const line = el("div", "", "gold-line");
+    line.append(el("span", "金币"), el("strong", String(w.workshop.gold)));
+    return line;
+  }
+
+  // 打工（用户 m14499 第 2 条 A「没钱鱼鱼就要去工作」+「额外加一张打工立绘」）。
+  // 她靠 autopilot 自己判断要不要去；这里给人一个手动点的地方，
+  // 顺便把「今天轮到哪份活、给多少钱」摆出来。
+  function workRow(w: any) {
+    const job = w.workshop.jobToday;
+    const away = w.travel?.phase === "away";
+    const box = el("div", "", "work-row");
+    const l = el("div", "", "work-text");
+    l.append(
+      el("strong", job ? job.label : "今天没什么零活"),
+      el(
+        "small",
+        job
+          ? `${job.wish} · 两个钟头，大概 ${job.pay} 金币`
+          : "等明天再来看看",
+        "subtle",
+      ),
+    );
+    box.append(l);
+    if (away) {
+      box.append(el("span", `她还在${w.travel?.destination || "外面"}`, "subtle"));
+    } else {
+      const b = el("button", "", "primary") as HTMLButtonElement;
+      b.type = "button";
+      b.textContent = job ? "去打工" : "没活";
+      b.disabled = !job;
+      b.onclick = async () => {
+        b.disabled = true;
+        if (await command("work", {}, b)) {
+          notice(`她去${job?.label || "城里"}干活了，两个钟头后回来。`);
+          refresh();
+        } else b.disabled = false;
+      };
+      box.append(b);
+    }
+    return box;
+  }
+
+  function refresh() {
+    const w = world();
+    if (!w?.workshop) {
+      notice("工会还在开门，稍等一会儿。");
+      return;
+    }
+    const headings: Record<string, string> = {
+      quest: "委托",
+      shop: "小卖部",
+      sell: "柜台 · 卖东西",
+    };
+    // 用户 m15041「每个城市的公会你都没做功能」：三块内容本来就是按据点城算的
+    // （服务端 commissionKey 用 w.base），但标题从来不写在哪座城，看起来像五城共用。
+    // 把城名带上，玩家一眼能确认「换城真的换了一批单子」。
+    const city = w?.city?.name || w?.region?.base || w?.region?.current || "";
+    const base = headings[spot] || "冒险者工会";
+    open(city ? `${base} · ${city}` : base);
+    if (spot === "quest") quest(w);
+    else if (spot === "shop") shop(w);
+    else sell(w);
+  }
+
+  // 一件委托：做出来没有、交没交过，都写在按钮上。
+  function commissionRow(
+    w: any,
+    data: any,
+    kindLabel: string,
+    claimType: string,
+    args: any = {},
+  ) {
+    const row = el("div", "", "slot-row");
+    const info = el("div", "", "slot-body");
+    info.append(el("div", `${kindLabel} · ${data.label}`));
+    const bits = [`报酬 ${data.reward}`];
+    // 用户 m02685：委托不许超过当前等级 —— 阶位直接写在单子上，别让人猜。
+    if (data.tierLabel) bits.push(data.tierLabel);
+    // 2026-11-09 m12050：每单还额外送一份采集地拿不到的素材
+    if (data.bonusLabel) bits.push(`附 ${data.bonusLabel}`);
+    // 2026-11-12 m18422：第一单再搭一张图纸（阶位不超过当前炼金阶）
+    if (data.bonusRecipeLabel) bits.push(`附图纸「${data.bonusRecipeLabel}」`);
+    if (typeof data.have === "number") {
+      // 周委托：要几件够格的
+      bits.push(`够格的 ${data.have}/${data.need}`);
+      if (data.minScore) bits.push(`品质优良以上`);
+      // 穿着的不算能交，但得说出来，否则玩家会以为「明明有 3 件」。
+      if (data.haveEquipped) bits.push(`另有 ${data.haveEquipped} 件穿着`);
+    } else if (data.have) bits.push("库里有货");
+    if (data.claimed) bits.push("已交过");
+    info.append(el("small", bits.join(" · "), "subtle"));
+    row.append(info);
+    const btn = el("button", "", "") as HTMLButtonElement;
+    btn.type = "button";
+    const enough =
+      typeof data.have === "number" ? data.have >= (data.need || 1) : !!data.have;
+    if (data.claimed) {
+      btn.textContent = "已交";
+      btn.disabled = true;
+    } else if (!enough) {
+      btn.textContent = "还没做";
+      btn.disabled = true;
+    } else {
+      btn.textContent = "交货";
+      btn.onclick = async () => {
+        if (await command(claimType, args, btn)) {
+          const extra = data.bonusLabel ? `，还搭了一份「${data.bonusLabel}」` : "";
+          const bp = data.bonusRecipeLabel ? `，另给了图纸「${data.bonusRecipeLabel}」（直接能炼）` : "";
+          notice(`交了${kindLabel}「${data.label}」，拿到 ${data.reward} 金币${extra}${bp}。`);
+          refresh();
+        }
+      };
+    }
+    row.append(btn);
+    return row;
+  }
+
+  // ── 委托：每日 + 每周 + 库里的成品 + 历史（合成一页）────────
+  // 用户 m08272：「你这个 3 给委托其实没有太大区别，留这一个界面就行了，再加个历史委托」
+  // ⇒ 告示板、前台交货、委托单三处原来各开一个面板，现在统一走这一个。
+  function quest(w: any) {
+    // 委托页内容长（每日三单 + 每周 + 库里成品 + 历史），顶部金币和那句说明
+    // 跟着滚走就看不到自己有多少钱了（用户 m09771 全量巡检后统一）。
+    const head = el("div", "", "quest-head");
+    head.append(goldLine(w));
+    head.append(
+      el(
+        "p",
+        "商会每天派三单，冒险者工会每周派一单。做出来递到柜台就能结钱。",
+        "subtle",
+      ),
+    );
+    // 每座城的委托是分开派的（用户 m03131「每个城市的委托是独立的，每天也不一样
+    // （按照城市附近特产）」）：这行说明当前这三单是哪座城的。
+    const cityName = w?.city?.name;
+    if (cityName)
+      head.append(
+        el("p", `这三单是${cityName}商会派的，按这一带的特产挑的。`, "subtle quest-city"),
+      );
+    head.append(workRow(w));
+    body.append(head);
+
+    body.append(section("每日委托"));
+    // 一天三单（2026-11-08 用户 m06987「每日委托要多条」）—— 三单各自算交货状态。
+    const list: any[] = w.workshop.commissions || [];
+    if (!list.length) body.append(el("p", "今天没有委托。", "subtle"));
+    else {
+      // 全交完就只留一句淡提示（用户 m08240：「委托交货了就不显示」）
+      if (list.every((x) => x.claimed))
+        body.append(el("p", "今天的委托都交过了，明天再来。", "subtle"));
+      for (const c of list) {
+        if (c.claimed) continue;
+        body.append(
+          commissionRow(w, c, "商会", "claim_commission", {
+            index: c.index,
+            id: c.id,
+          }),
+        );
+      }
+    }
+
+    body.append(section("每周委托"));
+    const wk = w.workshop.weekly;
+    if (!wk) body.append(el("p", "这周没有委托。", "subtle"));
+    else if (wk.claimed)
+      body.append(el("p", "这周的委托已经交过了，下周再来。", "subtle"));
+    else {
+      body.append(
+        el(
+          "p",
+          `本周 · ${wk.week}：要交 ${wk.need} 件、品质优良以上，一周只结一次。`,
+          "subtle",
+        ),
+      );
+      body.append(commissionRow(w, wk, "周委托", "claim_weekly"));
+    }
+
+    // 库里的成品列一下，方便对照「是不是已经做出来了」
+    // 2026-11-09 用户 m02865：穿在身上的不算库存，不列在这里。
+    const allGoods: any[] = w.workshop.goods || [];
+    const goods = allGoods.filter((g: any) => !g.equipped);
+    const wornCount = allGoods.length - goods.length;
+    body.append(section(`库里的成品 · ${goods.length} 件`));
+    if (wornCount)
+      body.append(el("p", `另有 ${wornCount} 件正穿着，不算在库存里。`, "subtle"));
+    if (!goods.length) {
+      body.append(el("p", "成品库是空的。", "subtle"));
+    } else {
+      const grid = el("div", "", "item-grid");
+      for (const g of goods) {
+        const card = el(
+          "div",
+          "",
+          "item-card" + (g.quality === "fail" ? " fail-card" : ""),
+        );
+        card.append(
+          image(g.icon, g.label),
+          el("span", g.label),
+          el("small", g.qualityLabel + " · 值 " + g.value),
+        );
+        grid.append(card);
+      }
+      body.append(grid);
+    }
+
+    // ── 历史委托：交过的每一单都留着，最新的在最上面 ──
+    const history: any[] = w.workshop.claimHistory || [];
+    body.append(section(`历史委托 · ${history.length} 单`));
+    if (!history.length) {
+      body.append(el("p", "还没交过委托。", "subtle"));
+      return;
+    }
+    for (const h of history) {
+      const row = el("div", "", "slot-row");
+      const thumb = image(h.icon, h.label);
+      thumb.className = "slot-thumb";
+      const info = el("div", "", "slot-body");
+      info.append(el("div", h.label));
+      const bits = [
+        h.weekly ? "周委托" : "每日委托",
+        h.qualityLabel,
+        `报酬 ${h.reward}`,
+        // 周委托的 day 是 2026-W45 这种 key，直接摆出来太像内部编号，换成「第 45 周」。
+        h.weekly ? h.day.replace(/^\d{4}-W(\d+)$/, "第 $1 周") : h.day,
+      ].filter(Boolean);
+      info.append(el("small", bits.join(" · "), "subtle"));
+      row.append(thumb, info, el("span", `+${h.reward}`, "subtle"));
+      body.append(row);
+    }
+
+    // 用户 m02274：委托页顶部（金币 + 说明 + 做几个工）钉住，下面的单子自己滚。
+    splitPanelScroll(body, ".quest-head");
+  }
+
+  // ── 小卖部：买技能书 / 配方 / 素材 / 成品 ──────────────
+  // 点一下只是「选中」，真正扣钱要再点一次「确认买下」（m07319 用户要求）。
+  function shop(w: any) {
+    body.append(goldLine(w));
+    body.append(
+      el(
+        "p",
+        "货架每天换一批，每种一天只能买一次。想学新东西、缺素材，都可以来这儿碰运气。",
+        "subtle",
+      ),
+    );
+    const items: any[] = w.workshop.shop || [];
+    if (!items.length) {
+      body.append(el("p", "今天的货架空了。", "subtle"));
+      return;
+    }
+    const picked = items.find((it: any) => it.id === pendingBuy) || null;
+    if (pendingBuy && !picked) pendingBuy = null;
+
+    const grid = el("div", "", "item-grid");
+    for (const it of items) {
+      const card = el("button", "", "item-card") as HTMLButtonElement;
+      card.type = "button";
+      const affordable = w.workshop.gold >= it.price && !it.bought;
+      if (it.bought) card.classList.add("unaffordable");
+      if (it.id === pendingBuy) card.classList.add("pending");
+      card.append(
+        image(it.icon, it.label),
+        el("span", it.label),
+        el("small", (KIND_LABEL[it.kind] || "货品") + " · ¥" + it.price),
+      );
+      if (it.bought) card.append(el("em", "已买", "market-tag cold"));
+      else if (it.id === pendingBuy) card.append(el("em", "待确认", "market-tag hot"));
+      card.title = it.desc || "";
+      card.onclick = async () => {
+        if (it.bought) {
+          notice("这件今天买过了，明天再来。");
+          return;
+        }
+        if (!affordable) {
+          notice(`金币不够，要 ${it.price} 枚。`);
+          return;
+        }
+        // 只选中，不扣钱
+        pendingBuy = pendingBuy === it.id ? null : it.id;
+        refresh();
+      };
+      grid.append(card);
+    }
+    body.append(grid);
+
+    if (picked) {
+      const row = el("div", "", "confirm-row");
+      const back = el("button", "", "") as HTMLButtonElement;
+      back.type = "button";
+      back.textContent = "再想想";
+      back.onclick = () => {
+        pendingBuy = null;
+        refresh();
+      };
+      const yes = el("button", "", "primary") as HTMLButtonElement;
+      yes.type = "button";
+      yes.textContent = `确认买下 · ¥${picked.price}`;
+      yes.onclick = async () => {
+        const id = picked.id;
+        const label = picked.label;
+        const price = picked.price;
+        const ok = await command("buy_item", { itemId: id }, yes);
+        if (ok) {
+          pendingBuy = null;
+          lastBought = `买了「${label}」，花了 ${price} 金币。`;
+          notice(lastBought);
+          refresh();
+        }
+      };
+      row.append(back, yes);
+      body.append(row);
+      body.append(
+        el("p", `要买的是「${picked.label}」，${picked.price} 枚金币。`, "subtle"),
+      );
+    } else if (lastBought) {
+      // 弹窗盖住了 #notice，所以成交结果也画在面板里，刷新后仍看得见
+      body.append(el("p", lastBought, "shop-toast"));
+    }
+
+    body.append(
+      el(
+        "p",
+        "买来的技能书当场学会；配方记进配方书；成品直接进储物箱。",
+        "subtle",
+      ),
+    );
+    // 小卖部也一样：金币和那句说明钉住，货架自己滚。
+    const host = body.closest("dialog")?.querySelector("#panelBody");
+    const head = body.children[0] as HTMLElement | undefined;
+    if (host && head) {
+      const fixed = document.createElement("div");
+      fixed.className = "stick-fixed";
+      const scroll = document.createElement("div");
+      scroll.className = "stick-scroll";
+      fixed.append(head);
+      for (const node of Array.from(body.children)) if (node !== head) scroll.append(node);
+      body.append(fixed, scroll);
+      host.classList.add("stick-mode");
+    }
+  }
+
+  // ── 柜台：卖东西（不用先上架）────────────────────────
+  function sell(w: any) {
+    body.append(goldLine(w));
+    body.append(
+      el(
+        "p",
+        "柜台按今天的行情收货，不用先摆出来。穿在身上的东西卖不了。",
+        "subtle",
+      ),
+    );
+    const goods: any[] = (w.workshop.goods || []).filter((g: any) => !g.equipped);
+    if (!goods.length) {
+      body.append(el("p", "没有能卖的东西。去炼金锅做点出来吧。", "subtle"));
+      return;
+    }
+    for (const g of goods) {
+      const row = el("div", "", "slot-row");
+      const info = el("div", "", "slot-body");
+      info.append(el("div", g.label));
+      const bit = [`${g.qualityLabel} · 值 ${g.value}`];
+      if (g.price != null) bit.push("上架标价 ¥" + g.price);
+      info.append(el("small", bit.join(" · "), "subtle"));
+      const thumb = image(g.icon, g.label);
+      thumb.className = "slot-thumb";
+      row.append(thumb, info);
+      const btn = el("button", "卖掉") as HTMLButtonElement;
+      btn.type = "button";
+      btn.onclick = async () => {
+        if (await command("sell_direct", { uid: g.uid }, btn)) {
+          const last = (world()?.workshop?.sales || [])[0];
+          notice(last ? `卖掉「${last.label}」，${last.price} 金币到手。` : "卖掉了。");
+          refresh();
+        }
+      };
+      row.append(btn);
+      body.append(row);
+    }
+
+    const sales: any[] = w.workshop.sales || [];
+    if (sales.length) {
+      body.append(section("最近卖出"));
+      for (const s of sales.slice(0, 6)) {
+        const row = el("div", "", "sale-row");
+        row.append(
+          el("span", s.label),
+          el("span", "+" + s.price + " 金币", "subtle"),
+        );
+        body.append(row);
+      }
+    }
+    // 用户 m02274：柜台也一样，金币和说明钉住，货单自己滚。
+    splitPanelScroll(body, ".gold-line");
+  }
+
+  return {
+    show(next: string) {
+      if (next !== spot) {
+        pendingBuy = null; // 换面板就取消没确认的购买
+        lastBought = null;
+      }
+      spot = next;
+      refresh();
+    },
+    refresh,
+  };
+}

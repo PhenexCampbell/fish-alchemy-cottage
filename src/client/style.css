@@ -6814,6 +6814,35 @@ body:not(.in-market) .tools [data-room="market"] {
   color: #6b7f90;
   margin-bottom: 5px;
 }
+/* 2026-12-24 鱼鱼 fb:mxiumsn7：成就页的「一键领取」条 */
+.ach-claim-all {
+  display: flex;
+  justify-content: flex-end;
+  margin: 6px 0 12px;
+}
+.ach-claim-all .primary {
+  font-size: 13px;
+  padding: 6px 14px;
+}
+/* 2026-12-24 鱼鱼 fb:mx14ddlz：技能 / 天赋页顶上的洗点行 */
+.respec-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 4px 0 10px;
+}
+.respec-btn {
+  font-size: 12px;
+  padding: 5px 12px;
+  border: 1px solid #cbb9a0;
+  border-radius: 6px;
+  background: #fbf5ea;
+  color: #7a6450;
+  cursor: pointer;
+}
+.respec-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .ach-track {
   position: relative;
   height: 7px;

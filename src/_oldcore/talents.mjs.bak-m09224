@@ -1,0 +1,220 @@
+// ── 天赋系统（用户 m01541 / m03193 / m03928） ──────────────────────
+//
+// 口径（全部来自用户原话）：
+//   · m01541「天赋分成 战斗+魔法+炼金+旅行」—— 四系，不是 v2 的八系。
+//   · m03193「天赋还没做每5级一个点，天赋分为 战斗/魔法/炼金/旅行
+//     每种5个天赋技能（要很潜力的那种）到100级最后一个点（生活部分放旅行）」
+//     ⇒ 每 5 级 1 点：Lv5/10/15/…/100 = **20 点**；每系 5 个；生活类归到旅行系。
+//   · 20 点 : 4 系 × 5 个 = 20 个天赋，若每个只能点 1 级就刚好点满、没有取舍。
+//     所以每个天赋做 **3 级**（共 60 级），20 点只能点满 1/3 —— 这才叫「很有潜力」。
+//
+// 用户 m03848：「这个是天赋，20个天赋，每个只加一点，不要3点或者4系
+//   每个系8个技能这样最多点出2系+1系一半就行了，除了等级之外，
+//   以后成就也可以加天赋点，这样就更灵活」
+// ⇒ 改口径：**每个天赋只 1 级**（不再 3 级），4 系 × 8 个 = 32 个格子，
+//   20 点刚好点满 2 系（8+8）+ 第 3 系 4 个。
+// ⇒ 「以后成就也可以加天赋点」⇒ 总点数 = 等级给的 + 成就给的（bonusPoints）。
+
+import { layoutTalentOf, talentLayoutRaw } from "./talent-layout.mjs";
+
+/** 每系该有的格子数（用户 m03848「每个系8个技能」）—— 和 talent-tree-data 保持一致。
+ *  放这儿是为了 snapshot 不依赖那层（那层要 import 本文件，反过来会打环）。 */
+export const TALENT_SLOTS_PER_BRANCH = 8;
+
+export const TALENT_BRANCHES = [
+  { key: "combat", label: "战斗", desc: "近身与远程的底子。挨得住、打得穿，越打越狠。" },
+  { key: "magic", label: "魔法", desc: "元素与奥术的亲和。魔力更厚，放得更狠，也省得更久。" },
+  { key: "alchemy", label: "炼金", desc: "开锅的手感。成功率、品质、省料，还有多出来的那一份。" },
+  { key: "travel", label: "旅行", desc: "路上的功夫。走得快、背得多、扎营能缓过来（生活类也归这里）。" },
+];
+
+// 每个天赋：3 级，`per` 是每级增量（第 n 级 = per × n）。
+// `field` 是写进 effects 的字段名；`kind` 决定怎么用（见 applyTalents）。
+export const TALENTS = [
+  // ── 战斗 ──────────────────────────────────────────
+  { id: "t_combo", branch: "combat", label: "连击", field: "combo", per: 0.06,
+    desc: "同一场里越打越顺。每连续命中一次 +6% 伤害，最多叠 3 层。" },
+  { id: "t_armorbreak", branch: "combat", label: "破甲", field: "pierce", per: 0.1,
+    desc: "看准甲缝下手。无视目标 10% 防御。" },
+  { id: "t_counter", branch: "combat", label: "反击", field: "counter", per: 0.17,
+    desc: "挨打之后回一手。35% 概率反打 60% 伤害。" },
+  { id: "t_rage", branch: "combat", label: "怒气转伤", field: "rage", per: 0.03,
+    desc: "体力烧得越多，手越重。每消耗 10 点体力 +3% 伤害。" },
+  { id: "t_laststand", branch: "combat", label: "绝境反杀", field: "lastStand", per: 0.25,
+    desc: "血低于三成时反而更凶。伤害 +25%。" },
+  // 2026-11-17 用户 m07430：「单手剑双持你要点天赋才能使用，不然只能带盾牌」
+  // ⇒ 这条不是数值天赋，是**解锁类**天赋：1 点永久解锁「副手也能拿单手武器」。
+  // 和其它 3 级天赋并列在战斗系里，只占 1 点 —— 想双持就得从战斗系里挤出这一点。
+  { id: "t_dualwield", branch: "combat", label: "双持", field: "dualWield", per: 1, max: 1,
+    desc: "两把单手武器一起用（副手不再只能是盾）。双手武器仍然占两手。" },
+  // ── 魔法 ──────────────────────────────────────────
+  { id: "t_resonance", branch: "magic", label: "元素共鸣", field: "resonance", per: 0.08,
+    desc: "连着放同属性的法术会共鸣。同属性连发 +8% 伤害。" },
+  { id: "t_manapool", branch: "magic", label: "魔力涌流", field: "mpBoost", per: 0.1,
+    desc: "魔力量本身更厚。魔力上限 +10%。" },
+  { id: "t_dualattr", branch: "magic", label: "双属性叠加", field: "dualAttr", per: 0.12,
+    desc: "「战技·星辰」这类复合技额外吃一份加成。+12% 伤害。" },
+  { id: "t_fastcast", branch: "magic", label: "施法加速", field: "first", per: 0.05,
+    desc: "开场就抢先手。第一回合额外 +5% 伤害。" },
+  { id: "t_convert", branch: "magic", label: "元素转化", field: "attrPower", per: 0.1,
+    desc: "把装备上的属性加成再放大一成。属性加成效果 +10%。" },
+  // ── 炼金 ──────────────────────────────────────────
+  { id: "t_success", branch: "alchemy", label: "稳手", field: "brewSuccess", per: 0.05,
+    desc: "手稳。炸锅概率再低 5%。" },
+  { id: "t_quality", branch: "alchemy", label: "火候", field: "bonus", per: 30,
+    desc: "对火候的直觉。品质分 +30。" },
+  { id: "t_saving", branch: "alchemy", label: "省料", field: "materialSave", per: 0.15,
+    desc: "同样的东西用得少一点。15% 概率不扣料。" },
+  { id: "t_extra", branch: "alchemy", label: "余量", field: "extraGood", per: 0.1,
+    desc: "锅底总会多留一点。10% 概率多出一件。" },
+  { id: "t_exp", branch: "alchemy", label: "心得", field: "alchemyExp", per: 0.2,
+    desc: "每锅都记下来。炼金经验 +20%。" },
+  // ── 旅行（生活类都放这里）────────────────────────
+  { id: "t_route", branch: "travel", label: "熟路", field: "duration", per: -0.08,
+    desc: "路走熟了。行程时间 −8%。" },
+  { id: "t_gather", branch: "travel", label: "眼力", field: "gatherBonus", per: 1,
+    desc: "看得见别人看不见的。每趟多采一件。" },
+  { id: "t_carry", branch: "travel", label: "负重", field: "extra", per: 0.2,
+    desc: "背得更多。额外掉落概率 +20%。" },
+  { id: "t_night", branch: "travel", label: "夜行", field: "nightFree", per: 0.34,
+    desc: "夜里也不怕。夜行额外耗精力 −34%。" },
+  { id: "t_camp", branch: "travel", label: "野营", field: "campRegen", per: 0.08,
+    desc: "扎营能缓过来。野外休息时按上限 8% 回血回蓝（用户 m03419「野外扎营恢复速度提升」）。" },
+];
+
+export const TALENT_BY_ID = new Map(TALENTS.map((t) => [t.id, t]));
+export const TALENTS_OF = {};
+for (const b of TALENT_BRANCHES) TALENTS_OF[b.key] = TALENTS.filter((t) => t.branch === b.key);
+
+export const TALENT_MAX_RANK = 1;
+/** 每个天赋自己的上限（没写 max 就是 1 级；用户 m03848「每个只加一点」） */
+export const maxRankOf = (t) => Math.max(1, Math.min(TALENT_MAX_RANK, Number(t?.max) || TALENT_MAX_RANK));
+/** 每 5 级 1 点，Lv5 起给，Lv100 是最后一点 ⇒ 20 点 */
+export const TALENT_STEP = 5;
+export const TALENT_POINTS_MAX = 20;
+
+/** 总点数 = 等级给的（每 5 级 1 点，上限 20）+ 成就/任务给的 bonusPoints。
+ *  用户 m03848「除了等级之外，以后成就也可以加天赋点」——
+ *  bonusPoints 目前恒为 0（成就系统还没有），字段先留好，接上就自动生效。 */
+export function talentPointsTotal(battleLevel, bonusPoints = 0) {
+  const lv = Math.max(0, Math.min(100, Number(battleLevel) || 0));
+  const bonus = Math.max(0, Number(bonusPoints) || 0);
+  return Math.min(TALENT_POINTS_MAX, Math.floor(lv / TALENT_STEP)) + bonus;
+}
+
+/** 天赋能点的门槛：只看点数（用户 m03848「不用等级限制，反正每5级一个天赋点」） */
+export function canRankUp(ranks, id, battleLevel, bonusPoints = 0) {
+  const t = TALENT_BY_ID.get(id);
+  if (!t) return { ok: false, why: "没有这个天赋" };
+  const cur = rankOf(ranks, id);
+  if (cur >= maxRankOf(t)) return { ok: false, why: "已经点过了" };
+  const total = talentPointsTotal(battleLevel, bonusPoints);
+  const spent = talentPointsSpent(ranks);
+  if (spent >= total) {
+    return { ok: false, why: `天赋点不够了（等级 ${battleLevel} 一共给 ${total} 点，已用 ${spent} 点）` };
+  }
+  return { ok: true, why: "" };
+}
+
+export function talentPointsSpent(ranks) {
+  let n = 0;
+  for (const [id, v] of Object.entries(ranks || {})) {
+    const t = TALENT_BY_ID.get(id);
+    n += Math.max(0, Math.min(maxRankOf(t), Number(v) || 0));
+  }
+  return n;
+}
+
+/** 某个天赋点的等级（0 = 没点） */
+export function rankOf(ranks, id) {
+  const v = Number((ranks || {})[id]) || 0;
+  return Math.max(0, Math.min(maxRankOf(TALENT_BY_ID.get(id)), Math.round(v)));
+}
+
+/** 把 ranks 摊平成 effects 能直接读的字段表（只算增量，不改 origin） */
+export function applyTalents(ranks) {
+  const out = {
+    combo: 0, pierce: 0, counter: 0, rage: 0, lastStand: 0, dualWield: 0,
+    resonance: 0, mpBoost: 0, dualAttr: 0, first: 0, attrPower: 0,
+    brewSuccess: 0, bonus: 0, materialSave: 0, extraGood: 0, alchemyExp: 0,
+    duration: 0, gatherBonus: 0, extra: 0, nightFree: 0, campRegen: 0,
+  };
+  for (const t of TALENTS) {
+    const r = rankOf(ranks, t.id);
+    if (r <= 0) continue;
+    out[t.field] = (out[t.field] || 0) + t.per * r;
+  }
+  // 解锁类：双持只要点过 1 级就算解锁（per=1，所以 rank>0 时值≥1）
+  out.dualWield = out.dualWield >= 1 ? 1 : 0;
+  return out;
+}
+
+/** 给 UI 的快照（前端天赋树页用）—— 按布局文件里的顺序/名字/说明/图标出。
+ *  用户 m03848：「改成垂直排列加上占位图标」「我会写说明和改名字」。
+ *  32 个格子 = 4 系 × 8 个；已接效果的（TALENTS 里的）填真数据，
+ *  还没接的留 `placeholder:true`，界面上画成灰的空槽。
+ *
+ *  顺序以布局文件为准（编辑器里上下移会立刻反映到游戏页），
+ *  布局里没这条才退回代码里的原顺序。 */
+export function talentSnapshot(battleLevel, ranks, bonusPoints = 0) {
+  const total = talentPointsTotal(battleLevel, bonusPoints);
+  const spent = talentPointsSpent(ranks);
+  const points = { total, spent, left: Math.max(0, total - spent) };
+  const layout = talentLayoutRaw() || {};
+  const layoutBranch = new Map();
+  for (const b of layout.branches || []) layoutBranch.set(b.key, b.rows || []);
+  return {
+    level: battleLevel,
+    points,
+    branches: TALENT_BRANCHES.map((b) => {
+      const own = TALENTS_OF[b.key] || [];
+      // 布局里的格子（按 row 排好序）；没有布局就用代码顺序
+      let slots = (layoutBranch.get(b.key) || [])
+        .slice()
+        .sort((x, y) => (Number(x.row) || 0) - (Number(y.row) || 0));
+      if (!slots.length) {
+        slots = [];
+        for (let i = 0; i < TALENT_SLOTS_PER_BRANCH; i++) {
+          const t = own[i];
+          slots.push({ id: t ? t.id : `${b.key}_slot${i + 1}`, row: i });
+        }
+      }
+      const rows = slots.map((lay, i) => {
+        const t = TALENT_BY_ID.get(lay.id);
+        if (t) {
+          return {
+            id: t.id,
+            label: lay.label || t.label,
+            // 编辑器里「说明」存的 desc、「备注」存的 note —— 这里要的是说明，
+            // 别读成 note（备注是只给编辑器自己看的，用户 m03848）。
+            desc: lay.desc || t.desc,
+            icon: lay.icon || "talent-placeholder",
+            rank: rankOf(ranks, t.id),
+            max: maxRankOf(t),
+            canRank: canRankUp(ranks, t.id, battleLevel, bonusPoints).ok,
+            per: t.per,
+            field: t.field,
+            placeholder: false,
+            row: Number(lay.row) || i,
+          };
+        }
+        return {
+          id: lay.id,
+          label: lay.label || "",
+          desc: lay.desc || "",
+          icon: lay.icon || "talent-placeholder",
+          rank: 0,
+          max: 1,
+          canRank: false,
+          per: 0,
+          field: "",
+          placeholder: true,
+          row: Number(lay.row) || i,
+        };
+      });
+      return { ...b, talents: rows };
+    }),
+  };
+}
+
+export const TALENT_BRANCH_LABEL = Object.fromEntries(TALENT_BRANCHES.map((b) => [b.key, b.label]));

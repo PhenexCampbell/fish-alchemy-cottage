@@ -1,0 +1,346 @@
+// 区域大地图（用户 m10638 第 8 条提出，2026-11-09 m03197 第 7 条改成三层）：
+// 「A 额外加 2 个按钮，出城默认当前城市周边，国家地图，世界地图再打开大地图」
+// 「多分几个国家，原来是一个色块一个国家的，不要定死，图上有写国家名称和首都或重要城市名称」
+//
+// 三个视图：
+//   near  —— 当前城市周边（默认）。萨林 + 它底下 9 个采集点
+//   nation—— 国家地图。四个国家各自的名字 + 首都，点进去看这个国家有哪些城市
+//   world —— 世界地图。所有国家 + 全部 18 个地点一次铺满
+//
+// 底图：/assets/world-map.webp（1600×867）。
+// 原来因为弹窗里只放到 720 宽，用的是 900 宽的 small 版；用户 m08968「图拉大点」
+// 之后地图铺满正文（1200 窗口下 938 宽），small 版会被放大得发虚，所以换回大图。
+// 底图上没有任何文字（豆包出图时明确要求不写文字），所以国家名/首都名这层是
+// 前端用绝对定位的标签叠上去的，不是画在图片里的。
+// 地点数据统一从 world().region 读（和 city 一样走快照，前端不直接 import core）。
+
+type Deps = {
+  open: (title: string) => void;
+  body: HTMLElement;
+  aside?: HTMLElement;
+  command: (type: string, args?: any, btn?: HTMLButtonElement) => Promise<boolean>;
+  notice: (text: string) => void;
+  world: () => any;
+  openCity: () => void;
+  openPlace: (id: string) => void;
+  openList: () => void;
+};
+
+type View = "near" | "nation" | "world";
+
+export function createRegionUI(deps: Deps) {
+  const { open, body, world, openCity, openPlace, openList } = deps;
+  const el = (tag: string, text = "", cls = "") => {
+    const n = document.createElement(tag);
+    if (text) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+
+  // 打开哪一层。默认「当前城市周边」——用户说的「出城默认当前城市周边」。
+  let view: View = "near";
+
+  const VIEW_LABEL: Record<View, string> = {
+    near: "当前城市周边",
+    nation: "国家地图",
+    world: "世界地图",
+  };
+
+  function tabs() {
+    const bar = el("div", "", "region-tabs");
+    for (const key of ["near", "nation", "world"] as View[]) {
+      const btn = el("button", VIEW_LABEL[key], "region-tab") as HTMLButtonElement;
+      btn.type = "button";
+      btn.dataset.view = key;
+      btn.setAttribute("aria-pressed", String(view === key));
+      btn.onclick = () => {
+        view = key;
+        map();
+      };
+      bar.append(btn);
+    }
+    body.append(bar);
+  }
+
+  // ── 整张大地图 ──
+  function map() {
+    const r = world()?.region;
+    if (!r) {
+      open("区域地图");
+      body.append(el("p", "还没有地图数据。", "subtle"));
+      return;
+    }
+    open(view === "near" ? r.name + " " + "· " + VIEW_LABEL.near : VIEW_LABEL[view]);
+    tabs();
+
+    // 国家地图这一层（用户 m09088）：自家国家有单独画的全境底图时，直接用地那张图，
+    // 城市按 nx/ny 摆到图上；没有的就还是老样子把国名标签叠在世界底图上。
+    // 「自家国家」按「哪一国有 is-mine 的城」找 —— 国家对象本身没有 mine 字段。
+    const home =
+      view === "nation"
+        ? (r.nations || []).find((n: any) => (n.cities || []).some((c: any) => c.mine))
+        : null;
+    if (home?.map) {
+      nationMap(home, r);
+      return;
+    }
+
+    // region-desc / region-row 是给这个面板收间距用的钩子（地图放大后要挤进一屏，
+    // 见 style.css 里那几条注释），别删。
+    body.append(el("p", r.desc, "subtle region-desc"));
+
+    const wrap = el("div", "", "region-map");
+    const art = el("img", "", "region-art") as HTMLImageElement;
+    art.src = "/assets/world-map.webp";
+    art.alt = r.name;
+    wrap.append(art);
+
+    const places: any[] = r.places || [];
+
+        // 国家名与首都名（第 7 条 A）：world / nation 两层都叠，near 层不叠免得压住城市名
+    if (view !== "near") {
+      for (const n of r.nations || []) {
+        const tag = el("div", "", "nation-label") as HTMLDivElement;
+        // 世界层把国名标在「都城正上方」——城名是密集的小胶囊，国名按国家 x/y 摆容易被
+        // 压住；贴着自家都城排，一眼就知道这名字说的是哪块地。
+        const capCity = (n.cities || []).find((c: any) => c.label === n.capital) || (n.cities || [])[0];
+        tag.style.left = (view === "world" && capCity ? capCity.x : n.x) + "%";
+        tag.style.top = (view === "world" && capCity ? capCity.y - 7 : n.y) + "%";
+        const name = el("strong", n.label, "nation-name");
+        tag.append(name);
+        // 世界地图这层每座城自己都有名字，再写一遍「都城 X」会和城名叠在一起，
+        // 所以世界层只留国名并整体上移（见 .nation-label.is-world），国家层才带都城。
+        if (view === "world") {
+          tag.classList.add("is-world");
+        } else {
+          tag.append(el("span", "都城 " + n.capital, "nation-cap"));
+        }
+        tag.title = n.desc || n.label;
+        wrap.append(tag);
+
+        // 国家地图这层：国名本身就是按钮（点它看这个国家有哪些城市）。
+        // 原来额外画一颗圆形热点，结果圆压在都城点上，两个圆挨着不好点。
+        if (view === "nation") {
+          tag.classList.add("is-clickable");
+          tag.setAttribute("role", "button");
+          tag.tabIndex = 0;
+          tag.dataset.nation = n.id;
+          tag.title = n.label + "（都城 " + n.capital + "）—— 点开看有哪些城市";
+          tag.onclick = () => nationDetail(n);
+          tag.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") nationDetail(n);
+          };
+        }
+
+        // 世界地图这层把每座城的名字也标出来，否则只有一个国家名看不出有几个城
+        if (view === "world") {
+          for (const c of n.cities || []) {
+            const ctag = el("div", c.label, "city-label");
+            ctag.style.left = c.x + "%";
+            ctag.style.top = c.y + "%";
+            if (c.mine) ctag.classList.add("is-mine");
+            wrap.append(ctag);
+          }
+        }
+      }
+    }
+
+    // 三层的分工（不然 18 个采集点名 + 4 个国名 + 9 个城名铺在同一张图上必然互相压住）：
+    //   near   当前城市周边 —— 城市 + 9 个近处采集点，全都带名字
+    //   nation 国家地图     —— 只留「国名 + 都城名」，点国名进详情看它底下有哪几座城；
+    //                          采集点和城市点都撤掉，否则都城点会压在国名上
+    //   world  世界地图     —— 国名大字 + 每座城的小胶囊，采集点只留点不带名
+    const shown =
+      view === "near" ? places.filter((p) => p.near) : view === "nation" ? [] : places.filter((p) => p.kind !== "city");
+    for (const p of shown) {
+      const pin = el("button", "", "region-pin") as HTMLButtonElement;
+      pin.type = "button";
+      pin.dataset.place = p.id;
+      pin.style.left = p.x + "%";
+      pin.style.top = p.y + "%";
+      if (p.kind === "city") pin.classList.add("is-city");
+      else if (p.enter) pin.classList.add("is-enter");
+      else if (p.kind === "locked") pin.classList.add("is-locked");
+      // 阶位标在点边上：一阶不标，二三阶标出来，方便判断「这儿现在打不打得过」
+      if (p.tier >= 2) {
+        const badge = el("em", "Lv" + p.tier, "pin-tier");
+        badge.classList.add("t" + p.tier);
+        pin.append(badge);
+      }
+      if (view !== "world") {
+        const label = el("span", p.label, "region-pin-label");
+        if (p.labelTop) label.classList.add("is-top");
+        pin.append(label);
+      }
+      pin.title = p.label + (p.tier ? "（危险度 " + p.tier + " 阶）" : "");
+      pin.onclick = () => detail(p);
+      wrap.append(pin);
+    }
+    body.append(wrap);
+
+    // 图例：一眼分清「能去的 / 进城的 / 以后才开的」
+    const legend = el("p", "", "region-legend subtle");
+    legend.append(
+      el("span", "● 城市", "lg-city"),
+      el("span", "● 能去", "lg-wild"),
+      el("span", "○ 以后开放", "lg-locked"),
+    );
+    if (view !== "near") legend.append(el("span", "Lv2/3 = 越阶地", "lg-tier"));
+
+    // 想看列表也行（原来那个按耗时排的地点卡片列表没删，只是挪到按钮后面）
+    const row = el("div", "", "confirm-row region-row");
+    const list = el("button", "按远近挑", "") as HTMLButtonElement;
+    list.type = "button";
+    list.onclick = () => openList();
+    row.append(list);
+
+    // 图例和「按远近挑」并成同一行：地图放大后（用户 m08968）两行叠着放会多出
+    // 一条滚动条，并排之后省下约 55px，正好一屏装下。
+    const foot = el("div", "", "region-foot");
+    foot.append(legend, row);
+    body.append(foot);
+  }
+
+  // ── 国家全境图（用户 m09088）──
+  // 老版本拿世界地图那层的小底图当「国家地图」，可萨林只占图上指甲盖大一块，
+  // 五个城全挤在一起。这一层改成托里斯汀自己的全境图，城市按 nx/ny 摆。
+  function nationMap(n: any, r: any) {
+    // 这张图上不另起一行说明 —— 938 宽的图高 528，再加一行描述就超出正文一屏（实测多 20px），
+    // 那句话并进下面图例里，一屏正好装下。
+    const wrap = el("div", "", "region-map nation-map");
+    const art = el("img", "", "region-art") as HTMLImageElement;
+    art.src = n.map.image;
+    art.alt = n.label;
+    wrap.append(art);
+
+    for (const c of n.cities || []) {
+      const pin = el("button", "", "region-pin is-city nation-city-pin") as HTMLButtonElement;
+      pin.type = "button";
+      pin.dataset.city = c.id;
+      pin.style.left = (c.nx ?? c.x) + "%";
+      pin.style.top = (c.ny ?? c.y) + "%";
+      const label = el("span", c.label, "region-pin-label");
+      // 萨林在图的东南角，标签往左上挂；其余按默认下方放
+      if (c.id === "salin") label.classList.add("is-top");
+      if (c.mine) pin.classList.add("is-mine");
+      pin.append(label);
+      pin.title = c.label + (c.mine ? "（你就住这儿）" : "（" + c.open + "/" + c.spots + " 处能去）");
+      pin.onclick = () => nationDetail(n);
+      wrap.append(pin);
+    }
+    body.append(wrap);
+
+    const legend = el("p", "", "region-legend subtle");
+    legend.append(
+      el("span", n.label + "全境", "lg-tier"),
+      el("span", "● 城市，点开看这一带能去的地方", "lg-city"),
+    );
+    const row = el("div", "", "confirm-row region-row");
+    const list = el("button", "按远近挑", "") as HTMLButtonElement;
+    list.type = "button";
+    list.onclick = () => openList();
+    row.append(list);
+
+    const foot = el("div", "", "region-foot");
+    foot.append(legend, row);
+    body.append(foot);
+    void r;
+  }
+
+  // ── 一个国家：列出它底下的城市和探索点 ──
+  function nationDetail(n: any) {
+    open(n.label);
+    body.append(el("p", n.desc || "", "place-desc"));
+    body.append(el("p", "都城：" + n.capital, "subtle"));
+
+    const r = world()?.region;
+    const places: any[] = r?.places || [];
+    for (const c of n.cities || []) {
+      const spots = places.filter((p) => p.city === c.id);
+      const card = el("div", "", "nation-city") as HTMLDivElement;
+      const head = el("div", "", "nation-city-head");
+      head.append(el("strong", c.label, ""));
+      if (c.mine) head.append(el("em", "你在这儿", "market-tag"));
+      head.append(el("span", " " + c.open + "/" + c.spots + " 处能去", "subtle"));
+      card.append(head);
+      if (c.desc) card.append(el("p", c.desc, "subtle"));
+      if (spots.length) {
+        const line = el("p", "", "nation-spots");
+        for (const s of spots) {
+          const b = el("button", s.label, "spot-chip") as HTMLButtonElement;
+          b.type = "button";
+          b.onclick = () => detail(s);
+          line.append(b);
+        }
+        card.append(line);
+      } else {
+        card.append(el("p", "这一带还没探出路。", "subtle"));
+      }
+      body.append(card);
+    }
+
+    const row = el("div", "", "confirm-row");
+    const back = el("button", "", "") as HTMLButtonElement;
+    back.type = "button";
+    back.textContent = "回地图";
+    back.onclick = () => map();
+    row.append(back);
+    body.append(row);
+  }
+
+  // ── 单个地点 ──
+  function detail(p: any) {
+    // 野外采集点：地图上点开就直接进「出去看看」那张详情页（左图右文、怪物类型、掉落素材、
+    // 右下角两个按钮）。原来这里先弹一张只有描述的小卡片、再点「这儿可以出门」才进去，
+    // 同一件事要过两层，而且那张小卡片是上图下文的老版式，和别处不一致。
+    if (p.kind === "wild") {
+      openPlace(p.id);
+      return;
+    }
+
+    open(p.label);
+    body.append(el("p", p.desc || "", "place-desc"));
+
+    const meta: string[] = [];
+    if (p.tier) meta.push("危险度 " + "★".repeat(Math.max(1, p.tier)));
+    const r = world()?.region;
+    if (p.city && r) {
+      const nation = (r.nations || []).find((n: any) => n.id === p.nation);
+      const city = nation?.cities?.find((c: any) => c.id === p.city);
+      if (city && nation) meta.push(nation.label + " · " + city.label);
+    }
+    if (meta.length) body.append(el("p", meta.join("　"), "subtle"));
+
+    const row = el("div", "", "confirm-row");
+    const back = el("button", "", "") as HTMLButtonElement;
+    back.type = "button";
+    back.textContent = "回地图";
+    back.onclick = () => map();
+    row.append(back);
+
+    if (p.enter === "city") {
+      const goCity = el("button", "进城", "primary") as HTMLButtonElement;
+      goCity.type = "button";
+      goCity.onclick = () => openCity();
+      row.append(goCity);
+    } else if (p.kind === "wild") {
+      const go = el("button", "这儿可以出门", "primary") as HTMLButtonElement;
+      go.type = "button";
+      go.onclick = () => openPlace(p.id);
+      row.append(go);
+    } else {
+      const soon = el("button", "还去不了", "") as HTMLButtonElement;
+      soon.type = "button";
+      soon.disabled = true;
+      row.append(soon);
+    }
+    body.append(row);
+
+    if (p.kind === "locked") {
+      body.append(el("p", "这一带还没打通路，等以后有了商队或者船再说。", "subtle"));
+    }
+    void world;
+  }
+
+  return { open: map, detail };
+}

@@ -1293,6 +1293,67 @@ const CLOVER_TAG = { agate: "火", amber: "土", jade: "草", aqua: "水", fluor
 for (const row of CLOVER_VARIANTS) row[3] = [[CLOVER_TAG[row[0].split("_").at(-1)] || "晶", 1], ["药", 1]];
 const CLOVER_MAP = new Map(CLOVER_VARIANTS.map((r) => [r[0], r]));
 export const CLOVER_VARIANT_ROWS = CLOVER_VARIANTS;
+// 2026-12-23 用户 m07933：「把恶搞装备挪到 DIY / 按这个逻辑再做一些恶搞的药剂或者食物，
+// 比如饥饿药水喝了 -饱食度这种；任务或者商店售卖都可以，这种配方直接放 DIY 就行」。
+//   ①前 8 条是正经采集工具（树上，用户已排好位置）；
+//   ②后面 18 条是恶搞工具，配方树里已挪进 DIY 组（hidden），这里只补数据；
+//   ③最后 12 条是恶搞药剂/食物，没有树节点 ⇒ 自动进 DIY。
+// 槽位一律用「标签」或素材 id，值都卡在阶位基准里（RECIPE_TIER_BASE），保证阶位算得准。
+const EGG_RECIPES = [
+  // ── 8 件正经采集工具 ──
+  ["gear_nightlamp", "夜行灯", "gear", [["矿", 2]], 70, { slot: "tool", night: true, rare: 0.05 }, "灯芯是从萤石里抠出来的，走夜路看得清脚下。她说这灯最大的用处是不用再摸黑绕开石头。"],
+  ["gear_mithril_pick", "秘银鹤嘴锄", "gear", [["矿", 2], ["木", 1]], 140, { slot: "tool", job: "mining", extra: 0.28, rare: 0.08 }, "锄头轻得像根树枝，敲下去石头自己裂开。"],
+  ["gear_star_basket", "星辉背篓", "gear", [["皮", 2], ["草", 2]], 240, { slot: "tool", job: "herb", extra: 0.45 }, "篓子内壁衬着一层星辉，采下来的草药放进去不容易蔫。"],
+  ["gear_star_fishing", "星辰鱼竿", "gear", [["布", 2], ["木", 2]], 410, { slot: "tool", job: "fishing", rare: 0.12, extra: 0.35 }, "竿身缠着星光一样的丝线，鱼咬钩时整根竿会亮一下。"],
+  ["gear_rune_sickle", "灵纹镰刀", "gear", [["骨", 2], ["木", 2]], 600, { slot: "tool", job: "herb", rare: 0.2, extra: 0.25 }, "刀刃上刻着细细的灵纹，割草的时候几乎听不见声音。"],
+  ["gear_moon_lantern", "月华提灯", "gear", [["星", 2], ["魔", 2]], 590, { slot: "tool", night: true, rare: 0.18 }, "灯罩里锁着一小片月光，照到的地方连影子都变淡。"],
+  ["gear_star_compass", "星海罗盘", "gear", [["星", 2], ["星辉", 1]], 700, { slot: "tool", duration: -0.25 }, "指针不指北，指最近的路。"],
+  ["gear_abyss_fishing", "深渊鱼竿", "gear", [["骨", 2], ["星辉", 1]], 720, { slot: "tool", job: "fishing", rare: 0.22, extra: 0.5 }, "线沉得进最深的水里，拉上来时还带着海底的冷气。"],
+  // ── 18 件恶搞采集工具（配方树里都在 DIY） ──
+  ["gear_joke_bass_rod", "鲈鱼垂钓者", "gear", [["鱼", 2], ["木", 1]], 150, { slot: "tool", job: "fishing", rare: -0.15, extra: 0.4 }, "名字叫鲈鱼垂钓者，可它只对鲈鱼有反应——这条河里根本没有鲈鱼。"],
+  ["gear_joke_holenet", "千疮百孔的渔网", "gear", [["布", 1], ["草", 1]], 60, { slot: "tool", job: "fishing", extra: 0.5, rare: -0.25 }, "网眼大得能漏过整条鱼，但捞上来的东西反倒多了。"],
+  ["gear_joke_rustpick", "生锈的鹤嘴锄", "gear", [["矿", 1]], 55, { slot: "tool", job: "mining", extra: 0.4, rare: -0.3 }, "锈到一敲就掉渣，渣子砸在石头上，反而崩出不少碎料。"],
+  ["gear_joke_owl_lamp", "夜猫子提灯", "gear", [["矿", 1], ["水", 1]], 130, { slot: "tool", night: true, energy: 0.15 }, "灯油里掺了提神的东西，走一晚上都不困——就是白天也睡不着。"],
+  ["gear_joke_greedy_basket", "贪心背篓", "gear", [["皮", 2]], 230, { slot: "tool", extra: 0.5, duration: 0.15 }, "背篓会自己往回捡东西，连走路都变慢了。"],
+  ["gear_joke_scholar_compass", "学者的罗盘", "gear", [["机", 1], ["光", 1]], 230, { slot: "tool", duration: -0.2, rare: -0.1 }, "罗盘只认最短的路，绕开了所有好玩的地方。"],
+  ["gear_joke_dew_sickle", "露水镰刀", "gear", [["草", 2]], 58, { slot: "tool", job: "herb", rare: 0.12, extra: -0.08 }, "刀刃上永远挂着一层露水，割得越细，掉得越多。"],
+  ["gear_joke_halfpick", "三心二意的镐", "gear", [["矿", 1], ["木", 1]], 135, { slot: "tool", job: "mining", extra: 0.25, rare: -0.2 }, "挖两下就换地方，所以总能碰上别的东西。"],
+  ["gear_joke_ghost_lamp", "鬼火提灯", "gear", [["火", 2], ["魔", 1]], 245, { slot: "tool", night: true, rare: 0.1, energy: 0.2 }, "火苗是绿的，照亮的路比灯本身还短。"],
+  ["gear_joke_oldrod", "钓王的旧竿", "gear", [["木", 2]], 235, { slot: "tool", job: "fishing", extra: 0.3, rare: -0.12 }, "据说上过钓王的岸，鱼线早换了三回。"],
+  ["gear_joke_tinbasket", "铁皮背篓", "gear", [["矿", 2]], 130, { slot: "tool", extra: 0.3, duration: 0.1 }, "薄铁皮敲的，装满会响。"],
+  ["gear_joke_stardust_sickle", "星尘镰刀", "gear", [["星", 1], ["骨", 1]], 240, { slot: "tool", job: "herb", rare: 0.15, extra: -0.05 }, "刃口落满星尘，割草时沙沙作响。"],
+  ["gear_joke_late_compass", "迟到的罗盘", "gear", [["机", 1]], 130, { slot: "tool", duration: 0.08, rare: 0.08 }, "它总比你先到一步，然后指条更远的路。"],
+  ["gear_joke_fishgloves", "抓鱼的手套", "gear", [["皮", 1], ["布", 1]], 130, { slot: "tool", job: "fishing", rare: 0.15 }, "手套内侧全是倒刺，鱼进来就别想走。"],
+  ["gear_joke_twigclip", "捡树枝的夹子", "gear", [["木", 1]], 58, { slot: "tool", job: "herb", extra: 0.2 }, "夹子专夹枯枝，夹多了自然带上别的。"],
+  ["gear_joke_minerpick", "挖矿狂人镐", "gear", [["矿", 2], ["光", 1]], 400, { slot: "tool", job: "mining", extra: 0.6, duration: 0.1 }, "镐头磨得雪亮，挖起来不知道停。"],
+  ["gear_joke_stool", "钓鱼佬的板凳", "gear", [["木", 2]], 60, { slot: "tool", job: "fishing", rare: 0.05, energy: 0.05 }, "一坐就坐一天，腰也不酸。"],
+  ["gear_joke_darklamp", "夜盲的提灯", "gear", [["矿", 1], ["水", 1]], 62, { slot: "tool", night: true, rare: -0.1 }, "灯罩糊了层黑灰，照亮范围只有脚尖。"],
+  // ── 12 件恶搞药剂 / 食物（负数效果真的会掉） ──
+  ["potion_hunger", "饥饿药水", "potion", [["草", 1], ["酸", 1]], 34, { hunger: -35, kind: "drink" }, "喝下去胃里咕咕叫，饱食度掉了一大截。她说这东西拿去坑人挺合适。"],
+  ["potion_insomnia", "失眠药水", "potion", [["菌", 1], ["水", 1]], 96, { energy: -40, mood: -6, kind: "drink" }, "喝完眼睛瞪得像铜铃。"],
+  ["potion_gloom", "沮丧香", "potion", [["花", 2], ["菌", 1]], 190, { mood: -30, kind: "drink" }, "味道像雨天没晒干的被子。"],
+  ["potion_hollow", "掏空丸", "potion", [["药", 2], ["土", 1]], 330, { hunger: -60, kind: "drink" }, "一颗下去，饿得能听见回声。"],
+  ["potion_daydream", "空想秘药", "potion", [["星", 1], ["魔", 2]], 480, { energy: -60, mood: 15, kind: "drink" }, "精神飘到很远的地方，身体留在原地。"],
+  ["potion_forget", "遗忘药水", "potion", [["灵", 2], ["水", 1]], 640, { mood: -45, energy: -20, kind: "drink" }, "喝完想不起来为什么要喝它。"],
+  ["food_leftover", "隔夜饭", "potion", [["谷", 1], ["肉", 1]], 40, { hunger: 22, mood: -12 }, "凉了，还结着一层油。"],
+  ["food_spicysoup", "辣到冒烟的汤", "potion", [["酸", 2], ["水", 1]], 110, { hunger: 16, energy: 15, mood: -10 }, "喝完眼泪直流，人倒是精神了。"],
+  ["food_sourstew", "馊掉的炖菜", "potion", [["肉", 1], ["菌", 2]], 200, { hunger: 26, mood: -24 }, "闻着不对，吃着更不对。"],
+  ["food_jittercoffee", "抖到停不下来的咖啡", "potion", [["酸", 2], ["水", 1]], 350, { energy: 45, mood: -15 }, "手抖得连杯子都端不稳。"],
+  ["food_starsoda", "过期的星光汽水", "potion", [["星辉", 1], ["水", 2]], 500, { energy: 30, mood: -20 }, "气早就跑光了，剩一层发光的糖浆。"],
+  ["food_dragonchili", "龙息辣椒", "potion", [["龙", 1], ["酸", 2]], 660, { hunger: 30, energy: 20, mood: -25 }, "咬一口，喉咙里像有龙在喷火。"],
+];
+// 只有前 8 件正经工具留在配方树上（花炼金点学）；恶搞工具与恶搞药剂/食物
+// 一律 `shopOnly: true` —— 不进 ALCHEMY_TREE（否则会占炼金点、且节点是 hidden 的学不到），
+// 由 `shopRecipes()` 自动摆进配方小铺（8 倍价），也就符合用户「商店售卖，配方放 DIY」。
+const EGG_TREE_IDS = new Set(EGG_RECIPES.slice(0, 8).map((r) => r[0]));
+for (const row of EGG_RECIPES) {
+  // 2026-12-23 用户：「新的配方可以做成随机的商店售卖，鱼鱼想要惊喜」
+  // ⇒ shopOnly = 只能花钱在配方小铺学；randomShop = 不进任何城的固定货架，
+  //   而是每天从这一池里随机摸一件摆出来（见 recipeShopFor）。
+  if (!EGG_TREE_IDS.has(row[0])) row[5] = { ...row[5], shopOnly: true, randomShop: true };
+}
+for (const row of EGG_RECIPES) if (!RECIPES.some((r) => r[0] === row[0])) RECIPES.push(row);
+export const EGG_RECIPE_IDS = EGG_RECIPES.map((r) => r[0]);
 const REC = new Map(RECIPES.map((r) => [r[0], r]));
 // 赋色版不在 RECIPES 里，但 `recipe(id)` 必须仍然查得到它们 ——
 // 老存档里炼好的四叶草·玛瑙要能继续显示名字、算价、拼 `good-clover_staff_agate.webp` 那张图。
@@ -1423,6 +1484,8 @@ export const START_RECIPES = [
   "scroll_gather",
 ];
 export const RECIPE_LEARN_FACTOR = 8; // 学费 = 基础价值 × 8
+// 《神秘的配方》那张卷的图标（复用现成的卷轴图，别再新增素材）。
+export const MYSTERY_ICON = "scroll_lucky2";
 
 // ── 阶位（2026-11-09 用户 m02685 提出、m03197 拍板 5A/6A） ──────────────
 // 配方按基础价值三等分：<71 一阶、<119 二阶、其余三阶（122 张切成 43/39/40）。
@@ -4744,9 +4807,12 @@ export function describeEffect(effect, score) {
   // 2026-11-23 用户 m11771 的金属锭：不穿不喝，就是一块能卖的料。
   // 不认这一条的话会落到最后那句「摆着好看，别的没什么用」，等于把它的用途说反了。
   if (e.ingot) parts.push("铸好的金属锭，可制作共享部件，也可以直接卖钱");
-  if (e.hunger) parts.push("回 " + e.hunger + " 点饱食");
-  if (e.energy) parts.push("回 " + e.energy + " 点精力");
-  if (e.mood) parts.push("心情 +" + e.mood);
+  // 2026-12-23：恶搞药剂/食物会写负数效果，原来「回 -35 点饱食」读不通，
+  // 统一按符号拼：正数仍是「回 N 点X」，负数写成「X -N」。
+  const statText = (v, unit) => (v < 0 ? `${unit} ${v}` : `回 ${v} 点${unit}`);
+  if (e.hunger) parts.push(statText(e.hunger, "饱食"));
+  if (e.energy) parts.push(statText(e.energy, "精力"));
+  if (e.mood) parts.push(e.mood < 0 ? "心情 " + e.mood : "心情 +" + e.mood);
   if (e.hp) parts.push("回 " + e.hp + " 点生命");
   if (e.mp) parts.push("回 " + e.mp + " 点魔力");
   if (e.sp) parts.push("回 " + e.sp + " 点体力");
@@ -5249,6 +5315,11 @@ export function shopFor(
     ([id, , category, , , effect]) =>
       !known.includes(id) &&
       !id.startsWith("part_") &&
+      // 2026-12-23 用户 m07736「塔尔艾斯·撕裂战斧 这个是魔女武装吧？肯定不能上架」：
+      // 四叶草 / 魔女武装（4~6 阶）是委托专属（source=quest），任何货架都不许摆；
+      // 即使调用方没传 source，这里也挡住，避免移植/新调用点漏过滤（移植版真漏过）。
+      !/^(witch[456]|clover)_/.test(id) &&
+      !effect?.questOnly &&
       withinTier(id, category, alchemyTier, battleTier) &&
       // 2026-12-03 用户 m05725「当地特色的小配方」：带 shopOnly 标记的配方不受
       // 「柜台只卖本地装饰小物」白名单限制（那批是配方小铺的常备货，按本城调价）。
@@ -5420,7 +5491,7 @@ export function recipeShopFor(
   );
   // 不能把学会的排到队尾 —— 那样它们直接被 slice 掉，玩家永远看不到，
   // 和「能看到买不了」正好相反。货单就按当天排名取前四张，学没学过只是标记不同。
-  const picked = sorted.slice(0, Math.max(0, Number(rule.recipes) || 4)).map(([id, label, , want, base, effect]) => ({
+  const cardOf = ([id, label, , want, base, effect]) => ({
     id: "recipe:" + id,
     kind: "recipe",
     recipeId: id,
@@ -5434,7 +5505,28 @@ export function recipeShopFor(
     // 用户 m01163：配方小铺的卡也按阶位上色。
     tier: recipeTier(id),
     icon: `/assets/good-${id}.webp`,
-  }));
+  });
+  const picked = sorted.slice(0, Math.max(0, Number(rule.recipes) || 4)).map(cardOf);
+  // 2026-12-23 用户：「新的配方可以做成随机的商店售卖，鱼鱼想要惊喜」
+  //        「恶搞的配方可以名字是，神秘的配方，然后随机开出配方，已经获取的就转成金币」
+  // ⇒ 恶搞配方**不直接上架**，店里每天固定多一件《神秘的配方》；买下拿到一张没鉴定的卷，
+  //   拆开才随机出一张（全池见 effect.randomShop），已经会了的按 30% 折金币（errands.open）。
+  if (rule.randomShop !== false) {
+    if (!picked.some((it) => it.id === "recipe:mystery"))
+      picked.push({
+        id: "recipe:mystery",
+        kind: "recipe",
+        recipeId: "",
+        label: "神秘的配方",
+        price: 260,
+        desc: "封着的随机配方，买到手拆开才知道是什么；已经有了的会折成金币。",
+        want: [],
+        effect: { mystery: true },
+        known: false,
+        tier: 1,
+        icon: `/assets/good-${MYSTERY_ICON}.webp`,
+      });
+  }
   // 用户 m03217：随机打折 —— 只改 price / 加 origPrice，buyRecipe 那边不用动。
   return applyDiscount(picked, day, city, (it) => "recipe:" + it.recipeId);
 }

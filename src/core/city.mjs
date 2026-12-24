@@ -1001,27 +1001,43 @@ export function isCityPlaceOf(cityId, placeId) {
  */
 const CITY_RECIPE_SHELF = {
   // 萨林：沿海港口，海上漂来的、捡来的。
-  salin: ["curio_seashell", "curio_mobile", "curio_coral", "curio_bell"],
+  salin: [
+    "curio_seashell", "curio_mobile", "curio_coral", "curio_bell",
+  ],
   // 霜脊关：山口边防要塞，守关人过冬的粗货。
-  frostgate: ["curio_woolbag", "curio_bonepipe", "curio_drum", "curio_candle"],
+  frostgate: [
+    "curio_woolbag", "curio_bonepipe", "curio_drum", "curio_candle",
+  ],
   // 月镜镇：湖岸木骨长街，观星与咒术。
   // 2026-11-24：原名单 4 件全是二阶（orb/starmap_mini/sandglass/lens），
   // 一阶新玩家进城会看到空货架 ⇒ 换进两件一阶的（魔法墨水=咒术、羽毛风铃=挂在木骨檐下），
   // 换下来的袖珍星图/双色沙漏挪进 RESERVED 给后面的地图。
-  mirror: ["curio_ink", "curio_mobile2", "curio_orb", "curio_lens"],
+  mirror: [
+    "curio_ink", "curio_mobile2", "curio_orb", "curio_lens",
+  ],
   // 翠谷村：麦田风车的农业村子，院子里的小东西。
-  hollow: ["curio_pressedflower", "curio_egg", "curio_eggcup", "curio_ribbon"],
+  hollow: [
+    "curio_pressedflower", "curio_egg", "curio_eggcup", "curio_ribbon",
+  ],
   // 赤崖港：红土矿港，矿石打磨出来的摆件。
   // 2026-11-24：原名单 4 件全是二阶（gembox/inkstone/coralknife/glass），
   // 一阶玩家看到空货架 ⇒ 换进两件一阶的（浮木小舟=码头漂来的、缺口的茶杯=矿工歇脚喝水的），
   // 换下来的墨玉砚/珊瑚小刀挪进 RESERVED。
-  redcliff: ["curio_driftwood", "curio_teacup", "curio_gembox", "curio_glass"],
+  redcliff: [
+    "curio_driftwood", "curio_teacup", "curio_gembox", "curio_glass",
+  ],
   // 苔石镇：湖畔蓝顶小屋，钓上来的与挂门口照台阶的。
-  mosstone: ["curio_clockwork_fish", "curio_teapot", "curio_lantern_mini", "curio_winchime"],
+  mosstone: [
+    "curio_clockwork_fish", "curio_teapot", "curio_lantern_mini", "curio_winchime",
+  ],
   // 铁石城：挖空山体的工匠城，机巧手作。
-  amberhold2: ["curio_orb2", "curio_puppet", "curio_gomoku", "curio_box"],
+  amberhold2: [
+    "curio_orb2", "curio_puppet", "curio_gomoku", "curio_box",
+  ],
   // 巨木城：群山巨木，林子里捡的。
-  deercreek: ["curio_birdnest", "curio_featherpen", "curio_toy", "curio_glassflower"],
+  deercreek: [
+    "curio_birdnest", "curio_featherpen", "curio_toy", "curio_glassflower",
+  ],
 };
 
 /**

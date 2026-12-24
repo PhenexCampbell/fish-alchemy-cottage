@@ -1,0 +1,1980 @@
+// 炼金工房的静态资料：素材、配方、品质、掉落。
+// 全部数据都放这里，world.mjs 只管状态与规则，不要再抄一份名单。
+import { createHash } from "node:crypto";
+import { MAX_TIER } from "./levels.mjs";
+import { AREA_MAPS } from "./region.mjs";
+import { PLACES } from "./places.mjs";
+
+// ── 素材 ───────────────────────────────────────────────
+// [id, 名称, 阶级(1普通/2优良/3稀有), 基础价值, 标签[]]
+// 标签是通用语法：配方里写「草」「矿」就任何草/矿都能顶，写具体 id 则只认那一种。
+export const MATERIALS = [
+  ["wood1", "庭木枝", 1, 4, ["木"]],
+  ["herb1", "青苔", 1, 3, ["草"]],
+  ["leaf1", "三叶草", 1, 3, ["草"]],
+  ["berry1", "树莓", 1, 5, ["果", "甜"]],
+  ["stone1", "砂岩", 1, 3, ["石"]],
+  ["ore2", "铁矿石", 2, 12, ["矿"]],
+  ["ore3", "山铜", 3, 40, ["矿", "火"]],
+  ["water1", "清泉水", 1, 2, ["水"]],
+  ["fish1", "溪鱼", 1, 6, ["鱼", "水"]],
+  ["shell1", "小贝壳", 1, 4, ["海"]],
+  ["shell2", "珍珠贝", 2, 18, ["海", "水"]],
+  ["fang1", "哥布林牙", 1, 7, ["兽"]],
+  ["hide1", "粗皮革", 1, 6, ["兽"]],
+  ["scrap1", "破铜片", 1, 5, ["矿", "机"]],
+  ["gear2", "古代齿轮", 2, 22, ["机"]],
+  ["core3", "魔石", 3, 55, ["魔", "矿"]],
+  ["pow2", "幽暗粉", 2, 16, ["魔", "草"]],
+  ["salt1", "潮汐盐", 1, 4, ["海", "甜", "盐"]],
+  ["glass2", "海玻璃", 2, 14, ["海", "光"]],
+  ["cap1", "圆蘑", 1, 4, ["菌"]],
+  ["glow2", "发光菌", 2, 15, ["菌", "光"]],
+  ["grain1", "麦穗", 1, 3, ["谷"]],
+  ["flower1", "野花", 1, 4, ["花", "甜"]],
+  ["honey2", "野蜂蜜", 2, 13, ["甜"]],
+  ["fire3", "火晶", 3, 48, ["火", "矿"]],
+  ["sulphur2", "硫磺", 2, 11, ["火", "硫"]],
+  ["obs3", "黑曜石", 3, 42, ["石", "火"]],
+  ["star3", "星砂", 3, 60, ["星", "光"]],
+  ["moon2", "月光苔", 2, 20, ["星", "草"]],
+  ["dew2", "银露", 2, 17, ["水", "光"]],
+  // ── 2026-11-08 扩充（用户：「素材类型和图纸可以再多做一些」）──
+  ["wood2", "香柏木", 2, 14, ["木"]],
+  ["herb3", "月见草", 3, 34, ["草", "光"]],
+  ["fish2", "银鳞鱼", 2, 15, ["鱼", "水"]],
+  ["crab2", "礁石蟹", 2, 13, ["海", "兽"]],
+  ["clay1", "陶土", 1, 3, ["土"]],
+  // ── 限量素材：采集地采不到，只能商店 / 委托 / 随机事件拿到 ──
+  ["silk2", "银丝", 2, 24, ["布"]],
+  ["resin2", "琥珀树脂", 2, 20, ["木", "甜", "树脂"]],
+  ["ember2", "余烬砂", 2, 18, ["火"]],
+  ["feather2", "风羽", 2, 16, ["风"]],
+  ["pearl3", "月光珍珠", 3, 70, ["海", "光", "珍珠"]],
+  ["magic3", "星辉结晶", 3, 66, ["星", "魔", "星辉"]],
+  // ── 动物素材：皮 / 骨 / 肉（2026-11-08 用户 m10785「皮骨肉等动物素材」）──
+  ["hide2", "柔软皮毛", 2, 22, ["兽", "皮"]],
+  ["hide3", "鳞纹硬皮", 3, 52, ["兽", "皮"]],
+  ["bone2", "兽骨", 2, 16, ["兽", "骨"]],
+  ["bone3", "巨兽骨", 3, 44, ["兽", "骨"]],
+  ["horn2", "兽角", 2, 21, ["兽", "骨"]],
+  ["tusk3", "巨牙", 3, 40, ["兽", "骨"]],
+  ["meat1", "兽肉", 1, 8, ["兽", "肉"]],
+  ["meat2", "禽腿肉", 2, 15, ["兽", "肉"]],
+  // ── 水果（用户：「各种比如苹果这些水果」）──
+  ["apple1", "野苹果", 1, 6, ["果", "甜"]],
+  ["grape1", "野葡萄", 1, 5, ["果", "甜"]],
+  ["berry2", "蓝莓", 2, 11, ["果", "甜"]],
+  ["peach2", "蜜桃", 2, 13, ["果", "甜"]],
+  ["lemon1", "酸柠", 1, 4, ["果", "酸"]],
+  // ── 更多草（用户：「草也有很多」）──
+  ["grass1", "长叶草", 1, 2, ["草"]],
+  ["herb2", "药草", 2, 9, ["草", "药"]],
+  ["moss2", "绒苔", 2, 8, ["草", "水"]],
+  ["reed1", "芦苇", 1, 3, ["草", "木"]],
+  ["feather1", "鸟羽", 1, 5, ["兽", "羽"]],
+  ["egg1", "鸟蛋", 1, 6, ["兽", "蛋"]],
+  ["stone2", "河石", 2, 10, ["石"]],
+  // ── 第四批：把素材铺到 100 种（用户 m10894「各种不同的素材 100 种左右」）──
+  // 草
+  ["grass2", "蒲草", 1, 4, ["草", "木"]],
+  ["moss3", "浮萍", 1, 2, ["草", "水"]],
+  ["herb4", "金线草", 3, 42, ["草", "光"]],
+  ["herb5", "苦艾", 2, 12, ["草", "药"]],
+  ["root2", "药根", 2, 11, ["草", "药"]],
+  // 花
+  ["flower2", "白铃兰", 2, 14, ["花", "光"]],
+  ["flower3", "红罂粟", 2, 16, ["花", "甜"]],
+  ["flower4", "夜葵", 3, 32, ["花", "星"]],
+  // 果、谷、坚果
+  ["apple2", "蜜苹果", 2, 12, ["果", "甜"]],
+  ["orange1", "橙子", 1, 7, ["果", "甜", "酸"]],
+  ["melon2", "香瓜", 2, 15, ["果", "甜"]],
+  ["nut1", "栗子", 1, 6, ["果", "谷"]],
+  // 菌
+  ["cap2", "伞蘑", 1, 5, ["菌"]],
+  ["cap3", "黑木耳", 1, 4, ["菌", "水"]],
+  ["glow3", "荧丝菇", 3, 36, ["菌", "光"]],
+  // 木
+  ["wood3", "铁木", 3, 38, ["木", "矿"]],
+  ["branch1", "枯枝", 1, 2, ["木"]],
+  ["bark2", "树皮", 2, 10, ["木", "药"]],
+  // 石、矿、砂
+  ["stone3", "花岗岩", 2, 12, ["石"]],
+  ["ore4", "秘银", 3, 58, ["矿", "光"]],
+  ["gem2", "紫水晶", 3, 64, ["石", "光", "晶"]],
+  ["sand1", "细砂", 1, 2, ["土", "石"]],
+  ["crystal1", "晶簇", 3, 50, ["石", "光", "晶"]],
+  // 水、海
+  ["water2", "山泉水", 2, 9, ["水", "药"]],
+  ["salt2", "海盐块", 2, 12, ["海", "甜", "盐"]],
+  ["coral2", "珊瑚枝", 2, 18, ["海", "石"]],
+  ["fish3", "灯笼鱼", 3, 40, ["鱼", "水", "光"]],
+  ["eel1", "鳗鱼", 2, 16, ["鱼", "兽"]],
+  ["shell3", "螺旋壳", 2, 16, ["海"]],
+  // 兽：皮、骨、肉、爪、尾、鳞、毛、奶、黏液
+  ["claw2", "利爪", 2, 14, ["兽", "骨"]],
+  ["tail1", "兽尾", 1, 9, ["兽", "皮"]],
+  ["wool2", "羊毛", 2, 13, ["兽", "毛"]],
+  ["milk1", "兽奶", 1, 7, ["兽", "水", "奶"]],
+  ["scale2", "硬鳞", 2, 15, ["兽", "海"]],
+  ["slime2", "黏液", 1, 4, ["兽", "水"]],
+  ["feather3", "彩羽", 3, 30, ["兽", "光", "羽"]],
+  // 杂项
+  ["ink1", "墨汁", 1, 8, ["水", "魔"]],
+  ["ash1", "灰烬", 1, 3, ["火", "土"]],
+  ["wax1", "蜂蜡", 2, 12, ["甜", "药"]],
+  // ── 2026-11-09 用户 m12050：「多添加几种素材和合成公式，可以先不放到地图采集，
+  //    作为委托随机事件等奖励，以后扩展地图后再开放采集」──
+  // 这批全是「限量」（采集地表里一个都没有），来源：委托奖励 / 城里随机事件 / 小卖部。
+  ["essence3", "灵素", 3, 90, ["魔", "灵"]],
+  ["starstone3", "星陨石", 3, 85, ["星", "石"]],
+  ["dragonsaliva3", "龙涎", 3, 95, ["兽", "魔"]],
+  ["glass3", "琉璃砂", 2, 30, ["土", "火"]],
+  ["bloodink3", "龙血墨", 3, 88, ["魔", "水"]],
+  ["silk3", "天蚕丝", 3, 76, ["布", "光"]],
+  ["royaljelly2", "蜂王浆", 2, 34, ["甜", "药"]],
+  ["moonstone3", "月长石", 3, 72, ["光", "石"]],
+  ["plume2", "白鹭羽", 2, 26, ["风", "光"]],
+  ["deepcoral3", "深海珊瑚", 3, 80, ["海", "光"]],
+  // ── 2026-11-12 用户 m20052：新增「冰」「龙」两个属性 + 四阶素材 ──
+  // 冰系：霜脊山 / 卡斯雪山 / 龙眠雪山产；水系怪物不再挂冰系怪，靠标签自动分开。
+  ["ice1", "霜晶", 1, 5, ["冰", "石"]],
+  ["ice2", "冰棱", 2, 19, ["冰", "晶"]],
+  ["ice3", "寒髓", 3, 54, ["冰", "魔"]],
+  ["ice4", "永冻之心", 4, 150, ["冰", "晶", "光"]],
+  // 龙系：只有龙眠雪山产（四阶图）。龙涎 / 龙血墨仍是限量料，不在这里。
+  ["dragon1", "龙鳞屑", 1, 9, ["龙", "皮"]],
+  ["dragon2", "幼龙鳞", 2, 30, ["龙", "皮", "骨"]],
+  ["dragon3", "龙鳞", 3, 78, ["龙", "皮", "骨"]],
+  ["dragon4", "龙心石", 4, 170, ["龙", "晶", "星辉"]],
+  // 龙眠雪山顺带的一批高阶灵气料（给它凑够四阶该有的掉落池）
+  ["snow1", "雪绒", 1, 6, ["冰", "草"]],
+  ["frostmoss2", "霜苔", 2, 21, ["冰", "草"]],
+];
+const MAT = new Map(MATERIALS.map((m) => [m[0], m]));
+export const material = (id) => MAT.get(id) || null;
+
+// 每个「族」（草/木/光…）里最低可以从采集拿到的阶级。
+// 用来判断玩家是不是「舍得往上用好料」—— 见 brew() 里的 upgraded 奖励。
+const TAG_FLOOR = new Map();
+for (const [, , tier, , tags] of MATERIALS) {
+  for (const t of tags || []) {
+    const cur = TAG_FLOOR.get(t);
+    if (cur === undefined || tier < cur) TAG_FLOOR.set(t, tier);
+  }
+}
+export function minTierOfWant(want) {
+  const own = MAT.get(want);
+  if (own) return own[2];
+  const floor = TAG_FLOOR.get(want);
+  return floor === undefined ? 0 : floor;
+}
+
+// 重量级素材：任何采集地的 loot 表里都不该出现它们（用 probe-materials 守着）。
+// 来源只有三处：小卖部、委托奖励、城里的随机事件。
+export const LIMITED_MATERIALS = [
+  "silk2",
+  "resin2",
+  "ember2",
+  "feather2",
+  "pearl3",
+  "magic3",
+  // 2026-11-09 m12050：这批只在委托/随机事件/小卖部出，采集地表里没有
+  "essence3",
+  "starstone3",
+  "dragonsaliva3",
+  "glass3",
+  "bloodink3",
+  "silk3",
+  "royaljelly2",
+  "moonstone3",
+  "plume2",
+  "deepcoral3",
+];
+export const isLimitedMaterial = (id) => LIMITED_MATERIALS.includes(id);
+
+// ── 配方 ───────────────────────────────────────────────
+// [id, 名称, 类别(potion/gear/scroll/curio), 材料槽[[标签或id, 数量]…], 基础价值, 效果]
+// 效果只在 gear（装备）与 scroll（一次性）上生效，其余是商品/消耗品。
+export const RECIPES = [
+  ["potion_heal", "回复药水", "potion", [["草", 1], ["水", 1]], 28, { hunger: 25, kind: "drink" }],
+  ["potion_energy", "元气药水", "potion", [["果", 1], ["甜", 1]], 32, { energy: 30 }],
+  ["potion_calm", "安神香", "potion", [["菌", 1], ["草", 1]], 26, { mood: 12 }],
+  ["potion_warm", "暖身药", "potion", [["火", 1], ["水", 1]], 46, { energy: 18, hunger: 12 }],
+  ["potion_clear", "明目露", "potion", [["光", 1], ["水", 1]], 40, { energy: 16 }],
+  ["potion_night", "夜行药", "potion", [["星", 1], ["菌", 1]], 58, { energy: 26 }],
+  ["scroll_gather", "采集卷轴", "scroll", [["草", 1], ["谷", 1]], 36, { type: "gather" }],
+  ["scroll_lucky", "幸运卷轴", "scroll", [["星", 1], ["花", 1]], 70, { type: "luck" }],
+  ["scroll_home", "归途卷轴", "scroll", [["机", 1], ["光", 1]], 52, { type: "home" }],
+  ["gear_gloves", "采集手套", "gear", [["兽", 1], ["草", 1]], 62, { slot: "gloves", rare: 0.12 }],
+  ["gear_boots", "旅人靴", "gear", [["兽", 1], ["矿", 1]], 70, { slot: "foot", duration: -0.12 }],
+  // 护符是挂着的饰品，不是护甲 —— 饰品有两格，它跟鳞片指环各占一格。
+  ["gear_charm", "鲸鱼护符", "gear", [["海", 1], ["光", 1]], 86, { slot: "trinket", rare: 0.08, energy: 0.06 }],
+  ["gear_lamp", "矿工灯", "gear", [["机", 1], ["光", 1]], 75, { slot: "tool", night: true }],
+  ["gear_basket", "藤编篓", "gear", [["木", 1], ["草", 1]], 55, { slot: "tool", extra: 0.25 }],
+  ["curio_lens", "鉴赏镜", "curio", [["光", 1], ["矿", 1]], 48, {}],
+  ["curio_bell", "鲸鱼风铃", "curio", [["木", 1], ["海", 1]], 40, {}],
+  ["curio_candle", "香薰蜡烛", "curio", [["甜", 1], ["花", 1]], 44, {}],
+  ["curio_ink", "魔法墨水", "curio", [["魔", 1], ["水", 1]], 66, {}],
+  ["curio_toy", "鲸鱼布偶", "curio", [["兽", 1], ["甜", 1]], 50, {}],
+  ["curio_orb", "星象仪", "curio", [["星", 1], ["机", 1]], 96, {}],
+  // ── 武器与防具 ──
+  // 战斗属性：atk 物攻 / mag 魔攻 / def 物防 / mdef 魔防 / spd 速度。
+  // skill 表示「穿着它就临时能用这个技能」，卸下就没了；学会之后才永久可用。
+  ["gear_staff", "木杖", "gear", [["木", 2], ["光", 1]], 68, { slot: "hand", atk: 3, mag: 6, spd: 1, skill: "fireball" }],
+  ["gear_sword", "铜短剑", "gear", [["矿", 2], ["机", 1]], 92, { slot: "hand", atk: 12, spd: 2, skill: "heavy_strike" }],
+  ["gear_wand", "鲸鱼法杖", "gear", [["星", 1], ["魔", 1], ["木", 1]], 160, { slot: "hand", atk: 2, mag: 18, mdef: 3, skill: "fireball" }],
+  ["gear_shield", "鲸鱼鳞盾", "gear", [["海", 2], ["矿", 1]], 130, { slot: "offhand", def: 13, mdef: 5, skill: "iron_wall" }],
+  ["gear_armor", "皮甲", "gear", [["兽", 2], ["草", 1]], 96, { slot: "charm", def: 8, mdef: 3, skill: "first_aid" }],
+  ["gear_ring", "鳞片指环", "gear", [["海", 1], ["光", 1]], 74, { slot: "trinket", mdef: 7, spd: 1, skill: "quick_step" }],
+  // ── 技能卷轴：学会之后那个技能永久可用，不再依赖装备 ──
+  ["skill_fireball", "技能卷轴·火球", "skill", [["火", 1], ["魔", 1]], 120, { learn: "fireball" }],
+  ["skill_heavy", "技能卷轴·重击", "skill", [["矿", 1], ["机", 1]], 96, { learn: "heavy_strike" }],
+  ["skill_eye", "技能卷轴·矿工直觉", "skill", [["石", 1], ["光", 1]], 88, { learn: "miner_eye" }],
+  // ── 2026-11-08 扩充（用户：「图纸可以再多做一些」）──
+  // 普通线：只吃采集地能采到的东西，保证「自己也能做出来」。
+  ["potion_dream", "入梦药", "potion", [["草", 1], ["菌", 1], ["水", 1]], 54, { mood: 16, energy: 8 }],
+  ["potion_iron", "铁皮药", "potion", [["矿", 1], ["兽", 1]], 62, { energy: 20, hunger: 8 }],
+  ["potion_sea", "海风饮", "potion", [["海", 1], ["果", 1]], 44, { hunger: 18, mood: 6 }],
+  ["curio_mobile", "贝壳风铃", "curio", [["海", 2], ["木", 1]], 58, {}],
+  ["curio_box", "香柏木匣", "curio", [["木", 2], ["甜", 1]], 76, {}],
+  ["gear_apron", "炼金围裙", "gear", [["兽", 1], ["草", 1]], 88, { slot: "charm", def: 5, mdef: 5, bonus: 6 }],
+  ["gear_gloves2", "银丝手套", "gear", [["布", 1], ["矿", 1]], 128, { slot: "gloves", rare: 0.2 }],
+  ["gear_lantern", "星辉提灯", "gear", [["星", 1], ["魔", 1]], 150, { slot: "tool", night: true, rare: 0.1 }],
+  // 限量线：必须用到商店/委托/随机事件才有的素材，采集地拿不到。
+  ["potion_pearl", "珍珠露", "potion", [["海", 1], ["珍珠", 1]], 96, { energy: 30, mood: 14 }],
+  ["curio_orb2", "星辉仪", "curio", [["星辉", 1], ["机", 1]], 180, {}],
+  ["gear_ring2", "琥珀指环", "gear", [["树脂", 1], ["矿", 1], ["光", 1]], 140, { slot: "trinket", mag: 9, mdef: 4 }],
+  ["scroll_return", "归乡卷轴", "scroll", [["风", 1], ["光", 1]], 110, { type: "home" }],
+  // ── 2026-11-08 第二批（用户 m10787「各种装备，采集工具」，多做备用）──
+  // 采集工具线：一个活计一件专用工具，加成各有侧重。
+  ["gear_fishing", "鱼竿", "gear", [["木", 2], ["草", 1]], 64, { slot: "tool", rare: 0.06, extra: 0.15 }],
+  ["gear_sickle", "采药镰", "gear", [["矿", 1], ["木", 1]], 66, { slot: "tool", rare: 0.08 }],
+  ["gear_pick", "鹤嘴锄", "gear", [["矿", 2], ["木", 1]], 78, { slot: "tool", extra: 0.2 }],
+  ["gear_basket2", "兽皮背篓", "gear", [["皮", 1], ["草", 1]], 84, { slot: "tool", extra: 0.4 }],
+  // 装备线：骨 / 皮做的东西，属性走「防御与耐久」方向。
+  ["gear_dagger", "骨匕", "gear", [["骨", 1], ["矿", 1]], 58, { slot: "hand", atk: 7, spd: 3 }],
+  ["gear_hideboots", "兽皮靴", "gear", [["皮", 1], ["木", 1]], 80, { slot: "foot", duration: -0.1, def: 3 }],
+  ["gear_bonecharm", "骨饰", "gear", [["骨", 1], ["光", 1]], 72, { slot: "trinket", mdef: 6, energy: 0.04 }],
+  ["gear_hat", "草帽", "gear", [["草", 2], ["皮", 1]], 60, { slot: "charm", mdef: 4, spd: 1 }],
+  // 消耗与商品：把水果、肉、酸也接进配方，别让新素材只能囤着。
+  ["potion_apple", "苹果糖浆", "potion", [["果", 2], ["甜", 1]], 42, { mood: 14, hunger: 14 }],
+  ["potion_sour", "酸柠水", "potion", [["酸", 1], ["水", 1]], 34, { energy: 12, mood: 8 }],
+  ["curio_drum", "兽皮小鼓", "curio", [["皮", 1], ["木", 1]], 68, {}],
+  ["curio_bonepipe", "骨笛", "curio", [["骨", 1], ["木", 1]], 62, {}],
+  // ── 第三批：把羽毛/蛋/河石这些也接进去（用户 m10787「多做点备用」）──
+  ["curio_mobile2", "羽毛风铃", "curio", [["兽", 1], ["草", 1]], 54, {}],
+  ["curio_egg", "彩蛋摆件", "curio", [["蛋", 1], ["花", 1]], 58, {}],
+  ["potion_meat", "肉羹", "potion", [["肉", 1], ["水", 1], ["谷", 1]], 56, { hunger: 35, energy: 10 }],
+  ["gear_feather", "羽饰披肩", "gear", [["兽", 2], ["皮", 1]], 96, { slot: "charm", spd: 3, mdef: 2 }],
+  ["gear_stoneboots", "河石护腕", "gear", [["石", 1], ["皮", 1]], 68, { slot: "gloves", def: 3 }],
+  // ── 第五批：跟着 100 种素材补的配方（用户 m10915「成品和图纸你看着办」）──
+  // 药：把花、菌、海货、肉奶都吃进去。
+  ["potion_bloom", "花露水", "potion", [["花", 2], ["水", 1]], 52, { mood: 18 }],
+  ["potion_nutri", "营养膏", "potion", [["谷", 1], ["奶", 1], ["果", 1]], 48, { hunger: 30, energy: 14 }],
+  ["potion_deep", "深海饮", "potion", [["鱼", 1], ["海", 1], ["盐", 1]], 60, { energy: 22, hunger: 12 }],
+  ["potion_ash", "净灰散", "potion", [["火", 1], ["土", 1], ["药", 1]], 58, { energy: 18 }],
+  ["potion_wool", "暖绒汤", "potion", [["毛", 1], ["奶", 1], ["甜", 1]], 50, { mood: 16, hunger: 12 }],
+  ["potion_ink", "墨心剂", "potion", [["水", 1], ["魔", 1], ["药", 1]], 72, { energy: 20, mood: 8 }],
+  // 商品：风铃、摆件、灯具一路铺。
+  ["curio_wing", "羽翼挂饰", "curio", [["兽", 1], ["花", 1], ["甜", 1]], 74, {}],
+  ["curio_eggcup", "蛋壳小灯", "curio", [["蛋", 1], ["光", 1]], 66, {}],
+  ["curio_coral", "珊瑚摆件", "curio", [["海", 2], ["石", 1]], 82, {}],
+  ["curio_gembox", "水晶镇纸", "curio", [["石", 1], ["光", 1], ["魔", 1]], 110, {}],
+  ["curio_inkstone", "墨玉砚", "curio", [["石", 2], ["水", 1]], 88, {}],
+  ["curio_woolbag", "羊毛暖袋", "curio", [["毛", 2], ["草", 1]], 70, {}],
+  // 装备：补主手/副手/护甲/饰品/工具各线。
+  ["gear_ironsword", "铁木长剑", "gear", [["木", 1], ["矿", 2], ["火", 1]], 140, { slot: "hand", atk: 16, spd: 1, skill: "heavy_strike" }],
+  ["gear_gemwand", "紫晶短杖", "gear", [["石", 1], ["光", 1], ["木", 1]], 150, { slot: "hand", mag: 15, mdef: 4, skill: "fireball" }],
+  ["gear_coralshield", "珊瑚圆盾", "gear", [["海", 2], ["石", 1], ["皮", 1]], 145, { slot: "offhand", def: 15, mdef: 6 }],
+  ["gear_scalearmor", "硬鳞甲", "gear", [["兽", 2], ["海", 1], ["矿", 1]], 155, { slot: "charm", def: 16, mdef: 4, skill: "iron_wall" }],
+  ["gear_woolcoat", "羊毛披风", "gear", [["毛", 2], ["皮", 1]], 105, { slot: "charm", mdef: 6, duration: -0.06 }],
+  ["gear_moonring", "月华戒", "gear", [["草", 1], ["光", 1], ["星", 1]], 135, { slot: "trinket", mag: 7, spd: 3 }],
+  ["gear_compass", "旅者罗盘", "gear", [["机", 1], ["石", 1], ["光", 1]], 92, { slot: "tool", duration: -0.1 }],
+  ["gear_gloves3", "皮革护手", "gear", [["皮", 2], ["矿", 1]], 96, { slot: "gloves", def: 4, rare: 0.1 }],
+  ["gear_hat2", "花冠", "gear", [["花", 2], ["草", 1]], 62, { slot: "charm", spd: 2, mdef: 2 }],
+  ["gear_belt", "皮腰带", "gear", [["皮", 1], ["兽", 1]], 70, { slot: "trinket", def: 3, energy: 0.03 }],
+  // 技能卷轴：把剩下没学会的技能也做成卷轴。
+  ["skill_aid", "技能卷轴·急救", "skill", [["草", 2], ["水", 1]], 84, { learn: "first_aid" }],
+  ["skill_step", "技能卷轴·疾步", "skill", [["风", 1], ["兽", 1]], 88, { learn: "quick_step" }],
+  ["skill_angler", "技能卷轴·钓鱼老手", "skill", [["鱼", 2], ["机", 1]], 92, { learn: "angler" }],
+  ["skill_herbal", "技能卷轴·辨草", "skill", [["草", 2], ["花", 1]], 86, { learn: "herbalist" }],
+  // ── 2026-11-09 第六批（用户 m12050「多添加几种素材和合成公式」）──
+  // 这批吃的是「限量素材」：采集地拿不到，只能靠委托 / 随机事件 / 小卖部。
+  // 槽位直接写素材 id（而不是标签），因为它们各自是独一份的，用标签反而会连到别的东西上。
+  ["potion_essence", "灵素药", "potion", [["essence3", 1], ["水", 1], ["草", 1]], 168, { energy: 40, mood: 12 }],
+  ["potion_starfall", "星落饮", "potion", [["starstone3", 1], ["星", 1], ["水", 1]], 190, { energy: 34, hunger: 20, mood: 16 }],
+  ["potion_dragon", "龙涎散", "potion", [["dragonsaliva3", 1], ["药", 1], ["火", 1]], 210, { energy: 45 }],
+  ["curio_glass", "琉璃花插", "curio", [["glass3", 1], ["花", 2]], 120, {}],
+  ["curio_moonstone", "月石吊坠", "curio", [["moonstone3", 1], ["光", 1]], 145, {}],
+  ["curio_deepcoral", "深海珊瑚灯", "curio", [["deepcoral3", 1], ["光", 1], ["机", 1]], 175, {}],
+  ["gear_dragonscale", "龙鳞护甲", "gear", [["dragonsaliva3", 1], ["兽", 2], ["矿", 1]], 240, { slot: "charm", def: 18, mdef: 8 }],
+  ["gear_bloodwand", "血墨法杖", "gear", [["bloodink3", 1], ["木", 2], ["星", 1]], 235, { slot: "hand", mag: 20, mdef: 5, skill: "fireball" }],
+  ["gear_silkgloves", "天蚕手套", "gear", [["silk3", 1], ["布", 1], ["矿", 1]], 200, { slot: "gloves", rare: 0.3, extra: 0.2 }],
+  ["gear_plumecape", "白鹭羽披", "gear", [["plume2", 2], ["皮", 1]], 175, { slot: "charm", spd: 4, duration: -0.08 }],
+  ["gear_jellyring", "蜂王戒", "gear", [["royaljelly2", 1], ["矿", 1], ["光", 1]], 155, { slot: "trinket", mag: 8, energy: 0.05 }],
+  ["gear_starpick", "星陨镐", "gear", [["starstone3", 1], ["矿", 2], ["木", 1]], 180, { slot: "tool", extra: 0.45, rare: 0.12 }],
+  // ── 2026-11-09 第七批技能卷轴（用户 m12687：「再加点技能，可以参考网游洛奇的技能…
+  //    战斗，弓箭，魔法，炼金术，生活技能等等，还有音乐技能」）──
+  // 每类给 4~5 个，卷轴本身也是商品：做得出来、卖得掉、学得会。
+  ["skill_wall", "技能卷轴·铁壁", "skill", [["矿", 2], ["机", 1]], 108, { learn: "iron_wall" }],
+  ["skill_counter", "技能卷轴·反击", "skill", [["矿", 1], ["兽", 2]], 112, { learn: "counter" }],
+  ["skill_windmill", "技能卷轴·风车", "skill", [["风", 2], ["矿", 1]], 118, { learn: "windmill" }],
+  ["skill_assault", "技能卷轴·突击", "skill", [["兽", 2], ["风", 1]], 116, { learn: "assault" }],
+  ["skill_archery", "技能卷轴·弓术", "skill", [["木", 2], ["羽", 1]], 104, { learn: "archery" }],
+  ["skill_firearrow", "技能卷轴·火焰箭", "skill", [["火", 1], ["羽", 1], ["木", 1]], 132, { learn: "fire_arrow" }],
+  ["skill_arrowrain", "技能卷轴·箭雨", "skill", [["羽", 2], ["风", 1]], 138, { learn: "arrow_rain" }],
+  ["skill_finalshot", "技能卷轴·致命箭", "skill", [["羽", 1], ["矿", 2]], 146, { learn: "final_shot" }],
+  ["skill_icebolt", "技能卷轴·冰刃", "skill", [["水", 2], ["晶", 1]], 128, { learn: "icebolt" }],
+  ["skill_thunder", "技能卷轴·雷击", "skill", [["星", 1], ["晶", 1], ["魔", 1]], 168, { learn: "thunder" }],
+  ["skill_healing", "技能卷轴·治愈", "skill", [["草", 2], ["光", 1]], 142, { learn: "healing" }],
+  ["skill_meditation", "技能卷轴·冥想", "skill", [["草", 1], ["星", 1]], 120, { learn: "meditation" }],
+  ["skill_magicmastery", "技能卷轴·魔法精通", "skill", [["魔", 2], ["星", 1]], 210, { learn: "magic_mastery" }],
+  ["skill_alchemy", "技能卷轴·炼金精通", "skill", [["草", 1], ["矿", 1], ["水", 1]], 195, { learn: "alchemy_mastery" }],
+  ["skill_flameburst", "技能卷轴·火焰喷射", "skill", [["火", 2], ["硫", 1]], 158, { learn: "flame_burst" }],
+  ["skill_watercannon", "技能卷轴·水炮", "skill", [["水", 2], ["机", 1]], 128, { learn: "water_cannon" }],
+  ["skill_windblast", "技能卷轴·风爆", "skill", [["风", 2], ["羽", 1]], 122, { learn: "wind_blast" }],
+  ["skill_sandstorm", "技能卷轴·沙尘暴", "skill", [["土", 2], ["石", 1]], 134, { learn: "sand_storm" }],
+  ["skill_cooking", "技能卷轴·料理", "skill", [["谷", 2], ["兽", 1]], 96, { learn: "cooking" }],
+  ["skill_tailoring", "技能卷轴·裁缝", "skill", [["布", 2], ["羽", 1]], 102, { learn: "tailoring" }],
+  ["skill_smithing", "技能卷轴·锻造", "skill", [["矿", 2], ["火", 1]], 112, { learn: "smithing" }],
+  ["skill_music", "技能卷轴·演奏", "skill", [["木", 1], ["布", 1], ["风", 1]], 88, { learn: "play_music" }],
+  ["skill_theory", "技能卷轴·音律", "skill", [["风", 1], ["光", 1], ["木", 1]], 118, { learn: "music_theory" }],
+  ["skill_overture", "技能卷轴·战斗之曲", "skill", [["风", 2], ["星", 1]], 152, { learn: "battle_overture" }],
+  ["skill_lullaby", "技能卷轴·摇篮曲", "skill", [["风", 1], ["水", 1], ["光", 1]], 136, { learn: "lullaby" }],
+  ["skill_melody", "技能卷轴·悠长旋律", "skill", [["风", 1], ["草", 1], ["花", 1]], 128, { learn: "enduring_melody" }],
+  // ── 2026-11-11 第八批：尾巴（用户 m05265 + 拍板 24A~29A）──
+  // 三系九件，每系一/二/三阶。尾巴是第 10 个装备格，一件一装。
+  // 「尾击」= 主攻击命中后再追加一下：tailChance 是触发率、tailPower 是倍率。
+  // 甲系按物攻打，丙系 tailMagic 按魔攻打（她 mag 比 atk 高，物理尾巴对她吃亏）。
+  ["gear_tail_wood", "木尾槌", "gear", [["木", 2], ["石", 1]], 62, { slot: "tail", atk: 3, tailChance: 0.2, tailPower: 0.45 }],
+  ["gear_tail_spike", "钉头尾锤", "gear", [["矿", 2], ["机", 1], ["骨", 1]], 108, { slot: "tail", atk: 6, tailChance: 0.3, tailPower: 0.55, pierce: 0.08 }],
+  ["gear_tail_bone", "兽骨尾锤", "gear", [["兽", 2], ["骨", 2], ["火", 1]], 340, { slot: "tail", atk: 10, tailChance: 0.4, tailPower: 0.65, pierce: 0.12 }],
+  ["gear_tail_plank", "木板尾盾", "gear", [["木", 2], ["草", 1]], 58, { slot: "tail", def: 5, mdef: 2 }],
+  ["gear_tail_shield", "尾盾牌", "gear", [["矿", 2], ["皮", 1], ["树脂", 1]], 112, { slot: "tail", def: 9, mdef: 4, guard: 0.15 }],
+  ["gear_tail_magic", "魔法护盾尾", "gear", [["晶", 1], ["星", 1], ["光", 1]], 356, { slot: "tail", def: 13, mdef: 8, guard: 0.2 }],
+  ["gear_tail_tube", "尾筒", "gear", [["木", 2], ["火", 1]], 64, { slot: "tail", mag: 3, tailChance: 0.25, tailPower: 0.4, tailMagic: true }],
+  ["gear_tail_cannon", "尾巴魔法炮", "gear", [["矿", 2], ["硫", 2]], 116, { slot: "tail", mag: 7, tailChance: 0.35, tailPower: 0.5, tailMagic: true }],
+  ["gear_tail_star", "星火尾炮", "gear", [["星", 1], ["魔", 1], ["火", 1]], 368, { slot: "tail", mag: 12, tailChance: 0.45, tailPower: 0.6, tailMagic: true }],
+  // ── 龙系套装（用户 m20052）────────────────────────────────────────────
+  // 材料主线：龙鳞屑 → 幼龙鳞 → 龙鳞 → 龙心石，配龙眠雪山/卡斯雪山的寒髓与永冻之心。
+  // 基础价值全部 ≥200，所以这一套天然是四阶（炼金 Lv31+ 才学得会、摆得平）。
+  ["gear_dragonfang", "龙牙剑", "gear", [["dragon3", 2], ["火", 1], ["矿", 1]], 252, { slot: "hand", atk: 22, spd: 2, pierce: 0.1, skill: "heavy_strike" }],
+  ["gear_dragonbone_shield", "龙骨巨盾", "gear", [["dragon3", 1], ["骨", 2], ["冰", 1]], 246, { slot: "offhand", def: 20, mdef: 10, guard: 0.1, skill: "iron_wall" }],
+  ["gear_dragonscale_gloves", "龙鳞护手", "gear", [["dragon2", 2], ["皮", 1], ["矿", 1]], 214, { slot: "gloves", def: 8, mdef: 4, rare: 0.18 }],
+  ["gear_dragonarmor", "龙鳞胸甲", "gear", [["dragon3", 2], ["dragon4", 1], ["矿", 1]], 286, { slot: "charm", def: 22, mdef: 12 }],
+  ["gear_dragonboots", "龙皮长靴", "gear", [["dragon2", 1], ["皮", 2], ["冰", 1]], 208, { slot: "foot", def: 6, spd: 3, duration: -0.14 }],
+  ["gear_dragonpick", "龙角镐", "gear", [["dragon3", 1], ["冰", 2], ["矿", 2]], 232, { slot: "tool", extra: 0.5, rare: 0.16 }],
+  ["gear_dragonring", "龙心戒", "gear", [["dragon4", 1], ["晶", 1], ["星辉", 1]], 264, { slot: "trinket", mag: 11, mdef: 7, energy: 0.06 }],
+  ["gear_dragon_tail", "龙骨尾鞭", "gear", [["dragon3", 1], ["骨", 2], ["冰", 1]], 302, { slot: "tail", atk: 12, tailChance: 0.45, tailPower: 0.7, pierce: 0.14 }],
+  ["gear_dragon_tailcannon", "龙息尾炮", "gear", [["dragon4", 1], ["冰", 2], ["魔", 1]], 312, { slot: "tail", mag: 15, tailChance: 0.5, tailPower: 0.66, tailMagic: true }],
+  ["skill_tail_whip", "技能卷轴·甩尾", "skill", [["兽", 1], ["草", 1]], 92, { learn: "tail_whip" }],
+  ["skill_tail_pat", "技能卷轴·拍打", "skill", [["兽", 1], ["骨", 1]], 124, { learn: "tail_pat" }],
+  ["skill_tail_spin", "技能卷轴·尾旋", "skill", [["星", 1], ["兽", 1]], 176, { learn: "tail_spin" }],
+];
+const REC = new Map(RECIPES.map((r) => [r[0], r]));
+export const recipe = (id) => REC.get(id) || null;
+
+// 开局就会的五张，其余去商会学（花钱）。
+export const START_RECIPES = [
+  "potion_heal",
+  "potion_energy",
+  "gear_gloves",
+  "curio_bell",
+  "scroll_gather",
+];
+export const RECIPE_LEARN_FACTOR = 8; // 学费 = 基础价值 × 8
+
+// ── 阶位（2026-11-09 用户 m02685 提出、m03197 拍板 5A/6A） ──────────────
+// 配方按基础价值三等分：<71 一阶、<119 二阶、其余三阶（122 张切成 43/39/40）。
+// 另外「槽位必须用到高阶材料」的配方会被抬上去 —— 不然会出现「10 级能炼龙鳞护甲」
+// 这种明显不合理的事（它要的三阶料，10 级根本采不到、也买不起）。
+export const RECIPE_TIER_BASE = [0, 71, 119, 200]; // 下标 0 占位，tier 从 1 起
+export function recipeBaseTier(base) {
+  if (base < RECIPE_TIER_BASE[1]) return 1;
+  if (base < RECIPE_TIER_BASE[2]) return 2;
+  if (base < RECIPE_TIER_BASE[3]) return 3;
+  return 4;
+}
+/** 配方阶位 = max(基础价值那一档, 槽位要求的材料最低可得阶)。 */
+export function recipeTier(id) {
+  const r = recipe(id);
+  if (!r) return 1;
+  // 技能卷轴的阶位跟着「学到的技能」走，不然 33 张全挤在 2/3 阶（见 skillTier）。
+  if (r[2] === "skill" && r[5]?.learn) return skillTier(r[5].learn);
+  let tier = recipeBaseTier(r[4]);
+  for (const [want] of r[3]) {
+    tier = Math.max(tier, Math.min(4, minTierOfWant(want)));
+  }
+  return tier;
+}
+
+// ── 品质 ───────────────────────────────────────────────
+// score = 40 + (平均阶级 - 1) × 30 + 器材/运气修正。数值挂在产品上，直接决定卖价与效果强度。
+export const QUALITY_TIERS = [
+  { min: 95, key: "perfect", label: "完美" },
+  { min: 80, key: "fine", label: "精品" },
+  { min: 60, key: "good", label: "优良" },
+  { min: 30, key: "plain", label: "普通" },
+  { min: -1, key: "fail", label: "不明产物" },
+];
+export function qualityOf(score) {
+  return QUALITY_TIERS.find((q) => score >= q.min);
+}
+
+// 品质分档倍率（2026-11-09 用户 m12050 + 鱼鱼 m 提出）：
+// 「按品质分档给，普通没有、优良多一档、再往上翻倍，别按数字线性涨，不然越往后越离谱」。
+// 原来属性走 0.75 ~ 1.05 的线性系数，同档里 95 分和 100 分看不出差别、跨档也没有台阶感，
+// 好东西白炼。改成按档给固定倍率：同档完全一样，跨档才跳。
+// ⚠️ 只作用于「属性/效果」，卖价（priceOf）仍走线性 —— 卖得贵是应该的，别把价格也拉成阶跃。
+export const QUALITY_MULTIPLIER = {
+  fail: 0.6, // 不明产物：残缺品，属性比裸还差
+  plain: 0.9, // 普通：略低于标称
+  good: 1.15, // 优良：开始有赚头
+  fine: 1.4, // 精品
+  perfect: 1.7, // 完美
+};
+export function qualityMultiplier(score) {
+  return QUALITY_MULTIPLIER[qualityOf(score).key] ?? 1;
+}
+
+// 把一件成品的 effect 按它自己的品质缩放成「实际生效值」。
+// effectsOf（算属性）和 describeEffect（面板文案）都走这里，
+// 否则「面板写 +4、实际打出来 +6」这种对不上迟早出一次。
+// 注意：duration（出行时长倍率）和 energy（精力消耗倍率）不缩放 ——
+// 它们本身就是 1 附近的倍率，再乘一次会变成 1.4 倍行程，太离谱。
+export function scaleEffectForQuality(effect, score) {
+  const e = effect || {};
+  const q = qualityMultiplier(score);
+  const out = { ...e };
+  if (e.rare) out.rare = e.rare * q;
+  if (e.extra) out.extra = e.extra * q;
+  if (e.bonus) out.bonus = Math.max(1, Math.round(e.bonus * q));
+  for (const k of ["atk", "mag", "def", "mdef", "spd"]) {
+    if (e[k]) out[k] = Math.round(e[k] * q);
+  }
+  return out;
+}
+// 每次开火有 8% 概率手滑炸锅（跟配料无关）。熟练度越高越不容易炸 —— 做够 20 锅就稳了。
+export const BREW_SLIP_CHANCE = 0.08;
+// 卖价：基础价值 × (0.7 + 品质/100)。失败品只有三成价，但也能卖。
+export function priceOf(base, score) {
+  const factor = score < 30 ? 0.3 : 0.7 + Math.min(100, score) / 100;
+  return Math.max(1, Math.round(base * factor));
+}
+
+// ── 掉落 ───────────────────────────────────────────────
+// 2026-11-11 用户 m13558 推翻了 18A 的「按环境标签大杂烩」：
+//   「二阶图掉落二阶特定的素材，每个图都有特别的；然后低阶的随机掉落 相似属性的。
+//     1阶图指定1阶掉落 / 2阶图指定2阶掉落 + 随机相似属性1阶 / 3阶图指定3阶掉落 + 随机相似属性1、2阶」
+// ⇒ 每个地点多一个 own:[[素材id,权重]…]，就是这张图「这一阶」特产什么（手挑的，别的图没有）。
+//    低阶池不手写，按「和 own 共享什么标签」现算 —— 雪地出石头、洞穴出兽骨，
+//    加新素材只要打标签，低阶池自动跟着变。
+//
+// place = { tier:1|2|3, own:[[id,权重]…], env:[标签…], special?:[素材id…] }
+export const LOOT_PROFILE = {
+  1: { own: 100, low: {} }, // 一阶图：只产本图那一阶，不给别的阶
+  2: { own: 78, low: { 1: 22 } }, // 二阶图：本阶特产 + 相似的一阶
+  3: { own: 70, low: { 2: 18, 1: 12 } }, // 三阶图：本阶特产 + 相似的二阶、一阶
+  // 四阶图（龙眠雪山）：本阶特产为主，下三阶都掉一点，但占比压得很低 ——
+  // 让「专程去一趟」值得，又不至于一进雪山顶掉半份普通料。
+  4: { own: 66, low: { 3: 16, 2: 12, 1: 6 } },
+};
+
+// 件数按采集阶位加（拍板 11B：+0 / +2 / +4，四阶 +7）。
+export const TIER_LOOT_EXTRA = { 1: 0, 2: 2, 3: 4, 4: 7 };
+
+// 阶位遍历用的范围（2026-11-12 用户 m20052 把上限从 3 提到 4）。
+// 所有「按阶循环」的地方都走这个，别再写死 [1,2,3]。
+export const TIER_RANGE = Array.from({ length: MAX_TIER }, (_, i) => i + 1);
+
+// 标签稀有度：越少见的标签越能说明「这是什么地方」。
+// 「甜」有二十来种素材带，拿它当相似依据等于没依据；「星」「灵」只有两三种，一说就准。
+const TAG_COUNT = Object.fromEntries(TIER_RANGE.map((t) => [t, new Map()]));
+const TIER_COUNT = Object.fromEntries(TIER_RANGE.map((t) => [t, 0]));
+for (const m of MATERIALS) {
+  const tier = m[2];
+  if (!TAG_COUNT[tier]) continue;
+  TIER_COUNT[tier]++;
+  for (const t of m[4] || []) TAG_COUNT[tier].set(t, (TAG_COUNT[tier].get(t) || 0) + 1);
+}
+function tagWeight(tier, tag) {
+  const total = TIER_COUNT[tier] || 1;
+  const n = TAG_COUNT[tier]?.get(tag) || 1;
+  return Math.log(1 + total / n);
+}
+
+const POOL_CACHE = new WeakMap();
+
+function emptyPool() {
+  const out = { spec: [], tags: [] };
+  for (const t of TIER_RANGE) out[t] = [];
+  return out;
+}
+
+function ownListOf(place) {
+  const tier = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const own = Array.isArray(place?.own) ? place.own.filter(([id]) => material(id)) : [];
+  if (own.length) return own;
+  // 老数据兜底：没有 own 就从 loot 里取同阶那批（等价于以前手写的表）。
+  const legacy = (Array.isArray(place?.loot) ? place.loot : []).filter(([id]) => (material(id)?.[2] || 1) === tier);
+  if (legacy.length) return legacy;
+  return (Array.isArray(place?.loot) ? place.loot : []).filter(([id]) => material(id));
+}
+
+/** 这一带能产什么：{ 1:[{id,w}], 2:[…], 3:[…], spec:[id…], tags:[{tier,tags}] } */
+export function placePool(place) {
+  if (!place || typeof place !== "object") return emptyPool();
+  const hit = POOL_CACHE.get(place);
+  if (hit) return hit;
+  const tier = Math.max(1, Math.min(MAX_TIER, place.tier || 1));
+  const own = ownListOf(place);
+  const out = emptyPool();
+  out[tier] = own.map(([id, w]) => ({ id, w: Math.max(1, Number(w) || 1) }));
+
+  // 本阶 own 的标签画像：tag → 出现几次。
+  const profile = new Map();
+  for (const { id } of out[tier]) for (const t of material(id)?.[4] || []) profile.set(t, (profile.get(t) || 0) + 1);
+
+  for (const low of TIER_RANGE) {
+    if (low >= tier) continue;
+    const scored = [];
+    for (const m of MATERIALS) {
+      if (m[2] !== low) continue;
+      let score = 0;
+      const shared = [];
+      for (const t of m[4] || []) {
+        const n = profile.get(t);
+        if (!n) continue;
+        score += Math.log(1 + n) * tagWeight(low, t);
+        shared.push(t);
+      }
+      if (score <= 0) continue;
+      scored.push({ id: m[0], score, shared });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    const keep = scored.slice(0, Math.max(3, Math.min(14, scored.length)));
+    const max = keep[0]?.score || 1;
+    out[low] = keep.map((x) => ({ id: x.id, w: Math.max(1, Math.round((x.score / max) * 8)) }));
+    out.tags.push({ tier: low, tags: [...new Set(keep.flatMap((x) => x.shared))].slice(0, 6) });
+  }
+  const ownTags = [...new Set(out[tier].flatMap((x) => material(x.id)?.[4] || []))].slice(0, 6);
+  out.tags.push({ tier, tags: ownTags });
+  out.spec = (Array.isArray(place.special) ? place.special : []).filter((id) => material(id));
+  POOL_CACHE.set(place, out);
+  return out;
+}
+
+/** 老接口：摊平成 [[id, 权重]…]，给「多带一件」「按标签找地点」这些地方用。 */
+export function lootTableOf(place) {
+  const pool = placePool(place);
+  const tier = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const prof = LOOT_PROFILE[tier] || LOOT_PROFILE[1];
+  const out = [];
+  for (const t of TIER_RANGE) {
+    const list = pool[t];
+    if (!list.length) continue;
+    const share = t === tier ? prof.own : prof.low?.[t] || 0;
+    if (share <= 0) continue;
+    const sum = list.reduce((acc, x) => acc + x.w, 0) || 1;
+    for (const x of list) out.push([x.id, (share * x.w) / sum]);
+  }
+  for (const id of pool.spec) out.push([id, 1.2]);
+  return out;
+}
+
+/**
+ * 面板用：本图这一阶产什么、外加哪几阶的相似料（拍板 20C 的「随机（N 种）」）。
+ * 返回 [{tier, own, label, chance, count, tags, ids}]，按阶倒序。
+ */
+export function lootRows(place, playerTier = 1) {
+  const pool = placePool(place);
+  const tier = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const prof = LOOT_PROFILE[tier] || LOOT_PROFILE[1];
+  const rows = [];
+  const totalChance = prof.own + Object.values(prof.low || {}).reduce((a, b) => a + b, 0) || 1;
+  const push = (t, share) => {
+    const list = pool[t];
+    if (!list.length || share <= 0) return;
+    const tagBox = pool.tags.find((x) => x.tier === t);
+    rows.push({
+      tier: t,
+      own: t === tier,
+      label: t === tier ? "指定" : "相似",
+      chance: Math.round((share / totalChance) * 100),
+      count: list.length,
+      tags: tagBox ? tagBox.tags : [],
+      ids: list.map((x) => x.id),
+    });
+  };
+  push(tier, prof.own);
+  for (const t of TIER_RANGE.filter((x) => x < tier).sort((a, b) => b - a)) {
+    if (t >= tier) continue;
+    push(t, prof.low?.[t] || 0);
+  }
+  if (!rows.length && pool.spec.length) {
+    rows.push({ tier: 1, own: false, label: "限定", chance: 100, count: pool.spec.length, tags: [], ids: pool.spec });
+  }
+  return rows.sort((a, b) => b.tier - a.tier);
+}
+
+/**
+ * 摇一地点的一趟掉落。
+ * tier = 采集者的阶位（决定件数），rare = 采集装备的稀有加成（让低阶里更偏难得的那几样）。
+ */
+export function rollLoot(place, { rare = 0, extra = 0, tier = 1 } = {}) {
+  const pool = placePool(place);
+  const pTier = Math.max(1, Math.min(MAX_TIER, Math.round(tier) || 1));
+  const spot = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const prof = LOOT_PROFILE[spot] || LOOT_PROFILE[1];
+  const buckets = [];
+  if (pool[spot].length && prof.own > 0) buckets.push({ w: prof.own, list: pool[spot] });
+  for (const t of TIER_RANGE.filter((x) => x < spot).sort((a, b) => b - a)) {
+    const share = prof.low?.[t] || 0;
+    if (share > 0 && pool[t].length) buckets.push({ w: share * (1 + rare * 0.5), list: pool[t] });
+  }
+  const total = buckets.reduce((a, b) => a + b.w, 0);
+  const count = 3 + (Math.random() < 0.5 ? 1 : 0) + extra + (TIER_LOOT_EXTRA[pTier] || 0);
+  const picked = new Set();
+  const out = [];
+  const pickFrom = (list) => {
+    const rest = list.filter((x) => !picked.has(x.id));
+    const from = rest.length ? rest : list;
+    let roll = Math.random() * from.reduce((a, x) => a + x.w, 0);
+    for (const x of from) {
+      roll -= x.w;
+      if (roll <= 0) {
+        picked.add(x.id);
+        return x.id;
+      }
+    }
+    const last = from[from.length - 1];
+    picked.add(last.id);
+    return last.id;
+  };
+  for (let i = 0; i < count; i++) {
+    if (total <= 0) break;
+    let roll = Math.random() * total;
+    let hit = buckets[0];
+    for (const bucket of buckets) {
+      roll -= bucket.w;
+      if (roll <= 0) {
+        hit = bucket;
+        break;
+      }
+    }
+    if (!hit?.list?.length) continue;
+    out.push(pickFrom(hit.list));
+  }
+  // 限定地点的特殊素材（用户 m03131）。
+  if (pool.spec.length && Math.random() < 0.18) out.push(pickFrom(pool.spec.map((id) => ({ id, w: 1 }))));
+  if (!out.length) {
+    const fallback = pool[spot].length ? pool[spot] : MATERIALS.filter((m) => m[2] === 1).map((m) => ({ id: m[0], w: 1 }));
+    if (fallback.length) out.push(fallback[Math.floor(Math.random() * fallback.length)].id);
+  }
+  return out;
+}
+
+
+// ── 活计加成 ───────────────────────────────────────────
+// 用户 2026-11-08：「如果有钓鱼或者采集，或者战斗事件（随机执行），可以获取对应的额外素材 1-2」。
+// 按地点的主要活计（fishing/herb/mining）挑同类素材，45% 概率多带 1~2 件。
+const JOB_TAGS = {
+  fishing: ["鱼", "水", "海"],
+  herb: ["草", "花", "菌", "果", "谷"],
+  mining: ["矿", "石", "火", "机"],
+};
+export function rollJobBonus(place, { luck = 0 } = {}) {
+  const tags = JOB_TAGS[place.action] || [];
+  const table = lootTableOf(place);
+  const same = table.filter(([id]) => (material(id)?.[4] || []).some((t) => tags.includes(t)));
+  const pool = same.length ? same : table;
+  if (!pool.length) return [];
+  if (Math.random() > 0.45 + luck) return [];
+  const n = Math.random() < 0.55 ? 1 : 2;
+  const out = [];
+  // 额外素材也不该重样：挑过的先从池子里摘掉，池子不够才允许重复。
+  const rest = [...pool];
+  for (let i = 0; i < n && rest.length; i++) {
+    let roll = Math.random() * rest.reduce((a, [, w]) => a + w, 0);
+    let idx = rest.length - 1;
+    for (let j = 0; j < rest.length; j++) {
+      roll -= rest[j][1];
+      if (roll <= 0) {
+        idx = j;
+        break;
+      }
+    }
+    out.push(rest[idx][0]);
+    rest.splice(idx, 1);
+  }
+  return out;
+}
+
+// ── 炼金 ───────────────────────────────────────────────
+// picked 是玩家实际投进去的素材 id 列表，必须与槽位一一对上。
+// 返回 null 表示投料不匹配（前端应已拦住，这里再校验一次防止手改请求）。
+export function brew(recipeId, picked, { bonus = 0 } = {}) {
+  const r = recipe(recipeId);
+  if (!r) return null;
+  const slots = r[3];
+  const need = slots.reduce((a, [, n]) => a + n, 0);
+  if (!Array.isArray(picked) || picked.length !== need) return null;
+  const pool = [...picked];
+  // 「舍得用好料」的奖励：某个槽位本该用族里最低阶的料，你用了更高阶的，
+  // 就每件 +3（最多 +9）。2026-11-09 之前这里是「素材 id 恰好等于槽位名」才 +6，
+  // 但槽位写的是中文族名（木/草/水）、素材 id 是 wood1/herb1，永远对不上，
+  // 277 个槽位里只有 12 个 id 型槽位能触发 —— 等于这一项常年是 0。
+  let upgraded = 0;
+  for (const [want, n] of slots) {
+    const floor = minTierOfWant(want);
+    for (let i = 0; i < n; i++) {
+      const idx = pool.findIndex((id) => {
+        const m = material(id);
+        return m && (id === want || (m[4] || []).includes(want));
+      });
+      if (idx < 0) return null;
+      const got = material(pool[idx])?.[2] || 1;
+      if (got > floor) upgraded++;
+      pool.splice(idx, 1);
+    }
+  }
+  if (pool.length) return null;
+  const tiers = picked.map((id) => material(id)?.[2] || 1);
+  const avg = tiers.reduce((a, b) => a + b, 0) / tiers.length;
+  // 手滑炸锅：跟配料好坏无关，纯运气。不这样的话 score 的下限是 36，
+  // 「不明产物」那档永远碰不到，失败品就成了摆设。
+  const slipped = Math.random() < BREW_SLIP_CHANCE * (1 - bonus / 24);
+  // 2026-11-09 用户 m03085 指出「基础给太高，等级加成后都 100 以上」：
+  // 原来 40 + (avg-1)*30，从一阶料跨到二阶料就 +30 分，三阶料直接常驻完美，
+  // 上限 100 还被 clamp 白丢一大截。现在 base 34 / 斜率 20，
+  // 把上方空间留给熟练度（最多 +16）和等级加成（最多 +8）——
+  // 三阶裸炼落在「优良」，完美要「三阶料 + 练很久 + 等级够」才稳定。
+  const normal = Math.round(
+    34 + (avg - 1) * 20 + Math.min(9, upgraded * 3) + bonus + (Math.random() * 8 - 4),
+  );
+  const score = slipped
+    ? 6 + Math.floor(Math.random() * 18) // 6~23，必然落进 fail 档
+    : Math.max(0, Math.min(100, normal));
+  const q = qualityOf(score);
+  return {
+    recipeId,
+    score,
+    quality: q.key,
+    qualityLabel: q.label,
+    value: priceOf(r[4], score),
+    label: q.key === "fail" ? "不明的" + r[1] : r[1],
+  };
+}
+
+// 装备加成汇总：rare 稀有率、duration 出行时长倍率、energy 精力消耗倍率、
+// extra 每趟多带一件的概率、night 提灯（白天也能去夜里的地方）、bonus 炼金品质、
+// 以及战斗属性 atk/mag/def/mdef/spd 和装备自带的技能列表。
+export function effectsOf(equipped, goodsById, learned) {
+  const out = {
+    rare: 0,
+    duration: 1,
+    energy: 1,
+    extra: 0,
+    night: false,
+    bonus: 0,
+    atk: 0,
+    mag: 0,
+    def: 0,
+    mdef: 0,
+    spd: 0,
+    // 2026-11-09 技能扩充后新增的战斗侧加成
+    guard: 0,      // 受到的伤害减少比例
+    weaken: 0,     // 敌人攻击削弱比例
+    first: 0,      // 第一回合额外伤害
+    pierce: 0,     // 无视防御比例
+    flee: 0,       // 遭遇率降低比例
+    heal: 0,       // 打赢后额外回的精力
+    mood: 0,       // 心情
+    // 2026-11-11 用户 m05265 / 拍板 26A：尾巴的「条件追击」——
+    // tailChance 是主攻击命中后追加一下的概率，tailPower 是那一下的倍率，
+    // tailMagic 表示按魔攻算，tailDouble 是尾旋的二次追加。
+    tailChance: 0,
+    tailPower: 0,
+    tailMagic: false,
+    tailDouble: 0,
+    skills: [],
+  };
+  for (const uid of Object.values(equipped || {})) {
+    const g = uid && goodsById.get(uid);
+    if (!g) continue;
+    const r = recipe(g.recipeId);
+    const e = r?.[5] || {};
+    // 品质按档给倍率（见 QUALITY_MULTIPLIER）：同档一样，跨档才跳。
+    // 缩放统一走 scaleEffectForQuality，跟面板文案（describeEffect）用同一套算法。
+    const se = scaleEffectForQuality(e, g.score);
+    if (se.rare) out.rare += se.rare;
+    if (se.duration) out.duration += se.duration;
+    if (se.energy) out.energy -= se.energy;
+    if (se.extra) out.extra += se.extra;
+    if (se.bonus) out.bonus += se.bonus;
+    if (e.night) out.night = true;
+    if (se.atk) out.atk += se.atk;
+    if (se.mag) out.mag += se.mag;
+    if (se.def) out.def += se.def;
+    if (se.mdef) out.mdef += se.mdef;
+    if (se.spd) out.spd += se.spd;
+    // 尾巴：trigger / 倍率按品质不缩放（跟 guard/pierce 一个待遇），属性照常累加。
+    if (e.tailChance) out.tailChance += e.tailChance;
+    if (e.tailPower) out.tailPower += e.tailPower;
+    if (e.tailMagic) out.tailMagic = true;
+    if (e.tailDouble) out.tailDouble += e.tailDouble;
+    if (e.skill) out.skills.push(e.skill);
+  }
+  // 学会的技能是永久的，不占装备位。
+  for (const id of learned || []) if (skill(id)) out.skills.push(id);
+  out.skills = [...new Set(out.skills)];
+  // 技能带来的加成一并算进来 —— 以前只算 gather 的 rare/extra，
+  // 其余字段（guard/weaken/first/pierce/flee/heal/bonus/属性）全被丢掉了，
+  // 2026-11-09 技能扩充时一并对齐。
+  for (const id of out.skills) {
+    const sk = skill(id);
+    if (!sk) continue;
+    if (sk.rare) out.rare += sk.rare;
+    if (sk.extra) out.extra += sk.extra;
+    if (sk.guard) out.guard += sk.guard;
+    if (sk.weaken) out.weaken += sk.weaken;
+    if (sk.first) out.first += sk.first;
+    if (sk.pierce) out.pierce += sk.pierce;
+    if (sk.flee) out.flee += sk.flee;
+    if (sk.heal) out.heal += sk.heal;
+    if (sk.bonus) out.bonus += sk.bonus;
+    if (sk.mood) out.mood += sk.mood;
+    if (sk.duration) out.duration += sk.duration - 1;
+    if (sk.energy) out.energy -= 1 - sk.energy;
+    if (sk.atk) out.atk += sk.atk;
+    if (sk.mag) out.mag += sk.mag;
+    if (sk.def) out.def += sk.def;
+    if (sk.mdef) out.mdef += sk.mdef;
+    if (sk.spd) out.spd += sk.spd;
+    // 尾巴技能（甩尾 / 拍打 / 尾旋）
+    if (sk.tailChance) out.tailChance += sk.tailChance;
+    if (sk.tailPower) out.tailPower += sk.tailPower;
+    if (sk.tailDouble) out.tailDouble += sk.tailDouble;
+  }
+  out.duration = Math.max(0.6, Math.min(1.15, out.duration));
+  out.energy = Math.max(0.5, Math.min(1, out.energy));
+  out.extra = Math.min(0.75, out.extra);
+  out.guard = Math.min(0.7, out.guard);
+  out.weaken = Math.min(0.6, out.weaken);
+  out.flee = Math.min(0.5, out.flee);
+  out.pierce = Math.min(0.6, out.pierce);
+  // 尾巴：触发率最多 60%（三阶尾锤 40% + 甩尾 15% = 55% 刚好在线内），
+  // 倍率最多 0.85（三阶尾锤 0.65 + 拍打 0.15 = 0.8）。
+  out.tailChance = Math.min(0.6, out.tailChance);
+  out.tailPower = Math.min(0.85, out.tailPower);
+  out.tailDouble = Math.min(0.4, out.tailDouble);
+  return out;
+}
+
+// ── 每日行情 ───────────────────────────────────────────
+// 商会每天换个口味：一个类目抢手（卖出 +25%），一个类目滞销（−15%）。
+// 用北京日做种子，同一天所有人看到的是同一个行情，刷新不会变。
+export const CATEGORIES = ["potion", "gear", "scroll", "curio", "skill"];
+export const MARKET_HOT = 0.25;
+export const MARKET_COLD = -0.15;
+
+export function marketFor(day) {
+  const order = [...CATEGORIES].sort((a, b) =>
+    createHash("sha256")
+      .update("market:" + day + a)
+      .digest("hex")
+      .localeCompare(createHash("sha256").update("market:" + day + b).digest("hex")),
+  );
+  const hot = order[0];
+  const cold = order[order.length - 1];
+  const rows = order.map((c) => ({
+    category: c,
+    rate: c === hot ? MARKET_HOT : c === cold ? MARKET_COLD : 0,
+  }));
+  return { day, hot, cold, rows };
+}
+
+// 按行情折算实际能卖多少（上架标价不动，卖出时按当天行情结算）。
+export function marketPrice(base, category, market) {
+  if (!market) return Math.max(1, Math.round(base));
+  const row = (market.rows || []).find((r) => r.category === category);
+  const rate = row ? row.rate : 0;
+  return Math.max(1, Math.round(base * (1 + rate)));
+}
+
+// ── 简介 ───────────────────────────────────────────────
+// 点开物品时给她看的一句话。写成「她自己会怎么形容」，不要写成说明书。
+export const MATERIAL_DESC = {
+  wood1: "从树下捡的细枝，晒得半干，捏一下会响。烧起来有松木的香。",
+  herb1: "贴着石头长的一层湿软苔。闻着是泥土味，捣碎了能当药引子。",
+  leaf1: "总能在一片草里认出它来。据说踩到会倒霉，所以她走路都看着地。",
+  berry1: "熟透的一捏就破，指头会染成紫色。她总是一边走一边吃，带回来剩的不多。",
+  stone1: "海边最常见的石头，棱角被水磨圆了。能压纸，也能垫在锅底下。",
+  ore2: "敲开灰壳，断面有金属的亮点。一个人搬不动太多，挑几块好的就够。",
+  ore3: "在火里烧过一遍都不变形，颜色像旧铜器。不常见，碰上了要带走。",
+  water1: "从岩缝里淌出来的活水，凉得手指发麻。装一瓶回来煮药最合适。",
+  fish1: "巴掌长的小鱼，鳞片在光下泛银。她用草绳串起来提着。",
+  shell1: "被浪推上岸的空壳，里面还留着一层珠光。攒一兜能串成风铃。",
+  shell2: "得掰开才知道里面有没有东西。她从不敢随便掰，怕弄坏了。",
+  fang1: "掉在地上的，不知道是谁的。硬得像石头，能磨成粉。",
+  hide1: "不知道什么动物蜕下的皮，晒硬了。泡软了还能用，就是味儿有点大。",
+  scrap1: "锈得发绿的金属片，边角卷着。看着没用，却能顶替不少零件。",
+  gear2: "齿口还严丝合缝，不知道是多少年前的。转一下能听见咔哒声。",
+  core3: "握在手心里会慢慢变暖，夜里能看见里面有一点光在动。很贵，也很少见。",
+  pow2: "从菌褶上刮下来的细粉，一碰就飘。装在瓶里像一团紫雾。",
+  salt1: "退潮后留在石洼里的白霜，刮下来就是盐。尝一口是海的味道。",
+  glass2: "浪磨了不知多少年，玻璃没了棱角，成了一块雾色的小石头。",
+  cap1: "伞盖圆圆的，背面是细密的褶。烤一下会出水，汤会变鲜。",
+  glow2: "一碰就亮，松手慢慢暗下去。她喜欢摆在床头当小灯。",
+  grain1: "路边野生的，颗粒不大但很实。搓一把就有小半把麦子。",
+  flower1: "颜色很淡，摘下来半天就蔫了。她还是喜欢带一朵回来插在瓶里。",
+  honey2: "蜂巢边渗出来的，甜里带一点苦。得小心别惹到主人。",
+  fire3: "摸上去是烫的，会像心跳一样微微鼓动。装不进木箱，得单独包好。",
+  sulphur2: "黄绿色的小块，闻着一股刺鼻味。遇火会冒出蓝焰。",
+  obs3: "断口像玻璃一样锋利，能映出人影。她总说这石头看着冷。",
+  star3: "抓一把会从指缝里漏光，剩下的还在发微光。只有退潮后的沙滩上有。",
+  moon2: "只在没有月亮的夜里显出来，一碰就散出淡蓝的光。",
+  dew2: "叶尖上聚成一颗的那滴，比别处的水都清。得赶在天亮前去收。",
+  wood2: "有一股干净的香味，虫子不怎么肯碰。做柜子、做弓背都用它。",
+  herb3: "只在月出后开一次花，天亮前就合上了。摘的时候手指会沾到一点凉。",
+  fish2: "侧线亮得像镀了银，挣扎起来打手。烤着吃比煮汤香。",
+  crab2: "躲在礁石缝里，钳子比身子还大。抓它得从背后按住壳。",
+  clay1: "河边挖出来的软泥，捏得出形状，烧过之后会变硬。",
+  silk2: "不知道是谁留下的，一抽就能抽很长。轻得像没有重量。（商店/委托/事件才有）",
+  resin2: "把树干划开流出来的，凝固后像一块蜜色的糖。加热会变黏。（商店/委托/事件才有）",
+  ember2: "从熄灭很久的炉灰底下翻出来的，捏起来还是热的。（商店/委托/事件才有）",
+  feather2: "不知什么鸟落的，握着它站在高处会觉得自己轻一点。（商店/委托/事件才有）",
+  pearl3: "在月光下会自己发出一层柔光，颜色像夜色掺了奶。（商店/委托/事件才有）",
+  magic3: "棱角分明的一小块，对着光能看见里面有星屑在慢慢转。（商店/委托/事件才有）",
+  hide2: "摸起来比粗皮革软得多，边缘还带着一层细绒。缝东西最好用。",
+  hide3: "表面有一圈一圈的鳞纹，硬得能挡住刀刃。得先用热水泡软才切得开。",
+  bone2: "中空的，敲一下会响。磨成粉能入药，整根留着能做把手。",
+  bone3: "比她手臂还粗的一节，沉得抱不动。估计是某种很大的东西留下的。",
+  horn2: "弯弯的一支，末端已经磨秃了。摸上去是温的，不像石头。",
+  tusk3: "从中间断开的巨牙，断面是细密的纹。谁都不敢随便碰。",
+  meat1: "还带着体温，用叶子包着。得当天吃掉，不然会坏。",
+  meat2: "肉质紧实，烤过之后皮会脆。她总说这是最香的一种。",
+  apple1: "皮上有一点晒斑，咬开脆得响。树下的落果最好吃。",
+  grape1: "一小串，酸里带甜。压碎了能发酵，她试过一次失败了。",
+  berry2: "比树莓小一圈，颜色深到发紫。摘一把手指就全蓝了。",
+  peach2: "熟透了会自己裂开一道口子，汁水顺着手腕往下淌。",
+  lemon1: "酸得让人眯眼。切片泡水，或者擦在鱼上去腥。",
+  grass1: "叶片很长，边缘有点割手。晒干能编成绳，也能垫箱子。",
+  herb2: "闻起来清清苦苦的，是药里最常见的那一味。",
+  moss2: "厚厚一层绒，按下去会自己慢慢回弹。吸水特别厉害。",
+  reed1: "空心的一根，风一吹会响。编帘子、做鱼篓都用它。",
+  feather1: "轻飘飘的一根，根部还是暖的。插在帽子上或者拿来逗猫。",
+  egg1: "壳上有细密的小斑点，还带着草窝的余温。煮了吃或者留着孵。",
+  stone2: "被水磨得圆滑的一块，握在手里正好。压纸、配重、投石都行。",
+  grass2: "叶子又长又韧，晒干了编东西最顺手。河边的长得最好。",
+  moss3: "漂在水面上的一层绿，捞起来黏黏的。鱼喜欢躲在下面。",
+  herb4: "叶背有一条发亮的金线，只在月光明亮的夜里才看得见。",
+  herb5: "苦得舌根发麻，但熬成汤能压住烧。她每次都要捏着鼻子喝。",
+  root2: "埋在土里很深，挖出来带着泥。切片晒干能存很久。",
+  flower2: "一串小白铃铛，风过的时候好像真会响。摘下来很快就蔫。",
+  flower3: "红得刺眼，花瓣薄得透光。籽能磨成粉，别乱吃。",
+  flower4: "夜里才开，花瓣边缘泛着星一样的浅光。天一亮就合上。",
+  apple2: "比野苹果大三圈，甜得发腻。做糖浆最合适。",
+  orange1: "皮厚，剥开满手都是香气。酸得笑起来。",
+  melon2: "敲一敲声音闷闷的就熟了。切开的瞬间整间屋都是甜的。",
+  nut1: "壳上有一道缝，烤过之后一捏就开。",
+  cap2: "伞面撑得很开，底下是细密的褶。煮汤鲜。",
+  cap3: "泡开之后软软的一大片，咬起来咯吱响。",
+  glow3: "细得像丝，一碰就散出淡淡的光。装在瓶里能亮一整晚。",
+  wood3: "沉得压手，刀砍上去会崩口。得用锯慢慢来。",
+  branch1: "随便捡的一根，烧火或者垫在箱子底下。",
+  bark2: "剥下来还是湿的，闻着有点苦。煮水能退烧。",
+  stone3: "灰白带黑点，砸开断面很糙。垫锅最稳。",
+  ore4: "银亮的一块，不怎么沾灰。据说能挡魔法的东西。",
+  gem2: "透明的紫，对着光会散出好几道亮线。",
+  sand1: "细得从指缝里漏下去。混进陶土里烧东西不易裂。",
+  crystal1: "一小丛棱柱挤在一起长出来的。敲下来一整块才值钱。",
+  water2: "从山石缝里渗出来的，比河水干净。直接喝有点甜。",
+  salt2: "结成方方的一块，敲碎了撒。海边的盐田里堆得最多。",
+  coral2: "粉白色的小枝，连着的时候是软的，干了就硬。",
+  fish3: "额前垂着一根发光的须，深水里能看见一点点光在游。",
+  eel1: "滑得抓不住，得用布裹着。肉质紧，烤着最好吃。",
+  shell3: "一圈一圈绕上去，凑近了能听见海的声音。",
+  claw2: "弯而尖的一枚，断面是角质的。能做钩子。",
+  tail1: "蓬松的一大条，摸起来很舒服。做成掸子正好。",
+  wool2: "软乎乎的一团，还带着草场的气味。纺成线能织东西。",
+  milk1: "装在陶罐里，上面结着一层皮。得赶紧喝。",
+  scale2: "一片一片叠着，边缘发亮。缝在衣服上能挡一下。",
+  slime2: "透明的一团，捏起来会自己弹回去。黏手，但能当胶用。",
+  feather3: "会随着角度变色，从蓝到绿。做装饰最惹眼。",
+  ink1: "黑得发沉，沾在纸上一会儿就干了。写字、画符都行。",
+  ash1: "烧完之后剩下的一捧灰，细得像面粉。能净水，也能上釉。",
+  wax1: "一小块淡黄的蜡，捏软了能塑形。烧起来有蜂蜜味。",
+  // 2026-11-09 第六批限量素材
+  essence3: "一小滴在半空里打着转，怎么也落不下来。看着就让人心里发凉。",
+  starstone3: "从天上落下来的石头，敲一下会有钝钝的回响。夜里能看见里面有点亮。",
+  dragonsaliva3: "装在小罐里，颜色说不清，凑近了有股焦味。据说非常烫手。",
+  glass3: "几粒透亮的砂，会在光下变颜色。烧过之后就成了琉璃。",
+  bloodink3: "浓得发黑的红墨水，一滴就能把整张纸染透。写着会发热。",
+  silk3: "白得近乎透明的一缕，轻得几乎拿不住。风吹过会自己飘起来。",
+  royaljelly2: "稠稠的一小罐，尝起来又甜又呛。精力不好时吃一口很顶事。",
+  moonstone3: "表面有一层淡淡浮动的光，像月亮照在水面上。",
+  plume2: "一根雪白的羽毛，边缘带一点银光。落下来的时候一点声音都没有。",
+  deepcoral3: "从很深的水底捞上来的珊瑚，红得发暗，还带着湿气。",
+};
+
+export const RECIPE_DESC = {
+  potion_heal: "草和水熬出来的淡绿色，喝下去胃里先暖起来。她做得最多的就是这个。",
+  potion_energy: "甜得有点腻，一口下去人就醒了。只在真的累垮的时候才喝。",
+  potion_calm: "点着冒一缕白烟，闻着像雨后的木头。睡不着的晚上用。",
+  potion_warm: "辣口的红汤，手脚冰凉的时候喝一小杯。",
+  potion_clear: "清得几乎看不出颜色，蘸在布上擦眼睛。看书久了用。",
+  potion_night: "深紫色，喝了瞳孔会撑开一点。走夜路前备一瓶。",
+  scroll_gather: "展开能看见附近每样东西大致在哪儿。用完就揉成一团塞回包里。",
+  scroll_lucky: "字会自己慢慢挪位置，看久了头晕。说是能改运，谁知道。",
+  scroll_home: "撕开的那一刻，脚下就变成了家门口。用一次少一张，很贵。",
+  gear_gloves: "掌心多加了一层厚皮，翻石头不硌手。她说戴上能摸到更多东西。",
+  gear_boots: "底子软，走远路不磨脚。穿上走起来会快一些。",
+  gear_charm: "小小一只鲸鱼挂在颈上，走起来会轻轻碰响。",
+  gear_lamp: "挂在腰上的一盏小灯，照得不远，但够看清脚下。进洞没它不敢走。",
+  gear_basket: "编得松松的，背在身上不硌。能多塞不少东西。",
+  curio_lens: "对着东西看会放大好几倍。她用来看两块石头有什么不一样。",
+  curio_bell: "挂在窗边，风一来就响一声，像很远的地方有水。",
+  curio_candle: "烧起来是甜的，烟一直直直往上飘，不歪。",
+  curio_ink: "写在纸上会微微发亮，干了就看不见。得对着光才读得出来。",
+  curio_toy: "缝得歪歪扭扭，但尾巴摇起来很可爱。",
+  curio_orb: "转起来里面有一整片星空在动。她可以看很久。",
+  gear_staff: "削得很直的一根木杖，顶端嵌了一小片光。她举起来的时候杖头会热。",
+  gear_sword: "刃口不算锋利，胜在压手。挥起来有一点闷响。",
+  gear_wand: "杖头是一尾小鲸鱼的形状，蓝宝石嵌在尾巴尖。挥动时有水声。",
+  gear_shield: "鳞片一片压一片地叠着，敲上去是石头的声音。挡过几次狠的。",
+  gear_armor: "厚皮缝的，肩上一道旧线。穿久了会软下来，贴着她走。",
+  gear_ring: "细鳞串成的圈，戴在手上会随体温变温。转一下能看见很淡的蓝。",
+  skill_fireball: "把火压在纸里的那种卷轴。读出来的时候，手里会先暖一下。",
+  skill_heavy: "写着一段很短的句子，念完力气会突然大一阵。",
+  skill_eye: "字迹挤在一起，看久了眼睛会发花。据说之后就能看见石头里有什么。",
+  potion_dream: "睡前一小勺，梦里会出现很平整的草地。醒来嘴有点甜。",
+  potion_iron: "铁锈色的浓汤，喝完手不抖了。挖矿前喝最合适。",
+  potion_sea: "咸里带甜，一口就想起海。夏天卖得最好。",
+  curio_mobile: "贝壳串在细木枝上，风一来就是一串叮咚。挂在工房门口。",
+  curio_box: "香柏木做的，合上之后一屋子都是那个味儿。里面垫了绒布。",
+  gear_apron: "围裙上多缝了一层厚布，溅到药水也不怕。穿上手更稳。",
+  gear_gloves2: "丝线编的，薄得像没戴，却能摸出手套摸不到的东西。",
+  gear_lantern: "灯罩里封着一小片星辉，照出的光偏蓝。夜里看得特别清。",
+  potion_pearl: "半透明的乳白，晃一晃里面有细小的光在打转。很贵，很少做。",
+  curio_orb2: "比星象仪小一号，拿在手里转，星轨会跟着你的手走。",
+  gear_ring2: "琥珀里封着一小片光。戴久了指头会暖暖的。",
+  scroll_return: "比归途卷轴更快，撕开的同时风就把人带走了。",
+  gear_fishing: "细木杆子，线上挂着一枚小浮标。甩出去的时候手腕要侧一下。",
+  gear_sickle: "弯弯的一小把，刃口薄。割草割药都不伤根。",
+  gear_pick: "一头尖一头平，掂着有分量。敲石头比用手快得多。",
+  gear_basket2: "用兽皮缝的大背篓，背在身上不勒肩。装得比藤编的那个多。",
+  gear_dagger: "骨头磨的刃，白得发亮。轻，抽出来几乎没声音。",
+  gear_hideboots: "靴筒高到小腿，穿上走起来很稳。怕水的皮，她自己上过油。",
+  gear_bonecharm: "几节小骨串在一起，用皮绳系着。据说能挡一下邪的东西。",
+  gear_hat: "宽檐草帽，编得松松的。夏天遮阳，下雨也能挡一点。",
+  potion_apple: "熬到发稠的苹果糖浆，兑水喝。甜得有点上头。",
+  potion_sour: "酸得牙齿发麻，但喝完人就精神了。",
+  curio_drum: "巴掌大的小鼓，皮面绷得很紧。敲起来声音闷闷的。",
+  curio_bonepipe: "吹起来是一声长长的呜咽，能把林子的鸟惊起来。",
+  curio_mobile2: "把几根鸟羽吊在细线上，风一过就轻轻打转。",
+  curio_egg: "蛋壳上画了很细的花，摆在窗台上。她不太敢碰，怕碎了。",
+  potion_meat: "熬到汤色发浑的肉羹，撒一把麦子。冷天喝一碗最实在。",
+  gear_feather: "一层层羽毛叠起来的小披肩，走路的时候会轻轻晃。",
+  gear_stoneboots: "护腕上嵌着一块磨圆的河石，抬手挡的时候沉甸甸的。",
+  potion_bloom: "花瓣泡出来的淡粉色水，闻着像整片春天。喷在手腕上。",
+  potion_nutri: "稠稠的一罐，一勺就顶一顿。她自己不太爱吃，但带着省事。",
+  potion_deep: "咸里带鲜，喝下去从喉咙暖到肚子。海边人才会这么配。",
+  potion_ash: "灰白色的一包粉，冲开是清淡的汤。据说能压住不该进身的东西。",
+  potion_wool: "煮到发白的甜汤，浮着一层薄薄的油花。冷天最受欢迎。",
+  potion_ink: "黑乎乎的一小瓶，味道不怎么样。喝完脑子会清醒一整夜。",
+  curio_wing: "几根羽毛和干花扎在一起，挂起来会轻轻摆。",
+  curio_eggcup: "空蛋壳里放了一小片亮的东西，晚上摆在桌上像盏小灯。",
+  curio_coral: "一小丛粉白的枝，插在浅盘里。凑近了像看着海。",
+  curio_gembox: "一块紫色的石头嵌在木座里，压纸的时候会散出细碎的亮。",
+  curio_inkstone: "墨玉打的小砚台，磨墨的时候声音很轻。她写字总用这个。",
+  curio_woolbag: "塞满羊毛的小布袋，抱在怀里暖乎乎的。冬天不离手。",
+  gear_ironsword: "铁木做柄、矿铁做刃，比铜剑沉但砍得动硬壳。",
+  gear_gemwand: "杖头嵌着一块紫水晶，挥动时能拖出一线淡淡的光。",
+  gear_coralshield: "珊瑚打磨成圆盘，外面包了一圈皮边。轻，但很抗打。",
+  gear_scalearmor: "一片片硬鳞缝上去的，穿上像背了一层壳。沉，可心里踏实。",
+  gear_woolcoat: "厚厚的一件披风，风钻不进去。走路的时候会有点热。",
+  gear_moonring: "银环上镶着一小片发淡光的石，夜里会亮一点点。",
+  gear_compass: "指针永远晃个不停，但她相信自己认路比它准。",
+  gear_gloves3: "手掌处加了一层硬皮，抓石头挖土都不会磨破。",
+  gear_hat2: "一圈刚摘的花编成，戴着有香味。隔天就蔫了，所以常编常换。",
+  gear_belt: "普通的宽皮带，扣子是她自己换的。挂着东西很稳。",
+  skill_aid: "一卷薄薄的图册，画的都是怎么缠绷带。撕开就能学会。",
+  skill_step: "上面画着脚印的走向，看完觉得自己脚下轻了不少。",
+  skill_angler: "钓法的图解，连浮标怎么选都写了。撕开就能学会。",
+  skill_herbal: "一叠植物手绘，标着哪些能吃哪些不能。撕开就能学会。",
+  // ── 2026-11-09 第二批技能卷轴（用户 m12687 要洛奇式的六系技能）──
+  skill_wall: "一卷画着盾牌的图，背面写着「站着别动」。撕开就能学会。",
+  skill_counter: "两格漫画：被人打，然后回手。撕开就能学会。",
+  skill_windmill: "一圈旋风似的笔触，中心是一个小人。撕开就能学会。",
+  skill_assault: "第一格里人已经冲到敌人面前了。撕开就能学会。",
+  skill_archery: "拉弓的三个姿势，每根线都标了角度。撕开就能学会。",
+  skill_firearrow: "箭头上缠着一小圈红纹。撕开就能学会。",
+  skill_arrowrain: "天上落下一排箭的示意图。撕开就能学会。",
+  skill_finalshot: "一张弓拉到满的画，纸上只留一个瞄准点。撕开就能学会。",
+  skill_icebolt: "冰棱飞出去的轨迹，边角画得结了霜。撕开就能学会。",
+  skill_thunder: "一道从云上劈下来的线，末端分了三岔。撕开就能学会。",
+  skill_healing: "一只手覆在伤口上，周围冒着柔和的光。撕开就能学会。",
+  skill_meditation: "盘腿坐着的小人，旁边写着「别急」。撕开就能学会。",
+  skill_magicmastery: "密密麻麻的魔纹注解，光看就头疼。撕开就能学会。",
+  skill_alchemy: "锅和天平的对照图，标着每一份该放多少。撕开就能学会。",
+  skill_flameburst: "火焰从掌心里涌出来的一格。撕开就能学会。",
+  skill_watercannon: "水柱直直喷出去，打在靶子上。撕开就能学会。",
+  skill_windblast: "一团风把四周的东西吹开的画。撕开就能学会。",
+  skill_sandstorm: "漫天沙尘里只看得见一个轮廓。撕开就能学会。",
+  skill_cooking: "刀工与火候的图解，还附了两个菜谱。撕开就能学会。",
+  skill_tailoring: "针脚走向和布纹方向都标出来了。撕开就能学会。",
+  skill_smithing: "锤子落下的角度，旁边摆着淬火的桶。撕开就能学会。",
+  skill_music: "几根琴弦和按弦的位置。撕开就能学会。",
+  skill_theory: "五线谱上画着几个圈，注了一句「这里要轻」。撕开就能学会。",
+  skill_overture: "一段起头很响的谱子，页脚写着「开场用」。撕开就能学会。",
+  skill_lullaby: "谱子旁边画着已经睡着的小人。撕开就能学会。",
+  skill_melody: "一条长长绕回来的旋律线。撕开就能学会。",
+  potion_essence: "喝下去肚子里像点了盏灯。这瓶东西熬的时候一直在冒细光。",
+  potion_starfall: "暗蓝色的一小瓶，晃一晃会有亮点在里面打旋。喝完像睡了一整夜。",
+  potion_dragon: "一包发烫的粉，冲开是暗红的汤。她只敢小口喝。",
+  curio_glass: "透明的琉璃瓶子，插两支花进去，光一照亮得很干净。",
+  curio_moonstone: "月亮形状的石头挂在细链上，靠近了会觉得有点凉。",
+  curio_deepcoral: "底座是黄铜，上面一丛红珊瑚，灯一点会透出微光。",
+  gear_dragonscale: "鳞片一片片叠上去，摸着有点发烫。穿上像裹了一层壳。",
+  gear_bloodwand: "深红的墨在杖身里缓缓流动，挥动时有血腥味一闪而过。",
+  gear_silkgloves: "薄得几乎看不见，套在手上却一点也不闷。抓东西的手感格外准。",
+  gear_plumecape: "缝满白色羽毛的披肩，轻得几乎没有重量。走起来像被托着。",
+  gear_jellyring: "黄色的小石嵌在细戒圈里，戴着不饿也不困。",
+  gear_starpick: "镐头那块星陨石一直微微发亮，敲石头时会轻轻震一下。",
+};
+
+export const materialDesc = (id) => MATERIAL_DESC[id] || "";
+export const recipeDesc = (id) => RECIPE_DESC[id] || "";
+
+// ── 技能 ───────────────────────────────────────────────
+// 技能只挂在装备上（穿着才能用），或者靠技能卷轴学会（永久）。
+// kind: attack 战斗 / gather 采集 / life 生活
+// cat:  面板上的分类（战斗 / 弓箭 / 魔法 / 炼金 / 生活 / 音乐），只影响显示分组。
+// 字段含义（2026-11-09 扩充，参考洛奇那套「简单好用」的技能思路）：
+//   power/element/crit  攻击：倍率、走物攻还是魔攻、暴击率
+//   guard               减伤：受到的伤害 ×(1-guard)
+//   weaken              削弱：敌人攻击 ×(1-weaken)
+//   first               先手：第一回合伤害 ×(1+first)
+//   pierce              破防：结算时防御只算 (1-pierce)
+//   heal                打赢后回精力
+//   flee                遭遇率 ×(1-flee)
+//   rare/extra          采集：稀有率 / 多带一件的概率
+//   bonus               炼金品质
+//   duration/energy/mood  出行时长倍率 / 精力消耗倍率 / 心情
+//   atk/mag/def/mdef/spd  被动属性
+export const SKILLS = {
+  // ── 战斗 ──
+  heavy_strike: {
+    label: "重击",
+    kind: "attack",
+    cat: "combat",
+    element: "physical",
+    power: 1.35,
+    crit: 0.18,
+    cost: 5,
+    desc: "抡圆了砸。物理伤害 ×1.35，暴击率 +18%。",
+  },
+  iron_wall: {
+    label: "铁壁",
+    kind: "life",
+    cat: "combat",
+    guard: 0.6,
+    cost: 3,
+    desc: "把盾顶在身前。整场受到的伤害少 60%。",
+  },
+  counter: {
+    label: "反击",
+    kind: "life",
+    cat: "combat",
+    guard: 0.3,
+    first: 0.35,
+    desc: "摆好架势等它先动。减伤 30%，第一回合反手打得更重。",
+  },
+  windmill: {
+    label: "风车",
+    kind: "attack",
+    cat: "combat",
+    element: "physical",
+    power: 1.25,
+    weaken: 0.15,
+    cost: 6,
+    desc: "抡着武器原地转一圈。伤害 ×1.25，顺手把它的架势打散。",
+  },
+  assault: {
+    label: "突击",
+    kind: "attack",
+    cat: "combat",
+    element: "physical",
+    power: 1.2,
+    first: 0.7,
+    cost: 5,
+    desc: "起手就冲上去。第一回合伤害格外高。",
+  },
+
+  // ── 弓箭 ──
+  archery: {
+    label: "弓术",
+    kind: "attack",
+    cat: "archery",
+    element: "physical",
+    power: 1.3,
+    crit: 0.12,
+    desc: "站远了打。物理伤害 ×1.3，暴击率 +12%。",
+  },
+  fire_arrow: {
+    label: "火焰箭",
+    kind: "attack",
+    cat: "archery",
+    element: "physical",
+    power: 1.45,
+    crit: 0.1,
+    desc: "箭头缠上油布点上火。伤害 ×1.45。",
+  },
+  arrow_rain: {
+    label: "箭雨",
+    kind: "attack",
+    cat: "archery",
+    element: "physical",
+    power: 1.35,
+    first: 0.4,
+    desc: "一口气射出去一串。起手特别凶，后面就平了。",
+  },
+  final_shot: {
+    label: "致命箭",
+    kind: "attack",
+    cat: "archery",
+    element: "physical",
+    power: 1.4,
+    pierce: 0.5,
+    desc: "瞄准甲缝。它一半的防御等于没有。",
+  },
+
+  // ── 魔法 ──
+  fireball: {
+    label: "火球",
+    kind: "attack",
+    cat: "magic",
+    element: "magic",
+    power: 1.45,
+    cost: 6,
+    desc: "搓出一团火球砸过去。魔法伤害 ×1.45。魔法师必须搓火球。",
+  },
+  icebolt: {
+    label: "冰刃",
+    kind: "attack",
+    cat: "magic",
+    element: "magic",
+    power: 1.3,
+    weaken: 0.22,
+    cost: 5,
+    desc: "一柄冰锥扎过去，冻得它手脚发僵。它的攻击降两成。",
+  },
+  thunder: {
+    label: "雷击",
+    kind: "attack",
+    cat: "magic",
+    element: "magic",
+    power: 1.55,
+    pierce: 0.3,
+    cost: 8,
+    desc: "从顶上落一道雷。伤害 ×1.55，甲挡不住。",
+  },
+  healing: {
+    label: "治愈",
+    kind: "life",
+    cat: "magic",
+    heal: 26,
+    desc: "掌心的光按在伤口上。打赢之后回一大截精力。",
+  },
+  meditation: {
+    label: "冥想",
+    kind: "life",
+    cat: "magic",
+    heal: 14,
+    mood: 3,
+    energy: 0.9,
+    desc: "闭眼坐一会儿，把散掉的力气收回来。出门也没那么累。",
+  },
+  magic_mastery: {
+    label: "魔法精通",
+    kind: "life",
+    cat: "magic",
+    mag: 6,
+    desc: "咒文字形刻在脑子里了。魔攻 +6。",
+  },
+
+  // ── 炼金术 ──
+  alchemy_mastery: {
+    label: "炼金精通",
+    kind: "life",
+    cat: "alchemy",
+    bonus: 8,
+    desc: "火候看得准，下料不手抖。炼金品质 +8。",
+  },
+  flame_burst: {
+    label: "火焰喷射",
+    kind: "attack",
+    cat: "alchemy",
+    element: "magic",
+    power: 1.4,
+    cost: 6,
+    desc: "把锅里的火引出来往前喷。魔法伤害 ×1.4。",
+  },
+  water_cannon: {
+    label: "水炮",
+    kind: "attack",
+    cat: "alchemy",
+    element: "magic",
+    power: 1.2,
+    weaken: 0.28,
+    cost: 5,
+    desc: "高压水柱砸过去，冲得它站不稳。伤害 ×1.2，它攻击降快三成。",
+  },
+  wind_blast: {
+    label: "风爆",
+    kind: "attack",
+    cat: "alchemy",
+    element: "magic",
+    power: 1.15,
+    flee: 0.35,
+    cost: 4,
+    desc: "推出一团压缩的空气。伤害一般，但一路上少惹一半麻烦。",
+  },
+  sand_storm: {
+    label: "沙尘暴",
+    kind: "attack",
+    cat: "alchemy",
+    element: "magic",
+    power: 1.2,
+    pierce: 0.35,
+    cost: 6,
+    desc: "扬起一捧沙。它睁不开眼，甲缝里全是土。",
+  },
+
+  // ── 生活 ──
+  first_aid: {
+    label: "应急包扎",
+    kind: "life",
+    cat: "life",
+    heal: 12,
+    desc: "打完架给自己缠两圈绷带，回 12 点精力。",
+  },
+  quick_step: {
+    label: "轻步",
+    kind: "life",
+    cat: "life",
+    flee: 0.25,
+    desc: "脚步轻一点。路上遭遇少 25%。",
+  },
+  cooking: {
+    label: "料理",
+    kind: "life",
+    cat: "life",
+    heal: 8,
+    mood: 5,
+    desc: "会做饭的人不慌。赢完心情好一截，也回点精力。",
+  },
+  tailoring: {
+    label: "裁缝",
+    kind: "life",
+    cat: "life",
+    duration: 0.94,
+    desc: "衣服合身，走路都快一点。出门时间短 6%。",
+  },
+  smithing: {
+    label: "锻造",
+    kind: "life",
+    cat: "life",
+    atk: 3,
+    bonus: 4,
+    desc: "敲过铁的手更稳。物攻 +3，炼金品质 +4。",
+  },
+  miner_eye: {
+    label: "矿工直觉",
+    kind: "gather",
+    cat: "life",
+    rare: 0.15,
+    desc: "看得出石头里有没有东西。稀有素材率 +15%。",
+  },
+  angler: {
+    label: "钓鱼老手",
+    kind: "gather",
+    cat: "life",
+    extra: 0.2,
+    desc: "知道鱼在哪儿。钓上来的东西有 20% 概率多一件。",
+  },
+  herbalist: {
+    label: "辨草",
+    kind: "gather",
+    cat: "life",
+    extra: 0.2,
+    desc: "一眼分出哪株有用。采到的草药有 20% 概率多一件。",
+  },
+
+  // ── 音乐 ──
+  play_music: {
+    label: "演奏",
+    kind: "life",
+    cat: "music",
+    mood: 6,
+    desc: "随手拨两段。心情 +6。",
+  },
+  music_theory: {
+    label: "音律",
+    kind: "life",
+    cat: "music",
+    bonus: 3,
+    energy: 0.94,
+    desc: "懂节奏的人做事也稳。炼金品质 +3，出门省点力气。",
+  },
+  battle_overture: {
+    label: "战斗之曲",
+    kind: "life",
+    cat: "music",
+    atk: 5,
+    spd: 3,
+    desc: "她自己哼的那一段。物攻 +5、速度 +3。",
+  },
+  lullaby: {
+    label: "摇篮曲",
+    kind: "life",
+    cat: "music",
+    weaken: 0.3,
+    flee: 0.15,
+    desc: "唱得怪物打哈欠。它攻击降三成，也少来招惹。",
+  },
+  enduring_melody: {
+    label: "悠长旋律",
+    kind: "life",
+    cat: "music",
+    duration: 0.92,
+    heal: 10,
+    desc: "一段走不完的调子。路上没那么累，回来还能缓一口气。",
+  },
+  // ── 第七系：尾巴（2026-11-11 用户 m05265 / 拍板 28A）──
+  // 「尾击」= 主攻击命中之后再补一下，只有装了尾巴、或学了这几个技能才打得出来。
+  // tailChance 累加有上限（甩尾最多 +40%），tailPower 也是（拍打最多 +0.3）。
+  tail_whip: {
+    label: "甩尾",
+    kind: "life",
+    cat: "tail",
+    tailChance: 0.15,
+    desc: "尾巴甩得更顺。尾击触发率 +15%（学再多也最多 +40%）。",
+  },
+  tail_pat: {
+    label: "拍打",
+    kind: "life",
+    cat: "tail",
+    tailPower: 0.15,
+    desc: "尾巴抽得更重。尾击伤害 +0.15 倍（学再多也最多 +0.3）。",
+  },
+  tail_spin: {
+    label: "尾旋",
+    kind: "life",
+    cat: "tail",
+    tailDouble: 0.25,
+    desc: "尾击打中后顺势再旋一圈。25% 概率再追加一次尾击（按 35% 的力道）。",
+  },
+};
+export const skill = (id) => SKILLS[id] || null;
+
+// 技能阶位（用户 m02685「技能也分等级」+「10级以下只能学一级技能 20级学习2级 30级3级」）。
+// 判定口径：攻击技看倍率，倍率越高越吃等级；辅助/生活/采集技看它到底值多少事。
+// 一阶 15 个 / 二阶 11 个 / 三阶 7 个（见 tests 之外的 probe 复核）。
+export const SKILL_TIER = {
+  // 一阶：刚入门就能学
+  first_aid: 1,
+  herbalist: 1,
+  miner_eye: 1,
+  quick_step: 1,
+  play_music: 1,
+  angler: 1,
+  cooking: 1,
+  tailoring: 1,
+  smithing: 1,
+  assault: 1,
+  windmill: 1,
+  music_theory: 1,
+  wind_blast: 1,
+  water_cannon: 1,
+  sand_storm: 1,
+  // 二阶：11 级以后
+  heavy_strike: 2,
+  archery: 2,
+  iron_wall: 2,
+  counter: 2,
+  meditation: 2,
+  icebolt: 2,
+  enduring_melody: 2,
+  lullaby: 2,
+  arrow_rain: 2,
+  healing: 2,
+  battle_overture: 2,
+  // 三阶：21 级以后
+  fireball: 3,
+  fire_arrow: 3,
+  final_shot: 3,
+  flame_burst: 3,
+  thunder: 3,
+  alchemy_mastery: 3,
+  magic_mastery: 3,
+  // 尾巴三阶（2026-11-11 拍板 28A）
+  tail_whip: 1,
+  tail_pat: 2,
+  tail_spin: 3,
+};
+export function skillTier(id) {
+  return Math.max(1, Math.min(MAX_TIER, SKILL_TIER[id] || 1));
+}
+
+// 技能分类的中文名（面板分组用）
+export const SKILL_CATS = {
+  combat: "战斗",
+  archery: "弓箭",
+  magic: "魔法",
+  alchemy: "炼金术",
+  life: "生活",
+  music: "音乐",
+  tail: "尾巴",
+};
+
+
+// 技能的中文说明（技能栏卡片副标题、学技能提示都用它）
+// 2026-11-09：技能卡原来显示 `kind`（攻击/采集/生活），但铁壁这种「战斗系、
+// kind 却是 life」的会写成「生活 · 已学会」，读起来自相矛盾。
+// 改成直接说这个技能到底干什么。
+export function describeSkill(id) {
+  const s = skill(id);
+  if (!s) return "";
+  const p = [];
+  if (s.power) p.push("攻击 ×" + s.power);
+  if (s.crit) p.push("暴击 +" + Math.round(s.crit * 100) + "%");
+  if (s.guard) p.push("减伤 " + Math.round(s.guard * 100) + "%");
+  if (s.weaken) p.push("削敌攻 " + Math.round(s.weaken * 100) + "%");
+  if (s.first) p.push("首回合 +" + Math.round(s.first * 100) + "%");
+  if (s.pierce) p.push("破防 " + Math.round(s.pierce * 100) + "%");
+  if (s.heal) p.push("回精力 " + s.heal);
+  if (s.flee) p.push("少遇敌 " + Math.round(s.flee * 100) + "%");
+  if (s.rare) p.push("稀有素材 +" + Math.round(s.rare * 100) + "%");
+  if (s.extra) p.push("多带一件 " + Math.round(s.extra * 100) + "%");
+  if (s.bonus) p.push("炼金品质 +" + s.bonus);
+  if (s.duration) p.push("出行时长 " + Math.round(s.duration * 100) + "%");
+  if (s.mood) p.push("心情 +" + s.mood);
+  if (s.atk) p.push("物攻 +" + s.atk);
+  if (s.mag) p.push("魔攻 +" + s.mag);
+  if (s.def) p.push("物防 +" + s.def);
+  if (s.mdef) p.push("魔防 +" + s.mdef);
+  if (s.spd) p.push("速度 +" + s.spd);
+  // 尾巴技能（2026-11-11 拍板 28A）
+  if (s.tailChance) p.push("尾击 +" + Math.round(s.tailChance * 100) + "%");
+  if (s.tailPower) p.push("尾击伤害 +" + s.tailPower);
+  if (s.tailDouble) p.push("尾击再追加 " + Math.round(s.tailDouble * 100) + "%");
+  return p.join(" · ");
+}
+
+// 装备品类（2026-11-08 用户 m07080：主手是武器、手部是手套，工具和饰品各两格）
+export const GEAR_KIND_LABEL = {
+  hand: "主手",
+  offhand: "副手",
+  gloves: "手部",
+  charm: "护甲",
+  foot: "脚部",
+  tool: "工具",
+  trinket: "饰品",
+  tail: "尾巴",
+};
+
+// 把 effect 对象说成人话。配方卡、成品卡、简介页都用它，别各写一套。
+// score 可选：传了成品分数，属性就用「品质缩放后的实际生效值」，
+// 不传（配方卡、还没做出来的东西）就按标称值显示。
+export function describeEffect(effect, score) {
+  const nominal = effect || {};
+  const e =
+    typeof score === "number" ? scaleEffectForQuality(nominal, score) : nominal;
+  if (e.slot) {
+    const parts = ["装备在" + (GEAR_KIND_LABEL[e.slot] || e.slot)];
+    if (e.rare) parts.push("稀有素材 +" + Math.round(e.rare * 100) + "%");
+    if (e.duration) parts.push("出行时长 " + Math.round(e.duration * 100) + "%");
+    if (e.energy) parts.push("精力消耗 -" + Math.round(e.energy * 100) + "%");
+    // 2026-11-09 用户 m12050：储物箱上限根本没边，+20 格毫无意义，
+    // 改成「每趟有 X 概率多带回来一件」，肉眼可见。
+    if (e.extra) parts.push("每趟有 " + Math.round(e.extra * 100) + "% 概率多带一件");
+    if (e.bonus) parts.push("炼金品质 +" + e.bonus);
+    if (e.night) parts.push("夜里也看得清路");
+    const stats = [];
+    if (e.atk) stats.push("物攻 +" + e.atk);
+    if (e.mag) stats.push("魔攻 +" + e.mag);
+    if (e.def) stats.push("物防 +" + e.def);
+    if (e.mdef) stats.push("魔防 +" + e.mdef);
+    if (e.spd) stats.push("速度 +" + e.spd);
+    if (stats.length) parts.push(stats.join(" "));
+    // 尾巴（2026-11-11 拍板 26A）：装备卡上直接写「尾击 x% × y」，
+    // 不然玩家看到 atk+3 根本不知道这件东西还能多打一下。
+    if (e.tailChance) {
+      const pct = Math.round(e.tailChance * 100);
+      const pw = (e.tailPower || 0).toFixed(2).replace(/0$/, "");
+      parts.push(
+        "尾击 " + pct + "% ×" + pw + (e.tailMagic ? "（按魔攻）" : ""),
+      );
+    }
+    const sk = skill(e.skill);
+    if (sk) parts.push("穿着能用「" + sk.label + "」");
+    return parts.join(" · ");
+  }
+  if (e.learn) {
+    const sk = skill(e.learn);
+    // 用户 m2862：「没有学会的技能是看不到属性加成的，显示一下，另外对应的未学会的
+    // 配方也是」—— 技能卷轴原来只说「学会「X」」，看不出学了之后加什么。
+    // 这里把 describeSkill 的加成一并挂上，配方架、训练页、简介栏都复用这一句。
+    const gain = describeSkill(e.learn);
+    return (
+      "学会「" +
+      (sk ? sk.label : e.learn) +
+      "」，以后不穿装备也能用" +
+      (gain ? " · " + gain : "")
+    );
+  }
+  const parts = [];
+  if (e.hunger) parts.push("回 " + e.hunger + " 点饱食");
+  if (e.energy) parts.push("回 " + e.energy + " 点精力");
+  if (e.mood) parts.push("心情 +" + e.mood);
+  if (e.type === "gather") parts.push("下一趟能多带回一件");
+  if (e.type === "luck") parts.push("下一趟运气好一点");
+  if (e.type === "home") parts.push("撕开就能直接回家");
+  if (!parts.length) parts.push("摆着好看，别的没什么用");
+  return parts.join(" · ");
+}
+
+// 每日商会委托：按北京日从「已学会配方」里挑几单（用 sha 排序保证当天稳定）。
+// 用户 m06987：「每日委托要多条」—— 原来一天只有 1 单，做一次就没事干了。
+// 三单按难度递减给钱：第一单 ×3、第二单 ×2.5、第三单 ×2。
+export const DAILY_COMMISSIONS = 3;
+
+// 用户 m02685：「每日委托和周委托不能出现超过当前等级的任务」。
+// 所以这两个函数都吃一个 maxTier：等级不够的配方不进池子。
+// 池子被过滤到空时（低等级的极端情况）退回不过滤，宁可给一单也别让人没活干。
+function commissionPool(known, maxTier) {
+  const all = (known || []).filter((id) => recipe(id));
+  const ok = all.filter((id) => recipeTier(id) <= maxTier);
+  return ok.length ? ok : all;
+}
+
+// 每城委托「按照城市附近特产」（用户 m03131）：把该城能去的采集点掉落表里的
+// 素材名收成一个集合，用来把「本地才有的活」排到前面。
+// 用采集点的中文标签（草/水/矿…）匹配配方的槽位名 —— 配方本来就是按标签要料的。
+export function nearbyMaterials(cityId) {
+  const ids = new Set();
+  const area = AREA_MAPS[cityId];
+  const spots = area ? area.spots.map((s) => s.id) : [];
+  for (const spot of spots) {
+    const place = PLACES.find((p) => p.id === spot);
+    if (!place) continue;
+    for (const [id] of lootTableOf(place)) ids.add(id);
+  }
+  // 换成本地素材带得动的「品类标签」，再比对配方槽位。
+  const tags = new Set();
+  for (const id of ids) {
+    const m = material(id);
+    for (const t of m?.[4] || []) tags.add(t);
+  }
+  return {
+    has(id) {
+      const r = recipe(id);
+      if (!r) return false;
+      const slots = r[3] || [];
+      return slots.some(([name]) => tags.has(name));
+    },
+    tags,
+    ids,
+  };
+}
+
+export function commissionListFor(day, known, maxTier = MAX_TIER, city = "") {
+  const pool = commissionPool(known, maxTier);
+  if (!pool.length) return [];
+  // 每城独立委托（用户 m03131）：「每个城市的委托是独立的，每天也不一样（按照城市附近特产）」。
+  // 做法：把城市并进排序盐 —— 同一张配方在萨林和霜脊关会排到不同名次，
+  // 于是各城的单子自然不同；再按「该城附近能采到的料」排个序，让委托看着像本地的活。
+  const salt = "commission:" + day + (city ? "|" + city : "");
+  const localIds = city ? nearbyMaterials(city) : null;
+  const sorted = [...pool]
+    .sort((a, b) => {
+      if (localIds) {
+        const la = localIds.has(a) ? 0 : 1;
+        const lb = localIds.has(b) ? 0 : 1;
+        if (la !== lb) return la - lb;
+      }
+      return createHash("sha256")
+        .update(salt + a)
+        .digest("hex")
+        .localeCompare(createHash("sha256").update(salt + b).digest("hex"));
+    });
+  const n = Math.min(DAILY_COMMISSIONS, sorted.length);
+  const out = [];
+  // 2026-11-09 用户 m12050：限量素材也从委托里出。每天第一单（最贵那单）
+  // 额外搭一份「采集地采不到」的素材，按日期稳定，不会刷新变。
+  // 用户 m13588「种子可以在…委托…获得」：第二单搭一包种子（隔天换品种）。
+  const limSorted = [...LIMITED_MATERIALS].sort((a, b) =>
+    createHash("sha256")
+      .update("comlim:" + day + a)
+      .digest("hex")
+      .localeCompare(
+        createHash("sha256").update("comlim:" + day + b).digest("hex"),
+      ),
+  );
+  // 用户 m18422「你需要再任务给图纸奖励」：第一单（最贵的那单）再搭一张图纸 ——
+  // 走 blueprintRewardFor，阶位绝不超过当前炼金阶，所以拿到不会「直接学会」高阶东西。
+  const bp = blueprintRewardFor("daily:" + day + (city ? "|" + city : ""), known, maxTier);
+  for (let i = 0; i < n; i++) {
+    const id = sorted[i];
+    const mult = i === 0 ? 3 : i === 1 ? 2.5 : 2;
+    const bonusId = limSorted[i % limSorted.length];
+    const giveBp = i === 0 && bp && !known.includes(bp);
+    out.push({
+      index: i,
+      id: `${city ? city + "@" : ""}${day}#${i}`,
+      city: city || null,
+      recipeId: id,
+      reward: Math.round(recipe(id)[4] * mult),
+      bonusMaterial: bonusId,
+      bonusLabel: material(bonusId)?.[1] || "",
+      bonusRecipe: giveBp ? bp : "",
+      bonusRecipeLabel: giveBp ? recipe(bp)?.[1] || "" : "",
+    });
+  }
+  return out;
+}
+
+// 老接口：只取第一单（历史回填、别处兼容还用它）。
+export function commissionFor(day, known, maxTier = MAX_TIER) {
+  return commissionListFor(day, known, maxTier)[0] || null;
+}
+
+// 周委托：一周一单，比每日难得多 —— 要交三件、而且品质得在「优良」以上。
+// 用户 m06987：「周委托加难」；m14499 拍板选 B（再加一档难）。
+// 奖励跟着涨（×18），否则三件的成本压不住，没人愿意做。
+// weekKey 用北京时间的 ISO 周（如 2026-W46），跨周自动换。
+export const WEEKLY_NEED_COUNT = 3;
+// 必须和「优良」档的下限对齐：面板写「品质优良以上」，那 score≥60 的就必须都算数。
+// 2026-11-09 鱼鱼反馈「明明有 3 个优良品质为啥不能交任务」——
+// 原来这里写死 70，把 61~69 分的优良品判成不够格，玩家按标签数必然数错。
+// 宁可要难，也不能让文案和判据两套标准；难度靠「要 3 件」撑着。
+export const WEEKLY_NEED_SCORE = QUALITY_TIERS.find((q) => q.key === "good").min;
+export function weekKeyOf(now) {
+  const bj = new Date(now + 28800000);
+  const d = new Date(
+    Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()),
+  );
+  const dayNum = (d.getUTCDay() + 6) % 7; // 周一 = 0
+  d.setUTCDate(d.getUTCDate() - dayNum + 3); // 挪到本周四
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const week =
+    1 + Math.round((d - firstThursday) / 86400000 / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+export function weeklyCommissionFor(weekKey, known, maxTier = MAX_TIER, city = "") {
+  const pool = commissionPool(known, maxTier);
+  if (!pool.length) return null;
+  // 每周委托也按城分开（用户 m15791「每个城镇的工会贩卖物品和每日每周任务不一样」）：
+  // 盐里带上 city，同一周在萨林和霜脊关排出来的就是不同那张。
+  const salt = "weekly:" + weekKey + (city ? "|" + city : "");
+  const localIds = city ? nearbyMaterials(city) : null;
+  const sorted = [...pool]
+    .sort((a, b) => {
+      if (localIds) {
+        const la = localIds.has(a) ? 0 : 1;
+        const lb = localIds.has(b) ? 0 : 1;
+        if (la !== lb) return la - lb;
+      }
+      return createHash("sha256")
+        .update(salt + a)
+        .digest("hex")
+        .localeCompare(createHash("sha256").update(salt + b).digest("hex"));
+    });
+  // 取「按城错开」的那一个：五座城固定按序各占池子的一段，
+  // 保证同一周三座城里不会撞成同一张（用户 m15791「每个城镇的…每日每周任务不一样」）。
+  const order = ["salin", "frostgate", "mirror", "hollow", "redcliff"];
+  const idx = Math.max(0, order.indexOf(city || ""));
+  const step = Math.max(1, Math.floor(sorted.length / order.length));
+  const id = sorted[(sorted.length - 1 - idx * step + sorted.length * 2) % sorted.length];
+  return {
+    city: city || null,
+    recipeId: id,
+    reward: Math.round(recipe(id)[4] * 18),
+    need: WEEKLY_NEED_COUNT,
+    minScore: WEEKLY_NEED_SCORE,
+  };
+}
+
+// ── 冒险者工会的小卖部 ────────────────────────────────
+// 每天换一批货（按 sha 稳定）。四种：技能书 / 新配方 / 素材（3 个一包）/ 成品装备。
+// 用户要求「留接口做商店」——以后要加别的品类，往这里加一条 kind 就行。
+// 用户 m15791「每个城镇的工会贩卖物品…不一样」：盐里带 city 之后各城货单不同；
+// 素材那一格再优先挑「这座城附近采得到的」，让摊子看着像本地产的。
+const shopRank = (day, tag, city = "") =>
+  createHash("sha256")
+    .update("shop:" + day + ":" + (city ? city + ":" : "") + tag)
+    .digest("hex");
+
+// 用户 m18422：「不能售卖或者任务给高于当前炼金或者战斗阶级的」。
+// 判定口径：技能卷轴归战斗阶管（recipeTier 内部也按 skillTier 算），其余归炼金阶。
+// 货架、委托、周委托三处共用这一个函数，免得各写一份又跑偏。
+// ⇒ 货架只摆当前够得着的（想看目标去配方架，134 张全列着、锁着标「需要 Lv.11」）；
+//   buy() 里另有一道闸做双保险 —— 万一货单哪天被别处改宽了，也买不走。
+export function withinTier(id, category, alchemyTier = MAX_TIER, battleTier = MAX_TIER) {
+  const cap = category === "skill" ? battleTier : alchemyTier;
+  return recipeTier(id) <= cap;
+}
+
+// 用户 m18422「你需要再任务给图纸奖励」+「任务奖励不能超过不然会直接学会」。
+// 图纸 = 一张还没学会的配方（技能卷轴不算图纸，那个要自己拿卷轴吃）。
+// 阶位上限硬绑当前炼金阶：低等级只会拿到一阶图纸，不会白送二阶。
+// 池子被过滤空了就返回空串，宁可这单不搭，也不给越阶的。
+export function blueprintRewardFor(seed, known = [], maxTier = MAX_TIER) {
+  const pool = RECIPES.filter(
+    ([id, , category]) =>
+      category !== "skill" && !known.includes(id) && recipeTier(id) <= maxTier,
+  );
+  if (!pool.length) return "";
+  const sorted = [...pool].sort((a, b) =>
+    createHash("sha256")
+      .update("blueprint:" + seed + a[0])
+      .digest("hex")
+      .localeCompare(createHash("sha256").update("blueprint:" + seed + b[0]).digest("hex")),
+  );
+  return sorted[0][0];
+}
+
+export function shopFor(
+  day,
+  { known = [], skills = [], city = "", alchemyTier = MAX_TIER, battleTier = MAX_TIER } = {},
+) {
+  const items = [];
+
+  // 1) 技能书：还没学会的技能里挑 2 个 —— 只挑战斗阶够得着的
+  const skillPool = Object.keys(SKILLS).filter(
+    (id) => !skills.includes(id) && skillTier(id) <= battleTier,
+  );
+  const skillSorted = [...skillPool].sort((a, b) =>
+    shopRank(day, a, city).localeCompare(shopRank(day, b, city)),
+  );
+  for (const id of skillSorted.slice(0, 2)) {
+    const s = SKILLS[id];
+    items.push({
+      id: "book:" + id,
+      kind: "skill",
+      skillId: id,
+      label: `${s.label}·技能书`,
+      price: 300 + (s.kind === "attack" ? 80 : 0),
+      desc: s.desc,
+      icon: `/assets/skill-${id}.webp`,
+    });
+  }
+
+  // 2) 新配方：还没学会的配方里挑 2 张，比自学贵一点（省了来回跑）
+  //    用户 m18422：只摆炼金阶够得着的 —— 越阶的让她自己去配方架看「需要 Lv.11」。
+  const recipePool = RECIPES.filter(
+    ([id, , category, , , effect]) =>
+      !known.includes(id) &&
+      withinTier(id, category, alchemyTier, battleTier) &&
+      (category !== "skill" || effect?.learn),
+  );
+  const recipeSorted = [...recipePool].sort((a, b) =>
+    shopRank(day, a[0], city).localeCompare(shopRank(day, b[0], city)),
+  );
+  for (const [id, label, category, , base, effect] of recipeSorted.slice(0, 2)) {
+    items.push({
+      id: "recipe:" + id,
+      kind: "recipe",
+      recipeId: id,
+      label: `${label}·配方`,
+      price: Math.round((base * RECIPE_LEARN_FACTOR) / 2),
+      desc: recipeDesc(id),
+      effect,
+      // 技能卷轴没有 good-skill_*.webp 这张图，直接复用它教的那个技能的立绘
+      // （和 publicWorkshop().recipes 的取图规则保持一致）。
+      icon:
+        category === "skill" && effect?.learn
+          ? `/assets/skill-${effect.learn}.webp`
+          : `/assets/good-${id}.webp`,
+    });
+  }
+
+  // 3) 素材：挑 2 种，3 个一包。
+  //    用户 m15791「每个城镇的工会贩卖物品…不一样」：先挑"这座城附近采得到的"，
+  //    让摊子上摆的东西看着像本地产的；本地产不够两格才回退到全表。
+  const localIds = city ? nearbyMaterials(city) : null;
+  const matSorted = [...MATERIALS].sort((a, b) => {
+    if (localIds) {
+      const la = localIds.has(a[0]) ? 0 : 1;
+      const lb = localIds.has(b[0]) ? 0 : 1;
+      if (la !== lb) return la - lb;
+    }
+    return shopRank(day, a[0], city).localeCompare(shopRank(day, b[0], city));
+  });
+  for (const [id, label, tier, value] of matSorted.slice(0, 2)) {
+    items.push({
+      id: "material:" + id,
+      kind: "material",
+      materialId: id,
+      count: 3,
+      label: `${label}×3`,
+      price: Math.max(4, Math.round(value * tier * 6)),
+      desc: materialDesc(id),
+      icon: `/assets/mat-${id}.webp`,
+    });
+  }
+
+  // 3b) 限量素材：每天固定上架一种（2026-11-08 用户：「还有部分东西只能商店出售
+  //     或者委托，随机事件获取」）。这些在采集地永远采不到，所以贵一点。
+  const limitedSorted = [...LIMITED_MATERIALS].sort((a, b) =>
+    shopRank(day, a, city).localeCompare(shopRank(day, b, city)),
+  );
+  const limId = limitedSorted[0];
+  const lim = material(limId);
+  if (lim) {
+    items.push({
+      id: "material:" + limId,
+      kind: "material",
+      materialId: limId,
+      count: 1,
+      limited: true,
+      label: `${lim[1]}×1`,
+      price: Math.max(20, Math.round(lim[3] * lim[2] * 5)),
+      desc: materialDesc(limId),
+      icon: `/assets/mat-${limId}.webp`,
+    });
+  }
+
+  // 4) 成品装备：挑 1 件能直接穿的（做成「优良」品质的成品）
+  //    用户 m18422：成品也按炼金阶过滤 —— 买成品绕不过「学会」那道闸（它不记 known），
+  //    所以这里必须自己拦住，否则一阶号能直接买三阶装备穿。
+  const gearPool = RECIPES.filter(
+    ([id, , category]) =>
+      category === "gear" &&
+      !known.includes(id) &&
+      withinTier(id, category, alchemyTier, battleTier),
+  );
+  const gearPick = [...gearPool].sort((a, b) =>
+    shopRank(day, a[0], city).localeCompare(shopRank(day, b[0], city)),
+  )[0];
+  if (gearPick) {
+    const [id, label, , , base, effect] = gearPick;
+    items.push({
+      id: "gear:" + id,
+      kind: "gear",
+      recipeId: id,
+      label: `${label}（优良）`,
+      price: Math.round(base * 2.2),
+      desc: recipeDesc(id),
+      effect,
+      icon: `/assets/good-${id}.webp`,
+    });
+  }
+
+  return items;
+}

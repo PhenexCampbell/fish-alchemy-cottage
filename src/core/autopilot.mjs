@@ -261,8 +261,13 @@ export function planHomeWork(w, now) {
 
   // ③ 存货太多了：卖一两件换钱（装备中的、已上架的不动）
   const equipped = new Set(Object.values(s.equipment).filter(Boolean));
+  // 2026-12-24 鱼鱼反馈 fb:my0vudk9：工具栏里装着的采集工具被这一条当「存货」卖掉了，
+  // 卖完 w.backpack 里那条 uid 失效、settle 一过滤就「凭空消失」。
+  // 所以工具栏里的成品一律不算存货；采集工具（slot=tool）也不自动卖。
+  const inBar = new Set(Array.isArray(w.backpack) ? w.backpack : []);
+  const isToolGood = (g) => recipe(g.recipeId)?.[5]?.slot === "tool";
   const spare = s.goods.filter(
-    (g) => !equipped.has(g.uid) && g.price == null,
+    (g) => !equipped.has(g.uid) && g.price == null && !inBar.has(g.uid) && !isToolGood(g),
   );
   if (spare.length > 3) {
     // 先卖最不值钱的，把好货留着

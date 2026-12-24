@@ -1,0 +1,726 @@
+// 采集地：炼金工房版。原来的厦门地点全部换成奇想外景。
+// local=true 才引用实时天气（只有「附近森林」在步行范围内，其余不认现实天气）。
+// nightOk=true 的地点只在 19:00~23:00 开放。
+// loot = [[素材id, 权重]…]，权重越大越常见；高阶级素材权重小，靠装备加成去摸。
+export const PLACES = [
+  {
+    id: "meadow",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["草","木","果","花","菌","甜","谷","羽","奶","蛋","兽","酸"],
+
+    label: "附近森林",
+    kind: "forest",
+    action: "herb",
+    actionLabel: "采药",
+    scene:
+      "a sunlit fantasy forest clearing just outside a cottage: soft green moss, tiny glowing mushrooms, wildflowers, warm afternoon light through leaves",
+    min: 10,
+    max: 20,
+    local: true,
+    desc: "出了后门走两步就到。阳光从叶缝里漏下来，苔藓长得软软的，偶尔有蜜蜂在花丛里打转。没什么危险，适合蹲下来慢慢采。",
+    loot: [
+      ["leaf1", 10],
+      ["herb1", 9],
+      ["wood1", 8],
+      ["berry1", 7],
+      ["flower1", 6],
+      ["honey2", 3],
+      // 2026-11-08 扩充：草 / 水果（用户 m10785）
+      ["grass1", 8],
+      ["apple1", 6],
+      ["lemon1", 4],
+      ["herb2", 4],
+      ["moss2", 4],
+      ["grape1", 5],
+      ["grain1", 6],
+      ["feather1", 5],
+      ["egg1", 3],
+      ["stone2", 4],
+      ["branch1", 6],
+      ["nut1", 5],
+      ["flower3", 3],
+      ["cap2", 5],
+      ["milk1", 3],
+      ["wax1", 3],
+      ["grass2", 6],
+      ["moss3", 4],
+      ["herb5", 3],
+      ["root2", 4],
+      ["flower2", 3],
+      ["apple2", 4],
+      ["orange1", 4],
+      ["melon2", 2],
+    ],
+    souvenir: [
+      ["leaf", "一片压平的叶子"],
+      ["pebble", "圆润的小石子"],
+    ],
+  },
+  {
+    id: "forest",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["木","菌","草","果","兽","羽","皮","毛","骨","药"],
+
+    label: "低语森林",
+    kind: "forest",
+    action: "herb",
+    actionLabel: "采药",
+    scene:
+      "a deep whispering forest of tall pale trunks, hanging vines, drifting spores and soft blue-green light, a narrow mossy path",
+    min: 25,
+    max: 40,
+    local: false,
+    desc: "树很高，光透不下来，走到深处会听见像有人低声说话的沙沙声。地上的圆蘑和发光菌一碰就亮，胆子小的会走很快。",
+    loot: [
+      ["wood1", 9],
+      ["cap1", 8],
+      ["herb1", 7],
+      ["glow2", 5],
+      ["moon2", 3],
+      ["dew2", 3],
+      ["wood2", 5],
+      ["grass1", 6],
+      ["berry2", 4],
+      ["meat2", 4],
+      ["moss2", 5],
+      ["herb3", 3],
+      ["feather1", 6],
+      ["egg1", 4],
+      ["bark2", 4],
+      ["cap3", 5],
+      ["glow3", 2],
+      ["wood3", 2],
+      ["herb4", 2],
+      ["flower4", 2],
+      ["claw2", 3],
+      ["tail1", 4],
+      ["wool2", 3],
+      ["slime2", 4],
+      ["feather3", 2],
+    ],
+    souvenir: [
+      ["feather", "林间的一根羽毛"],
+      ["spore", "会发微光的孢子"],
+    ],
+  },
+  {
+    id: "spring",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["水","鱼","海","草","药","兽"],
+
+    label: "回声泉眼",
+    kind: "spring",
+    action: "fishing",
+    actionLabel: "钓鱼",
+    scene:
+      "a hidden spring in a rocky hollow: crystal-clear water, wet stones, ferns, thin mist and a small waterfall",
+    min: 18,
+    max: 32,
+    local: false,
+    desc: "岩壁围着一潭清水，水清得能看见底下每一颗石子。喊一声会传回来好几遍，所以她一般不太敢大声。",
+    loot: [
+      ["water1", 10],
+      ["fish1", 7],
+      ["dew2", 4],
+      ["moon2", 3],
+      ["shell1", 3],
+      ["fish2", 4],
+      ["crab2", 3],
+      ["reed1", 5],
+      ["moss2", 4],
+      ["water2", 4],
+      ["eel1", 3],
+      ["shell3", 3],
+      ["slime2", 4],
+      ["fish3", 1],
+    ],
+    souvenir: [
+      ["bottle", "一小瓶泉水"],
+      ["shell", "泉底的小贝壳"],
+    ],
+  },
+  {
+    id: "backhill",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 2,
+    env: ["石","矿","火","土","兽","骨","晶"],
+
+    label: "后山",
+    kind: "mountain",
+    action: "mining",
+    actionLabel: "采矿",
+    scene:
+      "a rugged hill behind the cottage: dry grass, scattered boulders, warm ochre rock faces and a winding trail up",
+    min: 30,
+    max: 50,
+    local: false,
+    desc: "干草和碎石坡，往上走风越来越大。露头的地方能敲下石头，运气好还能看见石缝里透出一点红光。",
+    loot: [
+      ["stone1", 9],
+      ["ore2", 6],
+      ["sulphur2", 5],
+      ["obs3", 3],
+      ["fire3", 2],
+      ["clay1", 6],
+      ["meat1", 4],
+      ["bone2", 3],
+      ["ore3", 2],
+      ["stone3", 4],
+      ["sand1", 5],
+      ["ash1", 4],
+      ["crystal1", 1],
+    ],
+    souvenir: [
+      ["stone", "后山的一块石头"],
+      ["seed", "不知名的种子"],
+    ],
+  },
+  {
+    id: "goblin",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 2,
+    env: ["兽","矿","机","皮","骨","肉"],
+    special: ["hide3"],
+
+    label: "哥布林洞穴",
+    kind: "cave",
+    action: "mining",
+    actionLabel: "采矿",
+    scene:
+      "a goblin cave mouth in a cliff: crude wooden barricades, scattered bones, warm torchlight inside, damp rock",
+    min: 40,
+    max: 60,
+    local: false,
+    desc: "洞口用破木板挡着，地上散落着骨头。往里走有火光——有东西住在这儿，所以她得放轻脚步。",
+    loot: [
+      ["fang1", 9],
+      ["hide1", 8],
+      ["scrap1", 6],
+      ["ore2", 5],
+      ["gear2", 3],
+      ["hide2", 4],
+      ["bone2", 5],
+      ["meat1", 5],
+      ["horn2", 2],
+    ],
+    souvenir: [
+      ["tooth", "哥布林的牙"],
+      ["coin", "一枚旧铜币"],
+    ],
+  },
+  {
+    id: "ruins",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 2,
+    env: ["矿","机","魔","骨","皮","石","布"],
+
+    label: "石阶遗迹",
+    kind: "ruins",
+    action: "mining",
+    actionLabel: "采矿",
+    scene:
+      "an overgrown stone ruin: broken columns, collapsed arches, ivy and pale light falling through gaps in a shattered roof",
+    min: 55,
+    max: 85,
+    local: false,
+    desc: "断掉的石柱、塌了一半的拱门，屋顶破了个洞，光从那儿漏下来。石头缝里嵌着金属零件，不像是这个年代的东西。",
+    loot: [
+      ["scrap1", 8],
+      ["ore2", 7],
+      ["gear2", 5],
+      ["glass2", 4],
+      ["core3", 2],
+      ["bone3", 2],
+      ["hide3", 2],
+      ["ink1", 3],
+    ],
+    souvenir: [
+      ["rubbing", "遗迹的拓片"],
+      ["shard", "彩窗的碎片"],
+    ],
+  },
+  {
+    id: "dungeon",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 3,
+    env: ["矿","石","火","魔","机","星","骨","晶","光","皮","星辉"],
+
+    label: "地下城",
+    kind: "dungeon",
+    action: "mining",
+    actionLabel: "采矿",
+    scene:
+      "a vast underground hall: cracked stone floor, iron chains, dim green braziers and stairs descending into darkness",
+    min: 75,
+    max: 110,
+    local: false,
+    desc: "往下的石阶看不到头，绿火在铁链上幽幽烧着。越往里越静，静到能听见自己的脚步。她一般只走前几层。",
+    loot: [
+      ["ore2", 8],
+      ["obs3", 6],
+      ["core3", 4],
+      ["gear2", 4],
+      ["star3", 2],
+      ["tusk3", 2],
+      ["bone3", 3],
+      ["ore4", 2],
+      ["gem2", 1],
+      ["crystal1", 2],
+    ],
+    souvenir: [
+      ["key", "锈掉的钥匙"],
+      ["rune", "刻着纹路的石片"],
+    ],
+  },
+  {
+    id: "island",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["海","甜","盐","鱼","水","果","草","酸"],
+
+    label: "对岸小岛",
+    kind: "sea",
+    action: "fishing",
+    actionLabel: "钓鱼",
+    scene:
+      "a small island across the water: pale sand, tide pools between dark rocks, driftwood and a low lighthouse in the distance",
+    min: 90,
+    max: 140,
+    local: false,
+    desc: "要坐船过去，来回一趟大半天。浅沙上全是贝壳，暗礁之间的水洼里困着鱼，远处有座矮矮的灯塔。",
+    loot: [
+      ["shell1", 9],
+      ["salt1", 8],
+      ["fish1", 7],
+      ["glass2", 5],
+      ["shell2", 3],
+      ["fish2", 5],
+      ["crab2", 5],
+      ["peach2", 3],
+      ["reed1", 4],
+      ["salt2", 4],
+      ["coral2", 3],
+      ["scale2", 3],
+      ["shell3", 3],
+    ],
+    souvenir: [
+      ["shell", "对岸的贝壳"],
+      ["rope", "一截旧缆绳"],
+    ],
+  },
+  {
+    id: "starshore",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 2,
+    env: ["星","海","甜","盐","水","鱼","魔","风"],
+
+    label: "星落滩",
+    kind: "sea",
+    action: "fishing",
+    actionLabel: "钓鱼",
+    scene:
+      "a night beach where the tide glows faintly: dark water, scattered luminous sand, cold stars and a single lantern on the sand",
+    nightScene:
+      "a night beach at low tide: bioluminescent sand glowing pale blue, dark calm water, a wide star field, one warm lantern",
+    min: 35,
+    max: 55,
+    local: false,
+    desc: "只有天黑了才走得到。退潮后沙滩会自己发一点淡蓝的光，抬头是整片星星。她喜欢这儿，但风大，待不了太久。",
+    loot: [
+      ["star3", 5],
+      ["glass2", 6],
+      ["salt1", 7],
+      ["moon2", 5],
+      ["dew2", 4],
+      ["crab2", 4],
+      ["fish2", 4],
+      ["moss2", 4],
+      ["pow2", 3],
+    ],
+    souvenir: [
+      ["glow", "会发光的沙"],
+      ["lantern", "捡到的小灯"],
+    ],
+    nightOk: true,
+  },
+  // ── 远处三个地标（用户 m14499 第 5 条 A：开放霜脊山 / 月镜湖 / 沉塔遗迹）──
+  // 都是长线（单程 ≥90 分钟），按现有规则必须带露营套装 + 干粮。
+  {
+    id: "frostridge",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 3,
+    env: ["石","晶","矿","火","风","星","药","土","羽"],
+
+    label: "霜脊山",
+    kind: "mountain",
+    action: "mining",
+    actionLabel: "凿矿",
+    scene:
+      "a high snowy mountain ridge above the clouds: wind-carved ice, an old timber mine entrance half buried in snow, pale blue light",
+    min: 95,
+    max: 160,
+    local: false,
+    desc: "一整条压着白雪的山脊，风大得站不太稳。山腰有一处旧矿道，木头支架都冻裂了，但里面的矿还亮着。",
+    loot: [
+      ["crystal1", 6],
+      ["gem2", 5],
+      ["ore4", 4],
+      ["stone3", 6],
+      ["salt2", 4],
+      ["water2", 4],
+      ["fire3", 3],
+      ["obs3", 3],
+      ["moon2", 3],
+      ["moss2", 3],
+      // 用户 m03131：「新城市附近的地点也要可以掉落通用的一阶二阶素材，
+      // 特殊素材限定地方掉落」——通用料（石/木/草/黏土）在哪儿都该捡得到，
+      // 只有水晶/宝石/星砂这类才限定山头。
+      ["stone1", 7],
+      ["wood1", 6],
+      ["herb1", 5],
+      ["clay1", 5],
+      ["ore2", 5],
+      ["stone2", 4],
+      ["scrap1", 4],
+    ],
+    souvenir: [
+      ["ice", "一块不化的冰"],
+      ["tag", "矿道口的旧木牌"],
+    ],
+  },
+  {
+    id: "mirrorlake",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 2,
+    env: ["鱼","水","海","药","星","草","石","木"],
+
+    label: "月镜湖",
+    kind: "lake",
+    action: "fishing",
+    actionLabel: "钓鱼",
+    scene:
+      "a perfectly still mountain lake reflecting a huge moon: dark glass-like water, reeds at the edge, a collapsed wooden fishing hut, faint mist",
+    min: 90,
+    max: 130,
+    local: false,
+    desc: "水面静得像一块玻璃，夜里能照出一整个月亮。湖边有间塌了一半的渔屋，水底下有东西在慢慢游。",
+    loot: [
+      ["fish3", 5],
+      ["eel1", 5],
+      ["shell3", 4],
+      ["water2", 6],
+      ["moon2", 5],
+      ["dew2", 4],
+      ["coral2", 3],
+      ["glass2", 4],
+      ["reed1", 5],
+      ["moss3", 5],
+      // 通用一二阶料（用户 m03131）：湖边也该有草、木、石、黏土。
+      ["herb1", 6],
+      ["wood1", 5],
+      ["clay1", 5],
+      ["stone1", 5],
+      ["ore2", 4],
+      ["stone2", 4],
+      ["fish1", 5],
+    ],
+    souvenir: [
+      ["mirror", "湖面的碎光"],
+      ["lure", "渔屋里的旧鱼钩"],
+    ],
+    nightOk: true,
+  },
+  {
+    id: "sunkentower",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 3,
+    env: ["魔","矿","机","火","晶","石","灵","光","海","菌","花","木","布"],
+
+    label: "沉塔遗迹",
+    kind: "ruin",
+    action: "herb",
+    actionLabel: "翻找",
+    scene:
+      "a half-sunken stone tower buried in earth: carved runes on the exposed wall, broken pillars, dust in shafts of dusty light, sealed stone door",
+    min: 100,
+    max: 170,
+    local: false,
+    desc: "大半截埋进地里的石塔，露在外面的墙上刻满看不懂的字。塔门是关着的，但缝隙里长着些别处没有的草。",
+    loot: [
+      ["pow2", 5],
+      ["scrap1", 6],
+      ["gear2", 4],
+      ["core3", 3],
+      ["fire3", 3],
+      ["obs3", 3],
+      ["ink1", 5],
+      ["ash1", 4],
+      ["clay1", 4],
+      ["crystal1", 3],
+      // 通用一二阶料（用户 m03131）。
+      ["herb1", 6],
+      ["stone1", 5],
+      ["wood1", 5],
+      ["scrap1", 5],
+      ["glass2", 4],
+      ["stone2", 4],
+    ],
+    souvenir: [
+      ["rune", "刻着字的石片"],
+      ["key", "一把不知开什么的钥匙"],
+    ],
+  },
+  // ── 另外两座城周边的采集点（用户 m03131「先要去城市才能去城市附近的采集点」）──
+  // 原来 greenhollow / redcliff 只是地图上的 locked 标记，没有真的地方可去；
+  // 现在五座城各有一个自己的近郊，据点挪过去之后才走得到。
+  {
+    id: "greenhollow",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["谷","草","花","甜","果","蛋","兽","土"],
+    special: ["honey2","wax1","royaljelly2"],
+
+    label: "翠谷麦田",
+    kind: "field",
+    action: "herb",
+    actionLabel: "采药",
+    scene:
+      "a green valley farm belt: waist-high wheat rippling in wind, a wooden watermill, drying racks of herbs, soft overcast light",
+    min: 55,
+    max: 95,
+    local: false,
+    desc: "村子往外一片一片的麦田，田埂上长着草药和野果。水车在渠边转，晒架上挂着刚割下来的草。",
+    loot: [
+      ["grain1", 10],
+      ["grass1", 8],
+      ["herb1", 8],
+      ["herb2", 5],
+      ["flower1", 6],
+      ["flower2", 4],
+      ["apple1", 5],
+      ["berry2", 4],
+      ["nut1", 5],
+      ["wood1", 6],
+      ["leaf1", 6],
+      ["root2", 4],
+      ["stone1", 5],
+      ["clay1", 4],
+      ["honey2", 3],
+      ["moss2", 4],
+      ["egg1", 3],
+      ["melon2", 2],
+    ],
+    souvenir: [
+      ["wheat", "一小束麦穗"],
+      ["horseshoe", "马蹄铁"],
+    ],
+  },
+  {
+    id: "barn",
+    // 2026-11-11 用户 m05482 拍板 23A：「翠谷村补打谷场」——
+    // 原来翠谷村周边只有翠谷麦田一个点，搬过去住的人等于没活干。
+    // 打谷场比麦田更靠村口，取的是「晒谷、翻草、捡漏下的谷粒」这一层，
+    // 所以比麦田短一点、阶位仍是一阶（跟绿谷整体一致）。
+    tier: 1,
+    env: ["谷","草","甜","土","蛋","兽","羽"],
+
+    label: "打谷场",
+    kind: "field",
+    action: "herb",
+    actionLabel: "拾谷",
+    scene:
+      "a village threshing yard at harvest: flattened straw, wooden rakes leaning on a fence, sacks of grain stacked in the shade, dust motes in warm light",
+    min: 15,
+    max: 30,
+    local: false,
+    desc: "村口压平的一块空地，石碾子搁在边上。打完的谷子摊开晒，风一过就扬起一层糠。草垛缝里能翻出不少零碎。",
+    loot: [
+      ["grain1", 10],
+      ["grass1", 8],
+      ["nut1", 6],
+      ["leaf1", 6],
+      ["root2", 4],
+      ["egg1", 4],
+      ["berry2", 3],
+      ["wood1", 5],
+      ["stone1", 4],
+      ["honey2", 3],
+      ["feather1", 3],
+      ["cap2", 3],
+    ],
+    souvenir: [
+      ["chaff", "一小撮谷壳"],
+      ["sickle", "旧镰刀"],
+    ],
+  },
+  {
+    id: "redcliff",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 2,
+    env: ["矿","石","机","土","盐","火","晶","硫"],
+
+    label: "赤岩崖",
+    kind: "mine",
+    action: "mining",
+    actionLabel: "凿矿",
+    scene:
+      "a red-clay cliff mine by the sea: rust-colored rock walls, timber pit props, ore carts on narrow rails, salt spray in the air",
+    min: 70,
+    max: 110,
+    local: false,
+    desc: "红土崖底下凿出来的矿道，支架是粗木头搭的。车轨从洞口一直铺到海边，风里有硫磺和海盐的味道。",
+    loot: [
+      ["ore2", 9],
+      ["stone1", 8],
+      ["stone2", 6],
+      ["scrap1", 7],
+      ["clay1", 6],
+      ["salt1", 6],
+      ["salt2", 4],
+      ["ore3", 3],
+      ["stone3", 4],
+      ["gem2", 2],
+      ["fire3", 2],
+      ["ash1", 5],
+      ["sulphur2", 3],
+      ["gear2", 3],
+      ["wood1", 5],
+      ["shell1", 4],
+    ],
+    souvenir: [
+      ["orechip", "带红纹的矿渣"],
+      ["lamp", "矿灯"],
+    ],
+  },
+  {
+    id: "pinefoot",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["木","草","菌","石","药","土","兽","果"],
+
+    label: "关下松林",
+    kind: "forest",
+    action: "herb",
+    actionLabel: "采药",
+    scene:
+      "a pine forest at the foot of a snowy pass: dark green firs, patches of old snow in the shade, a trodden path with cart ruts",
+    min: 35,
+    max: 60,
+    local: false,
+    desc: "关口底下那片松林，雪线压得不高的地方。树影里还留着没化的雪，路边有拉货的车辙。",
+    loot: [
+      ["wood1", 9],
+      ["herb1", 8],
+      ["leaf1", 8],
+      ["stone1", 7],
+      ["moss2", 5],
+      ["herb2", 4],
+      ["cap2", 5],
+      ["clay1", 4],
+      ["ore2", 4],
+      ["stone2", 4],
+      ["fang1", 4],
+      ["hide1", 4],
+      ["salt1", 4],
+      ["branch1", 5],
+      ["nut1", 4],
+    ],
+    souvenir: [
+      ["cone", "松果"],
+      ["frost", "一小块没化的冰碴"],
+    ],
+  },
+  {
+    id: "lakeshore",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["草","木","鱼","水","土","海","羽","兽"],
+
+    label: "湖畔芦荡",
+    kind: "lake",
+    action: "fishing",
+    actionLabel: "钓鱼",
+    scene:
+      "a reed-choked lake shore at dusk: tall reeds, a half-sunk rowboat, still water with a faint reflection of hills",
+    min: 30,
+    max: 55,
+    local: false,
+    desc: "镇子外头的湖岸，芦苇长得比人高。水边拴着一条半沉的小船，水底下偶尔有鱼翻个身。",
+    loot: [
+      ["reed1", 9],
+      ["fish1", 8],
+      ["water1", 8],
+      ["herb1", 6],
+      ["clay1", 6],
+      ["stone1", 5],
+      ["shell1", 5],
+      ["fish2", 4],
+      ["shell2", 3],
+      ["glass2", 3],
+      ["moss2", 4],
+      ["wood1", 5],
+      ["feather1", 4],
+      ["coral2", 2],
+    ],
+    souvenir: [
+      ["reed", "一截芦苇"],
+      ["float", "旧浮标"],
+    ],
+  },
+  {
+    id: "cliffbeach",
+    // 2026-11-11 用户 m04227/18A:掉落改成「阶位 × 环境」随机池 —— 这里只写这地方主要产什么阶、
+    // 能长出什么标签，具体素材池由 alchemy.mjs 的 applyEnvLoot() 自动算（加新素材只要打标签）。
+    tier: 1,
+    env: ["海","盐","鱼","水","石","土","机","兽","甜"],
+
+    label: "崖下滩",
+    kind: "sea",
+    action: "fishing",
+    actionLabel: "赶海",
+    scene:
+      "a narrow red-clay beach beneath a rust-colored cliff: dark wet sand, tide pools in the rocks, ropes and iron rings on the cliff wall",
+    min: 40,
+    max: 70,
+    local: false,
+    desc: "红崖底下那条窄沙滩，退潮之后能翻出不少东西。崖壁上钉着铁环和缆绳，是卸货用的。",
+    loot: [
+      ["shell1", 9],
+      ["salt1", 8],
+      ["fish1", 7],
+      ["stone1", 7],
+      ["clay1", 6],
+      ["scrap1", 5],
+      ["shell2", 4],
+      ["fish2", 4],
+      ["ore2", 4],
+      ["salt2", 4],
+      ["crab2", 3],
+      ["reed1", 4],
+      ["glass2", 3],
+    ],
+    souvenir: [
+      ["ring", "崖上的旧铁环"],
+      ["drift", "被海磨圆的木块"],
+    ],
+  },
+];

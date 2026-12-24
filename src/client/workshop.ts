@@ -880,9 +880,18 @@ export function createWorkshopUI(deps: Deps) {
     // 箱子里攒到几十件以后，素材和成品混在一起根本找不到东西。
     head.append(
       tabs(
-        ["", "mat", "gear", "scroll", "other"],
+        ["", "mat", "gear", "tool", "scroll", "other"],
         (k) =>
-          ({ "": "全部", mat: "素材", gear: "装备", scroll: "卷轴", other: "其他" })[k] || k,
+          ({
+            "": "全部",
+            mat: "素材",
+            gear: "装备",
+            // 2026-12-23 鱼鱼反馈 fb:mxzux3en：原来分类里没有「工具」，
+            // 采集工具（cat=tool）在「装备」页签里一件都查不到，看着像消失了。
+            tool: "工具",
+            scroll: "卷轴",
+            other: "其他",
+          })[k] || k,
         chestTab,
         (k) => {
           chestTab = k;
@@ -971,6 +980,9 @@ export function createWorkshopUI(deps: Deps) {
         );
         // 穿着的已经不在这个列表里了，只剩「已上架」要标。
         if (g.price != null) card.append(el("em", "已上架 ¥" + g.price, "market-tag"));
+        // 2026-12-23 鱼鱼反馈 fb:mxzux3en：装进工具栏的成品在成品库里要能看出「装着中」。
+        if ((w.backpack || []).includes(g.uid))
+          card.append(el("em", "已在工具栏", "market-tag"));
         // 药水能喝（用户 m14499 第 4 条 A）：点开简介条上出「喝掉」。
         // 只有 potion 才给这个动作，装备/商品没有。
         const drinkable = g.category === "potion" && g.quality !== "fail";

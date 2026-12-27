@@ -117,6 +117,8 @@ import {
   questTurnIn,
   // 2026-11-29 用户 m03102：八件套齐了 = 有自己的飞空艇，跨城航程减半。
   hasOwnAirship,
+  creditShop,
+  redeemCredit,
 } from "./workshop.mjs";
 // 2026-11-23 用户 m11081：临时增益按「趟」结算（出门一趟结束扣一次）。
 import { consumeTrip, consumeBattle } from "./buffs.mjs";
@@ -277,6 +279,9 @@ export function initial(now = Date.now()) {
     // 每个城市的委托是独立的…先要去城市才能去城市附近的采集点（就是换一个据点）」
     base: CITY.id, // 当前据点城市
     visitedCities: {}, // 去过的城（到过一次就记下）
+    // 2026-12-26：唯一激活的「家据点」——萨林=工房，玛拉利亚学园宿舍=带后院的家；
+    // 别处只算旅社，不算家（能睡觉，但不翻后院）。换家走 set_home。
+    home: "salin",
     journeySince: now, // 这一趟从什么时候开始（旅社炼金只认这之后的素材）
     matAt: {}, // 素材 id → 最近一次拿到的时间（判断「旅途中的材料」）
     inn: { day: null, city: null, restedAt: 0 },
@@ -674,6 +679,8 @@ function arrive(w, events, at) {
       rare: (eff.rare || 0) + jobRare,
       extra: lootBonus + jobExtra,
       tier: gatherTier,
+      // 2026-12-26 恶搞饰品：指定素材获取率（鲈鱼垂钓者 → 鲈鱼 +40%）。
+      matBoost: eff.job?.[trip.place.action]?.matBoost || eff.matBoost || {},
     });
     if (battleDrops.length) dropped = [...dropped, ...battleDrops];
     // 采集装备的「多带一件」：2026-11-09 用户 m12050 指出原来的储物箱 +20 格
@@ -687,7 +694,13 @@ function arrive(w, events, at) {
       event(events, "extra_loot", { tripId: trip.id, label: trip.place.label }, at);
     }
     // 钓鱼/采药/采矿这类活计本身还有额外产出（用户 2026-11-08：「可以获取对应的额外素材 1-2」）
-    dropped = [...dropped, ...rollJobBonus(trip.place, { luck: (eff.rare || 0) + jobRare })];
+    dropped = [
+      ...dropped,
+      ...rollJobBonus(trip.place, {
+        luck: (eff.rare || 0) + jobRare,
+        matBoost: eff.job?.[trip.place.action]?.matBoost || eff.matBoost || {},
+      }),
+    ];
     // 2026-11-23 用户 m09224 新天赋「空军」：「钓鱼5%概率钓到奇怪的东西」，备注
     // 「素材，图纸，装备，垃圾，还有任务触发，比如xxx的戒指，交还获取报酬」
     // ⇒ 只在钓鱼地点摇；摇中了就从本图鉴范围之外捞一件东西上来（偏向同阶或高一阶的素材），
@@ -1681,6 +1694,16 @@ export function apply(w, command, actor, now, events) {
     const knownCity = CITY_IDS.includes(target) ? cityInfo(target) : cityOf(target);
     if (!knownCity) throw Error("没有这座城");
     if (target === (w.base || CITY.id)) throw Error("她已经在城里了");
+    // 2026-12-26 用户 m02307：「大区域需要使用飞空艇进行转移，并且传送阵不能转移大区域」
+    // ⇒ 跨大区域（托里斯汀 ↔ 玛拉利亚 ↔ 浮空群岛）只有飞空艇：传送阵与走路/马车都拦下。
+    const fromNation = cityOf(w.base || CITY.id)?.nation || "tristain";
+    const toNation = cityOf(target)?.nation || "tristain";
+    const NATION_NAME = { tristain: "托里斯汀", manalia: "玛拉利亚", skyisle: "浮空群岛" };
+    if (fromNation !== toNation && !args.airship) {
+      if (args.teleport)
+        throw Error(`传送阵只能在同一大区域里用；去${NATION_NAME[toNation] || toNation}得去码头搭飞空艇`);
+      throw Error("跨大区域只能去码头搭飞空艇；走路和马车到不了别的国度");
+    }
     // CITIES 里叫 name，NATIONS 里叫 label —— 统一取一个显示名
     const info = knownCity || CITY;
     const infoName = info.name || info.label || target;
@@ -1783,6 +1806,21 @@ export function apply(w, command, actor, now, events) {
     };
     w.location = "在路上";
     event(events, "city_departed", { target, label: infoName }, now);
+  } else if (type === "credit_redeem") {
+    // 学园学分兑换（2026-12-26 用户 m02307）：到校长办公室把学分换成 3.5 阶装备。
+    redeemCredit(w, args, now, events);
+  } else if (type === "set_home") {
+    // 2026-12-26 用户 m02307：「玛拉利亚宿舍需要加上草药园和鱼塘和萨林的炼金工房一样，
+    // 同时只能激活一处家据点(非旅社)」⇒ 全球只有一处「家」：要么萨林工房、要么学园宿舍。
+    // 换家要人在这座城里、且已到过；别城的旅社不算家。
+    if (w.travel.current) throw Error("她还在外面呢，先回来再换家");
+    const target = String(args.city || "");
+    if (!["salin", "manaliaacad"].includes(target)) throw Error("只有萨林的炼金工房和玛拉利亚学园宿舍能安家");
+    if (!w.visitedCities || typeof w.visitedCities !== "object") w.visitedCities = {};
+    if (target !== (w.base || CITY.id) && !w.visitedCities[target]) throw Error("还没去过那边，先去一趟再安家");
+    w.home = target;
+    event(events, "home_set", { city: target }, now);
+    return { ok: true, home: target };
   } else if (type === "photo_capture") {
     if (!actor.system) throw Error("内部操作");
     const t = w.travel.current;
@@ -1941,17 +1979,21 @@ export function apply(w, command, actor, now, events) {
     stallSell(w, args, now, events, actor);
   } else if (type === "garden_plant") {
     // 后花园（用户 m13588）：种一包种子 / 收一块地 / 一次全收。
+    requireHomeYard(w);
     gardenPlant(w, args, now, events);
   } else if (type === "garden_plant_all") {
     // 2026-12-23 鱼鱼反馈：一键全种（按现有种子自动填空地）。
+    requireHomeYard(w);
     gardenPlantAll(w, now, events);
   } else if (type === "garden_harvest") {
+    requireHomeYard(w);
     const extra = Math.max(0, (effects(w).extra || 0));
     const got = gardenHarvest(w, args, now, events, extra);
     // 收成真的进箱子（图鉴、储物上限、事件都跟采集回来同一条路）
     if (got?.items?.length) addMaterials(w, got.items, events, now, "garden");
     if (got?.items?.length) bump(w, "gardenHarvest", got.items.length);
   } else if (type === "garden_harvest_all") {
+    requireHomeYard(w);
     const extra = Math.max(0, (effects(w).extra || 0));
     const list = gardenHarvestAll(w, now, events, extra);
     const ids = list.flatMap((x) => x.items || []);
@@ -1959,16 +2001,20 @@ export function apply(w, command, actor, now, events) {
     if (ids.length) bump(w, "gardenHarvest", ids.length);
   } else if (type === "pond_stock") {
     // 后院鱼池（用户 m00703 第 11 条）：放鱼苗 / 捞一池 / 一次全捞。
+    requireHomeYard(w);
     pondStock(w, args, now, events);
   } else if (type === "pond_stock_all") {
     // 2026-12-23 鱼鱼反馈：一键全放苗。
+    requireHomeYard(w);
     pondStockAll(w, now, events);
   } else if (type === "pond_harvest") {
+    requireHomeYard(w);
     const extra = Math.max(0, (effects(w).extra || 0));
     const got = pondHarvest(w, args, now, events, extra);
     if (got?.items?.length) addMaterials(w, got.items, events, now, "pond");
     if (got?.items?.length) bump(w, "pondHarvest", got.items.length);
   } else if (type === "pond_harvest_all") {
+    requireHomeYard(w);
     const extra = Math.max(0, (effects(w).extra || 0));
     const list = pondHarvestAll(w, now, events, extra);
     const ids = list.flatMap((x) => x.items || []);
@@ -1989,6 +2035,13 @@ export function apply(w, command, actor, now, events) {
     // 用户 m14499 第 2 条 A：没钱了自己去城里打工，一次 40~90 金币、占 2 小时
     doWork(w, args, now, events);
   } else throw Error("未知操作");
+}
+// 2026-12-26：后院（草药园/鱼池）只属于「激活的家」——萨林工房 或 学园宿舍。
+// 在别的地方（别的城的旅社）不能远程种地、捞鱼。
+function requireHomeYard(w) {
+  const home = ["salin", "manaliaacad"].includes(w.home) ? w.home : "salin";
+  const base = w.base || CITY.id;
+  if (base !== home) throw Error(`后院在${home === "salin" ? "萨林炼金工房" : "学园宿舍"}那边，得先回那儿`);
 }
 export function publicWorld(w, now) {
   const today = new Date(now + 28800000).toISOString().slice(0, 10);
@@ -2261,22 +2314,27 @@ export function publicWorld(w, now) {
         },
         // 传送阵只列「真能过去」的城镇（用户 m05842「这几个先取消，需要我会自己加」：
         // 焰心城/紫沙镇/沉塔城/灯港 四座还没做城区，先不摆出来）。
-        cities: NATIONS.flatMap((n) =>
-          n.cities
-            .filter((c) => CITY_IDS.includes(c.id))
-            .map((c) => ({
-              id: c.id,
-              label: c.label,
-              desc: c.desc || "",
-              nation: n.id,
-              nationLabel: n.label,
-              mine: c.id === base,
+        cities: (() => {
+          const fromNation = cityOf(base)?.nation || "tristain";
+          return NATIONS.flatMap((n) =>
+            n.cities
+              .filter((c) => CITY_IDS.includes(c.id))
+              .map((c) => ({
+                id: c.id,
+                label: c.label,
+                desc: c.desc || "",
+                nation: n.id,
+                nationLabel: n.label,
+                // 2026-12-26：跨大区域只能搭飞空艇 —— 前端据此把别国城标成「只能飞」
+                sameNation: n.id === fromNation,
+                mine: c.id === base,
               visited: !!w.visitedCities[c.id],
               playable: true,
-              walkMs: CITY_ROUTE_MS,
-              coachMs: Math.round(CITY_ROUTE_MS / 2),
-            })),
-        ),
+                walkMs: CITY_ROUTE_MS,
+                coachMs: Math.round(CITY_ROUTE_MS / 2),
+              })),
+          );
+        })(),
       };
     })(),
     // 区域大地图（用户 m10638 第 8 条）：以萨林为中心，外面是采集点与远处地标。
@@ -2284,6 +2342,12 @@ export function publicWorld(w, now) {
     region: {
       name: REGION.name,
       desc: REGION.desc,
+      // 2026-12-26：唯一激活的家（工房 / 学园宿舍），前端据此决定能不能去后院。
+      home: w.home || "salin",
+      homeDefs: [
+        { id: "salin", label: "萨林的炼金工房", city: "salin" },
+        { id: "manaliaacad", label: "玛拉利亚学园宿舍", city: "manaliaacad" },
+      ],
       // 国家地图改名「南方海角」、世界地图整层删掉（用户 m754 原话：
       // 「国家地图先改成《南方海角》，世界地图不要了」）。
       cape: REGION.cape || "南方海角",
@@ -2484,7 +2548,13 @@ export function publicWorld(w, now) {
       visitors: new Set(feeds.map((x) => x.actor.qq || x.actor.visitor)).size,
     },
     // 炼金工房：储物箱 / 大锅 / 商品架 / 装备 / 配方书 / 商会委托
-    workshop: publicWorkshop(w, now),
+    workshop: {
+      ...publicWorkshop(w, now),
+      // 2026-12-26：学园学分（学校委托额外给、校长室兑换 3.5 阶装备）。
+      credits: Number(ensureWorkshop(w).credits) || 0,
+      creditShop: creditShop(w),
+      creditCity: (w.base || "salin") === "manaliaacad",
+    },
     // 后花园（用户 m13588）：6 块地现在长到哪、有哪些种子、最近收成
     garden: publicGarden(w, now),
     // 后院鱼池（用户 m00703 第 11 条）：2 个格子、鱼苗、最近捞上来的

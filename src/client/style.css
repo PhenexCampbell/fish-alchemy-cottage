@@ -292,6 +292,9 @@ body:not(.in-inn) .actions [data-room="inn"],
 body:not(.in-inn) .tools [data-room="inn"] {
   display: none;
 }
+/* 2026-12-26：学园宿舍在家据点时，后院两颗（草药园/鱼池）也要能点到 */
+body.in-dorm .actions [data-room="yard"] { display: flex; }
+body.in-dorm .tools [data-room="yard"] { display: block; }
 
 body.in-workshop .tools [data-room="workshop"],
 body.in-yard .tools [data-room="yard"],
@@ -1798,6 +1801,11 @@ dialog header {
   color: #7c7268;
   border-color: var(--line);
   background: #faf7f0;
+}
+.task-kind-prank {
+  color: #7a4f9e;
+  border-color: #cbb2e0;
+  background: #f7f0fb;
 }
 .task-row.is-finished {
   opacity: 0.66;
@@ -4263,6 +4271,14 @@ dialog header {
 /* 怪物族类 · 赭红 */
 .item-card .kind-tag.k-foe {
   background: #9a5b52;
+}
+/* 2026-12-27 用户拍板：特殊物品（共享部件 / 飞艇件）· 靛青，和同色系小物区分开一点 */
+.item-card .kind-tag.k-special {
+  background: #6b7fa0;
+}
+/* 金属锭归「素材」：沿用 k-material 的苔绿；工具补一个和装备（铜）相近但不冲突的灰青 */
+.item-card .kind-tag.k-tool {
+  background: #7a8f8a;
 }
 /* 未见过 / 未炼成的那张卡整块压暗时，类型标签别跟着褪成看不清 —— 
    沿用 codex-unknown 的既有做法，只压暗内容不压边框。 */
@@ -7218,3 +7234,9 @@ body:not(.in-market) .tools [data-room="market"] {
   border-radius: 8px;
   background: #fdf9ef;
 }
+
+/* 2026-12-26：校长办公室面板（学分兑换 + 四叶草/学园线） */
+.principal-head{margin:14px 0 6px;font-size:15px;}
+.principal-credit-row .slot-body small{display:block;}
+body.in-dorm .actions [data-room="yard"]{display:flex;}
+body.in-dorm .tools [data-room="yard"]{display:block;}

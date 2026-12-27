@@ -330,7 +330,8 @@ const resolve = (id?: string) => {
     } else if (p.enter === "inn") {
       const go = el("button", "", "primary") as HTMLButtonElement;
       go.type = "button";
-      go.textContent = "进旅社";
+      // 2026-12-27：学园宿舍设成家之后，这颗按钮就是「回家」（进整套家场景）。
+      go.textContent = (world()?.region?.home || "salin") === city.id ? "回家" : "进旅社";
       go.onclick = () => void enterWithEvent("inn");
       row.append(go);
     }

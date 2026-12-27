@@ -61,6 +61,23 @@
         min-height: 0;
         background: #fffdf8;
       }
+      /* 2026-12-26 用户：「编辑器这部分加一个区域切换不然城市太多了堆在一起，城区和城外编辑器都加上」
+         —— 左栏先选区域（王国），下面只列这一国的城；城按钮那排照旧。 */
+      #regions { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 8px 0; }
+      #regions button {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #f3e9d6;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #regions button:hover { background: #ece0c8; }
+      #regions button.on { background: #d9e6cb; border-color: #8fa87a; font-weight: 600; }
+      #regions + #cities { padding-top: 6px; }
       #cities { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
       #cities button {
         font: inherit;
@@ -280,6 +297,7 @@
     </header>
     <main>
       <aside id="side">
+        <div id="regions"></div>
         <div id="cities"></div>
         <div id="spotList"></div>
       </aside>

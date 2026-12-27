@@ -330,55 +330,97 @@ export function createRegionUI(deps: Deps) {
     // 据点就换成这座城，之前那座城的野外就归它的城管了。
     const base = r.base || r.current || "salin";
     if (here.id !== base) {
-      // 拍板 22（2026-11-11 用户 m05482）：「只是临时据点，旅行时间还是要计算的，
-      // 可以选择做马车收费，时间减半」—— 所以换据点照走 40 分钟，
-      // 掏 25 金雇辆马车能压到 20 分钟；钱不够就只给走路那颗。
-      const coachOn = !!(world()?.inn?.canCoach && world()?.inn?.coachCost);
-      if (coachOn) {
-        const cost = world().inn.coachCost;
-        const mins = Math.round((world().inn.coachMs || 0) / 60000);
-        const walkMins = mins * 2;
-        const coach = el(
+      // 2026-12-27 用户 m03483：「飞空艇要改，只有几个区域的主城才能用飞空艇，但是
+      // 浮空群岛每个城市必须用飞空艇，马车不行因为是浮空岛」⇒ 陆路（走路/马车）只在
+      // 同一个大区域、且两头都不是浮空群岛时才有；浮空群岛和跨大区域只能搭飞空艇，
+      // 而且两头都要有飞空艇码头（区域主城 + 浮空群岛各城）。
+      const air = world()?.inn?.airship || {};
+      const ports = new Set((Array.isArray(air.ports) ? air.ports : []).map((p: any) => p.id));
+      const baseNation = cityOfId(base)?.nation || "";
+      const hereNation = here.nation || cityOfId(here.id)?.nation || "";
+      const sky = hereNation === "skyisle" || baseNation === "skyisle";
+      const farNation = !!baseNation && !!hereNation && baseNation !== hereNation;
+      const canLand = !sky && !farNation;
+      const flyable = !!air.enabled && ports.has(base) && ports.has(here.id);
+      if (canLand) {
+        // 拍板 22（2026-11-11 用户 m05482）：「只是临时据点，旅行时间还是要计算的，
+        // 可以选择做马车收费，时间减半」—— 所以换据点照走 40 分钟，
+        // 掏 25 金雇辆马车能压到 20 分钟；钱不够就只给走路那颗。
+        const coachOn = !!(world()?.inn?.canCoach && world()?.inn?.coachCost);
+        if (coachOn) {
+          const cost = world().inn.coachCost;
+          const mins = Math.round((world().inn.coachMs || 0) / 60000);
+          const walkMins = mins * 2;
+          const coach = el(
+            "button",
+            `雇马车 · ${cost} 金（${mins} 分钟）`,
+            "",
+          ) as HTMLButtonElement;
+          coach.type = "button";
+          coach.dataset.coach = "1";
+          coach.title = `走路要 ${walkMins} 分钟`;
+          coach.onclick = async () => {
+            coach.disabled = true;
+            const ok = await command(
+              "travel_city",
+              { city: here.id, coach: true },
+              coach,
+            );
+            if (ok) {
+              city = here.id;
+              sheet = "area";
+              notice(`雇了辆马车去${here.label}，路上 ${mins} 分钟。`);
+              map();
+            } else coach.disabled = false;
+          };
+          row.append(coach);
+        }
+        const move = el(
           "button",
-          `雇马车 · ${cost} 金（${mins} 分钟）`,
-          "",
+          here.visited ? "搬回" + here.label : "搬到" + here.label,
+          "primary",
         ) as HTMLButtonElement;
-        coach.type = "button";
-        coach.dataset.coach = "1";
-        coach.title = `走路要 ${walkMins} 分钟`;
-        coach.onclick = async () => {
-          coach.disabled = true;
-          const ok = await command(
-            "travel_city",
-            { city: here.id, coach: true },
-            coach,
-          );
+        move.type = "button";
+        move.onclick = async () => {
+          move.disabled = true;
+          const ok = await command("travel_city", { city: here.id }, move);
           if (ok) {
             city = here.id;
             sheet = "area";
-            notice(`雇了辆马车去${here.label}，路上 ${mins} 分钟。`);
+            notice(`路上要花些时候，到了${here.label}就算在那儿落脚了。`);
             map();
-          } else coach.disabled = false;
+          } else move.disabled = false;
         };
-        row.append(coach);
+        row.append(move);
+      } else if (flyable) {
+        const fly = el("button", `搭飞空艇去${here.label}`, "primary") as HTMLButtonElement;
+        fly.type = "button";
+        fly.dataset.airship = "1";
+        fly.onclick = async () => {
+          fly.disabled = true;
+          const ok = await command("travel_city", { city: here.id, airship: true }, fly);
+          if (ok) {
+            city = here.id;
+            sheet = "area";
+            notice(`搭上飞空艇去${here.label}了，天上要走一会儿。`);
+            map();
+          } else fly.disabled = false;
+        };
+        row.append(fly);
+      } else {
+        const hereHasDock = ports.has(base);
+        body.append(
+          el(
+            "p",
+            sky
+              ? `${here.label}没有飞空艇码头——飞空艇只在各区域的主城和浮空群岛各城；得先飞去主城再走陆路。`
+              : hereHasDock
+                ? `${here.label}没有飞空艇码头——飞空艇只到各区域的主城和浮空群岛各城。`
+                : `跨大区域只能搭飞空艇，${here.label}却要先回本区主城（${base === "salin" ? "萨林" : base === "manaliaacad" ? "马纳利亚学园城" : "主城"}）的码头才能飞。`,
+            "subtle",
+          ),
+        );
       }
-      const move = el(
-        "button",
-        here.visited ? "搬回" + here.label : "搬到" + here.label,
-        "primary",
-      ) as HTMLButtonElement;
-      move.type = "button";
-      move.onclick = async () => {
-        move.disabled = true;
-        const ok = await command("travel_city", { city: here.id }, move);
-        if (ok) {
-          city = here.id;
-          sheet = "area";
-          notice(`路上要花些时候，到了${here.label}就算在那儿落脚了。`);
-          map();
-        } else move.disabled = false;
-      };
-      row.append(move);
     }
 
     const foot = el("div", "", "region-foot");

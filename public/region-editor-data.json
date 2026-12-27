@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-14T14:24:35.154Z",
+ "generatedAt": "2026-12-25T14:10:09.416Z",
  "region": {
   "name": "艾尔达大陆",
   "cape": "南方海角",
@@ -21,58 +21,58 @@
     {
      "id": "salin",
      "label": "萨林",
-     "nx": 75,
-     "ny": 77,
-     "airship": false
+     "nx": 70.62,
+     "ny": 63.52,
+     "airship": true
     },
     {
      "id": "frostgate",
      "label": "霜脊关",
-     "nx": 44.2,
-     "ny": 31.9,
-     "airship": false
+     "nx": 45.24,
+     "ny": 26.32,
+     "airship": true
     },
     {
      "id": "mirror",
      "label": "月镜镇",
-     "nx": 48,
-     "ny": 52,
-     "airship": false
+     "nx": 48.37,
+     "ny": 42.9,
+     "airship": true
     },
     {
      "id": "hollow",
      "label": "翠谷村",
-     "nx": 85.6,
-     "ny": 62.4,
-     "airship": false
+     "nx": 79.36,
+     "ny": 51.48,
+     "airship": true
     },
     {
      "id": "redcliff",
      "label": "赤崖港",
-     "nx": 36,
-     "ny": 84,
-     "airship": false
+     "nx": 38.48,
+     "ny": 69.29,
+     "airship": true
     },
     {
      "id": "mosstone",
      "label": "苔石镇",
-     "nx": 53.2,
-     "ny": 47.1,
-     "airship": false
+     "nx": 52.66,
+     "ny": 38.85,
+     "airship": true
     },
     {
      "id": "amberhold2",
      "label": "铁石城",
-     "nx": 33.9,
-     "ny": 27.4,
-     "airship": false
+     "nx": 36.75,
+     "ny": 22.6,
+     "airship": true
     },
     {
      "id": "deercreek",
      "label": "巨木城",
-     "nx": 81,
-     "ny": 49.3,
-     "airship": false
+     "nx": 75.57,
+     "ny": 40.67,
+     "airship": true
     }
    ]
   },
@@ -151,10 +151,45 @@
    "mapExists": true,
    "cities": [
     {
+     "id": "pinewind",
+     "label": "玛卡镇",
+     "nx": 39.7,
+     "ny": 70.3,
+     "airship": true
+    },
+    {
      "id": "manaliaacad",
      "label": "马纳利亚学园城",
-     "nx": 52,
-     "ny": 54,
+     "nx": 71.2,
+     "ny": 61.5,
+     "airship": true
+    },
+    {
+     "id": "stonestep",
+     "label": "法拉镇",
+     "nx": 60.4,
+     "ny": 73.7,
+     "airship": true
+    },
+    {
+     "id": "bluebay",
+     "label": "卡米希尔平原",
+     "nx": 52.6,
+     "ny": 45.7,
+     "airship": true
+    },
+    {
+     "id": "saltlake",
+     "label": "卡伦西亚山谷",
+     "nx": 82.4,
+     "ny": 37.6,
+     "airship": true
+    },
+    {
+     "id": "greenstone",
+     "label": "霜脊山谷",
+     "nx": 34.8,
+     "ny": 18.3,
      "airship": true
     }
    ]
@@ -170,10 +205,52 @@
    "mapExists": true,
    "cities": [
     {
+     "id": "goldwheat",
+     "label": "艾尔米西亚湖",
+     "nx": 27.3,
+     "ny": 53.4,
+     "airship": true
+    },
+    {
      "id": "skyport",
-     "label": "云港",
-     "nx": 46,
-     "ny": 50,
+     "label": "卡拉米尔云港",
+     "nx": 66.9,
+     "ny": 49.7,
+     "airship": true
+    },
+    {
+     "id": "anvil",
+     "label": "夜空遗迹",
+     "nx": 70,
+     "ny": 16.8,
+     "airship": true
+    },
+    {
+     "id": "lampwick",
+     "label": "夜星湾",
+     "nx": 49.8,
+     "ny": 65.6,
+     "airship": true
+    },
+    {
+     "id": "cloudtop",
+     "label": "云顶湖",
+     "nx": 65.5,
+     "ny": 84.2,
+     "airship": true
+    },
+    {
+     "id": "gullport",
+     "label": "卡拉米特浮岛",
+     "nx": 82.3,
+     "ny": 40.9,
+     "airship": true
+    },
+    {
+     "id": "duneport",
+     "label": "希米尔德浮岛",
+     "nx": 19,
+     "ny": 27.2,
      "airship": true
     }
    ]
@@ -186,7 +263,9 @@
     "1": 2,
     "2": 2,
     "3": 1,
-    "4": 1
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
@@ -202,6 +281,12 @@
     ],
     "4": [
      "永冻之心"
+    ],
+    "5": [
+     "霜心晶"
+    ],
+    "6": [
+     "永寂冰髓"
     ]
    }
   },
@@ -209,7 +294,10 @@
    "tag": "布",
    "tiers": {
     "2": 1,
-    "3": 1
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "2": [
@@ -217,6 +305,15 @@
     ],
     "3": [
      "天蚕丝"
+    ],
+    "4": [
+     "云缎"
+    ],
+    "5": [
+     "星纱"
+    ],
+    "6": [
+     "幻绸"
     ]
    }
   },
@@ -225,7 +322,9 @@
    "tiers": {
     "1": 7,
     "2": 7,
-    "3": 2
+    "3": 2,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
@@ -243,41 +342,67 @@
     "3": [
      "月见草",
      "金线草"
+    ],
+    "5": [
+     "虚空花"
+    ],
+    "6": [
+     "生命之种"
     ]
    }
   },
   {
    "tag": "蛋",
    "tiers": {
-    "1": 1
+    "1": 1,
+    "2": 1
    },
    "samples": {
     "1": [
      "鸟蛋"
+    ],
+    "2": [
+     "巨鸟蛋"
     ]
    }
   },
   {
    "tag": "风",
    "tiers": {
-    "2": 2
+    "2": 2,
+    "3": 1,
+    "5": 1
    },
    "samples": {
     "2": [
      "风羽",
      "白鹭羽"
+    ],
+    "3": [
+     "雷鸟羽"
+    ],
+    "5": [
+     "雷纹矿"
     ]
    }
   },
   {
    "tag": "谷",
    "tiers": {
-    "1": 2
+    "1": 2,
+    "2": 1,
+    "6": 1
    },
    "samples": {
     "1": [
      "麦穗",
      "栗子"
+    ],
+    "2": [
+     "金穗麦"
+    ],
+    "6": [
+     "生命之种"
     ]
    }
   },
@@ -285,7 +410,10 @@
    "tag": "骨",
    "tiers": {
     "2": 4,
-    "3": 3
+    "3": 3,
+    "4": 1,
+    "5": 1,
+    "6": 2
    },
    "samples": {
     "2": [
@@ -298,15 +426,27 @@
      "巨兽骨",
      "巨牙",
      "龙鳞"
+    ],
+    "4": [
+     "巨龙骨髓"
+    ],
+    "5": [
+     "龙脊骨"
+    ],
+    "6": [
+     "深渊之门的碎屑",
+     "泰坦骨"
     ]
    }
   },
   {
    "tag": "光",
    "tiers": {
-    "2": 5,
+    "2": 6,
     "3": 13,
-    "4": 1
+    "4": 4,
+    "5": 4,
+    "6": 8
    },
    "samples": {
     "2": [
@@ -322,7 +462,22 @@
      "金线草"
     ],
     "4": [
-     "永冻之心"
+     "永冻之心",
+     "云缎",
+     "幽兰",
+     "星核砂"
+    ],
+    "5": [
+     "不死鸟羽",
+     "月泪石",
+     "神砂",
+     "星纱"
+    ],
+    "6": [
+     "永恒之核",
+     "世界树石",
+     "凤凰心羽",
+     "生命之种"
     ]
    }
   },
@@ -352,7 +507,8 @@
    "tiers": {
     "1": 2,
     "2": 7,
-    "3": 2
+    "3": 2,
+    "5": 1
    },
    "samples": {
     "1": [
@@ -368,6 +524,9 @@
     "3": [
      "月光珍珠",
      "深海珊瑚"
+    ],
+    "5": [
+     "深渊鳞"
     ]
    }
   },
@@ -376,7 +535,8 @@
    "tiers": {
     "1": 1,
     "2": 2,
-    "3": 1
+    "3": 1,
+    "4": 1
    },
    "samples": {
     "1": [
@@ -388,6 +548,9 @@
     ],
     "3": [
      "夜葵"
+    ],
+    "4": [
+     "幽兰"
     ]
    }
   },
@@ -396,7 +559,10 @@
    "tiers": {
     "1": 1,
     "2": 3,
-    "3": 3
+    "3": 4,
+    "4": 2,
+    "5": 2,
+    "6": 2
    },
    "samples": {
     "1": [
@@ -410,7 +576,20 @@
     "3": [
      "山铜",
      "火晶",
-     "黑曜石"
+     "黑曜石",
+     "硫晶"
+    ],
+    "4": [
+     "秘银机芯",
+     "炽灰"
+    ],
+    "5": [
+     "陨铁",
+     "不死鸟羽"
+    ],
+    "6": [
+     "凤凰心羽",
+     "坠星核"
     ]
    }
   },
@@ -418,7 +597,9 @@
    "tag": "机",
    "tiers": {
     "1": 1,
-    "2": 1
+    "2": 1,
+    "3": 1,
+    "4": 1
    },
    "samples": {
     "1": [
@@ -426,6 +607,12 @@
     ],
     "2": [
      "古代齿轮"
+    ],
+    "3": [
+     "精钢齿轮"
+    ],
+    "4": [
+     "秘银机芯"
     ]
    }
   },
@@ -434,7 +621,9 @@
    "tiers": {
     "2": 1,
     "3": 2,
-    "4": 2
+    "4": 2,
+    "5": 2,
+    "6": 5
    },
    "samples": {
     "2": [
@@ -447,6 +636,16 @@
     "4": [
      "永冻之心",
      "龙心石"
+    ],
+    "5": [
+     "以太晶",
+     "霜心晶"
+    ],
+    "6": [
+     "永恒之核",
+     "古龙心",
+     "虚空之核",
+     "永寂冰髓"
     ]
    }
   },
@@ -476,7 +675,10 @@
    "tiers": {
     "1": 1,
     "2": 1,
-    "3": 5
+    "3": 6,
+    "4": 2,
+    "5": 2,
+    "6": 1
    },
    "samples": {
     "1": [
@@ -490,28 +692,79 @@
      "魔石",
      "火晶",
      "铁木"
+    ],
+    "4": [
+     "秘银机芯",
+     "铁心木"
+    ],
+    "5": [
+     "陨铁",
+     "雷纹矿"
+    ],
+    "6": [
+     "深渊之门的碎屑"
+    ]
+   }
+  },
+  {
+   "tag": "鳞",
+   "tiers": {
+    "1": 1,
+    "2": 3,
+    "3": 1,
+    "5": 1
+   },
+   "samples": {
+    "1": [
+     "龙鳞屑"
+    ],
+    "2": [
+     "银鳞鱼",
+     "硬鳞",
+     "幼龙鳞"
+    ],
+    "3": [
+     "龙鳞"
+    ],
+    "5": [
+     "深渊鳞"
     ]
    }
   },
   {
    "tag": "灵",
    "tiers": {
-    "3": 1
+    "3": 1,
+    "5": 2,
+    "6": 3
    },
    "samples": {
     "3": [
      "灵素"
+    ],
+    "5": [
+     "虚空花",
+     "灵纹木"
+    ],
+    "6": [
+     "虚空之核",
+     "永寂冰髓",
+     "神魂玉"
     ]
    }
   },
   {
    "tag": "硫",
    "tiers": {
-    "2": 1
+    "2": 1,
+    "3": 1
    },
    "samples": {
     "2": [
      "硫磺"
+    ],
+    "3": [
+     "硫晶"
     ]
    }
   },
@@ -521,7 +774,9 @@
     "1": 1,
     "2": 1,
     "3": 1,
-    "4": 1
+    "4": 2,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
@@ -534,7 +789,14 @@
      "龙鳞"
     ],
     "4": [
-     "龙心石"
+     "龙心石",
+     "巨龙骨髓"
+    ],
+    "5": [
+     "龙脊骨"
+    ],
+    "6": [
+     "古龙心"
     ]
    }
   },
@@ -554,7 +816,9 @@
    "tiers": {
     "1": 1,
     "2": 1,
-    "3": 6
+    "3": 6,
+    "5": 4,
+    "6": 3
    },
    "samples": {
     "1": [
@@ -568,6 +832,17 @@
      "星辉结晶",
      "灵素",
      "龙涎"
+    ],
+    "5": [
+     "以太晶",
+     "虚空花",
+     "霜心晶",
+     "血珀"
+    ],
+    "6": [
+     "古龙心",
+     "虚空之核",
+     "深渊之门的碎屑"
     ]
    }
   },
@@ -576,7 +851,10 @@
    "tiers": {
     "1": 4,
     "2": 3,
-    "3": 1
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 2
    },
    "samples": {
     "1": [
@@ -592,6 +870,16 @@
     ],
     "3": [
      "铁木"
+    ],
+    "4": [
+     "铁心木"
+    ],
+    "5": [
+     "灵纹木"
+    ],
+    "6": [
+     "世界树石",
+     "世界树的树皮"
     ]
    }
   },
@@ -611,7 +899,10 @@
    "tiers": {
     "1": 2,
     "2": 2,
-    "3": 2
+    "3": 2,
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
@@ -625,6 +916,15 @@
     "3": [
      "鳞纹硬皮",
      "龙鳞"
+    ],
+    "4": [
+     "兽王皮"
+    ],
+    "5": [
+     "深渊皮"
+    ],
+    "6": [
+     "泰坦皮"
     ]
    }
   },
@@ -648,7 +948,9 @@
    "tiers": {
     "1": 3,
     "2": 3,
-    "3": 5
+    "3": 5,
+    "5": 3,
+    "6": 2
    },
    "samples": {
     "1": [
@@ -666,6 +968,15 @@
      "紫水晶",
      "晶簇",
      "星陨石"
+    ],
+    "5": [
+     "月泪石",
+     "雷纹矿",
+     "神砂"
+    ],
+    "6": [
+     "世界树石",
+     "坠星核"
     ]
    }
   },
@@ -673,8 +984,11 @@
    "tag": "兽",
    "tiers": {
     "1": 8,
-    "2": 9,
-    "3": 5
+    "2": 10,
+    "3": 5,
+    "4": 2,
+    "5": 3,
+    "6": 2
    },
    "samples": {
     "1": [
@@ -694,17 +1008,34 @@
      "巨兽骨",
      "巨牙",
      "彩羽"
+    ],
+    "4": [
+     "兽王皮",
+     "巨龙骨髓"
+    ],
+    "5": [
+     "龙脊骨",
+     "深渊鳞",
+     "深渊皮"
+    ],
+    "6": [
+     "泰坦骨",
+     "泰坦皮"
     ]
    }
   },
   {
    "tag": "树脂",
    "tiers": {
-    "2": 1
+    "2": 1,
+    "5": 1
    },
    "samples": {
     "2": [
      "琥珀树脂"
+    ],
+    "5": [
+     "血珀"
     ]
    }
   },
@@ -712,8 +1043,11 @@
    "tag": "水",
    "tiers": {
     "1": 7,
-    "2": 5,
-    "3": 2
+    "2": 6,
+    "3": 3,
+    "4": 2,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
@@ -730,19 +1064,50 @@
     ],
     "3": [
      "灯笼鱼",
-     "龙血墨"
+     "龙血墨",
+     "蚀骨酸"
+    ],
+    "4": [
+     "灵泉水",
+     "熔金酸"
+    ],
+    "5": [
+     "虚空酸"
+    ],
+    "6": [
+     "灭菌酸"
     ]
    }
   },
   {
    "tag": "酸",
    "tiers": {
-    "1": 2
+    "1": 2,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
      "酸柠",
      "橙子"
+    ],
+    "2": [
+     "浓酸"
+    ],
+    "3": [
+     "蚀骨酸"
+    ],
+    "4": [
+     "熔金酸"
+    ],
+    "5": [
+     "虚空酸"
+    ],
+    "6": [
+     "灭菌酸"
     ]
    }
   },
@@ -750,7 +1115,8 @@
    "tag": "甜",
    "tiers": {
     "1": 6,
-    "2": 10
+    "2": 10,
+    "5": 1
    },
    "samples": {
     "1": [
@@ -764,6 +1130,9 @@
      "琥珀树脂",
      "蓝莓",
      "蜜桃"
+    ],
+    "5": [
+     "血珀"
     ]
    }
   },
@@ -771,7 +1140,9 @@
    "tag": "土",
    "tiers": {
     "1": 3,
-    "2": 1
+    "2": 1,
+    "4": 1,
+    "5": 1
    },
    "samples": {
     "1": [
@@ -781,6 +1152,12 @@
     ],
     "2": [
      "琉璃砂"
+    ],
+    "4": [
+     "炽灰"
+    ],
+    "5": [
+     "神砂"
     ]
    }
   },
@@ -788,7 +1165,10 @@
    "tag": "星",
    "tiers": {
     "2": 1,
-    "3": 4
+    "3": 4,
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "2": [
@@ -799,6 +1179,15 @@
      "星辉结晶",
      "夜葵",
      "星陨石"
+    ],
+    "4": [
+     "星核砂"
+    ],
+    "5": [
+     "陨铁"
+    ],
+    "6": [
+     "坠星核"
     ]
    }
   },
@@ -806,7 +1195,9 @@
    "tag": "星辉",
    "tiers": {
     "3": 1,
-    "4": 1
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "3": [
@@ -814,6 +1205,12 @@
     ],
     "4": [
      "龙心石"
+    ],
+    "5": [
+     "以太晶"
+    ],
+    "6": [
+     "永恒之核"
     ]
    }
   },
@@ -835,7 +1232,10 @@
   {
    "tag": "药",
    "tiers": {
-    "2": 7
+    "2": 7,
+    "4": 1,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "2": [
@@ -843,6 +1243,15 @@
      "苦艾",
      "药根",
      "树皮"
+    ],
+    "4": [
+     "灵泉水"
+    ],
+    "5": [
+     "灵纹木"
+    ],
+    "6": [
+     "世界树的树皮"
     ]
    }
   },
@@ -870,25 +1279,38 @@
    "tag": "羽",
    "tiers": {
     "1": 1,
-    "3": 1
+    "3": 2,
+    "5": 1,
+    "6": 1
    },
    "samples": {
     "1": [
      "鸟羽"
     ],
     "3": [
-     "彩羽"
+     "彩羽",
+     "雷鸟羽"
+    ],
+    "5": [
+     "不死鸟羽"
+    ],
+    "6": [
+     "凤凰心羽"
     ]
    }
   },
   {
    "tag": "珍珠",
    "tiers": {
-    "3": 1
+    "3": 1,
+    "5": 1
    },
    "samples": {
     "3": [
      "月光珍珠"
+    ],
+    "5": [
+     "月泪石"
     ]
    }
   }
@@ -1208,7 +1630,8 @@
    "value": 15,
    "tags": [
     "鱼",
-    "水"
+    "水",
+    "鳞"
    ]
   },
   {
@@ -1827,7 +2250,8 @@
    "value": 15,
    "tags": [
     "兽",
-    "海"
+    "海",
+    "鳞"
    ]
   },
   {
@@ -2029,7 +2453,8 @@
    "value": 9,
    "tags": [
     "龙",
-    "皮"
+    "皮",
+    "鳞"
    ]
   },
   {
@@ -2040,7 +2465,8 @@
    "tags": [
     "龙",
     "皮",
-    "骨"
+    "骨",
+    "鳞"
    ]
   },
   {
@@ -2051,7 +2477,8 @@
    "tags": [
     "龙",
     "皮",
-    "骨"
+    "骨",
+    "鳞"
    ]
   },
   {
@@ -2084,9 +2511,505 @@
     "冰",
     "草"
    ]
+  },
+  {
+   "id": "aether5",
+   "label": "以太晶",
+   "tier": 5,
+   "value": 240,
+   "tags": [
+    "晶",
+    "星辉",
+    "魔"
+   ]
+  },
+  {
+   "id": "stariron5",
+   "label": "陨铁",
+   "tier": 5,
+   "value": 230,
+   "tags": [
+    "矿",
+    "星",
+    "火"
+   ]
+  },
+  {
+   "id": "voidbloom5",
+   "label": "虚空花",
+   "tier": 5,
+   "value": 210,
+   "tags": [
+    "草",
+    "魔",
+    "灵"
+   ]
+  },
+  {
+   "id": "phoenixfeather5",
+   "label": "不死鸟羽",
+   "tier": 5,
+   "value": 260,
+   "tags": [
+    "羽",
+    "火",
+    "光"
+   ]
+  },
+  {
+   "id": "dragonbone5",
+   "label": "龙脊骨",
+   "tier": 5,
+   "value": 250,
+   "tags": [
+    "骨",
+    "龙",
+    "兽"
+   ]
+  },
+  {
+   "id": "abyssscale5",
+   "label": "深渊鳞",
+   "tier": 5,
+   "value": 245,
+   "tags": [
+    "鳞",
+    "海",
+    "兽"
+   ]
+  },
+  {
+   "id": "moontear5",
+   "label": "月泪石",
+   "tier": 5,
+   "value": 235,
+   "tags": [
+    "石",
+    "光",
+    "珍珠"
+   ]
+  },
+  {
+   "id": "frostcore5",
+   "label": "霜心晶",
+   "tier": 5,
+   "value": 255,
+   "tags": [
+    "冰",
+    "晶",
+    "魔"
+   ]
+  },
+  {
+   "id": "thunderore5",
+   "label": "雷纹矿",
+   "tier": 5,
+   "value": 220,
+   "tags": [
+    "矿",
+    "石",
+    "风"
+   ]
+  },
+  {
+   "id": "spiritwood5",
+   "label": "灵纹木",
+   "tier": 5,
+   "value": 200,
+   "tags": [
+    "木",
+    "灵",
+    "药"
+   ]
+  },
+  {
+   "id": "goldsand5",
+   "label": "神砂",
+   "tier": 5,
+   "value": 215,
+   "tags": [
+    "土",
+    "石",
+    "光"
+   ]
+  },
+  {
+   "id": "bloodamber5",
+   "label": "血珀",
+   "tier": 5,
+   "value": 270,
+   "tags": [
+    "树脂",
+    "甜",
+    "魔"
+   ]
+  },
+  {
+   "id": "eternal6",
+   "label": "永恒之核",
+   "tier": 6,
+   "value": 620,
+   "tags": [
+    "晶",
+    "星辉",
+    "光"
+   ]
+  },
+  {
+   "id": "dragonheart6",
+   "label": "古龙心",
+   "tier": 6,
+   "value": 700,
+   "tags": [
+    "龙",
+    "魔",
+    "晶"
+   ]
+  },
+  {
+   "id": "voidcore6",
+   "label": "虚空之核",
+   "tier": 6,
+   "value": 560,
+   "tags": [
+    "魔",
+    "晶",
+    "灵"
+   ]
+  },
+  {
+   "id": "worldstone6",
+   "label": "世界树石",
+   "tier": 6,
+   "value": 520,
+   "tags": [
+    "石",
+    "光",
+    "木"
+   ]
+  },
+  {
+   "id": "abyssgate6",
+   "label": "深渊之门的碎屑",
+   "tier": 6,
+   "value": 480,
+   "tags": [
+    "矿",
+    "魔",
+    "骨"
+   ]
+  },
+  {
+   "id": "phoenixheart6",
+   "label": "凤凰心羽",
+   "tier": 6,
+   "value": 540,
+   "tags": [
+    "羽",
+    "火",
+    "光"
+   ]
+  },
+  {
+   "id": "starfall6",
+   "label": "坠星核",
+   "tier": 6,
+   "value": 580,
+   "tags": [
+    "星",
+    "石",
+    "火"
+   ]
+  },
+  {
+   "id": "frosteternal6",
+   "label": "永寂冰髓",
+   "tier": 6,
+   "value": 500,
+   "tags": [
+    "冰",
+    "晶",
+    "灵"
+   ]
+  },
+  {
+   "id": "lifeseed6",
+   "label": "生命之种",
+   "tier": 6,
+   "value": 450,
+   "tags": [
+    "谷",
+    "草",
+    "光"
+   ]
+  },
+  {
+   "id": "soulgem6",
+   "label": "神魂玉",
+   "tier": 6,
+   "value": 470,
+   "tags": [
+    "晶",
+    "灵",
+    "光"
+   ]
+  },
+  {
+   "id": "worldbark6",
+   "label": "世界树的树皮",
+   "tier": 6,
+   "value": 430,
+   "tags": [
+    "木",
+    "光",
+    "药"
+   ]
+  },
+  {
+   "id": "titanbone6",
+   "label": "泰坦骨",
+   "tier": 6,
+   "value": 490,
+   "tags": [
+    "骨",
+    "兽",
+    "光"
+   ]
+  },
+  {
+   "id": "egg2",
+   "label": "巨鸟蛋",
+   "tier": 2,
+   "value": 22,
+   "tags": [
+    "兽",
+    "蛋"
+   ]
+  },
+  {
+   "id": "water4",
+   "label": "灵泉水",
+   "tier": 4,
+   "value": 130,
+   "tags": [
+    "水",
+    "药"
+   ]
+  },
+  {
+   "id": "silk4",
+   "label": "云缎",
+   "tier": 4,
+   "value": 150,
+   "tags": [
+    "布",
+    "光"
+   ]
+  },
+  {
+   "id": "silk5",
+   "label": "星纱",
+   "tier": 5,
+   "value": 240,
+   "tags": [
+    "布",
+    "光"
+   ]
+  },
+  {
+   "id": "silk6",
+   "label": "幻绸",
+   "tier": 6,
+   "value": 520,
+   "tags": [
+    "布",
+    "光"
+   ]
+  },
+  {
+   "id": "hide4",
+   "label": "兽王皮",
+   "tier": 4,
+   "value": 145,
+   "tags": [
+    "兽",
+    "皮"
+   ]
+  },
+  {
+   "id": "hide5",
+   "label": "深渊皮",
+   "tier": 5,
+   "value": 235,
+   "tags": [
+    "兽",
+    "皮"
+   ]
+  },
+  {
+   "id": "hide6",
+   "label": "泰坦皮",
+   "tier": 6,
+   "value": 500,
+   "tags": [
+    "兽",
+    "皮"
+   ]
+  },
+  {
+   "id": "gear3",
+   "label": "精钢齿轮",
+   "tier": 3,
+   "value": 52,
+   "tags": [
+    "机",
+    "矿"
+   ]
+  },
+  {
+   "id": "gear4",
+   "label": "秘银机芯",
+   "tier": 4,
+   "value": 140,
+   "tags": [
+    "机",
+    "矿",
+    "火"
+   ]
+  },
+  {
+   "id": "sulphur3",
+   "label": "硫晶",
+   "tier": 3,
+   "value": 50,
+   "tags": [
+    "火",
+    "硫"
+   ]
+  },
+  {
+   "id": "acid2",
+   "label": "浓酸",
+   "tier": 2,
+   "value": 20,
+   "tags": [
+    "酸",
+    "水"
+   ]
+  },
+  {
+   "id": "acid3",
+   "label": "蚀骨酸",
+   "tier": 3,
+   "value": 48,
+   "tags": [
+    "酸",
+    "水"
+   ]
+  },
+  {
+   "id": "acid4",
+   "label": "熔金酸",
+   "tier": 4,
+   "value": 145,
+   "tags": [
+    "酸",
+    "水"
+   ]
+  },
+  {
+   "id": "acid5",
+   "label": "虚空酸",
+   "tier": 5,
+   "value": 235,
+   "tags": [
+    "酸",
+    "水"
+   ]
+  },
+  {
+   "id": "acid6",
+   "label": "灭菌酸",
+   "tier": 6,
+   "value": 500,
+   "tags": [
+    "酸",
+    "水"
+   ]
+  },
+  {
+   "id": "flower5",
+   "label": "幽兰",
+   "tier": 4,
+   "value": 135,
+   "tags": [
+    "花",
+    "光"
+   ]
+  },
+  {
+   "id": "grain2",
+   "label": "金穗麦",
+   "tier": 2,
+   "value": 24,
+   "tags": [
+    "谷",
+    "光"
+   ]
+  },
+  {
+   "id": "wood4",
+   "label": "铁心木",
+   "tier": 4,
+   "value": 140,
+   "tags": [
+    "木",
+    "矿"
+   ]
+  },
+  {
+   "id": "bone4",
+   "label": "巨龙骨髓",
+   "tier": 4,
+   "value": 145,
+   "tags": [
+    "骨",
+    "龙",
+    "兽"
+   ]
+  },
+  {
+   "id": "star4",
+   "label": "星核砂",
+   "tier": 4,
+   "value": 140,
+   "tags": [
+    "星",
+    "光"
+   ]
+  },
+  {
+   "id": "ash4",
+   "label": "炽灰",
+   "tier": 4,
+   "value": 135,
+   "tags": [
+    "土",
+    "火"
+   ]
+  },
+  {
+   "id": "feather4",
+   "label": "雷鸟羽",
+   "tier": 3,
+   "value": 50,
+   "tags": [
+    "风",
+    "羽"
+   ]
   }
  ],
- "skillCount": 36,
+ "skillCount": 250,
  "cities": [
   {
    "id": "salin",
@@ -2094,8 +3017,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "沿海的港口城市。城墙半围着，另一面直接开向海。石板路被潮气浸得发亮，风里总带着一点咸。",
    "nation": "tristain",
-   "nx": 75,
-   "ny": 77,
+   "nx": 70.62,
+   "ny": 63.52,
    "areaImage": "/assets/city-salin-area.webp",
    "areaSmall": "/assets/city-salin-area-small.webp",
    "areaExists": true,
@@ -2106,71 +3029,71 @@
    "spots": [
     {
      "id": "forest",
-     "x": 11.4,
+     "x": 17.6,
      "y": 12.3,
      "label": "低语森林",
      "tier": 1
     },
     {
      "id": "spring",
-     "x": 10.2,
-     "y": 26.7,
+     "x": 10.4,
+     "y": 24.8,
      "label": "回声泉眼",
      "tier": 1
     },
     {
      "id": "meadow",
-     "x": 7,
-     "y": 52,
+     "x": 11.2,
+     "y": 52.6,
      "label": "附近森林",
      "tier": 1
     },
     {
      "id": "backhill",
-     "x": 40.2,
-     "y": 11.3,
+     "x": 41.5,
+     "y": 10,
      "label": "后山",
-     "tier": 2
+     "tier": 1
     },
     {
      "id": "ruins",
-     "x": 60.1,
-     "y": 24.6,
+     "x": 59.8,
+     "y": 22.8,
      "label": "石阶遗迹",
      "tier": 2
     },
     {
      "id": "starshore",
-     "x": 67.3,
-     "y": 43.7,
+     "x": 61.2,
+     "y": 46.3,
      "label": "星落滩",
-     "tier": 2
+     "tier": 1
     },
     {
      "id": "goblin",
-     "x": 11,
-     "y": 89.8,
+     "x": 15.2,
+     "y": 89.7,
      "label": "哥布林洞穴",
      "tier": 2
     },
     {
      "id": "dungeon",
-     "x": 27.8,
-     "y": 86.7,
+     "x": 28.5,
+     "y": 85.1,
      "label": "地下城",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "island",
-     "x": 90.1,
-     "y": 36.8,
+     "x": 88.6,
+     "y": 35.7,
      "label": "对岸小岛",
      "tier": 1
     },
     {
      "id": "lighthouse",
-     "x": 87.2,
-     "y": 88.7,
+     "x": 82.7,
+     "y": 78.4,
      "label": "海岸灯塔",
      "tier": 1
     }
@@ -2182,8 +3105,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "卡在山口的一座边防要塞。城墙是粗石垒的，风一年到头从北边灌进来。过关的人要在门洞下排很久。",
    "nation": "tristain",
-   "nx": 44.2,
-   "ny": 31.9,
+   "nx": 45.24,
+   "ny": 26.32,
    "areaImage": "/assets/city-frostgate-area.webp",
    "areaSmall": "/assets/city-frostgate-area-small.webp",
    "areaExists": true,
@@ -2194,57 +3117,57 @@
    "spots": [
     {
      "id": "frostridge",
-     "x": 26.4,
-     "y": 17.5,
+     "x": 26.8,
+     "y": 26.3,
      "label": "霜脊山",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "pinefoot",
-     "x": 82,
-     "y": 62,
+     "x": 90.2,
+     "y": 57.4,
      "label": "关下松林",
      "tier": 2
     },
     {
      "id": "icespring",
-     "x": 7.8,
-     "y": 84.7,
+     "x": 15.1,
+     "y": 80.1,
      "label": "山脚冰泉",
      "tier": 2
     },
     {
      "id": "kassnow",
-     "x": 3.3,
-     "y": 12.9,
+     "x": 3.7,
+     "y": 17.1,
      "label": "卡斯雪山",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "redridge",
-     "x": 91.3,
-     "y": 29.1,
+     "x": 86.4,
+     "y": 32.6,
      "label": "赤脊高地",
      "tier": 2
     },
     {
      "id": "dragonsleep",
-     "x": 52.8,
-     "y": 21,
+     "x": 44,
+     "y": 13.6,
      "label": "龙眠雪山",
-     "tier": 4
+     "tier": 2
     },
     {
      "id": "foothill",
-     "x": 79.6,
-     "y": 76.8,
+     "x": 80.6,
+     "y": 72.4,
      "label": "附近丘陵",
      "tier": 1
     },
     {
      "id": "scree",
-     "x": 28.4,
-     "y": 54.7,
+     "x": 27,
+     "y": 49.5,
      "label": "碎石斜坡",
      "tier": 2
     }
@@ -2256,8 +3179,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "一条长街沿着湖岸铺开，房子全都是木骨的。湖水静下来的时候，整条街会倒映在里面。",
    "nation": "tristain",
-   "nx": 48,
-   "ny": 52,
+   "nx": 48.37,
+   "ny": 42.9,
    "areaImage": "/assets/city-mirror-area.webp",
    "areaSmall": "/assets/city-mirror-area-small.webp",
    "areaExists": true,
@@ -2268,43 +3191,43 @@
    "spots": [
     {
      "id": "mirrorlake",
-     "x": 23,
-     "y": 67,
+     "x": 26.7,
+     "y": 69.3,
      "label": "月镜湖",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "lakeshore",
-     "x": 5.4,
-     "y": 68.7,
+     "x": 3.8,
+     "y": 63.6,
      "label": "湖畔芦荡",
      "tier": 1
     },
     {
      "id": "oldwall",
-     "x": 17.3,
-     "y": 41.3,
+     "x": 18.3,
+     "y": 38.6,
      "label": "废弃城墙",
      "tier": 1
     },
     {
      "id": "moonforest",
-     "x": 85.5,
-     "y": 78.4,
+     "x": 93.6,
+     "y": 89.5,
      "label": "月亮森林",
      "tier": 2
     },
     {
      "id": "moundmirror",
-     "x": 38.9,
-     "y": 21.8,
+     "x": 42.4,
+     "y": 21.3,
      "label": "附近丘陵",
      "tier": 2
     },
     {
      "id": "fishspot",
-     "x": 57.6,
-     "y": 78.2,
+     "x": 52.3,
+     "y": 68.8,
      "label": "湖边钓点",
      "tier": 1
     }
@@ -2316,8 +3239,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "山谷里的农业村子。风车、水车、麦田占了大半，房子矮矮的，屋顶是茅草的。",
    "nation": "tristain",
-   "nx": 85.6,
-   "ny": 62.4,
+   "nx": 79.36,
+   "ny": 51.48,
    "areaImage": "/assets/city-hollow-area.webp",
    "areaSmall": "/assets/city-hollow-area-small.webp",
    "areaExists": true,
@@ -2328,24 +3251,24 @@
    "spots": [
     {
      "id": "greenhollow",
-     "x": 18,
-     "y": 52,
+     "x": 69.1,
+     "y": 34.8,
      "label": "翠谷",
      "tier": 1
     },
     {
      "id": "barn",
-     "x": 30,
-     "y": 34,
+     "x": 20.6,
+     "y": 51.3,
      "label": "打谷场",
      "tier": 1
     },
     {
      "id": "shallowbank",
-     "x": 57.2,
-     "y": 74.9,
+     "x": 62.6,
+     "y": 70.1,
      "label": "河岸浅滩",
-     "tier": 2
+     "tier": 1
     },
     {
      "id": "jadeforest",
@@ -2356,8 +3279,8 @@
     },
     {
      "id": "reedmarsh",
-     "x": 19.4,
-     "y": 86.9,
+     "x": 20.5,
+     "y": 89.3,
      "label": "芦苇沼泽",
      "tier": 2
     }
@@ -2369,8 +3292,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "红土崖下的矿港。码头上永远堆着矿石，空气里有硫磺和海盐混在一起的味道。",
    "nation": "tristain",
-   "nx": 36,
-   "ny": 84,
+   "nx": 38.48,
+   "ny": 69.29,
    "areaImage": "/assets/city-redcliff-area.webp",
    "areaSmall": "/assets/city-redcliff-area-small.webp",
    "areaExists": true,
@@ -2381,50 +3304,50 @@
    "spots": [
     {
      "id": "redcliff",
-     "x": 22.3,
-     "y": 36.2,
+     "x": 41.3,
+     "y": 23.8,
      "label": "赤岩崖",
-     "tier": 2
+     "tier": 1
     },
     {
      "id": "cliffbeach",
-     "x": 27.4,
-     "y": 79.8,
+     "x": 29.9,
+     "y": 73.9,
      "label": "崖下滩",
      "tier": 1
     },
     {
      "id": "mysticmine",
-     "x": 13.5,
-     "y": 61.8,
+     "x": 14.9,
+     "y": 58.4,
      "label": "神秘矿洞",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "abandonmine",
-     "x": 25.6,
-     "y": 49.4,
+     "x": 27.1,
+     "y": 49.5,
      "label": "废弃矿洞",
      "tier": 2
     },
     {
      "id": "highforest",
-     "x": 16.6,
-     "y": 17.1,
+     "x": 9.8,
+     "y": 16.3,
      "label": "高地森林",
      "tier": 2
     },
     {
      "id": "silverbeach",
-     "x": 80.7,
-     "y": 30.7,
+     "x": 76.7,
+     "y": 29.4,
      "label": "银沙海滩",
      "tier": 1
     },
     {
      "id": "oldlight",
-     "x": 91.4,
-     "y": 47.2,
+     "x": 90.1,
+     "y": 48,
      "label": "老旧灯塔",
      "tier": 1
     }
@@ -2436,8 +3359,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "靠湖的一座小镇，码头是石阶一直下到水里，屋子上半层都刷成蓝的。晴天能从街口看见远处的雪山。",
    "nation": "tristain",
-   "nx": 53.2,
-   "ny": 47.1,
+   "nx": 52.66,
+   "ny": 38.85,
    "areaImage": "/assets/city-mosstone-area.webp",
    "areaSmall": "/assets/city-mosstone-area-small.webp",
    "areaExists": true,
@@ -2448,45 +3371,45 @@
    "spots": [
     {
      "id": "mosstonelake",
-     "x": 75.1,
-     "y": 87.9,
+     "x": 75.2,
+     "y": 81.6,
      "label": "苔石浅滩",
      "tier": 1
     },
     {
      "id": "mosstonepier",
-     "x": 87.8,
-     "y": 73.9,
+     "x": 36.6,
+     "y": 75.5,
      "label": "湖口木桩",
      "tier": 1
     },
     {
      "id": "mosstonetrail",
-     "x": 19.1,
-     "y": 64.6,
+     "x": 17.3,
+     "y": 55.7,
      "label": "北岭小径",
-     "tier": 2
+     "tier": 1
     },
     {
      "id": "mosstonestone",
-     "x": 81.7,
-     "y": 35.6,
+     "x": 74.7,
+     "y": 37.8,
      "label": "魔导矿区",
      "tier": 2
     },
     {
      "id": "mosstoneswamp",
-     "x": 19.3,
-     "y": 41.6,
+     "x": 21.4,
+     "y": 37.6,
      "label": "落日沼泽",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "mosstonebackwoods",
-     "x": 55.5,
-     "y": 36.4,
+     "x": 53.6,
+     "y": 30.5,
      "label": "后山森林",
-     "tier": 2
+     "tier": 1
     }
    ]
   },
@@ -2494,10 +3417,10 @@
    "id": "amberhold2",
    "label": "铁石城",
    "kingdom": "托里斯汀王国",
-   "cityDesc": "矿工把整座山体挖空建起来的工匠城。正中是一口巨大的岩浆池，四周全是铁匠铺，暖得有点像夏天；可门外那片钢门一开，是没完没了的雪山。",
+   "cityDesc": "矿工把整座山体挖空建起来的工匠城。正中是一口巨大的岩浆池，四周全是铁匠铺，暖得有点像夏天；可门外那条地底通道一开，是没完没了的雪山。",
    "nation": "tristain",
-   "nx": 33.9,
-   "ny": 27.4,
+   "nx": 36.75,
+   "ny": 22.6,
    "areaImage": "/assets/city-amberhold2-area.webp",
    "areaSmall": "/assets/city-amberhold2-area-small.webp",
    "areaExists": true,
@@ -2508,36 +3431,36 @@
    "spots": [
     {
      "id": "ambermine",
-     "x": 25.7,
-     "y": 68.3,
+     "x": 27.5,
+     "y": 62.2,
      "label": "旧矿道口 (西)",
-     "tier": 3
-    },
-    {
-     "id": "amberlumber",
-     "x": 55.9,
-     "y": 89.2,
-     "label": "门外料场",
      "tier": 2
     },
     {
+     "id": "amberlumber",
+     "x": 60.3,
+     "y": 77.2,
+     "label": "门外料场",
+     "tier": 1
+    },
+    {
      "id": "ambersnow",
-     "x": 71.7,
-     "y": 74.2,
+     "x": 69.8,
+     "y": 69.1,
      "label": "旧矿道口 (东)",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "amberpeak",
-     "x": 54.9,
-     "y": 16.6,
+     "x": 53.8,
+     "y": 17.7,
      "label": "顶部雪峰",
-     "tier": 3
+     "tier": 2
     },
     {
      "id": "amberbackhill",
-     "x": 8.4,
-     "y": 54.3,
+     "x": 12.2,
+     "y": 43.4,
      "label": "后山雪林",
      "tier": 2
     }
@@ -2549,8 +3472,8 @@
    "kingdom": "托里斯汀王国",
    "cityDesc": "建在群山里的城，路不好走。四周都是高得要仰头看的巨木，一半的屋子直接架在树干和粗枝上。",
    "nation": "tristain",
-   "nx": 81,
-   "ny": 49.3,
+   "nx": 75.57,
+   "ny": 40.67,
    "areaImage": "/assets/city-deercreek-area.webp",
    "areaSmall": "/assets/city-deercreek-area-small.webp",
    "areaExists": true,
@@ -2561,51 +3484,649 @@
    "spots": [
     {
      "id": "deercreekbridge",
-     "x": 31.8,
-     "y": 76.4,
+     "x": 32.6,
+     "y": 69.3,
      "label": "木桥溪口",
      "tier": 1
     },
     {
      "id": "deercreekmush",
-     "x": 84.5,
-     "y": 88.1,
+     "x": 83.2,
+     "y": 87.4,
      "label": "蘑菇坡",
      "tier": 1
     },
     {
      "id": "deercreeklog",
-     "x": 17.9,
-     "y": 82.7,
+     "x": 8.5,
+     "y": 69.9,
      "label": "倒木林",
      "tier": 2
     },
     {
      "id": "deercreektrail",
-     "x": 92.5,
-     "y": 20.1,
+     "x": 83.9,
+     "y": 27.1,
      "label": "阳光山坡",
      "tier": 2
     },
     {
      "id": "deercreekcreek",
-     "x": 34.7,
-     "y": 55.2,
+     "x": 38.8,
+     "y": 51.7,
      "label": "溪水上游",
-     "tier": 2
+     "tier": 1
     },
     {
      "id": "deercreekferry",
-     "x": 45.7,
-     "y": 89.8,
+     "x": 48,
+     "y": 82.6,
      "label": "下游渡口",
      "tier": 1
     },
     {
      "id": "deercreekgreatwood",
-     "x": 69.4,
-     "y": 24.9,
+     "x": 65.7,
+     "y": 21.9,
      "label": "巨树林",
+     "tier": 2
+    }
+   ]
+  },
+  {
+   "id": "pinewind",
+   "label": "玛卡镇",
+   "kingdom": "马纳利亚",
+   "cityDesc": "魔法森林边上的城镇，进入魔法森林的入口，冒险者的聚集地",
+   "nation": "manalia",
+   "nx": 39.7,
+   "ny": 70.3,
+   "areaImage": "/assets/city-pinewind-area.webp",
+   "areaSmall": "/assets/city-pinewind-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 76,
+    "y": 22
+   },
+   "spots": [
+    {
+     "id": "pinewindgate",
+     "x": 33,
+     "y": 50,
+     "label": "古树入口",
+     "tier": 2
+    },
+    {
+     "id": "pinewindgrove",
+     "x": 56,
+     "y": 42,
+     "label": "林间空地",
+     "tier": 2
+    },
+    {
+     "id": "pinewindspring",
+     "x": 68,
+     "y": 78,
+     "label": "林间小溪",
+     "tier": 2
+    },
+    {
+     "id": "pinewindbowl",
+     "x": 82,
+     "y": 70,
+     "label": "蘑菇洼",
+     "tier": 2
+    }
+   ]
+  },
+  {
+   "id": "manaliaacad",
+   "label": "马纳利亚学园城",
+   "kingdom": "马纳利亚",
+   "cityDesc": "整个学园就是一座城：塔楼、回廊、宿舍和讲堂连成一片，湖面就在墙根底下。街上走的多半是学生。",
+   "nation": "manalia",
+   "nx": 71.2,
+   "ny": 61.5,
+   "areaImage": "/assets/city-manaliaacad-area.webp",
+   "areaSmall": "/assets/city-manaliaacad-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 18,
+    "y": 62
+   },
+   "spots": [
+    {
+     "id": "acadlake",
+     "x": 68,
+     "y": 50,
+     "label": "学院湖畔",
+     "tier": 2
+    },
+    {
+     "id": "acadlawn",
+     "x": 18,
+     "y": 72,
+     "label": "草坪广场",
+     "tier": 2
+    },
+    {
+     "id": "acadcourt",
+     "x": 28,
+     "y": 82,
+     "label": "演武庭院",
+     "tier": 2
+    },
+    {
+     "id": "acadstone",
+     "x": 12,
+     "y": 52,
+     "label": "旧石回廊",
+     "tier": 2
+    }
+   ]
+  },
+  {
+   "id": "stonestep",
+   "label": "法拉镇",
+   "kingdom": "马纳利亚",
+   "cityDesc": "马纳利亚附近的城镇，以炼金术闻名，是炼金素材的销售地，很多马纳利亚的学生和老师都会来采购素材",
+   "nation": "manalia",
+   "nx": 60.4,
+   "ny": 73.7,
+   "areaImage": "/assets/city-stonestep-area.webp",
+   "areaSmall": "/assets/city-stonestep-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 52
+   },
+   "spots": [
+    {
+     "id": "stonestepmine",
+     "x": 72,
+     "y": 30,
+     "label": "紫晶矿洞",
+     "tier": 2
+    },
+    {
+     "id": "stonesteprail",
+     "x": 55,
+     "y": 60,
+     "label": "矿车轨道",
+     "tier": 2
+    },
+    {
+     "id": "stonestepgrove",
+     "x": 25,
+     "y": 70,
+     "label": "药草谷",
+     "tier": 2
+    },
+    {
+     "id": "stonestepkiln",
+     "x": 35,
+     "y": 25,
+     "label": "炼金旧窑",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "bluebay",
+   "label": "卡米希尔平原",
+   "kingdom": "马纳利亚",
+   "cityDesc": "是马纳利亚重要的粮食产区，中心是卡米希尔城\n拥有广阔的平原，同时也是草药的种植区",
+   "nation": "manalia",
+   "nx": 52.6,
+   "ny": 45.7,
+   "areaImage": "/assets/city-bluebay-area.webp",
+   "areaSmall": "/assets/city-bluebay-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 50
+   },
+   "spots": [
+    {
+     "id": "bluebayfield",
+     "x": 30,
+     "y": 70,
+     "label": "麦浪田",
+     "tier": 2
+    },
+    {
+     "id": "bluebaymill",
+     "x": 72,
+     "y": 34,
+     "label": "风车坡",
+     "tier": 2
+    },
+    {
+     "id": "bluebaygarden",
+     "x": 70,
+     "y": 72,
+     "label": "药圃",
+     "tier": 2
+    },
+    {
+     "id": "bluebaypond",
+     "x": 25,
+     "y": 26,
+     "label": "灌溉湖",
+     "tier": 2
+    }
+   ]
+  },
+  {
+   "id": "saltlake",
+   "label": "卡伦西亚山谷",
+   "kingdom": "马纳利亚",
+   "cityDesc": "马纳利亚附近的一个山谷，出产优秀的魔法矿石，是马纳利亚主要的魔法宝石和矿石供应地，也是铁匠的聚集地",
+   "nation": "manalia",
+   "nx": 82.4,
+   "ny": 37.6,
+   "areaImage": "/assets/city-saltlake-area.webp",
+   "areaSmall": "/assets/city-saltlake-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 52
+   },
+   "spots": [
+    {
+     "id": "saltlakevein",
+     "x": 70,
+     "y": 32,
+     "label": "魔晶矿脉",
+     "tier": 3
+    },
+    {
+     "id": "saltlakegrotto",
+     "x": 80,
+     "y": 60,
+     "label": "晶石洞",
+     "tier": 3
+    },
+    {
+     "id": "saltlakeforge",
+     "x": 25,
+     "y": 70,
+     "label": "山谷古炉",
+     "tier": 3
+    },
+    {
+     "id": "saltlakepool",
+     "x": 20,
+     "y": 30,
+     "label": "山谷泉",
+     "tier": 2
+    }
+   ]
+  },
+  {
+   "id": "greenstone",
+   "label": "霜脊山谷",
+   "kingdom": "马纳利亚",
+   "cityDesc": "通往南方海角的必经之路，需要翻过雪山才能到达霜脊关",
+   "nation": "manalia",
+   "nx": 34.8,
+   "ny": 18.3,
+   "areaImage": "/assets/city-greenstone-area.webp",
+   "areaSmall": "/assets/city-greenstone-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 48,
+    "y": 50
+   },
+   "spots": [
+    {
+     "id": "greenstonesnow",
+     "x": 50,
+     "y": 20,
+     "label": "雪岭古道",
+     "tier": 2
+    },
+    {
+     "id": "greenstoneice",
+     "x": 72,
+     "y": 42,
+     "label": "冰晶洞",
+     "tier": 2
+    },
+    {
+     "id": "greenstonetor",
+     "x": 25,
+     "y": 62,
+     "label": "雪松林",
+     "tier": 2
+    },
+    {
+     "id": "greenstonealtar",
+     "x": 78,
+     "y": 78,
+     "label": "古关隘",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "goldwheat",
+   "label": "艾尔米西亚湖",
+   "kingdom": "浮空群岛",
+   "cityDesc": "复刻群岛最大的湖泊，重要的淡水聚集地，拥有壮丽的风景，是一个著名的旅游胜地",
+   "nation": "skyisle",
+   "nx": 27.3,
+   "ny": 53.4,
+   "areaImage": "/assets/city-goldwheat-area.webp",
+   "areaSmall": "/assets/city-goldwheat-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 40,
+    "y": 58
+   },
+   "spots": [
+    {
+     "id": "goldwheatlake",
+     "x": 68,
+     "y": 50,
+     "label": "湖心栈桥",
+     "tier": 2
+    },
+    {
+     "id": "goldwheatfield",
+     "x": 22,
+     "y": 72,
+     "label": "花田",
+     "tier": 2
+    },
+    {
+     "id": "goldwheatfall",
+     "x": 55,
+     "y": 88,
+     "label": "落水崖",
+     "tier": 2
+    },
+    {
+     "id": "goldwheatpavilion",
+     "x": 77,
+     "y": 63,
+     "label": "湖畔观景亭",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "skyport",
+   "label": "卡拉米尔云港",
+   "kingdom": "浮空群岛",
+   "cityDesc": "浮空群岛里最大的空港城市，栈台一层层悬在云上，铁壳飞空艇在这里系缆、上货、加水。",
+   "nation": "skyisle",
+   "nx": 66.9,
+   "ny": 49.7,
+   "areaImage": "/assets/city-skyport-area.webp",
+   "areaSmall": "/assets/city-skyport-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 52
+   },
+   "spots": [
+    {
+     "id": "skyportdock",
+     "x": 50,
+     "y": 70,
+     "label": "云港栈桥",
+     "tier": 2
+    },
+    {
+     "id": "skyportyard",
+     "x": 30,
+     "y": 50,
+     "label": "飞艇货场",
+     "tier": 2
+    },
+    {
+     "id": "skyportcloudfall",
+     "x": 70,
+     "y": 25,
+     "label": "云瀑栈道",
+     "tier": 3
+    },
+    {
+     "id": "skyportvault",
+     "x": 80,
+     "y": 60,
+     "label": "旧缆索塔",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "anvil",
+   "label": "夜空遗迹",
+   "kingdom": "浮空群岛",
+   "cityDesc": "远古遗留下来的遗迹，已经被怪物占领，每年吸引着大量的冒险者来探索但是因为怪物强度很高，只有顶尖的职业者才能进入，在遗迹外部已经发展出一个由冒险者聚集的城镇",
+   "nation": "skyisle",
+   "nx": 70,
+   "ny": 16.8,
+   "areaImage": "/assets/city-anvil-area.webp",
+   "areaSmall": "/assets/city-anvil-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 80
+   },
+   "spots": [
+    {
+     "id": "anvilsteps",
+     "x": 52,
+     "y": 60,
+     "label": "石阶古道",
+     "tier": 2
+    },
+    {
+     "id": "anvilgate",
+     "x": 52,
+     "y": 32,
+     "label": "夜空石门",
+     "tier": 3
+    },
+    {
+     "id": "anvilbridge",
+     "x": 70,
+     "y": 55,
+     "label": "断桥",
+     "tier": 3
+    },
+    {
+     "id": "anvilpillars",
+     "x": 28,
+     "y": 38,
+     "label": "石柱群",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "lampwick",
+   "label": "夜星湾",
+   "kingdom": "浮空群岛",
+   "cityDesc": "是浮空群岛重要的路标浮岛，在开拓时期是重要的导航路标，现在已经发展成一个重要的补给点，也是进入浮空群岛的前哨站",
+   "nation": "skyisle",
+   "nx": 49.8,
+   "ny": 65.6,
+   "areaImage": "/assets/city-lampwick-area.webp",
+   "areaSmall": "/assets/city-lampwick-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 55
+   },
+   "spots": [
+    {
+     "id": "lampwicklight",
+     "x": 78,
+     "y": 30,
+     "label": "夜星灯塔",
+     "tier": 2
+    },
+    {
+     "id": "lampwickbay",
+     "x": 58,
+     "y": 70,
+     "label": "夜星湾",
+     "tier": 2
+    },
+    {
+     "id": "lampwickreef",
+     "x": 25,
+     "y": 78,
+     "label": "礁石滩",
+     "tier": 2
+    },
+    {
+     "id": "lampwicktower",
+     "x": 22,
+     "y": 30,
+     "label": "旧航标塔",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "cloudtop",
+   "label": "云顶湖",
+   "kingdom": "浮空群岛",
+   "cityDesc": "基本上只有冒险者才会去的地方，比较危险但是拥有丰厚的收益，这里的怪物比较强悍但是素材也是丰富，每年吸引大量的冒险者前来",
+   "nation": "skyisle",
+   "nx": 65.5,
+   "ny": 84.2,
+   "areaImage": "/assets/city-cloudtop-area.webp",
+   "areaSmall": "/assets/city-cloudtop-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 35,
+    "y": 72
+   },
+   "spots": [
+    {
+     "id": "cloudtoplake",
+     "x": 50,
+     "y": 45,
+     "label": "云顶湖",
+     "tier": 3
+    },
+    {
+     "id": "cloudtopridge",
+     "x": 80,
+     "y": 25,
+     "label": "云岭",
+     "tier": 3
+    },
+    {
+     "id": "cloudtopcave",
+     "x": 20,
+     "y": 28,
+     "label": "云顶石洞",
+     "tier": 3
+    },
+    {
+     "id": "cloudtopcrypt",
+     "x": 75,
+     "y": 75,
+     "label": "云顶古墓",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "gullport",
+   "label": "卡拉米特浮岛",
+   "kingdom": "浮空群岛",
+   "cityDesc": "原本和卡拉米尔空岛是一体的据说一次聚变导致分离，并且导致大量的房屋和设施损毁，现在处于复兴状态，正在兴建卡拉米特城",
+   "nation": "skyisle",
+   "nx": 82.3,
+   "ny": 40.9,
+   "areaImage": "/assets/city-gullport-area.webp",
+   "areaSmall": "/assets/city-gullport-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 55
+   },
+   "spots": [
+    {
+     "id": "gullportruin",
+     "x": 70,
+     "y": 45,
+     "label": "断岛废墟",
+     "tier": 2
+    },
+    {
+     "id": "gullportdock",
+     "x": 30,
+     "y": 70,
+     "label": "新栈桥",
+     "tier": 2
+    },
+    {
+     "id": "gullportfall",
+     "x": 50,
+     "y": 25,
+     "label": "落岩谷",
+     "tier": 3
+    },
+    {
+     "id": "gullportshrine",
+     "x": 25,
+     "y": 30,
+     "label": "旧祈祷厅",
+     "tier": 3
+    }
+   ]
+  },
+  {
+   "id": "duneport",
+   "label": "希米尔德浮岛",
+   "kingdom": "浮空群岛",
+   "cityDesc": "一个盛产魔法植物的空岛，每年吸引大量的魔法师，炼金术师来采购，同时也是一个重要的商业城市",
+   "nation": "skyisle",
+   "nx": 19,
+   "ny": 27.2,
+   "areaImage": "/assets/city-duneport-area.webp",
+   "areaSmall": "/assets/city-duneport-area-small.webp",
+   "areaExists": true,
+   "cityPin": {
+    "x": 50,
+    "y": 55
+   },
+   "spots": [
+    {
+     "id": "duneportgarden",
+     "x": 40,
+     "y": 62,
+     "label": "温室花圃",
+     "tier": 2
+    },
+    {
+     "id": "duneportviolet",
+     "x": 75,
+     "y": 40,
+     "label": "紫花海",
+     "tier": 2
+    },
+    {
+     "id": "duneportglen",
+     "x": 22,
+     "y": 28,
+     "label": "藤蔓谷",
+     "tier": 3
+    },
+    {
+     "id": "duneportcrystal",
+     "x": 70,
+     "y": 80,
+     "label": "晶花洞",
      "tier": 3
     }
    ]
@@ -2669,40 +4190,6 @@
    "nation": "isles",
    "nx": null,
    "ny": null,
-   "areaImage": "",
-   "areaSmall": "",
-   "areaExists": false,
-   "cityPin": {
-    "x": 50,
-    "y": 50
-   },
-   "spots": []
-  },
-  {
-   "id": "manaliaacad",
-   "label": "马纳利亚学园城",
-   "kingdom": "",
-   "cityDesc": "整个学园就是一座城：塔楼、回廊、宿舍和讲堂连成一片，湖面就在墙根底下。街上走的多半是学生。",
-   "nation": "manalia",
-   "nx": 52,
-   "ny": 54,
-   "areaImage": "",
-   "areaSmall": "",
-   "areaExists": false,
-   "cityPin": {
-    "x": 50,
-    "y": 50
-   },
-   "spots": []
-  },
-  {
-   "id": "skyport",
-   "label": "云港",
-   "kingdom": "",
-   "cityDesc": "浮空群岛里最大的空港，栈台一层层悬在云上，铁壳飞空艇在这里系缆、上货、加水。",
-   "nation": "skyisle",
-   "nx": 46,
-   "ny": 50,
    "areaImage": "",
    "areaSmall": "",
    "areaExists": false,
@@ -2793,7 +4280,7 @@
    "nation": "tristain",
    "city": "salin",
    "near": true,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "starshore",
@@ -2804,7 +4291,7 @@
    "nation": "tristain",
    "city": "salin",
    "near": true,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "spring",
@@ -2850,7 +4337,7 @@
    "nation": "tristain",
    "city": "salin",
    "near": true,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "island",
@@ -2873,7 +4360,7 @@
    "desc": "一整条压着白雪的山脊，山腰有旧矿道。据说再往里走能听见石头在响。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "mirrorlake",
@@ -2885,7 +4372,7 @@
    "desc": "水面静得像一块玻璃，夜里能照出一个月亮。湖边没人住，只有一间塌了一半的渔屋。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "greenhollow",
@@ -2921,7 +4408,7 @@
    "desc": "红色的断崖直插进海里，崖壁上钉着一圈看不清年头的铁环，像是有人在那上面系过船。",
    "kind": "wild",
    "near": false,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "emberplain",
@@ -3041,7 +4528,7 @@
    "desc": "比霜脊山更高更冷的那座，冰层里冻着巨大的骨头。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "redridge",
@@ -3065,7 +4552,7 @@
    "desc": "传说有条龙在这儿睡着了就没再醒，整条山谷都是它的骨节。",
    "kind": "wild",
    "near": false,
-   "tier": 4
+   "tier": 2
   },
   {
    "id": "foothill",
@@ -3149,7 +4636,7 @@
    "desc": "翠谷东边那条河的浅滩，水只到脚踝，鱼藏在柳树根底下。",
    "kind": "wild",
    "near": false,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "jadeforest",
@@ -3185,7 +4672,7 @@
    "desc": "赤岩崖下那个没人敢进的洞，岩壁上的红纹自己会亮。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "abandonmine",
@@ -3270,7 +4757,7 @@
    "desc": "镇子北面那条上山的土路，两边是半塌的矮石墙，走得越往上树越密。",
    "kind": "wild",
    "near": false,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "mosstonestone",
@@ -3320,7 +4807,7 @@
    "desc": "钢门外那条往下的雪道，雪被踩得结实，路边露出来的黑岩里夹着晶脉。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "amberpeak",
@@ -3332,7 +4819,7 @@
    "desc": "城北那道雪脊，风大得站不稳，雪壳底下压着些会自己发亮的草。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "deercreekbridge",
@@ -3394,7 +4881,7 @@
    "desc": "往上游走，溪水变得又窄又急，石头缝里卡着从上面冲下来的东西。",
    "kind": "wild",
    "near": false,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "mosstoneswamp",
@@ -3406,7 +4893,7 @@
    "desc": "镇子南边地势最低的那片水洼，芦苇比人高，太阳一落水面就红得像烧起来。",
    "kind": "wild",
    "near": false,
-   "tier": 3
+   "tier": 2
   },
   {
    "id": "mosstonebackwoods",
@@ -3419,7 +4906,7 @@
    "desc": "镇子背后的那片林子，进去没多久就听不见镇上的声音了，落叶积得厚。",
    "kind": "wild",
    "near": false,
-   "tier": 2
+   "tier": 1
   },
   {
    "id": "amberbackhill",
@@ -3456,6 +4943,834 @@
    "desc": "巨木城最深处那一圈老树围出来的空地，树龄比城还长，踩下去听不见声。",
    "kind": "wild",
    "near": false,
+   "tier": 2
+  },
+  {
+   "id": "eldergrove",
+   "label": "古树结界",
+   "x": 74,
+   "y": 34,
+   "nation": "tristain",
+   "city": "deercreek",
+   "desc": "巨木城最深处的老树围成一个拱，光点在里头浮着不落地。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "worldroot",
+   "label": "世界树根",
+   "x": 88,
+   "y": 20,
+   "nation": "tristain",
+   "city": "deercreek",
+   "desc": "世界树的根从土里拱出来，粗得像路，树皮下有光在慢慢流。",
+   "kind": "wild",
+   "near": false,
+   "tier": 6
+  },
+  {
+   "id": "magmaforge",
+   "label": "熔岩锻炉",
+   "x": 24,
+   "y": 40,
+   "nation": "tristain",
+   "city": "amberhold2",
+   "desc": "铁石城最底下那层，岩浆在沟里淌成一条河，废铁砧比人还高。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "emberdeep",
+   "label": "余烬深谷",
+   "x": 14,
+   "y": 24,
+   "nation": "tristain",
+   "city": "amberhold2",
+   "desc": "山谷里飘着灰，风一过就亮起火星，天是暗红的。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "cinderrift",
+   "label": "灰烬断崖",
+   "x": 30,
+   "y": 14,
+   "nation": "tristain",
+   "city": "amberhold2",
+   "desc": "整面崖被烧得发黑，风卷着灰的碎屑往上飘。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "glacierheart",
+   "label": "冰河之心",
+   "x": 36,
+   "y": 6,
+   "nation": "tristain",
+   "city": "frostgate",
+   "desc": "冰川最里头的洞，冰柱从顶长到地，蓝光在里头折来折去。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "starfallcrater",
+   "label": "坠星坑",
+   "x": 60,
+   "y": 4,
+   "nation": "tristain",
+   "city": "frostgate",
+   "desc": "台地被砸出一个大坑，坑底石头烧成了玻璃，还在隐隐发亮。",
+   "kind": "wild",
+   "near": false,
+   "tier": 6
+  },
+  {
+   "id": "dragonspire",
+   "label": "龙脊峰",
+   "x": 70,
+   "y": 8,
+   "nation": "tristain",
+   "city": "frostgate",
+   "desc": "山峰高得云在半腰，整条山脊是化石了的龙骨，雷在骨缝间闪。",
+   "kind": "wild",
+   "near": false,
+   "tier": 6
+  },
+  {
+   "id": "starlitmire",
+   "label": "星落沼泽",
+   "x": 10,
+   "y": 62,
+   "nation": "tristain",
+   "city": "mirror",
+   "desc": "水面黑得像镜子，把天上的星全照下来，分不清哪边是天。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "mirrorabyss",
+   "label": "镜渊",
+   "x": 6,
+   "y": 76,
+   "nation": "tristain",
+   "city": "mirror",
+   "desc": "月镜湖底下还有一层水，圆得像圆规画的，它什么都不照。",
+   "kind": "wild",
+   "near": false,
+   "tier": 6
+  },
+  {
+   "id": "hollowdeep",
+   "label": "深穴",
+   "x": 18,
+   "y": 70,
+   "nation": "tristain",
+   "city": "hollow",
+   "desc": "翠谷村底下裂开的一道深穴，一层层往下塌，底下有风往上吹。",
+   "kind": "wild",
+   "near": false,
+   "tier": 5
+  },
+  {
+   "id": "abyssgate",
+   "label": "深渊之门",
+   "x": 8,
+   "y": 34,
+   "nation": "tristain",
+   "city": "redcliff",
+   "desc": "荒地上孤零零立着一座石门，门中间那道缝是纯黑的。",
+   "kind": "wild",
+   "near": false,
+   "tier": 6
+  },
+  {
+   "id": "voidloom",
+   "label": "虚空织机",
+   "x": 44,
+   "y": 78,
+   "nation": "tristain",
+   "city": "mosstone",
+   "desc": "这间屋子没有墙，半空悬着一整圈巨大的石齿轮，无声地转。",
+   "kind": "wild",
+   "near": false,
+   "tier": 6
+  },
+  {
+   "id": "frostaltar",
+   "label": "霜祭台",
+   "x": 20,
+   "y": 40,
+   "nation": "tristain",
+   "city": "frostgate",
+   "desc": "山脊上垒起来的一座石台，台面结着冰壳。",
+   "kind": "wild",
+   "near": false,
+   "tier": 4
+  },
+  {
+   "id": "embercave",
+   "label": "熔火洞穴",
+   "x": 58,
+   "y": 62,
+   "nation": "tristain",
+   "city": "redcliff",
+   "desc": "岩壁上裂着几道发亮的口子，热浪一阵阵扑出来。",
+   "kind": "wild",
+   "near": false,
+   "tier": 4
+  },
+  {
+   "id": "moonshrine",
+   "label": "月沉神殿",
+   "x": 34,
+   "y": 30,
+   "nation": "tristain",
+   "city": "mirror",
+   "desc": "没有屋顶的神殿，月光落在断柱中间那块白石板上。",
+   "kind": "wild",
+   "near": false,
+   "tier": 4
+  },
+  {
+   "id": "reedmaze",
+   "label": "芦苇迷泽",
+   "x": 72,
+   "y": 74,
+   "nation": "tristain",
+   "city": "hollow",
+   "desc": "芦苇长得比人高，进去几步就分不清方向。",
+   "kind": "wild",
+   "near": false,
+   "tier": 4
+  },
+  {
+   "id": "pinewindgate",
+   "label": "古树入口",
+   "x": 36.5,
+   "y": 67.9,
+   "nation": "manalia",
+   "city": "pinewind",
+   "desc": "镇子后面那棵老树底下开着一个洞口，树根拱成了门。往里走就是魔法森林，镇里人只在外圈采药。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "pinewindgrove",
+   "label": "林间空地",
+   "x": 43.1,
+   "y": 68.7,
+   "nation": "manalia",
+   "city": "pinewind",
+   "desc": "林子中间忽然空出一块草地，四周的树都绕着它长。阳光正好落在这块地方，花和药草长得格外齐整。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "pinewindspring",
+   "label": "林间小溪",
+   "x": 37.9,
+   "y": 73.5,
+   "nation": "manalia",
+   "city": "pinewind",
+   "desc": "树根底下渗出来的一股活水，顺着一路石头往下淌。水清得能看见鱼影子，镇里的小孩常来这儿摸鱼。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "pinewindbowl",
+   "label": "蘑菇洼",
+   "x": 42.7,
+   "y": 73.3,
+   "nation": "manalia",
+   "city": "pinewind",
+   "desc": "树根围出来的一块洼地，常年潮得发暗。伞盖大的蘑菇一层叠一层，有的会自己发光。采的时候得看准哪朵有毒。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "acadlake",
+   "label": "学院湖畔",
+   "x": 68,
+   "y": 59.1,
+   "nation": "manalia",
+   "city": "manaliaacad",
+   "desc": "学园城墙根底下的那片湖。石阶一直下到水里，柳枝垂着扫过水面。学生下了课爱来这儿坐着，鱼也习惯了被人看着。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "acadlawn",
+   "label": "草坪广场",
+   "x": 74.6,
+   "y": 59.9,
+   "nation": "manalia",
+   "city": "manaliaacad",
+   "desc": "教舍中间围出来的一大片草坪，修剪得齐整，边角却总有些野花自己冒出来。学院有个规矩，广场上的花草不能乱摘——除了专门划给草药课的那几垄。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "acadcourt",
+   "label": "演武庭院",
+   "x": 69.4,
+   "y": 64.7,
+   "nation": "manalia",
+   "city": "manaliaacad",
+   "desc": "学院练武场外的旧石院，靶子还立着，地上的青砖被踩得发亮。砖缝里长的草特别韧，据说是被踩得多了才长得这么硬。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "acadstone",
+   "label": "旧石回廊",
+   "x": 74.2,
+   "y": 64.5,
+   "nation": "manalia",
+   "city": "manaliaacad",
+   "desc": "学园最老的一排柱子，廊顶早塌了，只剩断柱立在那儿。石面刻的旧咒文磨得看不清，守门的说夜里偶尔会亮。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "stonestepmine",
+   "label": "紫晶矿洞",
+   "x": 57.2,
+   "y": 71.3,
+   "nation": "manalia",
+   "city": "stonestep",
+   "desc": "镇东头矿谷里的一个矿洞，洞壁上嵌着成片的紫晶，被灯一照就透出淡紫的光。镇上的炼金铺子里的晶石多半是从这儿挖出来的。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "stonesteprail",
+   "label": "矿车轨道",
+   "x": 63.8,
+   "y": 72.1,
+   "nation": "manalia",
+   "city": "stonestep",
+   "desc": "从矿洞一路架到谷口的木轨，矿车早就不跑了，枕木上全是碎石。两边的石壁被凿得很平，走一趟能捡到不少碎矿。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "stonestepgrove",
+   "label": "药草谷",
+   "x": 58.6,
+   "y": 76.9,
+   "nation": "manalia",
+   "city": "stonestep",
+   "desc": "镇外一条窄谷，两边坡上全是药草，走过的鞋底都带着草味。法拉镇炼金铺的掌柜从小就认这里的草。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "stonestepkiln",
+   "label": "炼金旧窑",
+   "x": 63.4,
+   "y": 76.7,
+   "nation": "manalia",
+   "city": "stonestep",
+   "desc": "谷北坡上那座早没人用的老窑，窑口被炉渣埋了半截。听说是早年炼金师试新配方的地方，窑灰里还能翻到没烧透的晶渣。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "bluebayfield",
+   "label": "麦浪田",
+   "x": 49.4,
+   "y": 43.3,
+   "nation": "manalia",
+   "city": "bluebay",
+   "desc": "平原上望不到边的一片麦田，风一过就是一浪一浪的金色。收割后来拾麦穗，是附近的孩子们一年里最盼的日子。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "bluebaymill",
+   "label": "风车坡",
+   "x": 56,
+   "y": 44.1,
+   "nation": "manalia",
+   "city": "bluebay",
+   "desc": "几座风车架在缓坡顶上，叶轮转得慢悠悠。坡下的草被风压得贴地，倒是开了一片野花。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "bluebaygarden",
+   "label": "药圃",
+   "x": 50.8,
+   "y": 48.9,
+   "nation": "manalia",
+   "city": "bluebay",
+   "desc": "平原上专种药草的一块园子，一垄一垄排得整齐。卡米希尔城的炼金师们不少都在这边订货。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "bluebaypond",
+   "label": "灌溉湖",
+   "x": 55.6,
+   "y": 48.7,
+   "nation": "manalia",
+   "city": "bluebay",
+   "desc": "平原中间蓄水的一个大湖，湖岸修了闸口，水顺着渠流进各处的田里。湖边芦苇长得旺，鱼也肥。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "saltlakevein",
+   "label": "魔晶矿脉",
+   "x": 79.2,
+   "y": 35.2,
+   "nation": "manalia",
+   "city": "saltlake",
+   "desc": "山谷深处那条露天的矿脉，石缝里一路嵌着发光的水晶。这一带是马纳利亚主要的魔法矿石产地，铁匠们也爱来这儿挑料。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "saltlakegrotto",
+   "label": "晶石洞",
+   "x": 85.8,
+   "y": 36,
+   "nation": "manalia",
+   "city": "saltlake",
+   "desc": "矿脉旁边一个天然的石洞，洞顶垂着水晶的钟乳。打灯照进去，满洞都是碎光。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "saltlakeforge",
+   "label": "山谷古炉",
+   "x": 80.6,
+   "y": 40.8,
+   "nation": "manalia",
+   "city": "saltlake",
+   "desc": "山谷西坡上一座半塌的老锻造炉，据说是最早在这里打铁的匠人留下的。炉膛还黑着，边上散着一堆烧过的矿渣。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "saltlakepool",
+   "label": "山谷泉",
+   "x": 85.4,
+   "y": 40.6,
+   "nation": "manalia",
+   "city": "saltlake",
+   "desc": "山壁上渗下来的一眼小泉，水带着点甜。泉眼边上长着一圈冰蓝色的苔，传说泡过泉水的水晶更亮。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "greenstonesnow",
+   "label": "雪岭古道",
+   "x": 31.6,
+   "y": 15.9,
+   "nation": "manalia",
+   "city": "greenstone",
+   "desc": "翻过雪山的老路，石阶埋在雪里只露出一点边。风从垭口灌进来，走一趟眉毛都是白的。是通往霜脊关的必经之路。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "greenstoneice",
+   "label": "冰晶洞",
+   "x": 38.2,
+   "y": 16.7,
+   "nation": "manalia",
+   "city": "greenstone",
+   "desc": "山腰背阴处的一个冰洞，洞口垂着粗大的冰棱。洞里的石壁被冻得发蓝，敲一块下来能看见里头冻着的气泡。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "greenstonetor",
+   "label": "雪松林",
+   "x": 33,
+   "y": 21.5,
+   "nation": "manalia",
+   "city": "greenstone",
+   "desc": "雪线下面最后一片林子，松针上总挂着霜。林子里比外面暖和一些，背风的地方能翻到还没冻死的药草。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "greenstonealtar",
+   "label": "古关隘",
+   "x": 37.8,
+   "y": 21.3,
+   "nation": "manalia",
+   "city": "greenstone",
+   "desc": "雪岭更深处那座旧关隘，石墙只剩半人高，门楼上的符文被风雪磨得发白。据说这里封着旧时北境的东西。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "goldwheatlake",
+   "label": "湖心栈桥",
+   "x": 24.1,
+   "y": 51,
+   "nation": "skyisle",
+   "city": "goldwheat",
+   "desc": "从湖岸一直伸到湖心小岛的木栈桥，桥板上晒得发暖。站在桥头能看见整片湖，水清得看得见底下的水草。湖里最大的那条鱼，村里人叫它「米西亚」。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "goldwheatfield",
+   "label": "花田",
+   "x": 30.7,
+   "y": 51.8,
+   "nation": "skyisle",
+   "city": "goldwheat",
+   "desc": "湖边一层一层铺开的花田，颜色分得整整齐齐，是这片湖最出名的一景。旅游旺季的时候，田埂上全是来看花的人。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "goldwheatfall",
+   "label": "落水崖",
+   "x": 25.5,
+   "y": 56.6,
+   "nation": "skyisle",
+   "city": "goldwheat",
+   "desc": "湖水从崖口溢出去的那道瀑布，水声隔着很远都能听见。崖边的石头上长了厚厚的青苔，水雾里能捡到带光的细砂。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "goldwheatpavilion",
+   "label": "湖畔观景亭",
+   "x": 30.3,
+   "y": 56.4,
+   "nation": "skyisle",
+   "city": "goldwheat",
+   "desc": "湖东崖顶那座亭子，早就没人打理了，柱子上爬满藤。亭里能望见整片湖和远处的浮岛，风大得能把帽子掀走。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "skyportdock",
+   "label": "云港栈桥",
+   "x": 63.7,
+   "y": 47.3,
+   "nation": "skyisle",
+   "city": "skyport",
+   "desc": "云港最下层那圈悬在云上的木栈桥，缆绳一根根垂进云里。风大，桥板被吹得吱呀响，可这儿是看云海最好的地方。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "skyportyard",
+   "label": "飞艇货场",
+   "x": 70.3,
+   "y": 48.1,
+   "nation": "skyisle",
+   "city": "skyport",
+   "desc": "云港边上堆货的空场，铁皮箱子一摞一摞码着，有拆到一半的飞空艇部件。脚底下常能踢到掉落的铆钉和油布。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "skyportcloudfall",
+   "label": "云瀑栈道",
+   "x": 65.1,
+   "y": 52.9,
+   "nation": "skyisle",
+   "city": "skyport",
+   "desc": "沿着瀑布边凿出来的窄栈道，水从云里直落下去。走到尽头能看见彩虹穿过底下的云海。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "skyportvault",
+   "label": "旧缆索塔",
+   "x": 69.9,
+   "y": 52.7,
+   "nation": "skyisle",
+   "city": "skyport",
+   "desc": "云港最早的一座缆索塔，绞盘早就锈死了，铁架上还挂着断掉的索道。塔里堆着不知道多少年前的旧零件。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "anvilsteps",
+   "label": "石阶古道",
+   "x": 66.8,
+   "y": 14.4,
+   "nation": "skyisle",
+   "city": "anvil",
+   "desc": "从营地往上走的石阶，一级一级凿进山体里，台阶缝里长着发亮的苔。走上去就是遗迹的大门，夜里石阶会映着符文的光。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "anvilgate",
+   "label": "夜空石门",
+   "x": 73.4,
+   "y": 15.2,
+   "nation": "skyisle",
+   "city": "anvil",
+   "desc": "遗迹正中那座巨大的石门，门楣上刻满了星星的纹样，符文在夜里发着蓝光。门是关着的，可门缝里的风是凉的。听说能走到这里的人没有几个。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "anvilbridge",
+   "label": "断桥",
+   "x": 68.2,
+   "y": 20,
+   "nation": "skyisle",
+   "city": "anvil",
+   "desc": "遗迹外架在两座石台之间的旧石桥，从中间断了一次，断口长满了藤。桥下是云，风从桥面上滚过去。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "anvilpillars",
+   "label": "石柱群",
+   "x": 73,
+   "y": 19.8,
+   "nation": "skyisle",
+   "city": "anvil",
+   "desc": "遗迹西侧立着十几根巨型石柱，最高的那根直插到星空里去。柱子上的刻文还能看清，讲的全是听不懂的旧事。夜里会有符文的光在上面游走。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "lampwicklight",
+   "label": "夜星灯塔",
+   "x": 46.6,
+   "y": 63.2,
+   "nation": "skyisle",
+   "city": "lampwick",
+   "desc": "湾口礁石上立着的那座灯塔，塔身斑驳，灯却一直亮着。退潮的时候塔底下能捡到贝壳和小蟹，塔顶能望见整片夜星湾。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "lampwickbay",
+   "label": "夜星湾",
+   "x": 53.2,
+   "y": 64,
+   "nation": "skyisle",
+   "city": "lampwick",
+   "desc": "湾里的水一到夜里就浮出一层细碎的光，像是把星星揉碎撒在水面上。退潮后的滩涂上能捡到带星点的贝壳。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "lampwickreef",
+   "label": "礁石滩",
+   "x": 48,
+   "y": 68.8,
+   "nation": "skyisle",
+   "city": "lampwick",
+   "desc": "湾外一整片被浪打出来的礁石滩，石缝里卡着海螺和蟹。浪大，得算着潮水下去。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "lampwicktower",
+   "label": "旧航标塔",
+   "x": 52.8,
+   "y": 68.6,
+   "nation": "skyisle",
+   "city": "lampwick",
+   "desc": "湾边坡上那座早就不用的旧航标塔，比灯塔还矮一些，墙上嵌着一面旧铜镜。开拓时期来往的飞艇就是靠着它的光认路的。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "cloudtoplake",
+   "label": "云顶湖",
+   "x": 62.3,
+   "y": 81.8,
+   "nation": "skyisle",
+   "city": "cloudtop",
+   "desc": "山顶上这一洼湖，像是把天倒扣在了里面。水凉得刺骨，湖里的鱼少但个头大，据说湖底有沉下去的老东西。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "cloudtopridge",
+   "label": "云岭",
+   "x": 68.9,
+   "y": 82.6,
+   "nation": "skyisle",
+   "city": "cloudtop",
+   "desc": "云顶湖后面那道裸岩的山脊，常年刮着大风，碎石被吹得满地滚。岩层里能敲出带着风纹的矿石。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "cloudtopcave",
+   "label": "云顶石洞",
+   "x": 63.7,
+   "y": 87.4,
+   "nation": "skyisle",
+   "city": "cloudtop",
+   "desc": "云顶山腰的一个石洞，洞口冒着白气，里头比外面还冷。有人说洞一直通到浮岛底下的旧根基里去。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "cloudtopcrypt",
+   "label": "云顶古墓",
+   "x": 68.5,
+   "y": 87.2,
+   "nation": "skyisle",
+   "city": "cloudtop",
+   "desc": "云顶湖后面的石坡上有个塌陷的入口，下面是一排石室，石棺上刻着星图。来这儿的人不少，可进去深处还能回来的没几个。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "gullportruin",
+   "label": "断岛废墟",
+   "x": 79.1,
+   "y": 38.5,
+   "nation": "skyisle",
+   "city": "gullport",
+   "desc": "浮岛裂开那一年塌下来的半片城区，房梁和石墙还歪在原地。石头缝里还卡着当年没来得及搬走的家什。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "gullportdock",
+   "label": "新栈桥",
+   "x": 85.7,
+   "y": 39.3,
+   "nation": "skyisle",
+   "city": "gullport",
+   "desc": "浮岛边上正在新修的栈桥，木头还是新的，漆味没散。工人们图省事，把边角料堆在桥头，风一吹就哗啦响。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "gullportfall",
+   "label": "落岩谷",
+   "x": 80.5,
+   "y": 44.1,
+   "nation": "skyisle",
+   "city": "gullport",
+   "desc": "浮岛裂开时掉落的大块岩石堆成的一道谷，石头里夹着不少亮晶晶的矿。走在上面要留神，脚下一滑就是云。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "gullportshrine",
+   "label": "旧祈祷厅",
+   "x": 85.3,
+   "y": 43.9,
+   "nation": "skyisle",
+   "city": "gullport",
+   "desc": "裂开的浮岛里露出来的一座旧厅堂，石墙还留着彩窗的痕迹，祭台上方的星图没了屋顶挡着，抬头就能看见。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "duneportgarden",
+   "label": "温室花圃",
+   "x": 15.8,
+   "y": 24.8,
+   "nation": "skyisle",
+   "city": "duneport",
+   "desc": "城里那座大玻璃温室外的花圃，专门给炼金铺子供魔法植物。一年到头都有花开，香气浓得发甜。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "duneportviolet",
+   "label": "紫花海",
+   "x": 22.4,
+   "y": 25.6,
+   "nation": "skyisle",
+   "city": "duneport",
+   "desc": "浮岛东边那一片开到天边的紫色花海，风一过就是一层一层的浪。花蜜是炼金师眼里的好料。",
+   "kind": "wild",
+   "near": false,
+   "tier": 2
+  },
+  {
+   "id": "duneportglen",
+   "label": "藤蔓谷",
+   "x": 17.2,
+   "y": 30.4,
+   "nation": "skyisle",
+   "city": "duneport",
+   "desc": "浮岛西北角一条被巨大藤蔓盖住的谷地，头上垂着比人还粗的藤条，底下长着成片的草药和会亮的蘑菇。",
+   "kind": "wild",
+   "near": false,
+   "tier": 3
+  },
+  {
+   "id": "duneportcrystal",
+   "label": "晶花洞",
+   "x": 22,
+   "y": 30.2,
+   "nation": "skyisle",
+   "city": "duneport",
+   "desc": "浮岛地下的一个洞，洞壁上结的不是水晶，是一簇簇发光的晶花。商人说这地方一年只敢进几次。",
+   "kind": "wild",
+   "near": false,
    "tier": 3
   }
  ],
@@ -3484,7 +5799,7 @@
   {
    "id": "backhill",
    "label": "后山",
-   "tier": 2,
+   "tier": 1,
    "kind": "mountain",
    "actionLabel": "采矿"
   },
@@ -3505,7 +5820,7 @@
   {
    "id": "dungeon",
    "label": "地下城",
-   "tier": 3,
+   "tier": 2,
    "kind": "dungeon",
    "actionLabel": "采矿"
   },
@@ -3519,21 +5834,21 @@
   {
    "id": "starshore",
    "label": "星落滩",
-   "tier": 2,
+   "tier": 1,
    "kind": "sea",
    "actionLabel": "钓鱼"
   },
   {
    "id": "frostridge",
    "label": "霜脊山",
-   "tier": 3,
+   "tier": 2,
    "kind": "mountain",
    "actionLabel": "凿矿"
   },
   {
    "id": "mirrorlake",
    "label": "月镜湖",
-   "tier": 3,
+   "tier": 2,
    "kind": "lake",
    "actionLabel": "钓鱼"
   },
@@ -3561,7 +5876,7 @@
   {
    "id": "redcliff",
    "label": "赤岩崖",
-   "tier": 2,
+   "tier": 1,
    "kind": "mine",
    "actionLabel": "凿矿"
   },
@@ -3603,7 +5918,7 @@
   {
    "id": "kassnow",
    "label": "卡斯雪山",
-   "tier": 3,
+   "tier": 2,
    "kind": "mountain",
    "actionLabel": "凿矿"
   },
@@ -3617,7 +5932,7 @@
   {
    "id": "dragonsleep",
    "label": "龙眠雪山",
-   "tier": 4,
+   "tier": 2,
    "kind": "mountain",
    "actionLabel": "凿矿"
   },
@@ -3666,7 +5981,7 @@
   {
    "id": "shallowbank",
    "label": "河岸浅滩",
-   "tier": 2,
+   "tier": 1,
    "kind": "lake",
    "actionLabel": "赶河"
   },
@@ -3687,7 +6002,7 @@
   {
    "id": "mysticmine",
    "label": "神秘矿洞",
-   "tier": 3,
+   "tier": 2,
    "kind": "cave",
    "actionLabel": "采矿"
   },
@@ -3736,7 +6051,7 @@
   {
    "id": "mosstonetrail",
    "label": "北岭小径",
-   "tier": 2,
+   "tier": 1,
    "kind": "forest",
    "actionLabel": "采药"
   },
@@ -3750,28 +6065,28 @@
   {
    "id": "ambermine",
    "label": "旧矿道口 (西)",
-   "tier": 3,
+   "tier": 2,
    "kind": "mine",
    "actionLabel": "挖矿"
   },
   {
    "id": "amberlumber",
    "label": "门外料场",
-   "tier": 2,
+   "tier": 1,
    "kind": "field",
    "actionLabel": "翻找"
   },
   {
    "id": "ambersnow",
    "label": "旧矿道口 (东)",
-   "tier": 3,
+   "tier": 2,
    "kind": "cave",
    "actionLabel": "挖矿"
   },
   {
    "id": "amberpeak",
    "label": "顶部雪峰",
-   "tier": 3,
+   "tier": 2,
    "kind": "mountain",
    "actionLabel": "采药"
   },
@@ -3806,21 +6121,21 @@
   {
    "id": "deercreekcreek",
    "label": "溪水上游",
-   "tier": 2,
+   "tier": 1,
    "kind": "spring",
    "actionLabel": "钓鱼"
   },
   {
    "id": "mosstoneswamp",
    "label": "落日沼泽",
-   "tier": 3,
+   "tier": 2,
    "kind": "lake",
    "actionLabel": "采集"
   },
   {
    "id": "mosstonebackwoods",
    "label": "后山森林",
-   "tier": 2,
+   "tier": 1,
    "kind": "forest",
    "actionLabel": "采集"
   },
@@ -3841,9 +6156,492 @@
   {
    "id": "deercreekgreatwood",
    "label": "巨树林",
-   "tier": 3,
+   "tier": 2,
    "kind": "forest",
    "actionLabel": "采集"
+  },
+  {
+   "id": "eldergrove",
+   "label": "古树结界",
+   "tier": 5,
+   "kind": "forest",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "worldroot",
+   "label": "世界树根",
+   "tier": 6,
+   "kind": "forest",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "magmaforge",
+   "label": "熔岩锻炉",
+   "tier": 5,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "emberdeep",
+   "label": "余烬深谷",
+   "tier": 5,
+   "kind": "mountain",
+   "actionLabel": "凿矿"
+  },
+  {
+   "id": "cinderrift",
+   "label": "灰烬断崖",
+   "tier": 5,
+   "kind": "cliff",
+   "actionLabel": "挖矿"
+  },
+  {
+   "id": "glacierheart",
+   "label": "冰河之心",
+   "tier": 5,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "starfallcrater",
+   "label": "坠星坑",
+   "tier": 6,
+   "kind": "mountain",
+   "actionLabel": "凿矿"
+  },
+  {
+   "id": "dragonspire",
+   "label": "龙脊峰",
+   "tier": 6,
+   "kind": "mountain",
+   "actionLabel": "凿矿"
+  },
+  {
+   "id": "starlitmire",
+   "label": "星落沼泽",
+   "tier": 5,
+   "kind": "lake",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "mirrorabyss",
+   "label": "镜渊",
+   "tier": 6,
+   "kind": "lake",
+   "actionLabel": "钓鱼"
+  },
+  {
+   "id": "hollowdeep",
+   "label": "深穴",
+   "tier": 5,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "abyssgate",
+   "label": "深渊之门",
+   "tier": 6,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "voidloom",
+   "label": "虚空织机",
+   "tier": 6,
+   "kind": "dungeon",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "frostaltar",
+   "label": "霜祭台",
+   "tier": 4,
+   "kind": "mountain",
+   "actionLabel": "凿冰"
+  },
+  {
+   "id": "embercave",
+   "label": "熔火洞穴",
+   "tier": 4,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "moonshrine",
+   "label": "月沉神殿",
+   "tier": 4,
+   "kind": "ruins",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "reedmaze",
+   "label": "芦苇迷泽",
+   "tier": 4,
+   "kind": "lake",
+   "actionLabel": "下网"
+  },
+  {
+   "id": "pinewindgate",
+   "label": "古树入口",
+   "tier": 2,
+   "kind": "forest",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "pinewindgrove",
+   "label": "林间空地",
+   "tier": 2,
+   "kind": "forest",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "pinewindspring",
+   "label": "林间小溪",
+   "tier": 2,
+   "kind": "lake",
+   "actionLabel": "钓鱼"
+  },
+  {
+   "id": "pinewindbowl",
+   "label": "蘑菇洼",
+   "tier": 2,
+   "kind": "forest",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "acadlake",
+   "label": "学院湖畔",
+   "tier": 2,
+   "kind": "lake",
+   "actionLabel": "钓鱼"
+  },
+  {
+   "id": "acadlawn",
+   "label": "草坪广场",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "acadcourt",
+   "label": "演武庭院",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "acadstone",
+   "label": "旧石回廊",
+   "tier": 2,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "stonestepmine",
+   "label": "紫晶矿洞",
+   "tier": 2,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "stonesteprail",
+   "label": "矿车轨道",
+   "tier": 2,
+   "kind": "mine",
+   "actionLabel": "挖矿"
+  },
+  {
+   "id": "stonestepgrove",
+   "label": "药草谷",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "stonestepkiln",
+   "label": "炼金旧窑",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "bluebayfield",
+   "label": "麦浪田",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "拾谷"
+  },
+  {
+   "id": "bluebaymill",
+   "label": "风车坡",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "bluebaygarden",
+   "label": "药圃",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "bluebaypond",
+   "label": "灌溉湖",
+   "tier": 2,
+   "kind": "lake",
+   "actionLabel": "钓鱼"
+  },
+  {
+   "id": "saltlakevein",
+   "label": "魔晶矿脉",
+   "tier": 3,
+   "kind": "mine",
+   "actionLabel": "挖矿"
+  },
+  {
+   "id": "saltlakegrotto",
+   "label": "晶石洞",
+   "tier": 3,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "saltlakeforge",
+   "label": "山谷古炉",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "saltlakepool",
+   "label": "山谷泉",
+   "tier": 2,
+   "kind": "spring",
+   "actionLabel": "打水"
+  },
+  {
+   "id": "greenstonesnow",
+   "label": "雪岭古道",
+   "tier": 2,
+   "kind": "mountain",
+   "actionLabel": "凿矿"
+  },
+  {
+   "id": "greenstoneice",
+   "label": "冰晶洞",
+   "tier": 2,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "greenstonetor",
+   "label": "雪松林",
+   "tier": 2,
+   "kind": "forest",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "greenstonealtar",
+   "label": "古关隘",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "goldwheatlake",
+   "label": "湖心栈桥",
+   "tier": 2,
+   "kind": "lake",
+   "actionLabel": "钓鱼"
+  },
+  {
+   "id": "goldwheatfield",
+   "label": "花田",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "goldwheatfall",
+   "label": "落水崖",
+   "tier": 2,
+   "kind": "cliff",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "goldwheatpavilion",
+   "label": "湖畔观景亭",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "skyportdock",
+   "label": "云港栈桥",
+   "tier": 2,
+   "kind": "cliff",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "skyportyard",
+   "label": "飞艇货场",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "skyportcloudfall",
+   "label": "云瀑栈道",
+   "tier": 3,
+   "kind": "cliff",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "skyportvault",
+   "label": "旧缆索塔",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "anvilsteps",
+   "label": "石阶古道",
+   "tier": 2,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "anvilgate",
+   "label": "夜空石门",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "anvilbridge",
+   "label": "断桥",
+   "tier": 3,
+   "kind": "cliff",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "anvilpillars",
+   "label": "石柱群",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "lampwicklight",
+   "label": "夜星灯塔",
+   "tier": 2,
+   "kind": "sea",
+   "actionLabel": "赶海"
+  },
+  {
+   "id": "lampwickbay",
+   "label": "夜星湾",
+   "tier": 2,
+   "kind": "sea",
+   "actionLabel": "赶海"
+  },
+  {
+   "id": "lampwickreef",
+   "label": "礁石滩",
+   "tier": 2,
+   "kind": "sea",
+   "actionLabel": "赶海"
+  },
+  {
+   "id": "lampwicktower",
+   "label": "旧航标塔",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "cloudtoplake",
+   "label": "云顶湖",
+   "tier": 3,
+   "kind": "lake",
+   "actionLabel": "钓鱼"
+  },
+  {
+   "id": "cloudtopridge",
+   "label": "云岭",
+   "tier": 3,
+   "kind": "mountain",
+   "actionLabel": "凿矿"
+  },
+  {
+   "id": "cloudtopcave",
+   "label": "云顶石洞",
+   "tier": 3,
+   "kind": "cave",
+   "actionLabel": "采矿"
+  },
+  {
+   "id": "cloudtopcrypt",
+   "label": "云顶古墓",
+   "tier": 3,
+   "kind": "dungeon",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "gullportruin",
+   "label": "断岛废墟",
+   "tier": 2,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "gullportdock",
+   "label": "新栈桥",
+   "tier": 2,
+   "kind": "cliff",
+   "actionLabel": "采集"
+  },
+  {
+   "id": "gullportfall",
+   "label": "落岩谷",
+   "tier": 3,
+   "kind": "cliff",
+   "actionLabel": "挖矿"
+  },
+  {
+   "id": "gullportshrine",
+   "label": "旧祈祷厅",
+   "tier": 3,
+   "kind": "ruin",
+   "actionLabel": "翻找"
+  },
+  {
+   "id": "duneportgarden",
+   "label": "温室花圃",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "duneportviolet",
+   "label": "紫花海",
+   "tier": 2,
+   "kind": "field",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "duneportglen",
+   "label": "藤蔓谷",
+   "tier": 3,
+   "kind": "forest",
+   "actionLabel": "采药"
+  },
+  {
+   "id": "duneportcrystal",
+   "label": "晶花洞",
+   "tier": 3,
+   "kind": "cave",
+   "actionLabel": "采矿"
   }
  ]
 }

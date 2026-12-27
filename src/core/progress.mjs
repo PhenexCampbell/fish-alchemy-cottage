@@ -278,6 +278,8 @@ export const ALCHEMY_TREE = (() => {
     // 2026-12-03 用户 m05725「技能树外的各种小配方，还有独立的配方」：
     // shopOnly（配方小铺才卖）/ smithOnly（铁匠铺才卖）一律不进树，否则它们会占炼金点。
     if (r[5]?.shopOnly || r[5]?.smithOnly) continue;
+    // creditOnly（学园学分兑换专属）同样不进树。
+    if (r[5]?.creditOnly) continue;
     if (r[5]?.ingot || r[5]?.component) continue;
     const tier = recipeTier(id);
     nodes[`r:${id}`] = {
@@ -341,6 +343,11 @@ export const RECIPE_SOURCE = (() => {
   for (const r of RECIPES) {
     if (r[5]?.shopOnly) m[r[0]] = { source: "shop", node: "shop" };
     else if (r[5]?.smithOnly) m[r[0]] = { source: "smith", node: "smith" };
+  }
+  // 学园学分兑换（2026-12-26 用户 m02307）：creditOnly 的 8 件只走校长室学分兑换，
+  // 不进技能树、不上任何售卖货架（learn() / 小卖部 / 配方小铺 / 集市 / 铁匠铺 都不出）。
+  for (const r of RECIPES) {
+    if (r[5]?.creditOnly) m[r[0]] = { source: "credit", node: "credit" };
   }
   // 成就专属（2026-11-24 用户 m00360）：南方海角八城全足迹才发图纸的鲸鱼八件。
   // 放在最后一轮，压过上面按 ALCHEMY_TREE 推出来的 tree —— 否则它们既然被
@@ -816,6 +823,8 @@ export function shopRecipes(known = []) {
     .filter((r) => RECIPE_SOURCE[r[0]]?.source !== "talent")
     // 金属锭同理：只走铁匠铺（用户 m11771「在铁匠铺售卖，每个地方售卖的不一样」）。
     .filter((r) => RECIPE_SOURCE[r[0]]?.source !== "smith")
+    // 2026-12-26：非 tree 源的独立配方（shopOnly 盲盒池/creditOnly/成就专属）不该进旧版 shopRecipes 货架。
+    .filter((r) => RECIPE_SOURCE[r[0]]?.source === "shop")
     // 成就专属（2026-11-24）：南方海角的鲸鱼八件只能靠城市全足迹拿图纸，
     // 上货架就等于把「走遍八城」这件事买了。
     .filter((r) => RECIPE_SOURCE[r[0]]?.source !== "achievement")

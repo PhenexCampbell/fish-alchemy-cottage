@@ -23,7 +23,7 @@ import { MAX_TIER, TIER_LABEL, addExp, levelsOf, tierOfLevel } from "./levels.mj
 import { MATERIALS, RECIPES, material, priceOf, recipe } from "./alchemy.mjs";
 import { bump, achievementState } from "./achievements.mjs";
 import { counterOf } from "./tasks.mjs";
-import { AREA_MAPS } from "./region.mjs";
+import { AREA_MAPS, cityOf } from "./region.mjs";
 import { PLACES } from "./places.mjs";
 import { ensure as ensureWorkshop } from "./workshop.mjs";
 import { ensureGarden, seedForDay, seedLabel } from "./garden.mjs";
@@ -209,8 +209,16 @@ export function errandPanel(w, now) {
   // 送包裹
   {
     const city = w.base || "salin";
+    const hereNation = cityOf(city)?.nation || "";
+    // 2026-12-27 用户 m03483：飞空艇只在区域主城 + 浮空群岛各城；浮空群岛只能搭飞空艇。
+    // 送包裹走的是「走路/坐车」那套（单程 40 分钟上下、不含船票），所以只能送同一个
+    // 大区域里的陆地城；浮空群岛的城和别的大区域送不了，别摆出来让人点了被拒。
     const dests = Object.keys(w.visitedCities || {})
       .filter((id) => id && id !== city && cityInfo(id))
+      .filter((id) => {
+        const n = cityOf(id)?.nation || "";
+        return n === hereNation && n !== "skyisle";
+      })
       .map((id) => ({ id, label: cityInfo(id)?.name || id }));
     const seq = e.seq.package || 0;
     const r = rewardOf("package", w);
@@ -423,6 +431,12 @@ export function errandParcel(w, args, now, events) {
   if (!dest) throw Error("要送去哪座城？");
   if (dest === city) throw Error("就是这座城，换个地方送吧");
   if (!w.visitedCities?.[dest]) throw Error("还没去过那座城，先自己去一趟");
+  const hereNation = cityOf(city)?.nation || "";
+  const destNation = cityOf(dest)?.nation || "";
+  if (hereNation === "skyisle" || destNation === "skyisle")
+    throw Error("浮空群岛是浮空岛，送包裹只能走陆路——得先搭飞空艇回陆地");
+  if (hereNation && destNation && hereNation !== destNation)
+    throw Error("送包裹只在同一个大区域里送——跨大区域得自己搭飞空艇");
   const info = cityInfo(dest);
   // 2026-12-23 鱼鱼反馈：原来单程 60~90 分、来回两个多小时，跟说明里「一小时上下」对不上。
   // 改成单程 38~52 分（来回 76~104 分），说明文案也照实写。

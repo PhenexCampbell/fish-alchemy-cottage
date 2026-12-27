@@ -45,16 +45,21 @@ const effectOf = (id) => A.effectsOf({ hand: id }, goodsMap([{ uid: id, recipeId
 // 标签槽要挑够阶的料，否则测试里的「一阶草做二阶装备」会被正当地拦下来。
 function picksFor(recipeId, count = 1) {
   const tier = A.recipeTier(recipeId);
+  // 门槛只管「主料」那一格（见 alchemy.mjs pickTierProblem）；副料槽不卡阶位，
+  // 比如 clover_sword 的「果」槽目前没有 ≥3 阶的果料，就退回该标签最低阶的料。
+  const main = A.mainTagSlot(recipeId);
   const out = [];
   for (const [slot, n] of A.recipe(recipeId)[3]) {
     // 注意：A.material(tag) 会退化成「该标签的第一个素材」，所以判「是不是写死的 id 槽」
     // 必须查 MATERIALS 里有没有这个 id，不能用 A.material(slot) 是否为真。
     let id = A.MATERIALS.some((m) => m[0] === slot) ? slot : null;
     if (!id) {
-      const cand = A.MATERIALS.filter(
-        (m) => (m[4] || []).includes(slot) && (m[2] || 1) >= Math.max(1, tier),
-      ).sort((a, b) => a[2] - b[2] || a[3] - b[3]);
-      assert.ok(cand.length, `${recipeId} 的槽「${slot}」找不到 ≥${tier} 阶的料`);
+      const tagged = A.MATERIALS.filter((m) => (m[4] || []).includes(slot));
+      const meaty = tagged.filter((m) => (m[2] || 1) >= Math.max(1, tier));
+      const mustReach = main && main.want === slot;
+      assert.ok(!mustReach || meaty.length, `${recipeId} 的主料槽「${slot}」找不到 ≥${tier} 阶的料`);
+      const cand = (meaty.length ? meaty : tagged).sort((a, b) => a[2] - b[2] || a[3] - b[3]);
+      assert.ok(cand.length, `${recipeId} 的槽「${slot}」找不到料`);
       id = cand[0][0];
     }
     for (let i = 0; i < n * count; i += 1) out.push(id);
@@ -97,8 +102,9 @@ test("共享部件与四叶草任务的先素坯后赋色是两条可独立完�
   w.workshop.known.push("clover_sword");
   w.workshop.materials = { mithril4: 10, wood1: 10, herb1: 10, water1: 10 };
   // 2026-12-23：主料门槛上线后，原来那组「全一阶料」（herb1/stone1/berry1）已被正当地拦下。
-  // 这条测的是「先素坯后赋色」两阶段能不能走通，所以换成够阶、但不带颜色标签的底料来炼素坯。
-  const plainPicks = ["herb2", "herb2", "stone2", "stone2", "berry2", "berry2"];
+  // 这条测的是「先素坯后赋色」两阶段能不能走通，所以主料「草×2」里放一件 3 阶月见草
+  // 过门槛，其余仍用不带颜色标签的底料来炼素坯（副料槽不卡阶位）。
+  const plainPicks = ["herb3", "herb2", "stone2", "stone2", "berry2", "berry2"];
   fillMaterials(w, "clover_sword");
   for (const id of plainPicks) w.workshop.materials[id] = (w.workshop.materials[id] || 0) + 1;
   const base = WS.craft(w, { recipeId: "clover_sword", count: 1, picked: plainPicks, slipMul: 1 }, now, []);
@@ -175,11 +181,12 @@ test("成就只领取一次；旧配方折金币，素材满99折金币不改档
   assert.equal(lv1.progress, 1, "当前档位只显示到本档门槛，完整总数留在 counters");
   assert.equal(lv1.claimable, true);
   const first = claimAchievement(w, "craftPart_lv1", now, []);
-  // 当前 craftPart Lv.1 发 40 金币 + 魔石 ×3；不再发玛瑙图纸。
-  assert.equal(first.reward.gold, 40, "本档基础 40 金");
+  // 当前 craftPart Lv.1 发 120 金币 + 魔石 ×3；不再发玛瑙图纸。
+  // 2026-12-24 成就阶梯金币加厚过（GOLD_BY_LEVEL 40/100/200… → 120/260/450…）。
+  assert.equal(first.reward.gold, 120, "本档基础 120 金");
   assert.equal(first.reward.count, 3, "魔石应发 3 件");
   assert.equal(w.workshop.materials.magic3, 3);
-  assert.equal(w.workshop.gold, 40);
+  assert.equal(w.workshop.gold, 120);
 
   const gold = w.workshop.gold;
   assert.throws(() => claimAchievement(w, "craftPart_lv1", now, []), /已经领/);
@@ -194,7 +201,7 @@ test("成就只领取一次；旧配方折金币，素材满99折金币不改档
   assert.equal(w.workshop.materials.herb2, 99, "只能塞到 99");
   assert.equal(r.reward.count, 2, "塞进去 2 件");
   assert.equal(r.reward.materialOverflowGold, 36, "剩下 3 件折 36 金");
-  assert.equal(w.workshop.gold, gainBefore + 100 + 36, "本档 100 金 + 溢出折 36 金");
+  assert.equal(w.workshop.gold, gainBefore + 260 + 36, "本档 260 金 + 溢出折 36 金");
 });
 
 test("成就计数用单调计数器，不会因为历史被裁剪而倒退", () => {
@@ -246,6 +253,8 @@ test("任务链按真实顺序提供下一阶配方，魔女四阶至六阶连�
     const w = world(); allowAll(w);
     w.workshop.quests[chainId] = blankProgress();
     w.workshop.quests[chainId].accepted = true;
+    // 2026-12-26：四叶草线改在玛拉利亚学园城的校长办公室接与交（用户 m02307）。
+    if (chainId === "clover") { w.base = "manaliaacad"; w.visitedCities = { ...(w.visitedCities||{}), manaliaacad: true }; }
     const chain = chainById(chainId);
     const rewards = [];
     for (const stage of chain.stages) {
@@ -361,6 +370,52 @@ test("任务链与成就专属的配方不会出现在任何商店（四路隔�
   // 任务链专属的部件也不能通过通用学习入口绕过去。
   w.workshop.known = w.workshop.known.filter((id) => id !== "part_handle");
   assert.throws(() => WS.learn(w, { recipeId: "part_handle" }, now, []), /委托给|花钱学不到/);
+});
+
+test("2026-12-27 用户拍板：中间产物显示分两档、不能售卖；学费只对商店渠道收", () => {
+  // ① 中间产物不再显示成「装备」：金属锭 → 素材（material）；共享部件 / 飞艇件 → 特殊物品（special）。
+  for (const id of ["ingot_bronze", "ingot_moonbrass", "ingot_adamant"]) {
+    assert.equal(WS.catOf(id, A.recipe(id)[2]), "material", `${id}应显示为素材`);
+  }
+  for (const id of ["part_handle", "part_gem_fluor", "ship_core4"]) {
+    assert.equal(WS.catOf(id, A.recipe(id)[2]), "special", `${id}应显示为特殊物品`);
+  }
+  // 普通可穿戴装备还是 gear，工具还是 tool，别的分类不受影响。
+  assert.equal(WS.catOf("gear_woodhelm", A.recipe("gear_woodhelm")[2]), "gear");
+  assert.equal(WS.catOf("gear_pick", A.recipe("gear_pick")[2]), "tool");
+  assert.equal(WS.catOf("potion_heal", A.recipe("potion_heal")[2]), "potion");
+  assert.equal(WS.catOf("potion_meat", A.recipe("potion_meat")[2]), "food");
+
+  // ② 40 件中间产物全部不可售卖（上架、直接卖、自动卖存货三路都拦）。
+  const mids = A.RECIPES.filter((r) => r[5]?.ingot || r[5]?.type === "component");
+  assert.equal(mids.length, 40, "中间产物数量（12 锭 + 20 毛坯 + 8 飞艇件）");
+  for (const r of mids) assert.ok(WS.noSellReason(r[0]), `${r[0]}应被标为不可售`);
+  // 普通能卖的（回复药水）不受影响。
+  assert.equal(WS.noSellReason("potion_heal"), "");
+
+  // ③ 学费只对商店（shop / smith）收；科技树 / 任务 / 天赋 /
+  //    成就 / 学分兑换的配方 cost 报 0，且 learn() 拒绝（它们是点数或任务给的，不是花金币学的）。
+  const pub = WS.publicWorkshop(world(), now);
+  for (const r of pub.recipes) {
+    const src = RECIPE_SOURCE[r.id]?.source || "";
+    if (src === "shop" || src === "smith") assert.ok(r.cost > 0, `${r.id}（${src}）应该收钱`);
+    else assert.equal(r.cost, 0, `${r.id}（${src}）不该报出学费`);
+  }
+  // 贤者之石走天赋「等价」：不能直接拿金币学。
+  const wt = world();
+  wt.workshop.gold = 100000;
+  assert.throws(() => WS.learn(wt, { recipeId: "sage_stone" }, now, []), /等价|天赋/);
+  // 真商店货照收：配方小铺的 curio 与铁匠铺的锭都能花钱学，学完扣金币。
+  const wb = world();
+  wb.workshop.gold = 100000;
+  const before = wb.workshop.gold;
+  const res = WS.learn(wb, { recipeId: "ingot_bronze" }, now, []);
+  assert.equal(res.cost, A.recipe("ingot_bronze")[4] * A.RECIPE_LEARN_FACTOR);
+  assert.equal(wb.workshop.gold, before - res.cost);
+  // 炼好的锭不能直接卖掉。
+  const ws = world();
+  ws.workshop.goods.push({ uid: "mid-ingot", recipeId: "ingot_bronze", label: "青铜锭", category: "gear", score: 80, quality: "good", qualityLabel: "优良", value: 80 });
+  assert.throws(() => WS.sellDirect(ws, { uid: "mid-ingot" }, now, []), /不能卖/);
 });
 
 test("旧低阶金属锭、三类墨水和配方槽都有真实下游", () => {

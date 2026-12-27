@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initial, apply, publicWorld } from "../src/core/world.mjs";
+import * as regionModule from "../src/core/region.mjs";
 import * as WS from "../src/core/workshop.mjs";
 import * as A from "../src/core/alchemy.mjs";
 import * as achievementsModule from "../src/core/achievements.mjs";
@@ -552,8 +553,102 @@ test("飞空艇八件套：四阶 / 任务专属 / 四店不卖 / 八段发图�
   assert.equal(publicWorld(w2, now).inn.airship.own, false);
   assert.equal(publicWorld(w2, now).inn.airship.ms, 90 * 60000);
   // 真的飞一趟：任务的 returnAt 必须是 45 分钟以后。
+  // 2026-12-27 用户 m03483：飞空艇只在各区域主城 + 浮空群岛各城，霜脊关没有码头了 ⇒
+  // 改从萨林（托里斯汀主城）飞到浮空群岛的云港。
   const ev = [];
-  apply(w, { type: "travel_city", args: { city: "frostgate", airship: true } }, actor, now, ev);
+  apply(w, { type: "travel_city", args: { city: "skyport", airship: true } }, actor, now, ev);
   assert.equal(w.travel.current.returnAt - now, 45 * 60000, "自己的飞空艇该是 45 分钟");
   assert.equal(w.travel.current.place.actionLabel, "开自己的飞空艇");
+});
+
+test("飞空艇新规（2026-12-27 用户 m03483）：只在区域主城 + 浮空群岛各城有码头；浮空群岛只能搭飞空艇", () => {
+  // 用户原话：「飞空艇要改，只有几个区域的主城才能用飞空艇，但是浮空群岛每个城市必须用飞空艇，
+  // 马车不行因为是浮空岛」。
+  const { cityHasAirship, NATIONS } = regionModule;
+  const all = NATIONS.flatMap((n) => n.cities.map((c) => ({ ...c, nation: n.id })));
+  const hasDock = all.filter((c) => cityHasAirship(c.id));
+  // 码头只在：托里斯汀主城萨林、马纳利亚主城马纳利亚学园城、浮空群岛全部 7 城。
+  const tristainDocks = hasDock.filter((c) => c.nation === "tristain").map((c) => c.id);
+  const manaliaDocks = hasDock.filter((c) => c.nation === "manalia").map((c) => c.id);
+  const skyDocks = hasDock.filter((c) => c.nation === "skyisle").map((c) => c.id);
+  assert.deepEqual(tristainDocks, ["salin"], "托里斯汀只有主城萨林有飞空艇码头");
+  assert.deepEqual(manaliaDocks, ["manaliaacad"], "马纳利亚只有主城学园城有飞空艇码头");
+  assert.deepEqual(
+    skyDocks.sort(),
+    ["anvil", "cloudtop", "duneport", "goldwheat", "gullport", "lampwick", "skyport"],
+    "浮空群岛每座城都要有飞空艇码头",
+  );
+  assert.equal(hasDock.length, 9, "共 9 座城有飞空艇码头");
+  // 有飞空艇码头的三个大区域，主城名字要和首都字段对得上（云港 → 卡拉米尔云港）。
+  // 焰心帝国/奥瑞旧邦/孤灯群岛还没开放（城市不在 CITY_IDS 里），不检查。
+  for (const n of NATIONS) {
+    if (!n.cities.some((c) => cityHasAirship(c.id))) continue;
+    assert.ok(n.cities.some((c) => c.label === n.capital), `${n.label} 的 capital「${n.capital}」在 city 的 label 里找不到对应项`);
+  }
+
+  const at = (base) => {
+    const w = world();
+    w.base = base;
+    w.workshop.gold = 1000;
+    w.visitedCities = { ...(w.visitedCities || {}), [base]: true };
+    return w;
+  };
+  const travel = (base, args) => {
+    const w = at(base);
+    const ev = [];
+    apply(w, { type: "travel_city", args }, actor, now, ev);
+    return { w, trip: w.travel.current };
+  };
+  const fails = (base, args, re) => {
+    const w = at(base);
+    const ev = [];
+    assert.throws(() => apply(w, { type: "travel_city", args }, actor, now, ev), re);
+  };
+
+  // ① 主城 ↔ 浮空群岛各城：能直飞（90 分钟，没自己的船）
+  for (const [from, to] of [["salin", "skyport"], ["salin", "goldwheat"], ["skyport", "salin"], ["manaliaacad", "duneport"], ["salin", "manaliaacad"]]) {
+    const { trip } = travel(from, { city: to, airship: true });
+    assert.ok(trip?.airship, `${from} → ${to} 该能搭飞空艇`);
+    assert.equal(trip.returnAt - now, 90 * 60000);
+  }
+  // ② 非主城（陆地城）没有码头：不能飞；得先回本区主城；飞也只飞到主城/浮空群岛
+  fails("frostgate", { city: "manaliaacad", airship: true }, /没有飞空艇码头.*只有主城.*回萨林/);
+  fails("frostgate", { city: "skyport", airship: true }, /回萨林/);
+  fails("salin", { city: "frostgate", airship: true }, /飞空艇只到各区域的主城和浮空群岛各城/);
+  fails("manaliaacad", { city: "pinewind", airship: true }, /玛卡镇没有飞空艇码头/);
+  // ③ 同区陆地城之间照旧走路 / 马车（不关飞空艇的事）
+  assert.equal(travel("salin", { city: "frostgate" }).trip.returnAt - now, 40 * 60000);
+  const c = travel("salin", { city: "frostgate", coach: true });
+  assert.equal(c.trip.coach, true);
+  assert.equal(c.trip.returnAt - now, 20 * 60000);
+  // ④ 浮空群岛内部：只能搭飞空艇；走路、马车、传送阵全拦
+  const sky = travel("skyport", { city: "goldwheat", airship: true });
+  assert.ok(sky.trip?.airship, "浮空群岛城里之间能搭飞空艇");
+  assert.equal(sky.trip.returnAt - now, 90 * 60000);
+  fails("skyport", { city: "goldwheat" }, /浮空群岛各城只能搭飞空艇/);
+  fails("skyport", { city: "goldwheat", coach: true }, /浮空岛.*马车/);
+  fails("skyport", { city: "goldwheat", teleport: true }, /传送阵通不了浮在云上的岛/);
+  // 去过（住过）的浮空城也不给传送 —— 传送阵冷却与否都不影响
+  const wSkyVisited = at("salin");
+  wSkyVisited.visitedCities.skyport = true;
+  assert.throws(
+    () => apply(wSkyVisited, { type: "travel_city", args: { city: "skyport", teleport: true } }, actor, now, []),
+    /只能搭飞空艇/,
+  );
+  // ⑤ 浮空群岛 ↔ 别的区域：也只能飞，且目的地要有码头
+  fails("skyport", { city: "salin" }, /只能搭飞空艇/);
+  fails("skyport", { city: "frostgate", airship: true }, /霜脊关没有飞空艇码头/);
+  fails("skyport", { city: "salin", coach: true }, /浮空岛.*马车/);
+  // ⑥ 公开给前端的数据：每个能去的城的码头标记 + 浮空群岛标记 + 本城有没有码头
+  const pub = publicWorld(at("salin"), now);
+  assert.equal(pub.inn.airship.here, true, "萨林有码头");
+  assert.equal(pub.inn.airship.ports.length, 9, "飞空艇能去的城只有 9 座");
+  const byId = Object.fromEntries(pub.inn.cities.map((x) => [x.id, x]));
+  assert.equal(byId.frostgate.hasAirship, false);
+  assert.equal(byId.salin.hasAirship, true);
+  assert.equal(byId.skyport.hasAirship, true);
+  assert.equal(byId.skyport.skyisle, true);
+  assert.equal(byId.frostgate.skyisle, false);
+  assert.equal(publicWorld(at("frostgate"), now).inn.airship.here, false, "霜脊关没有码头");
+  assert.equal(publicWorld(at("skyport"), now).inn.airship.here, true, "云港有码头");
 });

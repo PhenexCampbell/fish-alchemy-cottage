@@ -366,7 +366,11 @@ const resolve = (id?: string) => {
       // 这里不套 enterWithEvent：那个会先跑一次 city_visit 逛点事件，而码头不是逛的地方。
       const go = el("button", "", "primary") as HTMLButtonElement;
       go.type = "button";
-      go.textContent = "搭飞空艇";
+      // 2026-12-27 用户 m03483：飞空艇码头只在区域主城和浮空群岛各城。
+      // 别城的这个出城口还在（能看全境、看有哪些城），但按钮不再写「搭飞空艇」。
+      const hasDock = !!world()?.inn?.airship?.here;
+      go.textContent = hasDock ? "搭飞空艇" : "出城看看";
+      if (!hasDock) go.title = "这座城市没有飞空艇码头——只有主城才有；可以走陆路去同区域的城";
       go.onclick = () => enter("harbor", id);
       row.append(go);
     } else if (p.enter === "principal") {

@@ -215,6 +215,8 @@ export function createGuildUI(deps: Deps) {
     const info = el("div", "", "slot-body");
     info.append(el("div", `${kindLabel} · ${data.label}`));
     const bits = [`报酬 ${data.reward}`];
+    // 2026-12-26：玛拉利亚一带的委托多给学分（学校委托），在报酬后面写出来。
+    if (data.credits) bits.push(`+${data.credits} 学分`);
     // 用户 m02685：委托不许超过当前等级 —— 阶位直接写在单子上，别让人猜。
     if (data.tierLabel) bits.push(data.tierLabel);
     // 2026-11-09 m12050：每单还额外送一份采集地拿不到的素材
@@ -250,7 +252,8 @@ export function createGuildUI(deps: Deps) {
           const extra = data.bonusLabel ? `，还搭了一份「${data.bonusLabel}」` : "";
           const bg = data.bonusGoodLabel ? `，另给了一件成品「${data.bonusGoodLabel}」（优良）` : "";
           const sk = data.skillLabel ? `，还学会了「${data.skillLabel}」` : "";
-          notice(`交了${kindLabel}「${data.label}」，拿到 ${data.reward} 金币${extra}${bg}${sk}。`);
+          const cr = data.credits ? `，另得 ${data.credits} 学分` : "";
+          notice(`交了${kindLabel}「${data.label}」，拿到 ${data.reward} 金币${extra}${bg}${sk}${cr}。`);
           refresh();
         }
       };
@@ -264,7 +267,7 @@ export function createGuildUI(deps: Deps) {
   // ⇒ 这一页只有「当前任务 / 已完成任务」两块，委托仍留在委托页，两边不混。
   // 数据全由服务端 tasks.mjs 的 taskPanel() 算好（进度、够不够交、在哪交都在里面），
   // 前端只负责摆，不自己数一遍 —— 否则又会出现「面板说能交、点下去说凑不齐」。
-  const KIND_CLASS: Record<string, string> = { 主线: "main", 攻略: "guide", 随机: "random" };
+  const KIND_CLASS: Record<string, string> = { 主线: "main", 攻略: "guide", 随机: "random", 恶搞: "prank" };
 
   function taskRow(w: any, task: any, finished = false) {
     const row = el("div", "", "quest-line task-row" + (finished ? " is-finished" : ""));
@@ -334,7 +337,7 @@ export function createGuildUI(deps: Deps) {
     const finished: any[] = panel.finished || [];
 
     // 三类分开摆，比一条长列表好扫 —— 用户要「当前任务」看得见现在该做什么。
-    for (const kind of ["主线", "攻略", "随机"]) {
+    for (const kind of ["主线", "攻略", "随机", "恶搞"]) {
       const mine = current.filter((x: any) => x.kindLabel === kind);
       if (!mine.length) continue;
       body.append(section(`当前 · ${kind} · ${mine.length} 条`));
@@ -417,7 +420,7 @@ export function createGuildUI(deps: Deps) {
         b.type = "button";
         b.onclick = async () => {
           if (await command("quest_turnin", { chainId: line.id }, b)) {
-            notice(`完成了「${st.title}」，拿到 ${st.reward?.gold || 0} 金币。`);
+            notice(`完成了「${st.title}」，拿到 ${st.reward?.gold || 0} 金币${st.reward?.credits ? ` · ${st.reward.credits} 学分` : ""}。`);
             refresh();
           }
         };
@@ -980,7 +983,8 @@ export function createGuildUI(deps: Deps) {
     // ── 系列任务（任务包 9）：有名字、有阶段、交过就不再来 ──
     // 跟上面每日/每周委托是两套：那两套按日期抽、有额度；这条线按顺序走，跨天都算。
     // 用户 m05506：四叶草 / 魔女两条线封存（等玛拉利亚地图），这里整块先不列出来。
-    const lines: any[] = (w.workshop.questLines || []).filter((l: any) => !l.sealed);
+    // 2026-12-26：校长室线（四叶草 / 学园线）只在校长办公室接取与交付，公会列表不重复摆。
+    const lines: any[] = (w.workshop.questLines || []).filter((l: any) => !l.sealed && !l.principal);
     if (lines.length) {
       body.append(section("系列任务"));
       body.append(
@@ -1510,6 +1514,7 @@ export function createGuildUI(deps: Deps) {
     );
     const allGoods: any[] = (w.workshop.goods || []).filter((g: any) => !g.equipped);
     // 2026-12-03 用户：任务/成就给的限定件不能卖（四叶草部件那种），柜台直接不列出来。
+    // 2026-12-27 用户拍板：中间产物（金属锭 / 共享部件 / 飞艇件）也不能卖，同样不列出来。
     const goods: any[] = allGoods.filter((g: any) => !g.noSell);
     const hidden = allGoods.length - goods.length;
     if (!goods.length) {
@@ -1517,7 +1522,7 @@ export function createGuildUI(deps: Deps) {
         el(
           "p",
           hidden
-            ? `没有能卖的东西。柜里那 ${hidden} 件是任务或成就给的，不能卖。`
+            ? `没有能卖的东西。柜里那 ${hidden} 件是任务/成就限定或中间产物，不能卖。`
             : "没有能卖的东西。去炼金锅做点出来吧。",
           "subtle",
         ),
@@ -1525,7 +1530,7 @@ export function createGuildUI(deps: Deps) {
       return;
     }
     if (hidden)
-      body.append(el("p", `另有 ${hidden} 件是任务或成就给的，不能卖，就不列在这里了。`, "subtle"));
+      body.append(el("p", `另有 ${hidden} 件是任务/成就限定或中间产物，不能卖，就不列在这里了。`, "subtle"));
     for (const g of goods) {
       const row = el("div", "", "slot-row");
       const info = el("div", "", "slot-body");

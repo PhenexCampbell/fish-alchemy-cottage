@@ -951,8 +951,19 @@ const cityUI = createCityUI({
       principalUIRef?.show();
       return;
     }
-    if (room === "guild" || room === "inn" || room === "workshop" || room === "market")
-      showRoom(room);
+    // 2026-12-27：学园宿舍已经设为家时，从城区点「回家」走的是和萨林一样的整套家场景
+    // （房间/工房/后院），不要再落回旅社外壳 #inn。宿舍不是家时仍是旅社。
+    if (room === "inn") {
+      const reg = (world as any)?.region || {};
+      const base = reg.base || (world as any)?.city?.id || "salin";
+      if (base !== "salin" && base === (reg.home || "salin")) {
+        showRoom("workshop");
+        return;
+      }
+      showRoom("inn");
+      return;
+    }
+    if (room === "guild" || room === "workshop" || room === "market") showRoom(room);
   },
   // 旅社借锅（用户 m03131）：直接在弹窗里换成炼金大锅，开火走「只烧这趟路上
   // 采的料」那条限定。不跳 3D 场景 —— 旅社是城里的设施，人还站在街上。
@@ -1070,23 +1081,23 @@ function syncMarketScene() {
 // 图是 720x540 横构图，用 object-fit: contain（见 .workshop-frame 的原生规则），
 // 城名浮在左上角，免得分不清自己住进了哪家。
 function syncInnScene() {
-  // 2026-12-26：学园宿舍在家时才把草药园/鱼池两颗摆出来（in-dorm）。
-  const ww = world as any;
-  const dormHome = (ww?.region?.home || "salin") === "manaliaacad" && (ww?.region?.base || ww?.city?.id) === "manaliaacad";
-  document.body.classList.toggle("in-dorm", dormHome);
+  // 2026-12-27 用户：「房间炼金工房后院，仓库是全套的，和家一样」——
+  // 学园宿舍设成家之后走的是和萨林一样的完整三间（房间/工房/后院），不会再落进 #inn。
+  // 这里只剩「人在学园城、但家不在这儿」的学园宿舍 —— 此时它只是旅社。
   const w = world as any;
   const name = w?.city?.name || "";
+  const atDorm = (w?.region?.base || w?.city?.id || "salin") === "manaliaacad";
   const art = $("innArt") as HTMLImageElement | null;
   if (art) {
     // 学园宿舍：换成学园宿舍那张图；别的城仍是通用的旅社图。
-    const want = dormHome ? "/assets/city-manaliaacad-inn.webp" : "/assets/city-inn.webp";
+    const want = atDorm ? "/assets/city-manaliaacad-inn.webp" : "/assets/city-inn.webp";
     if (art.getAttribute("src") !== want) art.setAttribute("src", want);
   }
   const label = $("innCity");
-  if (label) label.textContent = dormHome ? `${name} · 学园宿舍` : name ? `${name} · 旅社` : "旅社";
+  if (label) label.textContent = atDorm ? `${name} · 学园宿舍` : name ? `${name} · 旅社` : "旅社";
   const hint = $("innHint");
-  if (hint) hint.textContent = dormHome
-    ? "学园宿舍 · 你的家：后院有草药园和鱼池，床能睡觉，炼金锅能借"
+  if (hint) hint.textContent = atDorm
+    ? "学园宿舍 · 还不是你的家：床能睡觉，炼金锅能借（只烧这趟路上采的料）。点「设为家」就能住进来"
     : "床 · 炼金锅 · 壁炉（壁炉能送她去住过的城）";
 }
 // 公会场景（用户 m16831「所有的冒险者工会进入后都恢复原来的背景图，还有点击区域」）。
@@ -1123,6 +1134,9 @@ function homeScene(): Scene {
   const home = w?.region?.home || "salin";
   const base = w?.region?.base || w?.city?.id || "salin";
   if (base === "salin") return "workshop"; // 萨林的场景永远是工房（是不是「家」看 home）
+  // 2026-12-27 用户：「房间炼金工房后院，仓库是全套的，和家一样」——
+  // 学园宿舍设为家时也是完整的三间屋子（房间/工房/后院），不再借用旅社的 #inn 外壳。
+  if (base === home && home === "manaliaacad") return "workshop";
   return "inn"; // 学园宿舍(家时带后院)/别的旅社 都在 inn 场景里
 }
 function syncSceneBar() {
@@ -1132,7 +1146,12 @@ function syncSceneBar() {
   const homeId = w?.region?.home || "salin";
   const base = w?.region?.base || w?.city?.id || "salin";
   const atHome = base === homeId;
-  const home: Scene = atHome ? (homeId === "salin" ? "workshop" : "yard") : "inn";
+  // 2026-12-27：家里那一颗直接问 homeScene()，和点下去会进哪间保持一致：
+  // 萨林永远是工房；学园宿舍设成家之后也是工房；没设成家时才是旅社(#inn)。
+  const home: Scene = homeScene();
+  // 完整的「房间 / 工房 / 后院」三间只在自家（基地=已激活的家）才有；
+  // 旅社和还没设为家的学园宿舍不能切到房间和后院。
+  const fullHouse = atHome && home === "workshop";
   const interior =
     currentRoom === "living" ||
     currentRoom === "workshop" ||
@@ -1144,15 +1163,12 @@ function syncSceneBar() {
     if (!btn) continue;
     // 「工房」那颗按钮兼职当「家」：家是萨林工房 / 学园宿舍(后院) / 别处旅社。
     const target: Scene = id === "sceneWorkshop" ? home : (scene as Scene);
-    if (id === "sceneWorkshop") btn.textContent = atHome && home !== "inn" ? (home === "yard" ? "宿舍" : "工房") : "旅社";
-    // 非家据点（旅社）下没有房间/后院这两间屋子。
-    if (!atHome && home === "inn" && (id === "sceneHome" || id === "sceneYard")) {
+    if (id === "sceneWorkshop") btn.textContent = home === "workshop" ? "工房" : "旅社";
+    // 旅社据点（或还没设为家的学园宿舍）没有房间/后院这两间屋子。
+    if ((id === "sceneHome" || id === "sceneYard") && !fullHouse) {
       btn.hidden = true;
       continue;
     }
-    // 萨林工房才有「房间」这颗；学园宿舍家只有后院(宿舍)那一颗。
-    if (id === "sceneHome" && home !== "workshop" && atHome) { btn.hidden = true; continue; }
-    if (id === "sceneYard" && !(atHome && home === "workshop")) { btn.hidden = true; continue; }
     const show = interior ? target !== currentRoom : target === home;
     btn.hidden = !show;
     btn.classList.toggle("is-current", target === currentRoom);
@@ -2367,4 +2383,3 @@ function openGather(placeId?: string) {
     if (hit) detail(hit);
   }
 }
-

@@ -18,6 +18,8 @@ const COLORS = ["#1f8fff", "#00b050", "#ff7a00", "#b000d0", "#00a0a0", "#d00060"
 //  city.mjs 后加的公告板和三座新城都没抄进去，编辑器越用越对不上）。
 let CITIES = [];       // [[id, name], …]
 let DEFAULTS = {};     // { cityId: [{id,label,x,y,w,h}] }
+let KINGDOMS = {};     // { cityId: 区域名 } —— 2026-12-26：左栏「区域切换」分组用
+let region = null;     // 当前选中的区域名；null = 跟随当前城所在区域
 
 let city = "salin";
 let rects = [];          // 当前城 [{id,label,x,y,w,h}]
@@ -42,7 +44,9 @@ async function loadDefaults() {
   if (!j?.ok) throw Error(j?.error || "读不到城里的设施");
   CITIES = (j.cities || []).map((c) => [c.id, c.name]);
   DEFAULTS = {};
+  KINGDOMS = {};
   for (const c of j.cities || []) {
+    KINGDOMS[c.id] = c.kingdom || "其他";
     DEFAULTS[c.id] = (c.places || []).map((p) => ({
       id: p.id,
       label: p.label,
@@ -113,7 +117,7 @@ function loadCity(c) {
   sel = -1;
   art.src = "/assets/city-" + c + "-inside.webp?v=" + Date.now();
   $("#cityName").textContent = (CITIES.find((x) => x[0] === c) || [c, c])[1];
-  renderCities(); render(); drawGrid(); applyZoom();
+  renderRegions(); renderCities(); render(); drawGrid(); applyZoom();
 }
 
 function persist() {
@@ -125,12 +129,53 @@ function persist() {
 /* ---------------- 左侧：城市 / 列表 / 选中面板 ---------------- */
 function renderCities() {
   $("#cities").innerHTML = "";
-  for (const [id, name] of CITIES) {
+  for (const [id, name] of citiesInRegion()) {
     const b = document.createElement("button");
     b.textContent = name;
     if (id === city) b.className = "on";
-    b.onclick = () => loadCity(id);
+    b.onclick = () => { region = KINGDOMS[id] || "其他"; loadCity(id); };
     $("#cities").appendChild(b);
+  }
+}
+
+/* 2026-12-26 用户：「编辑器这部分加一个区域切换不然城市太多了堆在一起，城区和城外编辑器都加上」
+   21 座城挤在一个列表里 —— 左栏先按区域（王国）分组，点区域后只列这一国的城。 */
+function regions() {
+  const out = [];
+  for (const [id] of CITIES) {
+    const r = KINGDOMS[id] || "其他";
+    if (!out.includes(r)) out.push(r);
+  }
+  return out;
+}
+function curRegion() {
+  if (region && regions().includes(region)) return region;
+  region = KINGDOMS[city] || regions()[0] || null;
+  return region;
+}
+function citiesInRegion() {
+  const r = curRegion();
+  return CITIES.filter(([id]) => (KINGDOMS[id] || "其他") === r);
+}
+function renderRegions() {
+  const box = $("#regions");
+  if (!box) return;
+  box.innerHTML = "";
+  const cur = curRegion();
+  for (const r of regions()) {
+    const n = CITIES.filter(([id]) => (KINGDOMS[id] || "其他") === r).length;
+    const b = document.createElement("button");
+    b.textContent = r + " · " + n;
+    b.title = "只看「" + r + "」的 " + n + " 座城";
+    if (r === cur) b.className = "on";
+    b.onclick = () => {
+      if (r === curRegion()) return;
+      region = r;
+      const list = citiesInRegion();
+      const keep = list.find(([id]) => id === city);
+      loadCity((keep || list[0] || [city])[0]);
+    };
+    box.appendChild(b);
   }
 }
 
@@ -400,6 +445,9 @@ function toast(msg) {
   // 无头探针用
   window.__dumpForTest = () => ({
     city,
+    region: curRegion(),
+    regions: regions(),
+    visibleCities: citiesInRegion().map(([id]) => id),
     dirty,
     rects: rects.map(clean),
     savedCities: Object.keys(saved),

@@ -126,6 +126,76 @@ export const DANGER = {
   abyssgate: 99,
   // 2026-11-16 补：编辑器草稿里一直没回写，缺省 10 让高阶点遭遇率形同虚设
   voidloom: 100,
+  // ── 2026-12-25：新 13 城的 52 个野外点 ──
+  pinewindgate: 23,
+  pinewindgrove: 27,
+  pinewindspring: 30,
+  pinewindbowl: 32,
+  acadlake: 25,
+  acadlawn: 28,
+  acadcourt: 30,
+  acadstone: 33,
+  stonestepmine: 26,
+  stonesteprail: 29,
+  stonestepgrove: 22,
+  stonestepkiln: 39,
+  bluebayfield: 22,
+  bluebaymill: 25,
+  bluebaygarden: 28,
+  bluebaypond: 31,
+  saltlakevein: 41,
+  saltlakegrotto: 38,
+  saltlakeforge: 43,
+  saltlakepool: 32,
+  greenstonesnow: 33,
+  greenstoneice: 35,
+  greenstonetor: 31,
+  greenstonealtar: 42,
+  goldwheatlake: 33,
+  goldwheatfield: 34,
+  goldwheatfall: 36,
+  goldwheatpavilion: 41,
+  skyportdock: 33,
+  skyportyard: 35,
+  skyportcloudfall: 39,
+  skyportvault: 42,
+  anvilsteps: 36,
+  anvilgate: 45,
+  anvilbridge: 42,
+  anvilpillars: 47,
+  lampwicklight: 35,
+  lampwickbay: 37,
+  lampwickreef: 39,
+  lampwicktower: 43,
+  cloudtoplake: 43,
+  cloudtopridge: 45,
+  cloudtopcave: 47,
+  cloudtopcrypt: 51,
+  gullportruin: 37,
+  gullportdock: 39,
+  gullportfall: 41,
+  gullportshrine: 44,
+  duneportgarden: 38,
+  duneportviolet: 40,
+  duneportglen: 43,
+  duneportcrystal: 46,
+  pinewinddarkforest: 36,
+  acadmanalialake: 46,
+  acadhighland: 31,
+  stonestepflowerplain: 33,
+  bluebayruins: 39,
+  saltlakeferry: 46,
+  greenstonefrozenriver: 44,
+  greenstonesummit: 47,
+  goldwheatisland: 46,
+  goldwheatemiria: 47,
+  skyportisland: 44,
+  anvilnightforest: 50,
+  lampwicknightlake: 42,
+  lampwicknightforest: 10,
+  cloudtopwaterfall: 56,
+  gullportwatchtower: 49,
+  duneportflowerfall: 57,
 };
 
 // 安全区：只有弱怪，且怎么穿装备都躲不成 0 —— 骰子还是要丢的。
@@ -262,6 +332,26 @@ export const ENEMIES = [
   // 已在篱间雀的 tags 里补「草」；五/六阶这两个点则是窗口内**根本没有鸟**，各补一只。
   ["elderowl", "古木枭王", 27800, 640, 520, 320, 360, 210, 16, ["eldergrove","moonforest","deercreekgreatwood"], ["木","羽","灵","光"]],
   ["starplume", "星羽神鹰", 32600, 800, 560, 420, 400, 220, 28, ["worldroot","starfallcrater"], ["木","羽","光","星辉"]],
+  ["thunderwolf", "雷鬃狼",6300,470,110,140,90,135,5,["cloudtopridge", "cloudtopwaterfall", "skyportcloudfall", "goldwheatisland"],["风", "兽", "毛"]],
+  ["stormroc", "风暴巨鹏",6900,520,210,120,110,190,6,["cloudtopwaterfall", "skyportcloudfall", "goldwheatisland", "gullportfall"],["风", "羽", "光"]],
+  ["thunderslime", "雷暴史莱姆",5600,300,470,130,180,90,5,["cloudtoplake", "goldwheatemiria", "duneportflowerfall"],["风", "晶", "光"]],
+  ["thunderbee", "雷针蜂",5200,420,250,90,100,170,4,["duneportflowerfall", "cloudtopwaterfall", "goldwheatemiria"],["风", "花", "草"]],
+  ["stargolem", "星陨魔像",7000,470,160,250,130,40,6,["anvilpillars", "anvilgate", "skyportisland", "lampwicktower", "goldwheatpavilion", "gullportwatchtower"],["星", "光", "石"]],
+  ["starwolf", "星牙狼",6100,500,80,140,90,140,5,["anvilnightforest", "goldwheatpavilion", "lampwicktower"],["星", "光", "兽"]],
+  ["starwisp", "星火灵",5750,320,470,100,190,120,5,["anvilnightforest", "lampwicktower", "skyportisland", "gullportwatchtower"],["星", "光", "魔"]],
+  ["voidspider", "虚空蛛",5850,430,260,130,130,150,5,["gullportshrine", "skyportvault", "cloudtopcrypt"],["魔", "灵", "石"]],
+  ["frostcrab", "霜壳蟹",5900,440,150,250,120,50,5,["saltlakeferry", "greenstonefrozenriver", "cloudtoplake"],["冰", "水", "晶"]],
+  ["frostvine", "霜缠藤",6000,400,300,190,150,60,5,["greenstonefrozenriver", "greenstonealtar"],["冰", "木", "草"]],
+  ["lifespider", "织命蛛",5700,410,290,120,150,140,5,["acadmanalialake", "skyportisland", "gullportwatchtower"],["灵", "星", "光"]],
+  ["firegolem", "熔火魔像",6800,480,120,260,130,30,6,["gullportfall", "saltlakeforge", "saltlakevein"],["火", "石", "矿"]],
+  ["firebat", "焰翼蝠",5500,360,380,100,140,150,5,["gullportfall", "saltlakeforge"],["火", "矿", "羽"]],
+  ["firewisp", "焰灵",5800,330,480,100,190,120,5,["stonestepkiln", "saltlakeforge"],["火", "光", "魔"]],
+  ["deepwyrm", "霜晶古龙",23200,540,420,290,270,120,18,[],["冰", "晶", "龙", "光"]],
+  ["starfallking", "星陨君王",23800,560,460,300,280,110,19,[],["星", "光", "石", "魔"]],
+  ["chaoswhisper", "混沌回响",21800,470,520,240,320,120,18,[],["魔", "灵", "星", "光"]],
+  ["soulwarden", "魂火守卫",22600,520,440,300,260,90,18,[],["灵", "魔", "石", "骨"]],
+  ["firstlight", "初光妖灵",21400,480,500,220,330,130,18,[],["光", "星", "晶", "魔"]],
+  ["stormgolem", "雷暴巨像",24200,560,380,320,240,70,19,[],["风", "冰", "石", "光"]],
 ];
 
 /**
@@ -380,6 +470,26 @@ export const ENEMY_TYPE = {
   soulwraith: "幽灵",
   shoresprite: "元素生物",
   snowfox: "野兽",
+  deepwyrm: "巨龙",
+  starfallking: "巨龙",
+  chaoswhisper: "幽灵",
+  soulwarden: "幽灵",
+  firstlight: "妖精",
+  stormgolem: "构造体",
+  thunderwolf: "野兽",
+  stormroc: "飞鸟",
+  thunderslime: "元素生物",
+  thunderbee: "昆虫",
+  stargolem: "构造体",
+  starwolf: "野兽",
+  starwisp: "元素生物",
+  voidspider: "昆虫",
+  frostcrab: "鱼",
+  frostvine: "植物",
+  lifespider: "昆虫",
+  firegolem: "构造体",
+  firebat: "野兽",
+  firewisp: "元素生物",
 };
 
 const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
@@ -430,14 +540,18 @@ function poolFor(place) {
   // 排序键：先在「地形对得上」的那批里挑，再看属性命中数，最后看阶位接近程度。
   const byHits = (a, b) => tOK(b) - tOK(a) || hits(b) - hits(a) || Math.abs(etier(a) - tier) - Math.abs(etier(b) - tier);
 
-  // ① 出没地表里写了、属性命中 ≥2 —— 最搭
+  // 2026-12-26：三阶及以下的「补足」只补同阶或更低（listed 手写进表的不受此限）。
+  const nearCap = tier <= 3 ? nearAll.filter((e) => etier(e) <= tier) : near;
+  const nearOk = nearCap.filter((e) => tOK(e) === 1);
+  const nearUse = nearOk.length >= 3 ? nearOk : nearCap;
+    // ① 出没地表里写了、属性命中 ≥2 —— 最搭
   listed.filter((e) => hits(e) >= 2).sort(byHits).forEach(push);
   // ② 出没地表里写了、属性命中 1 —— 可接受
   listed.filter((e) => hits(e) === 1).sort(byHits).forEach(push);
   // ③ 属性命中 ≥2 但没写进这张表的，补足（每张表最多补 2 只，别把整片大陆的怪搬来）
   let extra = 0;
   if (out.length < 3) {
-    near
+    nearUse
       .filter((e) => hits(e) >= 2 && !out.includes(e))
       .sort(byHits)
       .forEach((e) => {
@@ -448,7 +562,7 @@ function poolFor(place) {
   }
   // ④ 还是不够，就用「命中 1 个标签」的补满 —— 到这一步为止，每一只都至少跟这一带有一处对得上。
   if (out.length < 3) {
-    near
+    nearUse
       .filter((e) => hits(e) === 1 && !out.includes(e))
       .sort(byHits)
       .forEach((e) => { if (out.length < 3) push(e); });
@@ -456,7 +570,7 @@ function poolFor(place) {
   // ⑤ 极端兜底（环境标签太冷门、配不出 3 只时）：窗口内按「地形对得上」优先补满，绝不留 1~2 只的残池。
   //    2026-11-17 修：原来是 `if (!out.length)`，于是只有 1 只的地点（遗迹·古墙）会一直卡在 1 只。
   if (out.length < 3) {
-    near.filter((e) => !out.includes(e)).sort(byHits).forEach((e) => { if (out.length < 3) push(e); });
+    nearUse.filter((e) => !out.includes(e)).sort(byHits).forEach((e) => { if (out.length < 3) push(e); });
   }
 
   return out.length ? out : ENEMIES.slice(0, 3);
@@ -575,6 +689,26 @@ export const ENEMY_TIER = {
   soulwraith: 6,
   shoresprite: 1,
   snowfox: 2,
+  thunderwolf: 3,
+  stormroc: 3,
+  thunderslime: 3,
+  thunderbee: 3,
+  stargolem: 3,
+  starwolf: 3,
+  starwisp: 3,
+  voidspider: 3,
+  frostcrab: 3,
+  frostvine: 3,
+  lifespider: 3,
+  firegolem: 3,
+  firebat: 3,
+  firewisp: 3,
+  deepwyrm: 4,
+  starfallking: 4,
+  chaoswhisper: 4,
+  soulwarden: 4,
+  firstlight: 4,
+  stormgolem: 4,
 };
 export function enemyTier(id) {
   return ENEMY_TIER[id] || 1;
@@ -1076,6 +1210,10 @@ export function fight(enemy, stats, rand = Math.random) {
     weaponBonus: weaponSkillBonus(stats.hand || null),
   };
   const foe = { ...enemy };
+  // 2026-12-26：恶搞饰品的种族克制（vsFamily = { 地精: 0.30 … }）。按这只怪的
+  // ENEMY_TYPE 取对应那一档，整场对它的每一手伤害都乘（1 + bonus）。
+  const famKey = ENEMY_TYPE[enemy.enemy] || ENEMY_TYPE[enemy.id] || enemy.type || "";
+  const foe_vsFamily = famKey && stats.vsFamily ? clamp(Number(stats.vsFamily[famKey]) || 0, 0, 0.6) : 0;
   // ── 元素状态（2026-11-25）──
   //
   // 演变过程（重要，别回退）：
@@ -1643,6 +1781,13 @@ export function fight(enemy, stats, rand = Math.random) {
       }
     }
     foe.hp -= dmg;
+    // 2026-12-26：恶搞饰品种族克制 —— 只抬「打这只怪」的伤害，吸血/连击都在这之后算完了。
+    if (foe_vsFamily > 0 && dmg > 0) {
+      const famExtra = Math.max(1, Math.round(dmg * foe_vsFamily));
+      dmg += famExtra;
+      foe.hp -= famExtra;
+      dmgNote += `（克制 ${famKey} +${famExtra}）`;
+    }
     // 吸血（attack 型招式附带的 `heal`，单位是「这一手伤害的百分比」）挪到这里结算，
     // 这样连击/追击/连放这些加成都已经并进 `dmg` 了。纯治疗技（kind:life）走的是
     // 另一条 `use.kind === "life"` 分支，不在这儿，不会被算两遍。
@@ -1687,7 +1832,8 @@ export function fight(enemy, stats, rand = Math.random) {
     // 不扣资源、不占额外回合 —— 它本来就发生在这一回合里。
     if (foe.hp > 0 && offPiece && (offAtk > 0 || offMag > 0 || offPiece.damageMax > 0)) {
       const oDef = foe.def * (1 - pierce);
-      const oDmg = Math.max(1, Math.round(weaponDamage(offPiece, { atk: offAtk, mag: offMag }, oDef, rand) * 0.5));
+      let oDmg = Math.max(1, Math.round(weaponDamage(offPiece, { atk: offAtk, mag: offMag }, oDef, rand) * 0.5));
+      if (foe_vsFamily > 0) oDmg = Math.max(1, Math.round(oDmg * (1 + foe_vsFamily)));
       foe.hp -= oDmg;
       log.push(`「${offPiece.label}」副手追加 ${oDmg} 点（50%）`);
       chipPoise(oDmg);
@@ -1748,7 +1894,7 @@ export function fight(enemy, stats, rand = Math.random) {
     // 2026-11-23 用户 m09224：概率与倍率改成天赋自己的字段（25% / 30%），不再写死 35%/60%。
     if (tCounter > 0 && mine.hp > 0 && rand() < tCounter) {
       const cDmg = damageOf(mine.atk, foe.def, tCounterPower || 0.3, rand);
-      foe.hp -= cDmg;
+      foe.hp -= foe_vsFamily > 0 ? Math.max(1, Math.round(cDmg * (1 + foe_vsFamily))) : cDmg;
       log.push(`反手 ${cDmg} 点`);
     }
     // 连击断档：这一手没放出技能（只能普攻）就归零
@@ -1940,6 +2086,26 @@ export const ENEMY_DROPS = {
   soulwraith: ["soulgem6","voidcore6","abyssgate6"],
   shoresprite: ["shell1","water1","salt1"],
   snowfox: ["hide2","wool2","frostmoss2"],
+  thunderwolf: ["hide4","feather4","wool2"],
+  stormroc: ["feather4","star4","egg2"],
+  thunderslime: ["water4","acid3","silk4"],
+  thunderbee: ["silk4","feather4","silk3"],
+  stargolem: ["star4","ash4","acid4"],
+  starwolf: ["hide4","star4","feather4"],
+  starwisp: ["star4","acid4","silk4"],
+  voidspider: ["silk4","acid4","hide4"],
+  frostcrab: ["acid3","ice3","crystal1"],
+  frostvine: ["wood4","silk4","acid4"],
+  lifespider: ["silk5","acid4","silk4"],
+  firegolem: ["gear4","sulphur3","ash4"],
+  firebat: ["sulphur3","feather4"],
+  firewisp: ["ash4","bloodink3","silk4"],
+  deepwyrm: ["hide4","dragonbone5","dragon4","ice4"],
+  starfallking: ["star4","bone4","gear4","ash4"],
+  chaoswhisper: ["silk5","acid5","hide5","bloodink3"],
+  soulwarden: ["bone4","gear4","wood4","silk5"],
+  firstlight: ["water4","flower5","silk4","star4"],
+  stormgolem: ["gear4","sulphur3","ash4","thunderore5"],
 };
 export const enemyDrops = (id) => ENEMY_DROPS[id] || [];
 

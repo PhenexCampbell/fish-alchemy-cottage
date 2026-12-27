@@ -4,7 +4,7 @@
 // 这样事件、播报、存档全和手动操作完全一致。
 import { MATERIALS, recipe, lootTableOf, recipeComponents } from "./alchemy.mjs";
 import { MENU, dailySupply } from "./catalog.mjs";
-import { commissionList, shop, stall } from "./workshop.mjs";
+import { commissionList, noSellReason, shop, stall } from "./workshop.mjs";
 import { SEEDS } from "./garden.mjs";
 import { PLACES } from "./places.mjs";
 import { ensureLevels, tierOfLevel, tierMinLevel } from "./levels.mjs";
@@ -266,8 +266,16 @@ export function planHomeWork(w, now) {
   // 所以工具栏里的成品一律不算存货；采集工具（slot=tool）也不自动卖。
   const inBar = new Set(Array.isArray(w.backpack) ? w.backpack : []);
   const isToolGood = (g) => recipe(g.recipeId)?.[5]?.slot === "tool";
+  // 2026-12-27 用户拍板：中间产物（金属锭 / 共享部件 / 飞艇件）和任务限定件都不能卖，
+  // 自动卖存货时也要跳过 —— 不能把它们当普通存货卖出去。
+  const noSell = (g) => !!noSellReason(g.recipeId);
   const spare = s.goods.filter(
-    (g) => !equipped.has(g.uid) && g.price == null && !inBar.has(g.uid) && !isToolGood(g),
+    (g) =>
+      !equipped.has(g.uid) &&
+      g.price == null &&
+      !inBar.has(g.uid) &&
+      !isToolGood(g) &&
+      !noSell(g),
   );
   if (spare.length > 3) {
     // 先卖最不值钱的，把好货留着

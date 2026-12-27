@@ -19,6 +19,14 @@
   #side header{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
   #side h1{margin:0 0 2px;font-size:15px;font-weight:700;letter-spacing:.02em}
   #side .hint{margin:0;font-size:11.5px;color:var(--sub);line-height:1.55}
+  /* 2026-12-26 用户：「编辑器这部分加一个区域切换不然城市太多了堆在一起，城区和城外编辑器都加上」
+     —— 左栏先选区域（王国），下面只列这一国的城。 */
+  #regions{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+  #regions button{flex:1 1 auto;padding:6px 10px;font-size:12.5px;cursor:pointer;
+    border:1px solid #c9b99a;background:#f3e9d6;border-radius:8px;color:var(--ink);
+    font-family:inherit;transition:.12s;font-weight:600}
+  #regions button:hover{border-color:var(--accent)}
+  #regions button.on{background:#fff;border-color:var(--accent);color:var(--accent)}
   #cities{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
   #cities button{flex:1 1 auto;padding:6px 10px;font-size:12.5px;cursor:pointer;
     border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--sub);
@@ -99,6 +107,7 @@
       <h1>城区热区对点</h1>
       <p class="hint">在图上拖出方框 → 改名字。<b>空格处拖 = 新建</b>，框内拖 = 移动，右下角小方块 = 改大小。<br>方向键微调（Shift 加速），Delete 删除。对不准就点<b>「放大」</b>（1×→1.5×→2×→3×），页面会出横向滚动条。</p>
     </header>
+    <div id="regions"></div>
     <div id="cities"></div>
     <div id="tools">
       <div class="two">

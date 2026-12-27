@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
   color: #4a6072;
   background: #f5efe4;
@@ -292,9 +292,10 @@ body:not(.in-inn) .actions [data-room="inn"],
 body:not(.in-inn) .tools [data-room="inn"] {
   display: none;
 }
-/* 2026-12-26：学园宿舍在家据点时，后院两颗（草药园/鱼池）也要能点到 */
-body.in-dorm .actions [data-room="yard"] { display: flex; }
-body.in-dorm .tools [data-room="yard"] { display: block; }
+/* 2026-12-27 用户：「房间炼金工房后院，仓库是全套的，和家一样」——
+   学园宿舍设成家之后不再走 #inn 外壳，而是和萨林一样的三间屋子（living / workshop / yard）
+   各自显示自己那一组按钮：in-workshop 显示工房，in-yard 显示后院，房间态不套 class
+   （和萨林房间态一致：.actions 默认可见）。这里不再需要 in-dorm 的覆盖规则。 */
 
 body.in-workshop .tools [data-room="workshop"],
 body.in-yard .tools [data-room="yard"],
@@ -7238,5 +7239,3 @@ body:not(.in-market) .tools [data-room="market"] {
 /* 2026-12-26：校长办公室面板（学分兑换 + 四叶草/学园线） */
 .principal-head{margin:14px 0 6px;font-size:15px;}
 .principal-credit-row .slot-body small{display:block;}
-body.in-dorm .actions [data-room="yard"]{display:flex;}
-body.in-dorm .tools [data-room="yard"]{display:block;}

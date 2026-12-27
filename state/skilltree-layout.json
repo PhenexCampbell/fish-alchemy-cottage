@@ -1,7 +1,7 @@
 {
  "schema": 2,
  "version": 2,
- "generatedAt": 1795534013125,
+ "generatedAt": 1798020064505,
  "groups": {
   "combat": {
    "label": "战斗",
@@ -98,7 +98,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "sb009": {
    "id": "sb009",
@@ -121,7 +121,7 @@
     "prevFrom": []
    },
    "note": "第一回合先手进行一次攻击",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "sb045": {
    "id": "sb045",
@@ -146,7 +146,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「重击」后面"
+   "reqText": "Lv. 20 · 学会「重击」"
   },
   "sb046": {
    "id": "sb046",
@@ -169,7 +169,7 @@
     "prevFrom": []
    },
    "note": "本轮物理伤害+10%防御-10%",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb047": {
    "id": "sb047",
@@ -194,7 +194,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「重击」后面"
+   "reqText": "Lv. 20 · 学会「重击」"
   },
   "sb048": {
    "id": "sb048",
@@ -217,7 +217,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb049": {
    "id": "sb049",
@@ -240,7 +240,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb050": {
@@ -264,7 +264,7 @@
     "prevFrom": []
    },
    "note": "附加圣神伤害，需要学会同等级圣神魔法",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb051": {
    "id": "sb051",
@@ -289,7 +289,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「狂怒击」后面"
+   "reqText": "Lv. 20 · 学会「狂怒击」"
   },
   "sb052": {
    "id": "sb052",
@@ -312,7 +312,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb088": {
@@ -338,7 +338,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「战意怒吼」后面"
+   "reqText": "Lv. 40 · 学会「战意怒吼」"
   },
   "sb089": {
    "id": "sb089",
@@ -363,7 +363,7 @@
     ]
    },
    "note": "被动技能，冲刺后附带额外攻击",
-   "reqText": "等级 40 级 · 接在「冲刺」后面"
+   "reqText": "Lv. 40 · 学会「冲刺」"
   },
   "sb090": {
    "id": "sb090",
@@ -388,7 +388,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「闪电冲击」后面"
+   "reqText": "Lv. 40 · 学会「闪电冲击」"
   },
   "sb091": {
    "id": "sb091",
@@ -411,7 +411,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb092": {
@@ -435,7 +435,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb093": {
@@ -461,7 +461,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「超重剑」后面"
+   "reqText": "Lv. 40 · 学会「超重剑」"
   },
   "sb094": {
    "id": "sb094",
@@ -486,7 +486,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「电光一闪」后面"
+   "reqText": "Lv. 40 · 学会「电光一闪」"
   },
   "sb095": {
    "id": "sb095",
@@ -511,7 +511,7 @@
     ]
    },
    "note": "附加圣神伤害，需要学会同等级圣神魔法",
-   "reqText": "等级 40 级 · 接在「圣击」后面"
+   "reqText": "Lv. 40 · 学会「圣击」"
   },
   "sb133": {
    "id": "sb133",
@@ -536,7 +536,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「侵蚀之刃」后面"
+   "reqText": "Lv. 60 · 学会「侵蚀之刃」"
   },
   "sb134": {
    "id": "sb134",
@@ -559,7 +559,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb135": {
    "id": "sb135",
@@ -584,7 +584,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「电光一闪」后面"
+   "reqText": "Lv. 60 · 学会「电光一闪」"
   },
   "sb136": {
    "id": "sb136",
@@ -607,7 +607,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "sb137": {
@@ -631,7 +631,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb138": {
    "id": "sb138",
@@ -654,7 +654,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb139": {
    "id": "sb139",
@@ -677,7 +677,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb140": {
    "id": "sb140",
@@ -702,7 +702,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「流星圣刃」后面"
+   "reqText": "Lv. 60 · 学会「流星圣刃」"
   },
   "sb141": {
    "id": "sb141",
@@ -725,7 +725,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb142": {
    "id": "sb142",
@@ -748,7 +748,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb143": {
    "id": "sb143",
@@ -771,7 +771,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb144": {
    "id": "sb144",
@@ -794,7 +794,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "sb145": {
@@ -820,7 +820,7 @@
     ]
    },
    "note": "附加圣神伤害，需要学会同等级圣神魔法",
-   "reqText": "等级 60 级 · 接在「圣刃」后面"
+   "reqText": "Lv. 60 · 学会「圣刃」"
   },
   "sb146": {
    "id": "sb146",
@@ -843,7 +843,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "sb147": {
    "id": "sb147",
@@ -868,7 +868,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「次元之刃」后面"
+   "reqText": "Lv. 60 · 学会「次元之刃」"
   },
   "sb148": {
    "id": "sb148",
@@ -893,7 +893,7 @@
     ]
    },
    "note": "每次攻击随机附带一次魔法伤害",
-   "reqText": "等级 60 级 · 接在「魔剑侵袭」后面"
+   "reqText": "Lv. 60 · 学会「魔剑侵袭」"
   },
   "sb149": {
    "id": "sb149",
@@ -916,7 +916,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "sb150": {
@@ -942,7 +942,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「魔剑侵袭」后面",
+   "reqText": "Lv. 60 · 学会「魔剑侵袭」",
    "hidden": true
   },
   "sb188": {
@@ -968,7 +968,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「奥义·流星轰击」后面"
+   "reqText": "Lv. 80 · 学会「奥义·流星轰击」"
   },
   "sb189": {
    "id": "sb189",
@@ -993,7 +993,7 @@
     ]
    },
    "note": "元素战斗系的伤害提升20%（冰火雷这些）",
-   "reqText": "等级 80 级 · 接在「元素附魔」后面"
+   "reqText": "Lv. 80 · 学会「元素附魔」"
   },
   "sb190": {
    "id": "sb190",
@@ -1018,7 +1018,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「超重击」后面"
+   "reqText": "Lv. 80 · 学会「超重击」"
   },
   "sb191": {
    "id": "sb191",
@@ -1041,7 +1041,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb192": {
@@ -1067,7 +1067,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「音速突袭」后面"
+   "reqText": "Lv. 80 · 学会「音速突袭」"
   },
   "sb193": {
    "id": "sb193",
@@ -1092,7 +1092,7 @@
     ]
    },
    "note": "本次攻击无视防御",
-   "reqText": "等级 80 级 · 接在「虚空穿梭」后面"
+   "reqText": "Lv. 80 · 学会「虚空穿梭」"
   },
   "sb194": {
    "id": "sb194",
@@ -1117,7 +1117,7 @@
     ]
    },
    "note": "附加圣神伤害，需要学会同等级圣神魔法",
-   "reqText": "等级 80 级 · 接在「神圣风暴」后面"
+   "reqText": "Lv. 80 · 学会「神圣风暴」"
   },
   "sb195": {
    "id": "sb195",
@@ -1140,7 +1140,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb196": {
@@ -1164,7 +1164,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb197": {
@@ -1190,7 +1190,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「星光辉刃」后面"
+   "reqText": "Lv. 80 · 学会「星光辉刃」"
   },
   "sb198": {
    "id": "sb198",
@@ -1215,7 +1215,7 @@
     ]
    },
    "note": "星辰战斗系的技能伤害提升20%",
-   "reqText": "等级 80 级 · 接在「奥义·流星轰击」后面"
+   "reqText": "Lv. 80 · 学会「奥义·流星轰击」"
   },
   "sb199": {
    "id": "sb199",
@@ -1240,7 +1240,7 @@
     ]
    },
    "note": "暗影战斗系的伤害提升20%",
-   "reqText": "等级 80 级 · 接在「虚幻魔剑」后面"
+   "reqText": "Lv. 80 · 学会「虚幻魔剑」"
   },
   "sb200": {
    "id": "sb200",
@@ -1265,7 +1265,7 @@
     ]
    },
    "note": "虚空战斗系的技能伤害提升20%",
-   "reqText": "等级 80 级 · 接在「奥义·虚空湮灭」后面"
+   "reqText": "Lv. 80 · 学会「奥义·虚空湮灭」"
   },
   "sb002": {
    "id": "sb002",
@@ -1288,7 +1288,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "sb003": {
    "id": "sb003",
@@ -1313,7 +1313,7 @@
     ]
    },
    "note": "被动增加魔防",
-   "reqText": "接在「奥术启迪」后面"
+   "reqText": "学会「奥术启迪」"
   },
   "sb004": {
    "id": "sb004",
@@ -1336,7 +1336,7 @@
     "prevFrom": []
    },
    "note": "魔力值被动提升",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "sb030": {
    "id": "sb030",
@@ -1361,7 +1361,7 @@
     ]
    },
    "note": "每回合恢复魔力值",
-   "reqText": "等级 20 级 · 接在「奥术启迪」后面"
+   "reqText": "Lv. 20 · 学会「奥术启迪」"
   },
   "sb031": {
    "id": "sb031",
@@ -1386,7 +1386,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「魔力弹」后面"
+   "reqText": "Lv. 20 · 学会「魔力弹」"
   },
   "sb032": {
    "id": "sb032",
@@ -1411,7 +1411,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「奥术飞弹」后面"
+   "reqText": "Lv. 20 · 学会「奥术飞弹」"
   },
   "sb069": {
    "id": "sb069",
@@ -1436,7 +1436,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「奥术崩解」后面"
+   "reqText": "Lv. 40 · 学会「奥术爆破」"
   },
   "sb070": {
    "id": "sb070",
@@ -1461,7 +1461,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「奥术冲击」后面"
+   "reqText": "Lv. 40 · 学会「奥术冲击」"
   },
   "sb111": {
    "id": "sb111",
@@ -1486,7 +1486,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「奥术弹幕」后面"
+   "reqText": "Lv. 60 · 学会「奥术弹幕」"
   },
   "sb112": {
    "id": "sb112",
@@ -1511,7 +1511,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「奥术崩解」后面"
+   "reqText": "Lv. 60 · 学会「奥术崩解」"
   },
   "sb113": {
    "id": "sb113",
@@ -1536,7 +1536,7 @@
     ]
    },
    "note": "不使用飞空艇也能在不同区域移动，没有旅行时间，也可以在城镇间转移，或者从采集点立刻返回",
-   "reqText": "等级 60 级 · 接在「冥想」后面"
+   "reqText": "Lv. 60 · 学会「冥想」"
   },
   "sb163": {
    "id": "sb163",
@@ -1561,7 +1561,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「极限火花」后面"
+   "reqText": "Lv. 80 · 学会「极限火花」"
   },
   "sb164": {
    "id": "sb164",
@@ -1584,7 +1584,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb205": {
@@ -1610,7 +1610,7 @@
     ]
    },
    "note": "所有魔法消耗减少50%",
-   "reqText": "等级 100 级 · 接在「传送」后面"
+   "reqText": "Lv. 100 · 学会「传送」"
   },
   "sb013": {
    "id": "sb013",
@@ -1633,7 +1633,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb014": {
    "id": "sb014",
@@ -1658,7 +1658,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「冰墙」后面"
+   "reqText": "Lv. 20 · 学会「冰墙」"
   },
   "sb015": {
    "id": "sb015",
@@ -1683,7 +1683,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「冰刃」后面"
+   "reqText": "Lv. 20 · 学会「冰刃」"
   },
   "sb016": {
    "id": "sb016",
@@ -1706,7 +1706,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb057": {
@@ -1732,7 +1732,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「冰枪弹雨」后面"
+   "reqText": "Lv. 40 · 学会「冰枪弹雨」"
   },
   "sb058": {
    "id": "sb058",
@@ -1757,7 +1757,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「暴风雪」后面"
+   "reqText": "Lv. 40 · 学会「暴风雪」"
   },
   "sb059": {
    "id": "sb059",
@@ -1780,7 +1780,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb101": {
@@ -1806,7 +1806,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「冰霜新星」后面"
+   "reqText": "Lv. 60 · 学会「冰霜新星」"
   },
   "sb102": {
    "id": "sb102",
@@ -1831,7 +1831,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「冰爆」后面"
+   "reqText": "Lv. 60 · 学会「冰爆」"
   },
   "sb153": {
    "id": "sb153",
@@ -1856,7 +1856,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「冰封之地」后面"
+   "reqText": "Lv. 80 · 学会「冰封之地」"
   },
   "sb154": {
    "id": "sb154",
@@ -1879,7 +1879,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb203": {
@@ -1905,7 +1905,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 100 级 · 接在「冰霜星雨」后面"
+   "reqText": "Lv. 100 · 学会「冰霜星雨」"
   },
   "sb026": {
    "id": "sb026",
@@ -1930,7 +1930,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「地刺」后面"
+   "reqText": "Lv. 20 · 学会「地刺」"
   },
   "sb027": {
    "id": "sb027",
@@ -1953,7 +1953,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb028": {
    "id": "sb028",
@@ -1978,7 +1978,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「石之枪」后面"
+   "reqText": "Lv. 20 · 学会「石之枪」"
   },
   "sb029": {
    "id": "sb029",
@@ -2001,7 +2001,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb066": {
@@ -2027,7 +2027,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「千针石林」后面"
+   "reqText": "Lv. 40 · 学会「千针石林」"
   },
   "sb067": {
    "id": "sb067",
@@ -2052,7 +2052,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「石肤术」后面"
+   "reqText": "Lv. 40 · 学会「石肤术」"
   },
   "sb108": {
    "id": "sb108",
@@ -2077,7 +2077,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「大地屏障」后面"
+   "reqText": "Lv. 60 · 学会「大地屏障」"
   },
   "sb109": {
    "id": "sb109",
@@ -2102,7 +2102,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「大地之锤」后面"
+   "reqText": "Lv. 60 · 学会「大地之锤」"
   },
   "sb160": {
    "id": "sb160",
@@ -2127,7 +2127,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「大地崩裂」后面"
+   "reqText": "Lv. 80 · 学会「大地崩裂」"
   },
   "sb161": {
    "id": "sb161",
@@ -2150,7 +2150,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb023": {
@@ -2176,7 +2176,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「风刃」后面"
+   "reqText": "Lv. 20 · 学会「风刃」"
   },
   "sb024": {
    "id": "sb024",
@@ -2199,7 +2199,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb025": {
    "id": "sb025",
@@ -2224,7 +2224,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「旋风盾」后面"
+   "reqText": "Lv. 20 · 学会「旋风盾」"
   },
   "sb064": {
    "id": "sb064",
@@ -2249,7 +2249,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「旋风爆破」后面"
+   "reqText": "Lv. 40 · 学会「旋风爆破」"
   },
   "sb065": {
    "id": "sb065",
@@ -2274,7 +2274,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「风爆之锤」后面"
+   "reqText": "Lv. 40 · 学会「风爆之锤」"
   },
   "sb107": {
    "id": "sb107",
@@ -2299,32 +2299,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「风暴结界」后面"
-  },
-  "sb158": {
-   "id": "sb158",
-   "label": "凌风天鹫",
-   "kind": "attack",
-   "group": "element",
-   "series": "风暴",
-   "tier": 5,
-   "col": 1.5,
-   "row": 17,
-   "icon": "storm-7",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "battle",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": [
-     "sb159"
-    ]
-   },
-   "note": "",
-   "reqText": "等级 80 级 · 接在「音爆穿刺」后面"
+   "reqText": "Lv. 60 · 学会「风暴结界」"
   },
   "sb159": {
    "id": "sb159",
@@ -2349,7 +2324,32 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「飓风」后面"
+   "reqText": "Lv. 60 · 学会「飓风」"
+  },
+  "sb158": {
+   "id": "sb158",
+   "label": "凌风天鹫",
+   "kind": "attack",
+   "group": "element",
+   "series": "风暴",
+   "tier": 5,
+   "col": 1.5,
+   "row": 17,
+   "icon": "storm-7",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "battle",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": [
+     "sb159"
+    ]
+   },
+   "note": "",
+   "reqText": "Lv. 80 · 学会「音爆穿刺」"
   },
   "sb017": {
    "id": "sb017",
@@ -2372,7 +2372,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb018": {
    "id": "sb018",
@@ -2397,7 +2397,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「螺旋穿刺」后面"
+   "reqText": "Lv. 20 · 学会「螺旋穿刺」"
   },
   "sb019": {
    "id": "sb019",
@@ -2422,7 +2422,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「暴雨水弹」后面"
+   "reqText": "Lv. 20 · 学会「暴雨水弹」"
   },
   "sb060": {
    "id": "sb060",
@@ -2447,32 +2447,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「旋风水刃」后面"
-  },
-  "sb103": {
-   "id": "sb103",
-   "label": "深渊漩涡",
-   "kind": "attack",
-   "group": "element",
-   "series": "海洋",
-   "tier": 4,
-   "col": 2.5,
-   "row": 13,
-   "icon": "sea-5",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "battle",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": [
-     "sb104"
-    ]
-   },
-   "note": "",
-   "reqText": "等级 60 级 · 接在「洪流」后面"
+   "reqText": "Lv. 40 · 学会「旋风水刃」"
   },
   "sb104": {
    "id": "sb104",
@@ -2497,7 +2472,32 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「深渊漩涡」后面"
+   "reqText": "Lv. 40 · 学会「水龙卷」"
+  },
+  "sb103": {
+   "id": "sb103",
+   "label": "深渊漩涡",
+   "kind": "attack",
+   "group": "element",
+   "series": "海洋",
+   "tier": 4,
+   "col": 2.5,
+   "row": 13,
+   "icon": "sea-5",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "battle",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": [
+     "sb104"
+    ]
+   },
+   "note": "",
+   "reqText": "Lv. 60 · 学会「洪流」"
   },
   "sb155": {
    "id": "sb155",
@@ -2522,7 +2522,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「深渊漩涡」后面"
+   "reqText": "Lv. 80 · 学会「深渊漩涡」"
   },
   "sb156": {
    "id": "sb156",
@@ -2545,7 +2545,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb020": {
@@ -2569,7 +2569,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb021": {
    "id": "sb021",
@@ -2594,7 +2594,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「雷击」后面"
+   "reqText": "Lv. 20 · 学会「雷击」"
   },
   "sb022": {
    "id": "sb022",
@@ -2619,7 +2619,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「连环闪电」后面"
+   "reqText": "Lv. 20 · 学会「连环闪电」"
   },
   "sb061": {
    "id": "sb061",
@@ -2644,7 +2644,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「闪电之枪」后面"
+   "reqText": "Lv. 40 · 学会「闪电之枪」"
   },
   "sb062": {
    "id": "sb062",
@@ -2669,7 +2669,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「雷暴」后面"
+   "reqText": "Lv. 40 · 学会「雷暴」"
   },
   "sb063": {
    "id": "sb063",
@@ -2692,7 +2692,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb105": {
@@ -2718,7 +2718,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「闪电风暴」后面"
+   "reqText": "Lv. 60 · 学会「闪电风暴」"
   },
   "sb106": {
    "id": "sb106",
@@ -2743,7 +2743,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「雷云暴风」后面"
+   "reqText": "Lv. 60 · 学会「雷云暴风」"
   },
   "sb157": {
    "id": "sb157",
@@ -2768,7 +2768,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「电磁风暴」后面"
+   "reqText": "Lv. 80 · 学会「电磁风暴」"
   },
   "sb010": {
    "id": "sb010",
@@ -2791,7 +2791,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb011": {
    "id": "sb011",
@@ -2816,7 +2816,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「火球」后面"
+   "reqText": "Lv. 20 · 学会「火球」"
   },
   "sb012": {
    "id": "sb012",
@@ -2841,7 +2841,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「火焰冲击」后面"
+   "reqText": "Lv. 20 · 学会「火焰冲击」"
   },
   "sb053": {
    "id": "sb053",
@@ -2866,7 +2866,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「燃烧」后面"
+   "reqText": "Lv. 40 · 学会「燃烧」"
   },
   "sb054": {
    "id": "sb054",
@@ -2889,7 +2889,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb055": {
@@ -2915,7 +2915,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「炎爆」后面"
+   "reqText": "Lv. 40 · 学会「炎爆」"
   },
   "sb056": {
    "id": "sb056",
@@ -2938,7 +2938,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb098": {
@@ -2964,7 +2964,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「烈焰风暴」后面"
+   "reqText": "Lv. 60 · 学会「烈焰风暴」"
   },
   "sb099": {
    "id": "sb099",
@@ -2989,7 +2989,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「熔岩爆裂」后面"
+   "reqText": "Lv. 60 · 学会「熔岩爆裂」"
   },
   "sb100": {
    "id": "sb100",
@@ -3012,7 +3012,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "sb151": {
@@ -3038,7 +3038,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「陨石冲击」后面"
+   "reqText": "Lv. 80 · 学会「陨石冲击」"
   },
   "sb152": {
    "id": "sb152",
@@ -3061,7 +3061,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb204": {
@@ -3087,7 +3087,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 100 级 · 接在「火山爆破」后面"
+   "reqText": "Lv. 100 · 学会「火山爆破」"
   },
   "sb001": {
    "id": "sb001",
@@ -3110,7 +3110,7 @@
     "prevFrom": []
    },
    "note": "按照同阶学会的 6个元素属性数量加成，每学会一个加成就多一层",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb068": {
    "id": "sb068",
@@ -3135,7 +3135,7 @@
     ]
    },
    "note": "按照同阶学会的 6个元素属性数量加成，每学会一个加成就多一层",
-   "reqText": "等级 40 级 · 接在「魔法射手」后面"
+   "reqText": "Lv. 40 · 学会「魔法射手」"
   },
   "sb110": {
    "id": "sb110",
@@ -3160,7 +3160,7 @@
     ]
    },
    "note": "提示全部6元素魔法(包括元素系)魔法的伤害，被动",
-   "reqText": "等级 60 级 · 接在「元素弹雨」后面"
+   "reqText": "Lv. 60 · 学会「元素弹雨」"
   },
   "sb162": {
    "id": "sb162",
@@ -3185,7 +3185,7 @@
     ]
    },
    "note": "按照同阶学会的 6个元素属性数量加成，每学会一个加成就多一层",
-   "reqText": "等级 80 级 · 接在「元素之舞」后面"
+   "reqText": "Lv. 80 · 学会「元素之舞」"
   },
   "sb006": {
    "id": "sb006",
@@ -3208,7 +3208,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "sb037": {
    "id": "sb037",
@@ -3233,7 +3233,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「侵蚀弹」后面"
+   "reqText": "Lv. 20 · 学会「侵蚀弹」"
   },
   "sb038": {
    "id": "sb038",
@@ -3258,7 +3258,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「暗影箭」后面"
+   "reqText": "Lv. 20 · 学会「暗影箭」"
   },
   "sb039": {
    "id": "sb039",
@@ -3283,7 +3283,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「暗影诅咒」后面"
+   "reqText": "Lv. 20 · 学会「暗影诅咒」"
   },
   "sb075": {
    "id": "sb075",
@@ -3308,7 +3308,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「痛苦诅咒」后面"
+   "reqText": "Lv. 40 · 学会「痛苦诅咒」"
   },
   "sb076": {
    "id": "sb076",
@@ -3333,7 +3333,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「暗影爆破」后面"
+   "reqText": "Lv. 40 · 学会「暗影爆破」"
   },
   "sb077": {
    "id": "sb077",
@@ -3358,7 +3358,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「毁灭之炎」后面"
+   "reqText": "Lv. 40 · 学会「毁灭之炎」"
   },
   "sb117": {
    "id": "sb117",
@@ -3383,7 +3383,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「暗影雷暴」后面"
+   "reqText": "Lv. 60 · 学会「暗影雷暴」"
   },
   "sb118": {
    "id": "sb118",
@@ -3408,7 +3408,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「暗影之怒」后面"
+   "reqText": "Lv. 60 · 学会「暗影之怒」"
   },
   "sb119": {
    "id": "sb119",
@@ -3433,7 +3433,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「地狱火」后面"
+   "reqText": "Lv. 60 · 学会「地狱火」"
   },
   "sb169": {
    "id": "sb169",
@@ -3458,7 +3458,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「暗夜吹雪」后面"
+   "reqText": "Lv. 80 · 学会「暗夜吹雪」"
   },
   "sb170": {
    "id": "sb170",
@@ -3481,7 +3481,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb171": {
@@ -3505,7 +3505,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb172": {
@@ -3531,7 +3531,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「混乱之雨」后面"
+   "reqText": "Lv. 80 · 学会「混乱之雨」"
   },
   "sb043": {
    "id": "sb043",
@@ -3554,7 +3554,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb044": {
@@ -3578,7 +3578,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb080": {
@@ -3602,7 +3602,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb081": {
@@ -3626,7 +3626,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb122": {
@@ -3650,7 +3650,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb123": {
@@ -3674,7 +3674,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb175": {
@@ -3698,7 +3698,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb177": {
@@ -3722,7 +3722,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb096": {
@@ -3746,7 +3746,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb178": {
@@ -3770,7 +3770,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb179": {
@@ -3794,7 +3794,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb005": {
@@ -3818,7 +3818,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "sb033": {
    "id": "sb033",
@@ -3843,7 +3843,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「恢复」后面"
+   "reqText": "Lv. 20 · 学会「恢复」"
   },
   "sb034": {
    "id": "sb034",
@@ -3868,7 +3868,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「圣光术」后面"
+   "reqText": "Lv. 20 · 学会「圣光术」"
   },
   "sb035": {
    "id": "sb035",
@@ -3891,7 +3891,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb036": {
@@ -3917,7 +3917,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「治疗」后面"
+   "reqText": "Lv. 20 · 学会「治疗」"
   },
   "sb071": {
    "id": "sb071",
@@ -3942,7 +3942,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「神圣祝福」后面"
+   "reqText": "Lv. 40 · 学会「神圣祝福」"
   },
   "sb072": {
    "id": "sb072",
@@ -3967,7 +3967,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「快速治愈」后面"
+   "reqText": "Lv. 40 · 学会「快速治愈」"
   },
   "sb073": {
    "id": "sb073",
@@ -3990,7 +3990,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb074": {
@@ -4016,7 +4016,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「圣光壁垒」后面"
+   "reqText": "Lv. 40 · 学会「圣光壁垒」"
   },
   "sb114": {
    "id": "sb114",
@@ -4041,7 +4041,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「群体治疗」后面"
+   "reqText": "Lv. 60 · 学会「群体治疗」"
   },
   "sb115": {
    "id": "sb115",
@@ -4066,7 +4066,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「治愈」后面"
+   "reqText": "Lv. 60 · 学会「治愈」"
   },
   "sb116": {
    "id": "sb116",
@@ -4091,7 +4091,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「神圣守护」后面"
+   "reqText": "Lv. 60 · 学会「神圣守护」"
   },
   "sb165": {
    "id": "sb165",
@@ -4116,7 +4116,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「神圣」后面"
+   "reqText": "Lv. 80 · 学会「神圣」"
   },
   "sb166": {
    "id": "sb166",
@@ -4139,7 +4139,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb167": {
@@ -4163,7 +4163,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb168": {
@@ -4189,7 +4189,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「神圣礼赞」后面"
+   "reqText": "Lv. 80 · 学会「神圣礼赞」"
   },
   "sb206": {
    "id": "sb206",
@@ -4212,7 +4212,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": true
   },
   "sb176": {
@@ -4236,7 +4236,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb097": {
@@ -4260,7 +4260,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb082": {
@@ -4286,7 +4286,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「鲜血之刃」后面"
+   "reqText": "Lv. 200 · 学会「鲜血之刃」"
   },
   "sb083": {
    "id": "sb083",
@@ -4309,7 +4309,7 @@
     "prevFrom": []
    },
    "note": "前置需要获取到猩红之心，目前不开放",
-   "reqText": "等级 200 级"
+   "reqText": "Lv. 200"
   },
   "sb124": {
    "id": "sb124",
@@ -4334,7 +4334,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「猩红新星」后面"
+   "reqText": "Lv. 200 · 学会「猩红新星」"
   },
   "sb125": {
    "id": "sb125",
@@ -4359,7 +4359,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「鲜血之刃」后面"
+   "reqText": "Lv. 200 · 学会「鲜血之刃」"
   },
   "sb126": {
    "id": "sb126",
@@ -4384,7 +4384,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「猩红新星」后面"
+   "reqText": "Lv. 200 · 学会「猩红新星」"
   },
   "sb180": {
    "id": "sb180",
@@ -4409,7 +4409,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「猩红之镰」后面"
+   "reqText": "Lv. 200 · 学会「猩红之镰」"
   },
   "sb181": {
    "id": "sb181",
@@ -4434,7 +4434,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「猩红地狱」后面"
+   "reqText": "Lv. 200 · 学会「猩红地狱」"
   },
   "sb182": {
    "id": "sb182",
@@ -4459,7 +4459,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「猩红地狱」后面"
+   "reqText": "Lv. 200 · 学会「猩红地狱」"
   },
   "sb207": {
    "id": "sb207",
@@ -4484,7 +4484,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 200 级 · 接在「猩红风暴」后面"
+   "reqText": "Lv. 200 · 学会「猩红风暴」"
   },
   "sb007": {
    "id": "sb007",
@@ -4507,7 +4507,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb040": {
@@ -4531,7 +4531,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb041": {
@@ -4555,7 +4555,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb042": {
@@ -4579,7 +4579,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb078": {
@@ -4603,7 +4603,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb079": {
@@ -4627,7 +4627,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb120": {
@@ -4651,7 +4651,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb121": {
@@ -4675,7 +4675,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb173": {
@@ -4699,7 +4699,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb174": {
@@ -4723,7 +4723,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 200 级",
+   "reqText": "Lv. 200",
    "hidden": true
   },
   "sb084": {
@@ -4749,7 +4749,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「星光闪耀」后面"
+   "reqText": "Lv. 40 · 学会「星光闪耀」"
   },
   "sb085": {
    "id": "sb085",
@@ -4774,7 +4774,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「快速治愈」后面"
+   "reqText": "Lv. 40 · 学会「快速治愈」"
   },
   "sb127": {
    "id": "sb127",
@@ -4799,7 +4799,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「流星冲击」后面"
+   "reqText": "Lv. 60 · 学会「流星冲击」"
   },
   "sb128": {
    "id": "sb128",
@@ -4824,7 +4824,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「星光祝福」后面"
+   "reqText": "Lv. 60 · 学会「星光祝福」"
   },
   "sb129": {
    "id": "sb129",
@@ -4849,7 +4849,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「星辰陨落」后面"
+   "reqText": "Lv. 60 · 学会「星辰陨落」"
   },
   "sb183": {
    "id": "sb183",
@@ -4874,7 +4874,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「星辰坐标」后面"
+   "reqText": "Lv. 80 · 学会「星辰坐标」"
   },
   "sb184": {
    "id": "sb184",
@@ -4899,7 +4899,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「群星陨落」后面"
+   "reqText": "Lv. 80 · 学会「群星陨落」"
   },
   "sb185": {
    "id": "sb185",
@@ -4922,7 +4922,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb201": {
@@ -4948,7 +4948,7 @@
     ]
    },
    "note": "同传送",
-   "reqText": "等级 80 级 · 接在「虚空撕裂」后面"
+   "reqText": "Lv. 80 · 学会「虚空撕裂」"
   },
   "sb202": {
    "id": "sb202",
@@ -4973,7 +4973,7 @@
     ]
    },
    "note": "同传送",
-   "reqText": "等级 80 级 · 接在「星光撕裂」后面"
+   "reqText": "Lv. 80 · 学会「星光撕裂」"
   },
   "sb210": {
    "id": "sb210",
@@ -4998,7 +4998,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 100 级 · 接在「星夜降临」后面"
+   "reqText": "Lv. 100 · 学会「星夜降临」"
   },
   "sb086": {
    "id": "sb086",
@@ -5023,7 +5023,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「虚空闪烁」后面"
+   "reqText": "Lv. 40 · 学会「虚空闪烁」"
   },
   "sb087": {
    "id": "sb087",
@@ -5048,7 +5048,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「暗影爆破」后面"
+   "reqText": "Lv. 40 · 学会「暗影爆破」"
   },
   "sb130": {
    "id": "sb130",
@@ -5073,7 +5073,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「虚空之矛」后面"
+   "reqText": "Lv. 60 · 学会「虚空之矛」"
   },
   "sb131": {
    "id": "sb131",
@@ -5098,7 +5098,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「虚空爆破」后面"
+   "reqText": "Lv. 60 · 学会「虚空爆破」"
   },
   "sb132": {
    "id": "sb132",
@@ -5123,7 +5123,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「虚空切割」后面"
+   "reqText": "Lv. 60 · 学会「虚空切割」"
   },
   "sb186": {
    "id": "sb186",
@@ -5148,7 +5148,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「天击」后面"
+   "reqText": "Lv. 80 · 学会「天击」"
   },
   "sb187": {
    "id": "sb187",
@@ -5173,7 +5173,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「虚空信标」后面"
+   "reqText": "Lv. 80 · 学会「虚空信标」"
   },
   "sb208": {
    "id": "sb208",
@@ -5196,7 +5196,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": true
   },
   "sb209": {
@@ -5222,7 +5222,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 100 级 · 接在「奇点切割」后面"
+   "reqText": "Lv. 100 · 学会「奇点切割」"
   },
   "sb_g_herb": {
    "id": "sb_g_herb",
@@ -5245,55 +5245,7 @@
     "prevFrom": []
    },
    "note": "提升植物类采集几率",
-   "reqText": "没有前置",
-   "hidden": true
-  },
-  "sb_g_mineral": {
-   "id": "sb_g_mineral",
-   "label": "矿物精通",
-   "kind": "gather",
-   "group": "alchemy",
-   "series": "采集",
-   "tier": 1,
-   "col": 1,
-   "row": 0,
-   "icon": "earth-5",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "提升矿物类采集几率",
-   "reqText": "没有前置",
-   "hidden": true
-  },
-  "sb_g_gem": {
-   "id": "sb_g_gem",
-   "label": "宝石勘探",
-   "kind": "gather",
-   "group": "alchemy",
-   "series": "采集",
-   "tier": 2,
-   "col": 0,
-   "row": 7,
-   "icon": "star-6",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "无",
    "hidden": true
   },
   "sb_g_hunt": {
@@ -5317,7 +5269,55 @@
     "prevFrom": []
    },
    "note": "提升击败怪物掉落物采集几率",
-   "reqText": "没有前置",
+   "reqText": "无",
+   "hidden": true
+  },
+  "sb_g_mineral": {
+   "id": "sb_g_mineral",
+   "label": "矿物精通",
+   "kind": "gather",
+   "group": "alchemy",
+   "series": "采集",
+   "tier": 1,
+   "col": 1,
+   "row": 0,
+   "icon": "earth-5",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "提升矿物类采集几率",
+   "reqText": "无",
+   "hidden": true
+  },
+  "sb_g_gem": {
+   "id": "sb_g_gem",
+   "label": "宝石勘探",
+   "kind": "gather",
+   "group": "alchemy",
+   "series": "采集",
+   "tier": 2,
+   "col": 0,
+   "row": 7,
+   "icon": "star-6",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb_g_ranch": {
@@ -5343,7 +5343,7 @@
     "level": 0
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「草药精通」后面",
+   "reqText": "Lv. 20 · 学会「草药精通」",
    "hidden": true
   },
   "sb_a_metal": {
@@ -5367,7 +5367,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": true
   },
   "sb_a_potion": {
@@ -5393,59 +5393,7 @@
     ]
    },
    "note": "提高药水成功率和品质",
-   "reqText": "等级 20 级 · 接在「草药精通」后面",
-   "hidden": true
-  },
-  "sb_a_crystal": {
-   "id": "sb_a_crystal",
-   "label": "魔晶炼成",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "炼金",
-   "tier": 4,
-   "col": 1,
-   "row": 7,
-   "icon": "arcane-6",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": [
-     "sb_a_gem"
-    ]
-   },
-   "note": "",
-   "reqText": "等级 60 级 · 接在「宝石精通」后面",
-   "hidden": true
-  },
-  "sb_a_poison": {
-   "id": "sb_a_poison",
-   "label": "毒物精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "炼金",
-   "tier": 3,
-   "col": 0,
-   "row": 5,
-   "icon": "shadow-6",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": [
-     "sb_a_potion"
-    ]
-   },
-   "note": "",
-   "reqText": "等级 40 级 · 接在「药剂精通」后面",
+   "reqText": "Lv. 20 · 学会「草药精通」",
    "hidden": true
   },
   "sb_a_smelt": {
@@ -5471,33 +5419,7 @@
     "level": 0
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「矿物精通」后面",
-   "hidden": true
-  },
-  "sb_a_arcane": {
-   "id": "sb_a_arcane",
-   "label": "魔导精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "炼金",
-   "tier": 4,
-   "col": 2,
-   "row": 7,
-   "icon": "arcane-8",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": [
-     "sb_a_crystal"
-    ]
-   },
-   "note": "",
-   "reqText": "等级 60 级 · 接在「魔晶炼成」后面",
+   "reqText": "Lv. 20 · 学会「矿物精通」",
    "hidden": true
   },
   "sb_a_gem": {
@@ -5523,7 +5445,85 @@
     ]
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「矿物精通」后面",
+   "reqText": "Lv. 40 · 学会「矿物精通」",
+   "hidden": true
+  },
+  "sb_a_poison": {
+   "id": "sb_a_poison",
+   "label": "毒物精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "炼金",
+   "tier": 3,
+   "col": 0,
+   "row": 5,
+   "icon": "shadow-6",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": [
+     "sb_a_potion"
+    ]
+   },
+   "note": "",
+   "reqText": "Lv. 40 · 学会「药剂精通」",
+   "hidden": true
+  },
+  "sb_a_arcane": {
+   "id": "sb_a_arcane",
+   "label": "魔导精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "炼金",
+   "tier": 4,
+   "col": 2,
+   "row": 7,
+   "icon": "arcane-8",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": [
+     "sb_a_crystal"
+    ]
+   },
+   "note": "",
+   "reqText": "Lv. 60 · 学会「魔晶炼成」",
+   "hidden": true
+  },
+  "sb_a_crystal": {
+   "id": "sb_a_crystal",
+   "label": "魔晶炼成",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "炼金",
+   "tier": 4,
+   "col": 1,
+   "row": 7,
+   "icon": "arcane-6",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": [
+     "sb_a_gem"
+    ]
+   },
+   "note": "",
+   "reqText": "Lv. 60 · 学会「宝石镶嵌」",
    "hidden": true
   },
   "sb_a_rune": {
@@ -5549,7 +5549,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「魔晶炼成」后面",
+   "reqText": "Lv. 60 · 学会「魔晶炼成」",
    "hidden": true
   },
   "sb_c_bake": {
@@ -5573,7 +5573,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": true
   },
   "sb_c_cook": {
@@ -5597,7 +5597,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": true
   },
   "sb_l_music": {
@@ -5621,7 +5621,79 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
+   "hidden": true
+  },
+  "sb_m_wood": {
+   "id": "sb_m_wood",
+   "label": "木工精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 1,
+   "col": 4,
+   "row": 1,
+   "icon": "earth-6",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无",
+   "hidden": true
+  },
+  "sb_c_brew": {
+   "id": "sb_c_brew",
+   "label": "酿造精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 2,
+   "col": 5.5,
+   "row": 4,
+   "icon": "nature-9",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20",
+   "hidden": true
+  },
+  "sb_c_coffee": {
+   "id": "sb_c_coffee",
+   "label": "咖啡精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 2,
+   "col": 5.5,
+   "row": 6,
+   "icon": "mind",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb_m_craft": {
@@ -5647,127 +5719,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「木工精通」后面",
-   "hidden": true
-  },
-  "sb_m_wood": {
-   "id": "sb_m_wood",
-   "label": "木工精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 1,
-   "col": 4,
-   "row": 1,
-   "icon": "earth-6",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "没有前置",
-   "hidden": true
-  },
-  "sb_c_brew": {
-   "id": "sb_c_brew",
-   "label": "酿造精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 2,
-   "col": 5.5,
-   "row": 4,
-   "icon": "nature-9",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级",
-   "hidden": true
-  },
-  "sb_c_coffee": {
-   "id": "sb_c_coffee",
-   "label": "咖啡精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 2,
-   "col": 5.5,
-   "row": 6,
-   "icon": "mind",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级",
-   "hidden": true
-  },
-  "sb_l_compose": {
-   "id": "sb_l_compose",
-   "label": "作曲精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 3,
-   "col": 3,
-   "row": 5,
-   "icon": "soul-5",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "提高心情恢复速度",
-   "reqText": "等级 40 级",
-   "hidden": true
-  },
-  "sb_l_write": {
-   "id": "sb_l_write",
-   "label": "文学精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 3,
-   "col": 3,
-   "row": 6,
-   "icon": "soul-6",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "提高心情恢复速度",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 20 · 学会「木工精通」",
    "hidden": true
   },
   "sb_m_forge": {
@@ -5793,7 +5745,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「new_mwqpvxpv」后面",
+   "reqText": "Lv. 20 · 学会「new_mwqpvxpv」",
    "hidden": true
   },
   "sb_m_leather": {
@@ -5819,7 +5771,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「狩猎精通」后面",
+   "reqText": "Lv. 20 · 学会「狩猎精通」",
    "hidden": true
   },
   "sb_m_tailor": {
@@ -5845,7 +5797,7 @@
     ]
    },
    "note": "",
-   "reqText": "等级 20 级 · 接在「制皮精通」后面",
+   "reqText": "Lv. 20 · 学会「制皮精通」",
    "hidden": true
   },
   "sb_p_drive": {
@@ -5869,31 +5821,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
-   "hidden": true
-  },
-  "sb_t_relic": {
-   "id": "sb_t_relic",
-   "label": "文物鉴定",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 4,
-   "col": 0,
-   "row": 7,
-   "icon": "space-2",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb_a_trinket": {
@@ -5919,7 +5847,7 @@
     "level": 0
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「手艺精通」后面",
+   "reqText": "Lv. 40 · 学会「手艺精通」",
    "hidden": true
   },
   "sb_c_tea": {
@@ -5943,7 +5871,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb_c_wine": {
@@ -5967,7 +5895,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
+   "hidden": true
+  },
+  "sb_l_compose": {
+   "id": "sb_l_compose",
+   "label": "作曲精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 3,
+   "col": 3,
+   "row": 5,
+   "icon": "soul-5",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "提高心情恢复速度",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb_l_divine": {
@@ -5991,7 +5943,79 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
+   "hidden": true
+  },
+  "sb_l_write": {
+   "id": "sb_l_write",
+   "label": "文学精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 3,
+   "col": 3,
+   "row": 6,
+   "icon": "soul-6",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "提高心情恢复速度",
+   "reqText": "Lv. 40",
+   "hidden": true
+  },
+  "sb_m_med": {
+   "id": "sb_m_med",
+   "label": "医药精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 3,
+   "col": 5.5,
+   "row": 3,
+   "icon": "holy-7",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40",
+   "hidden": true
+  },
+  "sb_t_jewel": {
+   "id": "sb_t_jewel",
+   "label": "珠宝鉴定",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 3,
+   "col": 4.5,
+   "row": 12,
+   "icon": "star-9",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "sb_m_carve": {
@@ -6017,7 +6041,31 @@
     ]
    },
    "note": "提升卷轴类成功和品质",
-   "reqText": "等级 60 级 · 接在「new_mwqq98fk」后面",
+   "reqText": "Lv. 60 · 学会「new_mwqq98fk」",
+   "hidden": true
+  },
+  "sb_t_relic": {
+   "id": "sb_t_relic",
+   "label": "文物鉴定",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "生活",
+   "tier": 4,
+   "col": 0,
+   "row": 7,
+   "icon": "space-2",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "sb_m_machine": {
@@ -6041,81 +6089,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
-   "hidden": true
-  },
-  "sb_m_med": {
-   "id": "sb_m_med",
-   "label": "医药精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 3,
-   "col": 5.5,
-   "row": 3,
-   "icon": "holy-7",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级",
-   "hidden": true
-  },
-  "sb_t_jewel": {
-   "id": "sb_t_jewel",
-   "label": "珠宝鉴定",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "生活",
-   "tier": 3,
-   "col": 4.5,
-   "row": 12,
-   "icon": "star-9",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级",
-   "hidden": true
-  },
-  "sb_k_weapon": {
-   "id": "sb_k_weapon",
-   "label": "武器精通",
-   "kind": "life",
-   "group": "alchemy",
-   "series": "战斗",
-   "tier": 3,
-   "col": 2,
-   "row": 4,
-   "icon": "atk-slash",
-   "iconImg": "",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "prevFrom": [
-     "sb_m_forge"
-    ]
-   },
-   "note": "",
-   "reqText": "等级 40 级 · 接在「锻造精通」后面",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "sb_k_fist": {
@@ -6139,7 +6113,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "sb_k_shoot": {
    "id": "sb_k_shoot",
@@ -6162,7 +6136,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "sb_k_armor": {
@@ -6188,7 +6162,33 @@
     "level": 0
    },
    "note": "",
-   "reqText": "等级 40 级 · 接在「武器精通」后面",
+   "reqText": "Lv. 40 · 学会「武器精通」",
+   "hidden": true
+  },
+  "sb_k_weapon": {
+   "id": "sb_k_weapon",
+   "label": "武器精通",
+   "kind": "life",
+   "group": "alchemy",
+   "series": "战斗",
+   "tier": 3,
+   "col": 2,
+   "row": 4,
+   "icon": "atk-slash",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "prevFrom": [
+     "sb_m_forge"
+    ]
+   },
+   "note": "",
+   "reqText": "Lv. 40 · 学会「锻造精通」",
    "hidden": true
   },
   "r:potion_apple": {
@@ -6213,80 +6213,7 @@
     "prevFrom": []
    },
    "note": "材料或者售卖",
-   "reqText": "没有前置"
-  },
-  "r:potion_bloom": {
-   "id": "r:potion_bloom",
-   "label": "花露水",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 2,
-   "col": 0,
-   "row": 6,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_bloom.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "材料或者售卖",
-   "reqText": "等级 20 级"
-  },
-  "r:potion_calm": {
-   "id": "r:potion_calm",
-   "label": "安神香",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 2,
-   "col": 6.5,
-   "row": 13,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_calm.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级",
-   "hidden": true
-  },
-  "r:potion_deep": {
-   "id": "r:potion_deep",
-   "label": "深海饮",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 2,
-   "col": 2,
-   "row": 7,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_deep.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "无"
   },
   "r:potion_dream": {
    "id": "r:potion_dream",
@@ -6310,7 +6237,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": true
   },
   "r:potion_energy": {
@@ -6335,7 +6262,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
+  },
+  "r:potion_grill": {
+   "id": "r:potion_grill",
+   "label": "烤鱼串",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 1,
+   "col": 2,
+   "row": 4,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_grill.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:potion_heal": {
    "id": "r:potion_heal",
@@ -6359,31 +6310,55 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
-  "r:potion_iron": {
-   "id": "r:potion_iron",
-   "label": "铁皮药",
+  "r:potion_herbbrew": {
+   "id": "r:potion_herbbrew",
+   "label": "药草汤",
    "kind": "recipe",
    "group": "g_mwrf9l6v",
    "series": "新列 1",
-   "tier": 2,
-   "col": 1,
-   "row": 6,
+   "tier": 1,
+   "col": 2.5,
+   "row": 1,
    "icon": "potion",
-   "iconImg": "/assets/good-potion_iron.webp",
+   "iconImg": "/assets/good-potion_herbbrew.webp",
    "cost": 1,
    "pool": "alchemy",
    "req": {
     "prev": 0,
+    "prevFrom": [],
     "skills": [],
     "attrs": [],
     "level": 0,
-    "hidden": false,
-    "prevFrom": []
+    "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "无"
+  },
+  "r:potion_honey": {
+   "id": "r:potion_honey",
+   "label": "蜂蜜饮",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 1,
+   "col": 1.5,
+   "row": 2,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_honey.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:potion_jelly": {
    "id": "r:potion_jelly",
@@ -6407,7 +6382,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:potion_mana": {
    "id": "r:potion_mana",
@@ -6431,7 +6406,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
   },
   "r:potion_meat": {
@@ -6456,7 +6431,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": true
   },
   "r:potion_mind": {
@@ -6481,32 +6456,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
-   "hidden": true
-  },
-  "r:potion_nutri": {
-   "id": "r:potion_nutri",
-   "label": "营养膏",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 2,
-   "col": 7,
-   "row": 12,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_nutri.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "无",
    "hidden": true
   },
   "r:potion_sea": {
@@ -6531,7 +6481,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:potion_sour": {
    "id": "r:potion_sour",
@@ -6555,7 +6505,7 @@
     "prevFrom": []
    },
    "note": "材料或者售卖",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:potion_tea": {
    "id": "r:potion_tea",
@@ -6579,7 +6529,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:potion_warm": {
    "id": "r:potion_warm",
@@ -6603,7 +6553,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:potion_ash": {
    "id": "r:potion_ash",
@@ -6627,7 +6577,56 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
+   "hidden": true
+  },
+  "r:potion_bloom": {
+   "id": "r:potion_bloom",
+   "label": "花露水",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 2,
+   "col": 0,
+   "row": 6,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_bloom.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "材料或者售卖",
+   "reqText": "Lv. 20"
+  },
+  "r:potion_calm": {
+   "id": "r:potion_calm",
+   "label": "安神香",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 2,
+   "col": 6.5,
+   "row": 13,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_calm.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "r:potion_clear": {
@@ -6652,32 +6651,32 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
-  "r:potion_grill": {
-   "id": "r:potion_grill",
-   "label": "烤鱼串",
+  "r:potion_deep": {
+   "id": "r:potion_deep",
+   "label": "深海饮",
    "kind": "recipe",
    "group": "g_mwrf9l6v",
    "series": "新列 1",
-   "tier": 1,
+   "tier": 2,
    "col": 2,
-   "row": 4,
+   "row": 7,
    "icon": "potion",
-   "iconImg": "/assets/good-potion_grill.webp",
+   "iconImg": "/assets/good-potion_deep.webp",
    "cost": 1,
    "pool": "alchemy",
    "req": {
     "prev": 0,
-    "prevFrom": [],
     "skills": [],
     "attrs": [],
     "level": 0,
-    "hidden": false
+    "hidden": false,
+    "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "Lv. 20"
   },
   "r:potion_guard": {
    "id": "r:potion_guard",
@@ -6701,56 +6700,8 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
-  },
-  "r:potion_herbbrew": {
-   "id": "r:potion_herbbrew",
-   "label": "药草汤",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 1,
-   "col": 2.5,
-   "row": 1,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_herbbrew.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "没有前置"
-  },
-  "r:potion_honey": {
-   "id": "r:potion_honey",
-   "label": "蜂蜜饮",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 1,
-   "col": 1.5,
-   "row": 2,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_honey.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "没有前置"
   },
   "r:potion_ink": {
    "id": "r:potion_ink",
@@ -6774,8 +6725,32 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
+  },
+  "r:potion_iron": {
+   "id": "r:potion_iron",
+   "label": "铁皮药",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 2,
+   "col": 1,
+   "row": 6,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_iron.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20"
   },
   "r:potion_luck2": {
    "id": "r:potion_luck2",
@@ -6799,7 +6774,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
   },
   "r:potion_night": {
@@ -6824,7 +6799,32 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
+  },
+  "r:potion_nutri": {
+   "id": "r:potion_nutri",
+   "label": "营养膏",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 2,
+   "col": 7,
+   "row": 12,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_nutri.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20",
+   "hidden": true
   },
   "r:potion_pancake": {
    "id": "r:potion_pancake",
@@ -6848,7 +6848,31 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
+  },
+  "r:potion_pearl": {
+   "id": "r:potion_pearl",
+   "label": "珍珠露",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 2",
+   "tier": 2,
+   "col": 0,
+   "row": 8,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_pearl.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20"
   },
   "r:potion_sp": {
    "id": "r:potion_sp",
@@ -6872,7 +6896,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
   },
   "r:potion_str": {
@@ -6897,7 +6921,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
   },
   "r:potion_wool": {
@@ -6922,31 +6946,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:potion_essence": {
-   "id": "r:potion_essence",
-   "label": "灵素药",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 3",
-   "tier": 4,
-   "col": 0.5,
-   "row": 17,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_essence.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 20"
   },
   "r:potion_focus": {
    "id": "r:potion_focus",
@@ -6970,7 +6970,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:potion_ink_magic": {
@@ -6995,7 +6995,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:potion_mana2": {
    "id": "r:potion_mana2",
@@ -7019,7 +7019,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:potion_moontea": {
@@ -7044,31 +7044,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
-  },
-  "r:potion_pearl": {
-   "id": "r:potion_pearl",
-   "label": "珍珠露",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 2",
-   "tier": 2,
-   "col": 0,
-   "row": 8,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_pearl.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 40"
   },
   "r:potion_spring": {
    "id": "r:potion_spring",
@@ -7092,8 +7068,32 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
+  },
+  "r:potion_starfall": {
+   "id": "r:potion_starfall",
+   "label": "星落饮",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 3",
+   "tier": 3,
+   "col": 2,
+   "row": 12,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_starfall.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:potion_stew": {
    "id": "r:potion_stew",
@@ -7117,7 +7117,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:potion_dragon": {
    "id": "r:potion_dragon",
@@ -7141,7 +7141,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "r:potion_dragonfeast": {
@@ -7165,7 +7165,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:potion_element": {
    "id": "r:potion_element",
@@ -7189,7 +7189,31 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
+  },
+  "r:potion_essence": {
+   "id": "r:potion_essence",
+   "label": "灵素药",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 3",
+   "tier": 4,
+   "col": 0.5,
+   "row": 17,
+   "icon": "potion",
+   "iconImg": "/assets/good-potion_essence.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
   },
   "r:potion_frostsoup": {
    "id": "r:potion_frostsoup",
@@ -7212,7 +7236,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:potion_guard2": {
    "id": "r:potion_guard2",
@@ -7236,7 +7260,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": false
   },
   "r:potion_ink_crystal": {
@@ -7263,31 +7287,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「魔法墨水」后面"
-  },
-  "r:potion_starfall": {
-   "id": "r:potion_starfall",
-   "label": "星落饮",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 3",
-   "tier": 3,
-   "col": 2,
-   "row": 12,
-   "icon": "potion",
-   "iconImg": "/assets/good-potion_starfall.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 60 · 学会「魔法墨水」"
   },
   "r:potion_starplate": {
    "id": "r:potion_starplate",
@@ -7310,7 +7310,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:potion_str2": {
    "id": "r:potion_str2",
@@ -7334,7 +7334,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": false
   },
   "r:potion_aetherbrew": {
@@ -7358,7 +7358,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:potion_ether": {
    "id": "r:potion_ether",
@@ -7382,7 +7382,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:potion_ink_dragon": {
    "id": "r:potion_ink_dragon",
@@ -7408,7 +7408,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「魔晶墨水」后面"
+   "reqText": "Lv. 80 · 学会「魔晶墨水」"
   },
   "r:potion_moontear_tea": {
    "id": "r:potion_moontear_tea",
@@ -7431,7 +7431,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:potion_phoenixfeast": {
    "id": "r:potion_phoenixfeast",
@@ -7454,7 +7454,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:potion_eternal": {
    "id": "r:potion_eternal",
@@ -7478,7 +7478,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:scroll_escape": {
    "id": "r:scroll_escape",
@@ -7502,7 +7502,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
   },
   "r:scroll_gather": {
@@ -7527,7 +7527,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
+  },
+  "r:scroll_lucky": {
+   "id": "r:scroll_lucky",
+   "label": "幸运卷轴",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 1,
+   "col": 3.5,
+   "row": 3,
+   "icon": "scroll",
+   "iconImg": "/assets/good-scroll_lucky.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:scroll_heal": {
    "id": "r:scroll_heal",
@@ -7551,7 +7575,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
   },
   "r:scroll_home": {
@@ -7576,31 +7600,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:scroll_lucky": {
-   "id": "r:scroll_lucky",
-   "label": "幸运卷轴",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 1,
-   "col": 3.5,
-   "row": 3,
-   "icon": "scroll",
-   "iconImg": "/assets/good-scroll_lucky.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "没有前置"
+   "reqText": "Lv. 20"
   },
   "r:scroll_return": {
    "id": "r:scroll_return",
@@ -7624,7 +7624,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "r:scroll_gather2": {
@@ -7649,7 +7649,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
   },
   "r:scroll_magic": {
@@ -7674,7 +7674,7 @@
     "hidden": false
    },
    "note": "可以封印一个不高于本阶的魔法\n材料需要魔法药水\n下面2各卷轴一样，需要同届墨水",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:scroll_arcane": {
    "id": "r:scroll_arcane",
@@ -7700,7 +7700,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级 · 接在「魔法卷轴」后面"
+   "reqText": "Lv. 60 · 学会「魔法卷轴」"
   },
   "r:scroll_fire": {
    "id": "r:scroll_fire",
@@ -7724,7 +7724,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": false
   },
   "r:scroll_frost": {
@@ -7749,7 +7749,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": false
   },
   "r:scroll_lucky2": {
@@ -7774,7 +7774,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "r:scroll_magic_high": {
@@ -7799,7 +7799,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "r:scroll_dragonhide": {
@@ -7826,7 +7826,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级 · 接在「魔导卷轴」后面"
+   "reqText": "Lv. 80 · 学会「魔导卷轴」"
   },
   "r:scroll_massheal": {
    "id": "r:scroll_massheal",
@@ -7850,7 +7850,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:scroll_return_all": {
@@ -7875,7 +7875,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": true
   },
   "r:scroll_thunder": {
@@ -7900,7 +7900,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:scroll_world": {
@@ -7925,32 +7925,8 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": true
-  },
-  "r:gear_acid1": {
-   "id": "r:gear_acid1",
-   "label": "强酸药剂",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 1",
-   "tier": 2,
-   "col": 3,
-   "row": 7,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_acid1.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "材料或者售卖",
-   "reqText": "等级 20 级"
   },
   "r:gear_apprentice_belt": {
    "id": "r:gear_apprentice_belt",
@@ -7974,7 +7950,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
   },
   "r:gear_apprentice_boots": {
@@ -7999,7 +7975,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
   },
   "r:gear_apprentice_gloves": {
@@ -8024,7 +8000,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_apprentice_robe": {
    "id": "r:gear_apprentice_robe",
@@ -8048,7 +8024,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_apprentice_staff": {
    "id": "r:gear_apprentice_staff",
@@ -8072,14 +8048,14 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_basket": {
    "id": "r:gear_basket",
    "label": "藤编篓",
    "kind": "recipe",
    "group": "g_mwqpn492",
-   "series": "新列 3",
+   "series": "��列 3",
    "tier": 1,
    "col": 0,
    "row": 3,
@@ -8096,31 +8072,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
-  },
-  "r:gear_basket2": {
-   "id": "r:gear_basket2",
-   "label": "兽皮背篓",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 3",
-   "tier": 2,
-   "col": 0,
-   "row": 8,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_basket2.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "无"
   },
   "r:gear_belt": {
    "id": "r:gear_belt",
@@ -8144,7 +8096,55 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
+  },
+  "r:gear_bomb1": {
+   "id": "r:gear_bomb1",
+   "label": "火油爆弹",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 3",
+   "tier": 1,
+   "col": 4,
+   "row": 1,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_bomb1.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无"
+  },
+  "r:gear_bonecharm": {
+   "id": "r:gear_bonecharm",
+   "label": "骨饰",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 1,
+   "col": 2,
+   "row": 2,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_bonecharm.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:gear_boots": {
    "id": "r:gear_boots",
@@ -8168,7 +8168,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_camp_pot": {
    "id": "r:gear_camp_pot",
@@ -8177,8 +8177,8 @@
    "group": "g_mwqpn492",
    "series": "新列 5",
    "tier": 1,
-   "col": 1,
-   "row": 6,
+   "col": 0,
+   "row": 5,
    "icon": "gear",
    "iconImg": "/assets/good-gear_camp_pot.webp",
    "cost": 1,
@@ -8192,7 +8192,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_camp_ration": {
    "id": "r:gear_camp_ration",
@@ -8216,7 +8216,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_camp_tent": {
    "id": "r:gear_camp_tent",
@@ -8240,7 +8240,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_fang_necklace": {
    "id": "r:gear_fang_necklace",
@@ -8264,8 +8264,32 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
+  },
+  "r:gear_feather": {
+   "id": "r:gear_feather",
+   "label": "羽饰披肩",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 1,
+   "col": 4,
+   "row": 6,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_feather.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:gear_fishing": {
    "id": "r:gear_fishing",
@@ -8289,7 +8313,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_gloves": {
    "id": "r:gear_gloves",
@@ -8313,7 +8337,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_hat": {
    "id": "r:gear_hat",
@@ -8322,8 +8346,8 @@
    "group": "g_mwqpn492",
    "series": "新列 5",
    "tier": 1,
-   "col": 0,
-   "row": 5,
+   "col": 1,
+   "row": 6,
    "icon": "gear",
    "iconImg": "/assets/good-gear_hat.webp",
    "cost": 1,
@@ -8337,7 +8361,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_hat2": {
    "id": "r:gear_hat2",
@@ -8361,31 +8385,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
-  },
-  "r:gear_hideboots": {
-   "id": "r:gear_hideboots",
-   "label": "兽皮靴",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 2,
-   "col": 4,
-   "row": 12,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_hideboots.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "无"
   },
   "r:gear_ice_shard": {
    "id": "r:gear_ice_shard",
@@ -8409,7 +8409,31 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
+  },
+  "r:gear_lamp": {
+   "id": "r:gear_lamp",
+   "label": "矿工灯",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 1,
+   "col": 1,
+   "row": 4,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_lamp.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:gear_moon_earring": {
    "id": "r:gear_moon_earring",
@@ -8433,7 +8457,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
   },
   "r:gear_pearl_pendant": {
@@ -8458,7 +8482,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_pick": {
    "id": "r:gear_pick",
@@ -8482,7 +8506,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
+  },
+  "r:gear_ring2": {
+   "id": "r:gear_ring2",
+   "label": "琥珀指环",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 4",
+   "tier": 1,
+   "col": 2,
+   "row": 6,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_ring2.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "无"
   },
   "r:gear_sickle": {
    "id": "r:gear_sickle",
@@ -8506,7 +8554,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_stoneboots": {
    "id": "r:gear_stoneboots",
@@ -8530,7 +8578,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_woodaxe": {
    "id": "r:gear_woodaxe",
@@ -8554,7 +8602,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": false
   },
   "r:gear_woodhelm": {
@@ -8579,7 +8627,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_woodshield": {
    "id": "r:gear_woodshield",
@@ -8603,7 +8651,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:gear_woodstaff": {
    "id": "r:gear_woodstaff",
@@ -8627,7 +8675,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "没有前置",
+   "reqText": "无",
    "hidden": true
   },
   "r:gear_woodsword": {
@@ -8652,7 +8700,55 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
+   "reqText": "无"
+  },
+  "r:gear_acid1": {
+   "id": "r:gear_acid1",
+   "label": "强酸药剂",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 1",
+   "tier": 2,
+   "col": 3,
+   "row": 7,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_acid1.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "材料或者售卖",
+   "reqText": "Lv. 20"
+  },
+  "r:gear_acid2": {
+   "id": "r:gear_acid2",
+   "label": "腐蚀酸液",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 2",
+   "tier": 2,
+   "col": 0,
+   "row": 7,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_acid2.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20"
   },
   "r:gear_apron": {
    "id": "r:gear_apron",
@@ -8676,7 +8772,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_armor": {
    "id": "r:gear_armor",
@@ -8700,7 +8796,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_barrier1": {
    "id": "r:gear_barrier1",
@@ -8724,20 +8820,20 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
   },
-  "r:gear_bomb1": {
-   "id": "r:gear_bomb1",
-   "label": "火油爆弹",
+  "r:gear_basket2": {
+   "id": "r:gear_basket2",
+   "label": "兽皮背篓",
    "kind": "recipe",
-   "group": "g_mwrf9l6v",
+   "group": "g_mwqpn492",
    "series": "新列 3",
-   "tier": 1,
-   "col": 4,
-   "row": 1,
+   "tier": 2,
+   "col": 0,
+   "row": 8,
    "icon": "gear",
-   "iconImg": "/assets/good-gear_bomb1.webp",
+   "iconImg": "/assets/good-gear_basket2.webp",
    "cost": 1,
    "pool": "alchemy",
    "req": {
@@ -8749,55 +8845,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "没有前置"
-  },
-  "r:gear_bonecharm": {
-   "id": "r:gear_bonecharm",
-   "label": "骨饰",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 1,
-   "col": 2,
-   "row": 2,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_bonecharm.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "没有前置"
-  },
-  "r:gear_cannon1": {
-   "id": "r:gear_cannon1",
-   "label": "魔法炮",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 1",
-   "tier": 3,
-   "col": 2.5,
-   "row": 15,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_cannon1.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_charm": {
    "id": "r:gear_charm",
@@ -8821,7 +8869,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "r:gear_clover_boots": {
@@ -8846,7 +8894,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_clover_charm": {
    "id": "r:gear_clover_charm",
@@ -8870,7 +8918,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_clover_gloves": {
    "id": "r:gear_clover_gloves",
@@ -8894,7 +8942,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_clover_lamp": {
    "id": "r:gear_clover_lamp",
@@ -8918,7 +8966,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_clover_ring": {
    "id": "r:gear_clover_ring",
@@ -8942,7 +8990,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_compass": {
    "id": "r:gear_compass",
@@ -8966,7 +9014,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_coralshield": {
    "id": "r:gear_coralshield",
@@ -8990,7 +9038,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_dagger": {
    "id": "r:gear_dagger",
@@ -9014,32 +9062,8 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
-  },
-  "r:gear_feather": {
-   "id": "r:gear_feather",
-   "label": "羽饰披肩",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 1,
-   "col": 4,
-   "row": 6,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_feather.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "没有前置"
   },
   "r:gear_gemwand": {
    "id": "r:gear_gemwand",
@@ -9063,31 +9087,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_gloves2": {
-   "id": "r:gear_gloves2",
-   "label": "银丝手套",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 2",
-   "tier": 3,
-   "col": 3,
-   "row": 18,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_gloves2.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_gloves3": {
    "id": "r:gear_gloves3",
@@ -9111,7 +9111,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_heal_crystal": {
    "id": "r:gear_heal_crystal",
@@ -9135,7 +9135,31 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
+  },
+  "r:gear_hideboots": {
+   "id": "r:gear_hideboots",
+   "label": "兽皮靴",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 2,
+   "col": 4,
+   "row": 12,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_hideboots.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 20"
   },
   "r:gear_iron_axe": {
    "id": "r:gear_iron_axe",
@@ -9159,7 +9183,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
   },
   "r:gear_ironbelt": {
@@ -9184,7 +9208,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_ironhelm": {
    "id": "r:gear_ironhelm",
@@ -9208,7 +9232,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_ironsword": {
    "id": "r:gear_ironsword",
@@ -9232,55 +9256,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_lamp": {
-   "id": "r:gear_lamp",
-   "label": "矿工灯",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 2,
-   "col": 1,
-   "row": 10,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_lamp.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_lantern": {
-   "id": "r:gear_lantern",
-   "label": "星辉提灯",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 1",
-   "tier": 3,
-   "col": 0,
-   "row": 14,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_lantern.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_mage_robe": {
    "id": "r:gear_mage_robe",
@@ -9304,31 +9280,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_moonring": {
-   "id": "r:gear_moonring",
-   "label": "月华戒",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 2",
-   "tier": 3,
-   "col": 2,
-   "row": 17,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_moonring.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_purge1": {
    "id": "r:gear_purge1",
@@ -9352,56 +9304,8 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": false
-  },
-  "r:gear_ring": {
-   "id": "r:gear_ring",
-   "label": "鳞片指环",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 3",
-   "tier": 3,
-   "col": 2,
-   "row": 16,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_ring.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
-  },
-  "r:gear_ring2": {
-   "id": "r:gear_ring2",
-   "label": "琥珀指环",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 1,
-   "col": 2,
-   "row": 6,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_ring2.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "没有前置"
   },
   "r:gear_runebelt": {
    "id": "r:gear_runebelt",
@@ -9425,7 +9329,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_shield": {
    "id": "r:gear_shield",
@@ -9449,7 +9353,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "r:gear_staff": {
@@ -9474,7 +9378,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "r:gear_sword": {
@@ -9499,7 +9403,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 20 级",
+   "reqText": "Lv. 20",
    "hidden": true
   },
   "r:gear_thunder_gem": {
@@ -9524,31 +9428,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_travelboots": {
-   "id": "r:gear_travelboots",
-   "label": "旅行长靴",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 3",
-   "tier": 3,
-   "col": 0,
-   "row": 12,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_travelboots.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_wizard_hat": {
    "id": "r:gear_wizard_hat",
@@ -9572,55 +9452,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_woolcoat": {
-   "id": "r:gear_woolcoat",
-   "label": "羊毛披风",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 3,
-   "col": 0,
-   "row": 15,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_woolcoat.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 40 级"
-  },
-  "r:gear_arcanet_pendant": {
-   "id": "r:gear_arcanet_pendant",
-   "label": "魔导吊坠",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 3",
-   "tier": 4,
-   "col": 4,
-   "row": 18,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_arcanet_pendant.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 20"
   },
   "r:gear_bomb2": {
    "id": "r:gear_bomb2",
@@ -9644,7 +9476,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
+  },
+  "r:gear_cannon1": {
+   "id": "r:gear_cannon1",
+   "label": "魔法炮",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 1",
+   "tier": 3,
+   "col": 2.5,
+   "row": 15,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_cannon1.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:gear_dragonboots": {
    "id": "r:gear_dragonboots",
@@ -9668,32 +9524,8 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
-  },
-  "r:gear_dragonpick": {
-   "id": "r:gear_dragonpick",
-   "label": "龙角镐",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 2",
-   "tier": 4,
-   "col": 1,
-   "row": 23,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonpick.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
   },
   "r:gear_dragonscale_gloves": {
    "id": "r:gear_dragonscale_gloves",
@@ -9717,7 +9549,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_drain_orb": {
    "id": "r:gear_drain_orb",
@@ -9741,8 +9573,32 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
+  },
+  "r:gear_gloves2": {
+   "id": "r:gear_gloves2",
+   "label": "银丝手套",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 3,
+   "col": 3,
+   "row": 18,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_gloves2.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:gear_ice_shard2": {
    "id": "r:gear_ice_shard2",
@@ -9766,7 +9622,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:gear_jellyring": {
@@ -9791,7 +9647,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
+  },
+  "r:gear_lantern": {
+   "id": "r:gear_lantern",
+   "label": "星辉提灯",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 1",
+   "tier": 3,
+   "col": 0,
+   "row": 14,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_lantern.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:gear_moon_pendant": {
    "id": "r:gear_moon_pendant",
@@ -9815,8 +9695,32 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
+  },
+  "r:gear_moonring": {
+   "id": "r:gear_moonring",
+   "label": "月华戒",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 3,
+   "col": 2,
+   "row": 17,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_moonring.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:gear_plumecape": {
    "id": "r:gear_plumecape",
@@ -9840,7 +9744,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_rimescepter": {
    "id": "r:gear_rimescepter",
@@ -9864,7 +9768,31 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
+  },
+  "r:gear_ring": {
+   "id": "r:gear_ring",
+   "label": "鳞片指环",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 3",
+   "tier": 3,
+   "col": 2,
+   "row": 16,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_ring.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:gear_scale_ring": {
    "id": "r:gear_scale_ring",
@@ -9888,7 +9816,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:gear_scalearmor": {
@@ -9913,7 +9841,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_scaleshield": {
    "id": "r:gear_scaleshield",
@@ -9937,7 +9865,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_silk_belt": {
    "id": "r:gear_silk_belt",
@@ -9961,7 +9889,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:gear_silk_boots": {
@@ -9986,7 +9914,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:gear_silk_hood": {
@@ -10011,7 +9939,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:gear_silver_axe": {
@@ -10036,7 +9964,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
   },
   "r:gear_silver_gauntlets": {
@@ -10061,7 +9989,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_silver_greaves": {
    "id": "r:gear_silver_greaves",
@@ -10085,7 +10013,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_silver_helm": {
    "id": "r:gear_silver_helm",
@@ -10109,7 +10037,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_silverbelt": {
    "id": "r:gear_silverbelt",
@@ -10133,7 +10061,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_silverblade": {
    "id": "r:gear_silverblade",
@@ -10157,32 +10085,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
-  },
-  "r:gear_star_bomb": {
-   "id": "r:gear_star_bomb",
-   "label": "星屑爆弹",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 4",
-   "tier": 4,
-   "col": 3,
-   "row": 18,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_star_bomb.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
+   "reqText": "Lv. 40"
   },
   "r:gear_starpick": {
    "id": "r:gear_starpick",
@@ -10206,7 +10109,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:gear_thunder_gem2": {
    "id": "r:gear_thunder_gem2",
@@ -10230,8 +10133,32 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": false
+  },
+  "r:gear_travelboots": {
+   "id": "r:gear_travelboots",
+   "label": "旅行长靴",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 3",
+   "tier": 3,
+   "col": 0,
+   "row": 12,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_travelboots.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
   },
   "r:gear_wand": {
    "id": "r:gear_wand",
@@ -10255,8 +10182,56 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 40 级",
+   "reqText": "Lv. 40",
    "hidden": true
+  },
+  "r:gear_woolcoat": {
+   "id": "r:gear_woolcoat",
+   "label": "羊毛披风",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 4",
+   "tier": 3,
+   "col": 0,
+   "row": 16,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_woolcoat.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 40"
+  },
+  "r:gear_arcanet_pendant": {
+   "id": "r:gear_arcanet_pendant",
+   "label": "魔导吊坠",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 3",
+   "tier": 4,
+   "col": 4,
+   "row": 18,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_arcanet_pendant.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60"
   },
   "r:gear_barrier2": {
    "id": "r:gear_barrier2",
@@ -10280,7 +10255,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": false
   },
   "r:gear_bloodmantle": {
@@ -10305,7 +10280,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:gear_bloodwand": {
    "id": "r:gear_bloodwand",
@@ -10329,7 +10304,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:gear_bomb3": {
    "id": "r:gear_bomb3",
@@ -10353,7 +10328,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "r:gear_boneboots": {
@@ -10378,7 +10353,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:gear_cannon2": {
    "id": "r:gear_cannon2",
@@ -10402,7 +10377,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "r:gear_dragon_gauntlet": {
@@ -10427,7 +10402,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
+   "reqText": "Lv. 60",
    "hidden": true
   },
   "r:gear_dragon_tear": {
@@ -10452,547 +10427,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_dragonbone_axe": {
-   "id": "r:gear_dragonbone_axe",
-   "label": "龙骨巨斧",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "装备",
-   "tier": 4,
-   "col": 3.5,
-   "row": 21,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonbone_axe.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_dragonbone_belt": {
-   "id": "r:gear_dragonbone_belt",
-   "label": "龙骨护腰",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 4,
-   "col": 4,
-   "row": 24,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonbone_belt.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_dragonbone_gloves": {
-   "id": "r:gear_dragonbone_gloves",
-   "label": "龙骨护手",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 4,
-   "col": 5,
-   "row": 23,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonbone_gloves.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": true
-  },
-  "r:gear_dragonbone_helm": {
-   "id": "r:gear_dragonbone_helm",
-   "label": "龙骨战盔",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 4,
-   "col": 4,
-   "row": 23,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonbone_helm.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_dragonbone_shield": {
-   "id": "r:gear_dragonbone_shield",
-   "label": "龙骨巨盾",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 2",
-   "tier": 4,
-   "col": 1.5,
-   "row": 22,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonbone_shield.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_dragonfang": {
-   "id": "r:gear_dragonfang",
-   "label": "龙牙剑",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 3",
-   "tier": 4,
-   "col": 1.5,
-   "row": 21,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonfang.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_dragonflame": {
-   "id": "r:gear_dragonflame",
-   "label": "龙炎",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 3",
-   "tier": 4,
-   "col": 4,
-   "row": 16,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonflame.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_dragonheart_pendant": {
-   "id": "r:gear_dragonheart_pendant",
-   "label": "龙心吊坠",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 4,
-   "col": 2,
-   "row": 23,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonheart_pendant.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_dragonleather_gloves": {
-   "id": "r:gear_dragonleather_gloves",
-   "label": "龙皮护手",
-   "kind": "recipe",
-   "group": "g_diy",
-   "series": "装备·防具饰品",
-   "tier": 4,
-   "col": 8,
-   "row": 5,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonleather_gloves.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
-   "hidden": true
-  },
-  "r:gear_dragonleather_robe": {
-   "id": "r:gear_dragonleather_robe",
-   "label": "龙皮法袍",
-   "kind": "recipe",
-   "group": "g_diy",
-   "series": "装备·防具饰品",
-   "tier": 4,
-   "col": 8,
-   "row": 4,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonleather_robe.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
-   "hidden": true
-  },
-  "r:gear_dragonscale": {
-   "id": "r:gear_dragonscale",
-   "label": "龙鳞护甲",
-   "kind": "recipe",
-   "group": "g_diy",
-   "series": "装备·防具饰品",
-   "tier": 4,
-   "col": 8,
-   "row": 3,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragonscale.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
-   "hidden": true
-  },
-  "r:gear_dragontool": {
-   "id": "r:gear_dragontool",
-   "label": "龙骨采集镐",
-   "kind": "recipe",
-   "group": "g_diy",
-   "series": "装备·防具饰品",
-   "tier": 4,
-   "col": 8,
-   "row": 2,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_dragontool.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "树外配方：技能页里学不到",
-   "reqText": "等级 60 级",
-   "hidden": true
-  },
-  "r:gear_hybrid_orb": {
-   "id": "r:gear_hybrid_orb",
-   "label": "星辉魔导球",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 2",
-   "tier": 4,
-   "col": 3.5,
-   "row": 22,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_hybrid_orb.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_iron_fang": {
-   "id": "r:gear_iron_fang",
-   "label": "陨铁獠牙",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 3",
-   "tier": 4,
-   "col": 2,
-   "row": 26,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_iron_fang.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_mooncharm": {
-   "id": "r:gear_mooncharm",
-   "label": "月华护符",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 3",
-   "tier": 5,
-   "col": 2,
-   "row": 30,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_mooncharm.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 80 级"
-  },
-  "r:gear_silkgloves": {
-   "id": "r:gear_silkgloves",
-   "label": "天蚕手套",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 4,
-   "col": 3,
-   "row": 25,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_silkgloves.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_star_crown": {
-   "id": "r:gear_star_crown",
-   "label": "星纹冠",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 4,
-   "col": 3,
-   "row": 23,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_star_crown.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_star_sash": {
-   "id": "r:gear_star_sash",
-   "label": "星纹腰饰",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 4,
-   "col": 3,
-   "row": 24,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_star_sash.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "prevFrom": [],
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false
-   },
-   "note": "",
-   "reqText": "等级 60 级",
-   "hidden": false
-  },
-  "r:gear_starstep": {
-   "id": "r:gear_starstep",
-   "label": "星纹法靴",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 5",
-   "tier": 4,
-   "col": 3,
-   "row": 26,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_starstep.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 60 级"
-  },
-  "r:gear_acid2": {
-   "id": "r:gear_acid2",
-   "label": "腐蚀酸液",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 2",
-   "tier": 2,
-   "col": 0,
-   "row": 7,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_acid2.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 20 级"
-  },
-  "r:gear_aether_veil": {
-   "id": "r:gear_aether_veil",
-   "label": "以太面纱",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 2",
-   "tier": 5,
-   "col": 3,
-   "row": 30,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_aether_veil.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 80 级"
-  },
-  "r:gear_cannon3": {
-   "id": "r:gear_cannon3",
-   "label": "彗星炮",
-   "kind": "recipe",
-   "group": "g_mwrf9l6v",
-   "series": "新列 4",
-   "tier": 5,
-   "col": 4,
-   "row": 21,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_cannon3.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 60",
    "hidden": false
   },
   "r:gear_dragonarmor": {
@@ -11017,7 +10452,277 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
+  },
+  "r:gear_dragonbone_axe": {
+   "id": "r:gear_dragonbone_axe",
+   "label": "龙骨巨斧",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "装备",
+   "tier": 4,
+   "col": 3.5,
+   "row": 21,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonbone_axe.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_dragonbone_belt": {
+   "id": "r:gear_dragonbone_belt",
+   "label": "龙骨护腰",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 4,
+   "col": 4,
+   "row": 24,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonbone_belt.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_dragonbone_gloves": {
+   "id": "r:gear_dragonbone_gloves",
+   "label": "龙骨护手",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 4,
+   "col": 5,
+   "row": 23,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonbone_gloves.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": true
+  },
+  "r:gear_dragonbone_helm": {
+   "id": "r:gear_dragonbone_helm",
+   "label": "龙骨战盔",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 4,
+   "col": 4,
+   "row": 23,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonbone_helm.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_dragonbone_shield": {
+   "id": "r:gear_dragonbone_shield",
+   "label": "龙骨巨盾",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 4,
+   "col": 1.5,
+   "row": 22,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonbone_shield.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_dragonfang": {
+   "id": "r:gear_dragonfang",
+   "label": "龙牙剑",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 3",
+   "tier": 4,
+   "col": 1.5,
+   "row": 21,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonfang.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_dragonflame": {
+   "id": "r:gear_dragonflame",
+   "label": "龙炎",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 3",
+   "tier": 4,
+   "col": 4,
+   "row": 16,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonflame.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_dragonheart_pendant": {
+   "id": "r:gear_dragonheart_pendant",
+   "label": "龙心吊坠",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 4",
+   "tier": 4,
+   "col": 2,
+   "row": 23,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonheart_pendant.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_dragonleather_gloves": {
+   "id": "r:gear_dragonleather_gloves",
+   "label": "龙皮护手",
+   "kind": "recipe",
+   "group": "g_diy",
+   "series": "装备·防具饰品",
+   "tier": 4,
+   "col": 8,
+   "row": 5,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonleather_gloves.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "树外配方：技能页里学不到",
+   "reqText": "Lv. 60",
+   "hidden": true
+  },
+  "r:gear_dragonleather_robe": {
+   "id": "r:gear_dragonleather_robe",
+   "label": "龙皮法袍",
+   "kind": "recipe",
+   "group": "g_diy",
+   "series": "装备·防具饰品",
+   "tier": 4,
+   "col": 8,
+   "row": 4,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonleather_robe.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "树外配方：技能页里学不到",
+   "reqText": "Lv. 60",
+   "hidden": true
+  },
+  "r:gear_dragonpick": {
+   "id": "r:gear_dragonpick",
+   "label": "龙角镐",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 4,
+   "col": 1,
+   "row": 25,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonpick.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
   },
   "r:gear_dragonring": {
    "id": "r:gear_dragonring",
@@ -11041,7 +10746,302 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
+  },
+  "r:gear_dragonscale": {
+   "id": "r:gear_dragonscale",
+   "label": "龙鳞护甲",
+   "kind": "recipe",
+   "group": "g_diy",
+   "series": "装备·防具饰品",
+   "tier": 4,
+   "col": 8,
+   "row": 3,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragonscale.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "树外配方：技能页里学不到",
+   "reqText": "Lv. 60",
+   "hidden": true
+  },
+  "r:gear_dragontool": {
+   "id": "r:gear_dragontool",
+   "label": "龙骨采集镐",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 4,
+   "col": 1,
+   "row": 23,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_dragontool.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "树外配方：技能页里学不到",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_hybrid_orb": {
+   "id": "r:gear_hybrid_orb",
+   "label": "星辉魔导球",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 4,
+   "col": 3.5,
+   "row": 22,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_hybrid_orb.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_hybrid_staff": {
+   "id": "r:gear_hybrid_staff",
+   "label": "龙心魔导杖",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 1",
+   "tier": 4,
+   "col": 2.5,
+   "row": 21,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_hybrid_staff.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_iron_fang": {
+   "id": "r:gear_iron_fang",
+   "label": "陨铁獠牙",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 3",
+   "tier": 4,
+   "col": 2,
+   "row": 26,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_iron_fang.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_silkgloves": {
+   "id": "r:gear_silkgloves",
+   "label": "天蚕手套",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 4",
+   "tier": 4,
+   "col": 3,
+   "row": 25,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_silkgloves.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_star_bomb": {
+   "id": "r:gear_star_bomb",
+   "label": "星屑爆弹",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 4",
+   "tier": 4,
+   "col": 3,
+   "row": 18,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_star_bomb.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_star_crown": {
+   "id": "r:gear_star_crown",
+   "label": "星纹冠",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 4",
+   "tier": 4,
+   "col": 3,
+   "row": 23,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_star_crown.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_star_sash": {
+   "id": "r:gear_star_sash",
+   "label": "星纹腰饰",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 4",
+   "tier": 4,
+   "col": 3,
+   "row": 24,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_star_sash.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false
+   },
+   "note": "",
+   "reqText": "Lv. 60",
+   "hidden": false
+  },
+  "r:gear_starstep": {
+   "id": "r:gear_starstep",
+   "label": "星纹法靴",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 5",
+   "tier": 4,
+   "col": 3,
+   "row": 26,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_starstep.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 60"
+  },
+  "r:gear_aether_veil": {
+   "id": "r:gear_aether_veil",
+   "label": "以太面纱",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 2",
+   "tier": 5,
+   "col": 3,
+   "row": 30,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_aether_veil.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 80"
+  },
+  "r:gear_cannon3": {
+   "id": "r:gear_cannon3",
+   "label": "彗星炮",
+   "kind": "recipe",
+   "group": "g_mwrf9l6v",
+   "series": "新列 4",
+   "tier": 5,
+   "col": 4,
+   "row": 21,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_cannon3.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 80",
+   "hidden": false
   },
   "r:gear_drain_orb2": {
    "id": "r:gear_drain_orb2",
@@ -11065,7 +11065,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_ether_blade": {
@@ -11090,19 +11090,19 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
-  "r:gear_hybrid_staff": {
-   "id": "r:gear_hybrid_staff",
-   "label": "龙心魔导杖",
+  "r:gear_hybrid_blade": {
+   "id": "r:gear_hybrid_blade",
+   "label": "月影魔导刃",
    "kind": "recipe",
    "group": "g_mwqpn492",
-   "series": "新列 1",
-   "tier": 4,
+   "series": "新列 4",
+   "tier": 5,
    "col": 2.5,
-   "row": 21,
+   "row": 28,
    "icon": "gear",
-   "iconImg": "/assets/good-gear_hybrid_staff.webp",
+   "iconImg": "/assets/good-gear_hybrid_blade.webp",
    "cost": 1,
    "pool": "alchemy",
    "req": {
@@ -11114,7 +11114,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_meteor_armor": {
    "id": "r:gear_meteor_armor",
@@ -11138,7 +11138,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_meteor_axe": {
@@ -11163,7 +11163,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_meteor_belt": {
@@ -11188,7 +11188,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_meteor_boots": {
@@ -11213,7 +11213,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_meteor_helm": {
    "id": "r:gear_meteor_helm",
@@ -11237,7 +11237,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_meteor_ring": {
@@ -11262,8 +11262,32 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
+  },
+  "r:gear_mooncharm": {
+   "id": "r:gear_mooncharm",
+   "label": "月华护符",
+   "kind": "recipe",
+   "group": "g_mwqpn492",
+   "series": "新列 3",
+   "tier": 5,
+   "col": 2,
+   "row": 30,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_mooncharm.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "skills": [],
+    "attrs": [],
+    "level": 0,
+    "hidden": false,
+    "prevFrom": []
+   },
+   "note": "",
+   "reqText": "Lv. 80"
   },
   "r:gear_moontear_boots": {
    "id": "r:gear_moontear_boots",
@@ -11287,7 +11311,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_moontear_cloak": {
    "id": "r:gear_moontear_cloak",
@@ -11311,17 +11335,17 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_phoenix_pick": {
    "id": "r:gear_phoenix_pick",
    "label": "不死鸟镐",
    "kind": "recipe",
    "group": "g_mwqpn492",
-   "series": "新列 5",
+   "series": "新列 2",
    "tier": 5,
-   "col": 3.5,
-   "row": 28,
+   "col": 1,
+   "row": 30,
    "icon": "gear",
    "iconImg": "/assets/good-gear_phoenix_pick.webp",
    "cost": 1,
@@ -11335,7 +11359,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_phoenix_ring": {
    "id": "r:gear_phoenix_ring",
@@ -11359,7 +11383,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_phoenix_tear": {
    "id": "r:gear_phoenix_tear",
@@ -11383,7 +11407,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_purge2": {
@@ -11408,7 +11432,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_soul_pendant": {
@@ -11433,7 +11457,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_spirit_quiver": {
@@ -11458,7 +11482,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_star_bulwark": {
    "id": "r:gear_star_bulwark",
@@ -11482,7 +11506,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_stariron_gloves": {
    "id": "r:gear_stariron_gloves",
@@ -11506,7 +11530,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_void_belt": {
    "id": "r:gear_void_belt",
@@ -11530,7 +11554,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 80 级",
+   "reqText": "Lv. 80",
    "hidden": false
   },
   "r:gear_voidsilk_gloves": {
@@ -11555,7 +11579,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:gear_abyss_eye": {
    "id": "r:gear_abyss_eye",
@@ -11579,7 +11603,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_acid3": {
    "id": "r:gear_acid3",
@@ -11603,7 +11627,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_bomb4": {
@@ -11628,7 +11652,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_cannon4": {
@@ -11653,7 +11677,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_eternal_belt": {
@@ -11678,7 +11702,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_eternal_edge": {
@@ -11703,7 +11727,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_eternal_ring": {
    "id": "r:gear_eternal_ring",
@@ -11727,7 +11751,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_eternal_robe": {
@@ -11752,7 +11776,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_eternal_silk": {
@@ -11777,31 +11801,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
-  },
-  "r:gear_hybrid_blade": {
-   "id": "r:gear_hybrid_blade",
-   "label": "月影魔导刃",
-   "kind": "recipe",
-   "group": "g_mwqpn492",
-   "series": "新列 4",
-   "tier": 5,
-   "col": 2.5,
-   "row": 28,
-   "icon": "gear",
-   "iconImg": "/assets/good-gear_hybrid_blade.webp",
-   "cost": 1,
-   "pool": "alchemy",
-   "req": {
-    "prev": 0,
-    "skills": [],
-    "attrs": [],
-    "level": 0,
-    "hidden": false,
-    "prevFrom": []
-   },
-   "note": "",
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_life_crystal": {
    "id": "r:gear_life_crystal",
@@ -11825,7 +11825,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_life_regalia": {
    "id": "r:gear_life_regalia",
@@ -11849,7 +11849,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_mirror_crystal": {
    "id": "r:gear_mirror_crystal",
@@ -11873,7 +11873,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_starfall_shoes": {
@@ -11898,7 +11898,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_titan_armor": {
    "id": "r:gear_titan_armor",
@@ -11922,7 +11922,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_titan_axe": {
@@ -11947,7 +11947,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_titan_belt": {
@@ -11972,7 +11972,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_titan_gauntlet": {
@@ -11997,7 +11997,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_titan_helm": {
    "id": "r:gear_titan_helm",
@@ -12021,7 +12021,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_titan_tool": {
@@ -12029,10 +12029,10 @@
    "label": "泰坦采集镐",
    "kind": "recipe",
    "group": "g_mwqpn492",
-   "series": "新列 4",
+   "series": "新列 2",
    "tier": 6,
-   "col": 3.5,
-   "row": 35,
+   "col": 1,
+   "row": 37,
    "icon": "gear",
    "iconImg": "/assets/good-gear_titan_tool.webp",
    "cost": 1,
@@ -12046,7 +12046,7 @@
     "prevFrom": []
    },
    "note": "改名泰坦战斧",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_world_fang": {
    "id": "r:gear_world_fang",
@@ -12070,7 +12070,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": false
   },
   "r:gear_world_shield": {
@@ -12095,7 +12095,7 @@
     "prevFrom": []
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_worldstaff": {
    "id": "r:gear_worldstaff",
@@ -12119,7 +12119,7 @@
     "hidden": false
    },
    "note": "",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:gear_worldstride": {
    "id": "r:gear_worldstride",
@@ -12143,7 +12143,7 @@
     "prevFrom": []
    },
    "note": "改名泰坦战靴",
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:sage_stone": {
    "id": "r:sage_stone",
@@ -12167,7 +12167,7 @@
     "prevFrom": []
    },
    "note": "树外配方：技能页里学不到",
-   "reqText": "等级 100 级",
+   "reqText": "Lv. 100",
    "hidden": true
   },
   "new_mwohcuqf": {
@@ -12195,7 +12195,7 @@
    },
    "note": "",
    "hidden": false,
-   "reqText": "等级 40 级 · 接在「暗影冲击」后面"
+   "reqText": "Lv. 40 · 学会「暗影冲击」"
   },
   "r:curio_mobile": {
    "id": "r:curio_mobile",
@@ -12222,7 +12222,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_egg": {
    "id": "r:curio_egg",
@@ -12249,7 +12249,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_driftwood": {
    "id": "r:curio_driftwood",
@@ -12276,7 +12276,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_seashell": {
    "id": "r:curio_seashell",
@@ -12303,7 +12303,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_toy": {
    "id": "r:curio_toy",
@@ -12330,7 +12330,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_bell": {
    "id": "r:curio_bell",
@@ -12357,7 +12357,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_ink": {
    "id": "r:curio_ink",
@@ -12384,7 +12384,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_teacup": {
    "id": "r:curio_teacup",
@@ -12411,7 +12411,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_winchime": {
    "id": "r:curio_winchime",
@@ -12438,7 +12438,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_coral": {
    "id": "r:curio_coral",
@@ -12465,7 +12465,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_gomoku": {
    "id": "r:curio_gomoku",
@@ -12492,7 +12492,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_drum": {
    "id": "r:curio_drum",
@@ -12519,7 +12519,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_box": {
    "id": "r:curio_box",
@@ -12546,7 +12546,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_candle": {
    "id": "r:curio_candle",
@@ -12573,7 +12573,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_pressedflower": {
    "id": "r:curio_pressedflower",
@@ -12600,7 +12600,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_featherpen": {
    "id": "r:curio_featherpen",
@@ -12627,7 +12627,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_mobile2": {
    "id": "r:curio_mobile2",
@@ -12654,7 +12654,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_wing": {
    "id": "r:curio_wing",
@@ -12681,7 +12681,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "没有前置"
+   "reqText": "无"
   },
   "r:curio_eggcup": {
    "id": "r:curio_eggcup",
@@ -12708,7 +12708,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_bonepipe": {
    "id": "r:curio_bonepipe",
@@ -12735,7 +12735,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_soiljar": {
    "id": "r:curio_soiljar",
@@ -12762,7 +12762,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_lens": {
    "id": "r:curio_lens",
@@ -12789,7 +12789,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_birdnest": {
    "id": "r:curio_birdnest",
@@ -12816,7 +12816,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_glass": {
    "id": "r:curio_glass",
@@ -12843,7 +12843,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_inkstone": {
    "id": "r:curio_inkstone",
@@ -12870,7 +12870,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_coralknife": {
    "id": "r:curio_coralknife",
@@ -12897,7 +12897,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_sandglass": {
    "id": "r:curio_sandglass",
@@ -12924,7 +12924,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_gembox": {
    "id": "r:curio_gembox",
@@ -12951,7 +12951,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_lantern_mini": {
    "id": "r:curio_lantern_mini",
@@ -12978,7 +12978,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_ribbon": {
    "id": "r:curio_ribbon",
@@ -13005,7 +13005,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_orb": {
    "id": "r:curio_orb",
@@ -13032,7 +13032,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_starmap_mini": {
    "id": "r:curio_starmap_mini",
@@ -13059,7 +13059,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_woolbag": {
    "id": "r:curio_woolbag",
@@ -13086,7 +13086,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:curio_music_box": {
    "id": "r:curio_music_box",
@@ -13113,7 +13113,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_glassflower": {
    "id": "r:curio_glassflower",
@@ -13140,7 +13140,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_clockwork_fish": {
    "id": "r:curio_clockwork_fish",
@@ -13167,7 +13167,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_puppet": {
    "id": "r:curio_puppet",
@@ -13194,7 +13194,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_teapot": {
    "id": "r:curio_teapot",
@@ -13221,7 +13221,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_deepcoral": {
    "id": "r:curio_deepcoral",
@@ -13248,7 +13248,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_crystalball": {
    "id": "r:curio_crystalball",
@@ -13275,7 +13275,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_orb2": {
    "id": "r:curio_orb2",
@@ -13302,7 +13302,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_moonstone": {
    "id": "r:curio_moonstone",
@@ -13329,7 +13329,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 40 级"
+   "reqText": "Lv. 40"
   },
   "r:curio_star_chart": {
    "id": "r:curio_star_chart",
@@ -13356,7 +13356,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:curio_world_seed": {
    "id": "r:curio_world_seed",
@@ -13383,7 +13383,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:clover_mace": {
    "id": "r:clover_mace",
@@ -13393,7 +13393,7 @@
    "recipeId": "clover_mace",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 0,
    "icon": "gear",
@@ -13410,7 +13410,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_sword": {
    "id": "r:clover_sword",
@@ -13420,7 +13420,7 @@
    "recipeId": "clover_sword",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 1,
    "icon": "gear",
@@ -13437,7 +13437,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_katana": {
    "id": "r:clover_katana",
@@ -13447,7 +13447,7 @@
    "recipeId": "clover_katana",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 2,
    "icon": "gear",
@@ -13464,7 +13464,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_orb": {
    "id": "r:clover_orb",
@@ -13474,7 +13474,7 @@
    "recipeId": "clover_orb",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 3,
    "icon": "gear",
@@ -13491,7 +13491,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_axe": {
    "id": "r:clover_axe",
@@ -13501,7 +13501,7 @@
    "recipeId": "clover_axe",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 4,
    "icon": "gear",
@@ -13518,7 +13518,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_rapier": {
    "id": "r:clover_rapier",
@@ -13528,7 +13528,7 @@
    "recipeId": "clover_rapier",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 5,
    "icon": "gear",
@@ -13545,7 +13545,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_scythe": {
    "id": "r:clover_scythe",
@@ -13555,7 +13555,7 @@
    "recipeId": "clover_scythe",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 6,
    "icon": "gear",
@@ -13572,7 +13572,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_shield": {
    "id": "r:clover_shield",
@@ -13582,7 +13582,7 @@
    "recipeId": "clover_shield",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 7,
    "icon": "gear",
@@ -13599,7 +13599,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_bow": {
    "id": "r:clover_bow",
@@ -13609,7 +13609,7 @@
    "recipeId": "clover_bow",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 8,
    "icon": "gear",
@@ -13626,7 +13626,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_staff": {
    "id": "r:clover_staff",
@@ -13636,7 +13636,7 @@
    "recipeId": "clover_staff",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 9,
    "icon": "gear",
@@ -13653,7 +13653,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:clover_wand": {
    "id": "r:clover_wand",
@@ -13663,7 +13663,7 @@
    "recipeId": "clover_wand",
    "group": "g_diy",
    "series": "四叶草",
-   "tier": 2,
+   "tier": 3,
    "col": 2,
    "row": 10,
    "icon": "gear",
@@ -13680,7 +13680,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 20 级"
+   "reqText": "Lv. 20"
   },
   "r:witch4_fire_01": {
    "id": "r:witch4_fire_01",
@@ -13707,7 +13707,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_fire_08": {
    "id": "r:witch4_fire_08",
@@ -13734,7 +13734,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_shadow_04": {
    "id": "r:witch4_shadow_04",
@@ -13761,7 +13761,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_earth_10": {
    "id": "r:witch4_earth_10",
@@ -13788,7 +13788,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_star_05": {
    "id": "r:witch4_star_05",
@@ -13815,7 +13815,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_thunder_03": {
    "id": "r:witch4_thunder_03",
@@ -13842,7 +13842,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_holy_15": {
    "id": "r:witch4_holy_15",
@@ -13869,7 +13869,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_holy_02": {
    "id": "r:witch4_holy_02",
@@ -13896,7 +13896,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_holy_06": {
    "id": "r:witch4_holy_06",
@@ -13923,7 +13923,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_holy_09": {
    "id": "r:witch4_holy_09",
@@ -13950,7 +13950,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_star_12": {
    "id": "r:witch4_star_12",
@@ -13977,7 +13977,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_holy_19": {
    "id": "r:witch4_holy_19",
@@ -14004,7 +14004,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_star_16": {
    "id": "r:witch4_star_16",
@@ -14031,7 +14031,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_hat": {
    "id": "r:witch4_hat",
@@ -14058,7 +14058,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_dress": {
    "id": "r:witch4_dress",
@@ -14085,7 +14085,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_sea_18": {
    "id": "r:witch4_sea_18",
@@ -14112,7 +14112,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_star_14": {
    "id": "r:witch4_star_14",
@@ -14139,7 +14139,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_shadow_20": {
    "id": "r:witch4_shadow_20",
@@ -14166,7 +14166,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_star_07": {
    "id": "r:witch4_star_07",
@@ -14193,7 +14193,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_shadow_11": {
    "id": "r:witch4_shadow_11",
@@ -14220,7 +14220,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_thunder_17": {
    "id": "r:witch4_thunder_17",
@@ -14247,7 +14247,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_veil": {
    "id": "r:witch4_veil",
@@ -14274,7 +14274,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_cloak": {
    "id": "r:witch4_cloak",
@@ -14301,7 +14301,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_crown": {
    "id": "r:witch4_crown",
@@ -14328,7 +14328,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_gloves": {
    "id": "r:witch4_gloves",
@@ -14355,7 +14355,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_shadow_13": {
    "id": "r:witch4_shadow_13",
@@ -14382,7 +14382,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_boots": {
    "id": "r:witch4_boots",
@@ -14409,7 +14409,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch4_ring": {
    "id": "r:witch4_ring",
@@ -14436,7 +14436,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 60 级"
+   "reqText": "Lv. 60"
   },
   "r:witch5_shadow_03": {
    "id": "r:witch5_shadow_03",
@@ -14463,7 +14463,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_05": {
    "id": "r:witch5_shadow_05",
@@ -14490,7 +14490,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_nature_07": {
    "id": "r:witch5_nature_07",
@@ -14517,7 +14517,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_sea_10": {
    "id": "r:witch5_sea_10",
@@ -14544,7 +14544,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_earth_02": {
    "id": "r:witch5_earth_02",
@@ -14571,7 +14571,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_fire_01": {
    "id": "r:witch5_fire_01",
@@ -14598,7 +14598,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_star_09": {
    "id": "r:witch5_star_09",
@@ -14625,7 +14625,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_cloak": {
    "id": "r:witch5_cloak",
@@ -14652,7 +14652,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_crown": {
    "id": "r:witch5_crown",
@@ -14679,7 +14679,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_hat": {
    "id": "r:witch5_hat",
@@ -14706,7 +14706,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_ring": {
    "id": "r:witch5_ring",
@@ -14733,7 +14733,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_veil": {
    "id": "r:witch5_veil",
@@ -14760,7 +14760,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_gloves": {
    "id": "r:witch5_gloves",
@@ -14787,7 +14787,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_dress": {
    "id": "r:witch5_dress",
@@ -14814,7 +14814,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_boots": {
    "id": "r:witch5_boots",
@@ -14841,7 +14841,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_nature_12": {
    "id": "r:witch5_nature_12",
@@ -14868,7 +14868,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_19": {
    "id": "r:witch5_shadow_19",
@@ -14895,7 +14895,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_fire_08": {
    "id": "r:witch5_fire_08",
@@ -14922,7 +14922,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_holy_13": {
    "id": "r:witch5_holy_13",
@@ -14949,7 +14949,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_nature_14": {
    "id": "r:witch5_nature_14",
@@ -14976,7 +14976,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_04": {
    "id": "r:witch5_shadow_04",
@@ -15003,7 +15003,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_16": {
    "id": "r:witch5_shadow_16",
@@ -15030,7 +15030,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_18": {
    "id": "r:witch5_shadow_18",
@@ -15057,7 +15057,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_17": {
    "id": "r:witch5_shadow_17",
@@ -15084,7 +15084,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_thunder_11": {
    "id": "r:witch5_thunder_11",
@@ -15111,7 +15111,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_thunder_06": {
    "id": "r:witch5_thunder_06",
@@ -15138,7 +15138,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_star_15": {
    "id": "r:witch5_star_15",
@@ -15165,7 +15165,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch5_shadow_20": {
    "id": "r:witch5_shadow_20",
@@ -15192,7 +15192,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 80 级"
+   "reqText": "Lv. 80"
   },
   "r:witch6_shadow_20": {
    "id": "r:witch6_shadow_20",
@@ -15219,7 +15219,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_fire_05": {
    "id": "r:witch6_fire_05",
@@ -15246,7 +15246,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_holy_17": {
    "id": "r:witch6_holy_17",
@@ -15273,7 +15273,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_holy_19": {
    "id": "r:witch6_holy_19",
@@ -15300,7 +15300,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_shadow_04": {
    "id": "r:witch6_shadow_04",
@@ -15327,7 +15327,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_earth_15": {
    "id": "r:witch6_earth_15",
@@ -15354,7 +15354,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_star_07": {
    "id": "r:witch6_star_07",
@@ -15381,7 +15381,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_star_06": {
    "id": "r:witch6_star_06",
@@ -15408,7 +15408,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_nature_18": {
    "id": "r:witch6_nature_18",
@@ -15435,7 +15435,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_shadow_01": {
    "id": "r:witch6_shadow_01",
@@ -15462,7 +15462,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_holy_08": {
    "id": "r:witch6_holy_08",
@@ -15489,7 +15489,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_cloak": {
    "id": "r:witch6_cloak",
@@ -15516,7 +15516,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_crown": {
    "id": "r:witch6_crown",
@@ -15543,7 +15543,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_hat": {
    "id": "r:witch6_hat",
@@ -15570,7 +15570,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_ring": {
    "id": "r:witch6_ring",
@@ -15597,7 +15597,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_veil": {
    "id": "r:witch6_veil",
@@ -15624,7 +15624,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_gloves": {
    "id": "r:witch6_gloves",
@@ -15651,7 +15651,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_dress": {
    "id": "r:witch6_dress",
@@ -15678,7 +15678,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_boots": {
    "id": "r:witch6_boots",
@@ -15705,7 +15705,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_sea_11": {
    "id": "r:witch6_sea_11",
@@ -15732,7 +15732,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_star_13": {
    "id": "r:witch6_star_13",
@@ -15759,7 +15759,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_fire_10": {
    "id": "r:witch6_fire_10",
@@ -15786,7 +15786,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_holy_12": {
    "id": "r:witch6_holy_12",
@@ -15813,7 +15813,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_nature_16": {
    "id": "r:witch6_nature_16",
@@ -15840,7 +15840,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_fire_14": {
    "id": "r:witch6_fire_14",
@@ -15867,7 +15867,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_shadow_03": {
    "id": "r:witch6_shadow_03",
@@ -15894,7 +15894,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_fire_02": {
    "id": "r:witch6_fire_02",
@@ -15921,7 +15921,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_shadow_09": {
    "id": "r:witch6_shadow_09",
@@ -15948,7 +15948,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_star_29": {
    "id": "r:witch6_star_29",
@@ -15975,7 +15975,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_holy_25": {
    "id": "r:witch6_holy_25",
@@ -16002,7 +16002,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_holy_26": {
    "id": "r:witch6_holy_26",
@@ -16029,7 +16029,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_earth_28": {
    "id": "r:witch6_earth_28",
@@ -16056,7 +16056,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_fire_27": {
    "id": "r:witch6_fire_27",
@@ -16083,7 +16083,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_star_21": {
    "id": "r:witch6_star_21",
@@ -16110,7 +16110,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_star_22": {
    "id": "r:witch6_star_22",
@@ -16137,7 +16137,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_shadow_23": {
    "id": "r:witch6_shadow_23",
@@ -16164,7 +16164,7 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
   },
   "r:witch6_shadow_24": {
    "id": "r:witch6_shadow_24",
@@ -16191,7 +16191,657 @@
    },
    "note": "树外配方：技能页里学不到",
    "hidden": true,
-   "reqText": "等级 100 级"
+   "reqText": "Lv. 100"
+  },
+  "r:gear_nightlamp": {
+   "id": "r:gear_nightlamp",
+   "label": "夜行灯",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 1,
+   "col": 0,
+   "row": 4,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_nightlamp.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 1 · 基础价值 70 · night + rare 0.05",
+   "hidden": false,
+   "reqText": "无"
+  },
+  "r:gear_mithril_pick": {
+   "id": "r:gear_mithril_pick",
+   "label": "秘银鹤嘴锄",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 2,
+   "col": 0.5,
+   "row": 10,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_mithril_pick.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 2 · 基础价值 140 · extra 0.28 + rare 0.08 + job mining",
+   "hidden": false,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_star_basket": {
+   "id": "r:gear_star_basket",
+   "label": "星辉背篓",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 3,
+   "col": 0,
+   "row": 18,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_star_basket.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 3 · 基础价值 240 · extra 0.45 + job herb",
+   "hidden": false,
+   "reqText": "Lv. 40"
+  },
+  "r:gear_star_fishing": {
+   "id": "r:gear_star_fishing",
+   "label": "星辰鱼竿",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 4,
+   "col": 0.5,
+   "row": 21,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_star_fishing.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 4 · 基础价值 410 · rare 0.12 + extra 0.35 + job fishing",
+   "hidden": false,
+   "reqText": "Lv. 60"
+  },
+  "r:gear_rune_sickle": {
+   "id": "r:gear_rune_sickle",
+   "label": "灵纹镰刀",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 5,
+   "col": 1,
+   "row": 31,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_rune_sickle.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 5 · 基础价值 600 · rare 0.20 + extra 0.25 + job herb",
+   "hidden": false,
+   "reqText": "Lv. 80"
+  },
+  "r:gear_moon_lantern": {
+   "id": "r:gear_moon_lantern",
+   "label": "月华提灯",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 5,
+   "col": 0,
+   "row": 29,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_moon_lantern.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 5 · 基础价值 620 · night + rare 0.18",
+   "hidden": false,
+   "reqText": "Lv. 80"
+  },
+  "r:gear_star_compass": {
+   "id": "r:gear_star_compass",
+   "label": "星海罗盘",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 6,
+   "col": 0,
+   "row": 35,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_star_compass.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 6 · 基础价值 700 · duration -0.25",
+   "hidden": false,
+   "reqText": "Lv. 100"
+  },
+  "r:gear_abyss_fishing": {
+   "id": "r:gear_abyss_fishing",
+   "label": "深渊鱼竿",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_mwqpn492",
+   "series": "新列 7",
+   "tier": 6,
+   "col": 0.5,
+   "row": 36,
+   "icon": "gear",
+   "iconImg": "/assets/good-gear_abyss_fishing.webp",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】阶 6 · 基础价值 720 · rare 0.22 + extra 0.50 + job fishing",
+   "hidden": false,
+   "reqText": "Lv. 100"
+  },
+  "r:gear_bass_rod": {
+   "id": "r:gear_bass_rod",
+   "label": "鲈鱼垂钓者",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 2,
+   "col": 6,
+   "row": 8,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】鱼竿 · T2 · 鲈鱼概率 +40%，其他鱼 -15%",
+   "hidden": true,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_holed_net": {
+   "id": "r:gear_holed_net",
+   "label": "千疮百孔的渔网",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 1,
+   "col": 7,
+   "row": 1,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】鱼竿 · T1 · extra +0.5，所有鱼概率 -25%",
+   "hidden": true,
+   "reqText": "无"
+  },
+  "r:gear_rusty_pick": {
+   "id": "r:gear_rusty_pick",
+   "label": "生锈的鹤嘴锄",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 1,
+   "col": 7,
+   "row": 2,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】镐 · T1 · mining extra +0.4，rare -0.3",
+   "hidden": true,
+   "reqText": "无"
+  },
+  "r:gear_owl_lantern": {
+   "id": "r:gear_owl_lantern",
+   "label": "夜猫子提灯",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 2,
+   "col": 7,
+   "row": 3,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】提灯 · T2 · night，精力消耗 +15%",
+   "hidden": true,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_greedy_basket": {
+   "id": "r:gear_greedy_basket",
+   "label": "贪心背篓",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 3,
+   "col": 7,
+   "row": 4,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】背篓 · T3 · extra +0.5，出行时长 +15%",
+   "hidden": true,
+   "reqText": "Lv. 40"
+  },
+  "r:gear_scholar_compass": {
+   "id": "r:gear_scholar_compass",
+   "label": "学者的罗盘",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 3,
+   "col": 7,
+   "row": 5,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】罗盘 · T3 · 出行时长 -20%，稀有率 -10%",
+   "hidden": true,
+   "reqText": "Lv. 40"
+  },
+  "r:gear_dew_sickle": {
+   "id": "r:gear_dew_sickle",
+   "label": "露水镰刀",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 1,
+   "col": 7,
+   "row": 6,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】镰 · T1 · herb rare +0.12，extra -0.08",
+   "hidden": true,
+   "reqText": "无"
+  },
+  "r:gear_ditzy_pick": {
+   "id": "r:gear_ditzy_pick",
+   "label": "三心二意的镐",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 2,
+   "col": 7,
+   "row": 7,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】镐 · T2 · mining extra +0.25，rare -0.2",
+   "hidden": true,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_wisp_lantern": {
+   "id": "r:gear_wisp_lantern",
+   "label": "鬼火提灯",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 3,
+   "col": 7,
+   "row": 8,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】提灯 · T3 · night + rare 0.1，精力消耗 +20%",
+   "hidden": true,
+   "reqText": "Lv. 40"
+  },
+  "r:gear_old_rod": {
+   "id": "r:gear_old_rod",
+   "label": "钓王的旧竿",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 3,
+   "col": 7,
+   "row": 9,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】鱼竿 · T3 · fishing extra +0.3，rare -0.12",
+   "hidden": true,
+   "reqText": "Lv. 40"
+  },
+  "r:gear_tin_basket": {
+   "id": "r:gear_tin_basket",
+   "label": "铁皮背篓",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 2,
+   "col": 7,
+   "row": 10,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】背篓 · T2 · extra +0.3，出行时长 +10%",
+   "hidden": true,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_stardust_sickle": {
+   "id": "r:gear_stardust_sickle",
+   "label": "星尘镰刀",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 3,
+   "col": 7,
+   "row": 11,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】镰 · T3 · rare +0.15，extra -0.05",
+   "hidden": true,
+   "reqText": "Lv. 40"
+  },
+  "r:gear_late_compass": {
+   "id": "r:gear_late_compass",
+   "label": "迟到的罗盘",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 2,
+   "col": 7,
+   "row": 12,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】罗盘 · T2 · 出行时长 +8%，稀有率 +8%",
+   "hidden": true,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_fish_gloves": {
+   "id": "r:gear_fish_gloves",
+   "label": "抓鱼的手套",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 2,
+   "col": 7,
+   "row": 13,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】工具 · T2 · fishing rare +0.15",
+   "hidden": true,
+   "reqText": "Lv. 20"
+  },
+  "r:gear_twig_tongs": {
+   "id": "r:gear_twig_tongs",
+   "label": "捡树枝的夹子",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 1,
+   "col": 7,
+   "row": 14,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】工具 · T1 · herb extra +0.2",
+   "hidden": true,
+   "reqText": "无"
+  },
+  "r:gear_frenzy_pick": {
+   "id": "r:gear_frenzy_pick",
+   "label": "挖矿狂人镐",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 4,
+   "col": 7,
+   "row": 15,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】镐 · T4 · mining extra +0.6，出行时长 +10%",
+   "hidden": true,
+   "reqText": "Lv. 60"
+  },
+  "r:gear_angler_stool": {
+   "id": "r:gear_angler_stool",
+   "label": "钓鱼佬的板凳",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 1,
+   "col": 7,
+   "row": 16,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】工具 · T1 · fishing rare +0.05，精力消耗 +5%",
+   "hidden": true,
+   "reqText": "无"
+  },
+  "r:gear_nightblind_lantern": {
+   "id": "r:gear_nightblind_lantern",
+   "label": "夜盲的提灯",
+   "kind": "recipe",
+   "custom": true,
+   "group": "g_diy",
+   "series": "新列 8",
+   "tier": 1,
+   "col": 7,
+   "row": 17,
+   "icon": "physical",
+   "iconImg": "",
+   "cost": 1,
+   "pool": "alchemy",
+   "req": {
+    "prev": 0,
+    "prevFrom": [],
+    "skills": [],
+    "attrs": [],
+    "level": 0
+   },
+   "note": "【占位】提灯 · T1 · night，rare -0.1",
+   "hidden": true,
+   "reqText": "无"
   }
  },
  "edges": [

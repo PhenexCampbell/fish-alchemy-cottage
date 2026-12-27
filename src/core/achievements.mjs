@@ -811,6 +811,28 @@ export const CITY_TASK_ACHIEVEMENTS = TASK_CITY_IDS.map((id) => ({
   points: 10,
 }));
 
+const SKYSHIP_RECIPES = ["ship_core4", "ship_balloon4", "ship_keel4", "ship_sail4", "ship_prop4", "ship_helm4", "ship_anchor4", "ship_lamp4"];
+/** 新区域（玛拉利亚 / 浮空群岛）的每城四条足迹成就：抵达 / 设施 / 采集点 / 全足迹。 */
+function newRegionFootprint(nationId) {
+  const nation = NATIONS.find((n) => n.id === nationId);
+  if (!nation) return [];
+  // 组名沿用已有成就的写法（学园那几条写的是「玛拉利亚」而不是国名「马纳利亚」）
+  const groupLabel = nationId === "manalia" ? "玛拉利亚" : nation.label;
+  return nation.cities.flatMap((city) => {
+    const places = cityPlacesOf(city.id);
+    const spots = AREA_MAPS[city.id]?.spots || [];
+    // 学园城 / 云港 早就有专门的「抵达」成就（acad_arrive / sky_arrive，带图纸奖励），
+    // 别再生成一条重复的「抵达」。
+    // （不能在这里读 REGION_ACHIEVEMENTS —— 它正由下面这个数组字面量初始化，会 TDZ 报错）
+    const alreadyHasArrive = city.id === "manaliaacad" || city.id === "skyport";
+    return [
+      ...(alreadyHasArrive ? [] : [{ id: `${nationId}_${city.id}_arrive`, scope: "region", group: groupLabel, city: city.id, label: `抵达${city.label}`, need: 1, kind: "city", target: city.id, icon: `city-${city.id}-small`, reward: { gold: 50 }, points: ACHIEVEMENT_POINTS.city }]),
+      { id: `${nationId}_${city.id}_places`, scope: "region", group: groupLabel, city: city.id, label: `${city.label} · 走遍 ${places.length} 处设施`, need: places.length, kind: "places", target: city.id, targets: places.map((p) => p.id), detail: places.map((p) => ({ id: p.id, label: p.label })), icon: "city-library", reward: { gold: 100 }, points: ACHIEVEMENT_POINTS.places },
+      { id: `${nationId}_${city.id}_spots`, scope: "region", group: groupLabel, city: city.id, label: `${city.label} · 走访 ${spots.length} 个采集点`, need: spots.length, kind: "spots", target: city.id, targets: spots.map((p) => p.id), detail: spots.map((p) => ({ id: p.id, label: PLACES.find((x) => x.id === p.id)?.label || p.id })), icon: "place-forest", reward: { gold: 150 }, points: ACHIEVEMENT_POINTS.spots },
+      { id: `${nationId}_${city.id}_complete`, scope: "region", group: groupLabel, city: city.id, label: `${city.label} · 城市全足迹`, need: 3, kind: "cityComplete", target: city.id, icon: "world-map-small", reward: { gold: 300, alchemyPoints: 1 }, points: 10 },
+    ];
+  });
+}
 export const REGION_ACHIEVEMENTS = [
   { id: "cape_complete", scope: "region", group: REGION.cape, label: `${REGION.cape} · 八城全足迹`, icon: "world-map-small", need: capeCities.length * 4, kind: "regionComplete", target: "cape", reward: { gold: 3000 }, points: ACHIEVEMENT_POINTS.region },
   { id: "whale_set", scope: "region", group: REGION.cape, label: "鲸鱼之歌 · 亲手制成八件套", icon: "good-gear_whale_armor", need: WHALE_RECIPES.length, kind: "craftedSet", targets: WHALE_RECIPES.map(([, id]) => id), reward: { gold: 5000 }, points: 40 },
@@ -820,7 +842,7 @@ export const REGION_ACHIEVEMENTS = [
   {
     id: "acad_arrive", scope: "region", group: "玛拉利亚",
     label: "学园入学 · 抵达马纳利亚学园城", icon: "world-map-small",
-    need: 1, kind: "city", target: "manaliaacad",
+    city: "manaliaacad", need: 1, kind: "city", target: "manaliaacad",
     reward: { gold: 200, recipeIds: ["gear_acad_cap", "gear_acad_coat", "gear_acad_skirt", "gear_acad_shoes", "gear_acad_badge"] },
     points: 10,
   },
@@ -834,7 +856,7 @@ export const REGION_ACHIEVEMENTS = [
   {
     id: "sky_arrive", scope: "region", group: "浮空群岛",
     label: "云港抵达 · 落上第一块浮岛", icon: "world-map-small",
-    need: 1, kind: "city", target: "skyport",
+    city: "skyport", need: 1, kind: "city", target: "skyport",
     reward: { gold: 200, recipeIds: ["gear_sky_visor", "gear_sky_cloak", "gear_sky_gloves", "gear_sky_boots", "gear_sky_belt", "gear_sky_whistle"] },
     points: 10,
   },
@@ -845,6 +867,13 @@ export const REGION_ACHIEVEMENTS = [
     targets: ["gear_sky_visor", "gear_sky_cloak", "gear_sky_gloves", "gear_sky_boots", "gear_sky_belt", "gear_sky_whistle"],
     reward: { gold: 4000, alchemyPoints: 2 }, points: 35,
   },
+  // ── 2026-12-26：玛拉利亚 6 城 + 浮空群岛 7 城的足迹成就（与南方海角同形：抵达/设施/采集点/全足迹）──
+  ...newRegionFootprint("manalia"),
+  ...newRegionFootprint("skyisle"),
+  // 两个新区域的全区域成就
+  { id: "manalia_complete", scope: "region", group: "玛拉利亚", label: "玛拉利亚 · 全境足迹", icon: "world-map-small", need: 4 * (NATIONS.find((n) => n.id === "manalia")?.cities.length || 0), kind: "regionComplete", target: "manalia", reward: { gold: 2000 }, points: ACHIEVEMENT_POINTS.region },
+  { id: "skyisle_complete", scope: "region", group: "浮空群岛", label: "浮空群岛 · 全境足迹", icon: "world-map-small", need: 4 * (NATIONS.find((n) => n.id === "skyisle")?.cities.length || 0), kind: "regionComplete", target: "skyisle", reward: { gold: 2000 }, points: ACHIEVEMENT_POINTS.region },
+  { id: "airship_complete", scope: "region", group: "浮空群岛", label: "飞空艇匠人 · 亲手制成八件飞空艇部件", icon: "good-ship_core4", need: SKYSHIP_RECIPES.length, kind: "craftedSet", targets: SKYSHIP_RECIPES, reward: { gold: 4000, alchemyPoints: 1 }, points: 40 },
   // 38 件商店特产全做成 → 拾遗宝匣（用户 m01580）
   { id: "treasure_set", scope: "global", group: "炼金", name: "特产收藏", level: 1, unit: "件", icon: "good-gear_treasure_box", label: "特产收藏 · 把 38 件小物各做一件", need: SHOP_TREASURE_RECIPES.length, kind: "craftedSet", targets: SHOP_TREASURE_RECIPES, reward: { gold: 6000, recipeId: "gear_treasure_box", alchemyPoints: 2 }, points: 40 },
   ...CITY_TASK_ACHIEVEMENTS,
@@ -946,11 +975,20 @@ function computeCollectSet(w, ws) {
 export const progressOf = (w, a) => {
   syncCounters(w);
   const s = achievementState(w);
-  if (a.kind === "cityComplete") return ["arrive", "places", "spots"].filter((suffix) => {
-    const own = CAPE_ACHIEVEMENTS.find((x) => x.id === `cape_${a.target}_${suffix}`);
-    return own && progressOf(w, own) >= own.need;
-  }).length;
-  if (a.kind === "regionComplete") return CAPE_ACHIEVEMENTS.filter((x) => doneOf(w, x)).length;
+  if (a.kind === "cityComplete") {
+    // 2026-12-26：按「这条成就自己所在组的城市四条」取，别再写死 cape_ 前缀 ——
+    // 玛拉利亚 / 浮空群岛也走同一套四件套（抵达/设施/采集点/全足迹）。
+    const ownList = a.id.startsWith("cape_") ? CAPE_ACHIEVEMENTS : REGION_ACHIEVEMENTS;
+    return ["arrive", "places", "spots"].filter((suffix) => {
+      const own = ownList.find((x) => x.city === a.target && x.kind === ({ arrive: "city", places: "places", spots: "spots" }[suffix]));
+      return own && progressOf(w, own) >= own.need;
+    }).length;
+  }
+  if (a.kind === "regionComplete") {
+    if (a.target === "cape") return CAPE_ACHIEVEMENTS.filter((x) => doneOf(w, x)).length;
+    const list = REGION_ACHIEVEMENTS.filter((x) => x.group === a.group && x.city);
+    return list.filter((x) => doneOf(w, x)).length;
+  }
   if (a.kind === "craftedSet") return a.targets.filter((id) => (Number(w.workshop?.crafted?.[id]) || 0) > 0).length;
   if (a.kind === "taskCity") return a.targets.filter((id) => !!(w.tasks?.done?.[id])).length;
   if (a.kind) return Math.min(a.need, footprintProgress(w, a));
@@ -1119,8 +1157,8 @@ export function achievementCategories(w) {
 // 点这颗按钮后要能继续进同一页；写成 tristain 会让判断失配、整页空白（m03240 图3 就是这个 bug）。
 const REGION_ENTRIES = [
   { id: "cape", name: REGION.cape, open: true },
-  { id: "manalia", name: "玛拉利亚", open: false },
-  { id: "skyisle", name: "浮空群岛", open: false },
+  { id: "manalia", name: "玛拉利亚", open: true },
+  { id: "skyisle", name: "浮空群岛", open: true },
 ];
 export function achievementRegions() {
   return REGION_ENTRIES.map((r) => {
@@ -1182,7 +1220,8 @@ export function achievementSummary(w) {
         claimable: own.filter((x) => x.claimable).length,
       };
     }),
-    regions: [REGION.cape].map((name) => {
+    // 2026-12-26：三个地区都进 regions（以前只给 cape，前端点玛拉利亚/浮空群岛会空白）。
+    regions: REGION_ENTRIES.map((e) => e.name).map((name) => {
       const own = list.filter((x) => x.group === name);
       const entry = REGION_ENTRIES.find((r) => r.name === name);
       // 足迹档 / 生活档分开数（2026-11-26 m00186 之后追加的「街坊的事」属于生活档）：

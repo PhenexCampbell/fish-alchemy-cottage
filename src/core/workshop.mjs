@@ -59,6 +59,7 @@ import {
   // 2026-12-23 用户 m03367：二阶用一阶料「偷工减料」——主料阶位门槛。
   pickTierProblem,
   mainTagSlot,
+  CREDIT_RECIPES,
 } from "./alchemy.mjs";
 // 具名任务链（任务包 9）：三条线、阶段前置、幂等领取。数据与判定都在 quests.mjs，
 // 这里只负责「接取 / 交付 / 发奖」三件事把状态改掉。
@@ -71,6 +72,8 @@ import {
   canAccept,
   pickForStage,
   stagePick,
+  atPrincipalOffice,
+  isPrincipalChain,
 } from "./quests.mjs";
 import { commissionDayKey, bjHour } from "./clock.mjs";
 import { placesForTag, sourcesOf, sourcePlan, tagReach, matReach, acquirePlan, tagTopPlaces, tagTopPlacesAnywhere } from "./sources.mjs";
@@ -207,6 +210,9 @@ const GOOD_CATEGORY_LABEL = {
   tool: "工具",
   curio: "小物",
   skill: "技能",
+  // 2026-12-27 用户拍板（中间产物显示分类）：金属锭归「素材」，共享部件 / 飞艇件归「特殊物品」。
+  material: "素材",
+  special: "特殊物品",
 };
 
 // 显示用分类（用户 m02553 第 1 条）：采集工具从「装备」里拆出来单列一档。
@@ -230,7 +236,14 @@ const FOOD_RECIPES = new Set([
 ]);
 
 export function catOf(recipeId, category) {
-  if (category === "gear" && recipe(recipeId)?.[5]?.slot === "tool") return "tool";
+  if (category === "gear") {
+    const eff = recipe(recipeId)?.[5] || {};
+    if (eff.slot === "tool") return "tool";
+    // 2026-12-27 用户拍板：中间产物不再和刀剑护甲混在一起显示。
+    // 只改显示分类（cat），底层 category 仍是 gear —— 行情/配方数据不动。
+    if (eff.ingot) return "material"; // 金属锭算素材
+    if (eff.type === "component") return "special"; // 毛坯 / 飞艇件算特殊物品
+  }
   if (category === "potion") {
     const e = recipe(recipeId)?.[5] || {};
     if (e.type === "ink") return "ink";
@@ -273,8 +286,10 @@ export function isDiyRecipe(recipeId, category) {
 export function noSellReason(recipeId) {
   const id = String(recipeId || "");
   if (!id) return "";
-  if (/^part_/.test(id)) return "任务部件";
   const eff = recipe(id)?.[5] || {};
+  // 2026-12-27 用户拍板：中间产物（金属锭 / 共享部件 / 飞艇件）不能售卖。
+  if (eff.ingot || eff.type === "component") return "特殊物品";
+  if (/^part_/.test(id)) return "任务部件";
   // 只锁「任务给的限定件」；成就发的图纸做出来的套装是正常装备，能卖。
   if (eff.questOnly) return "任务专属";
   if (/^clover_/.test(id) || /^witch[456]_/.test(id)) return "任务专属";
@@ -297,11 +312,16 @@ const RECIPE_SOURCE_LABEL = {
   // 2026-11-24 用户 m00360：南方海角八城的城市成就发图纸（鲸鱼八件套）。
   // 这条不是「买不到」而是「不该买」—— 走遍八城本身就是奖励前提。
   achievement: "成就给的（走遍南方海角八城）",
+  // 学园学分兑换（2026-12-26 用户 m02307）。
+  credit: "学园学分兑换（校长办公室）",
 };
 
 export function workshopInitial(now) {
   return {
     gold: 120,
+    // 学园学分（2026-12-26 用户 m02307）：学校委托额外给、到校长室兑换 3.5 阶装备。
+    credits: 0,
+    creditBought: {}, // 校长室兑换记录：货品 id → 已兑次数
     materials: {}, // id → 数量
     goods: [], // 成品，见 makeGood()
     equipment: {
@@ -511,6 +531,8 @@ export function ensure(w) {
   if (!w.workshop || typeof w.workshop !== "object")
     w.workshop = workshopInitial(Date.now());
   const s = w.workshop;
+  if (typeof s.credits !== "number" || !Number.isFinite(s.credits)) s.credits = 0;
+  if (!s.creditBought || typeof s.creditBought !== "object") s.creditBought = {};
   if (!s.materials) s.materials = {};
   if (!Array.isArray(s.goods)) s.goods = [];
   if (!s.equipment) s.equipment = workshopInitial(Date.now()).equipment;
@@ -1483,6 +1505,109 @@ export const JOBS_BY_CITY = {
     ["guild", "枝上公会送信", 204, "抱着几封信用吊篮和绳桥跑了一圈，腿都是软的"],
     ["alchemy", "树洞工房刮胶", 240, "把树洞里熏了半年的树胶一块块刮下来，手上黏得张不开"],
   ],
+  // ── 2026-12-25：马纳利亚 6 城 + 浮空群岛 7 城的零活（place 全部是本城设施 id）──
+  pinewind: [
+    ["market", "林缘集市看摊", 192, "替摊主守着一摊药草和干粮，进林子的人来问路就指给他们"],
+    ["inn", "玛卡旅社跑堂", 168, "端了一天的热汤和麦酒，大堂里全是讲森林里的事的人"],
+    ["alchemy", "铁匠铺拉风箱", 246, "给师傅鼓了一下午风，炉火烤得脸发烫，锤声没停过"],
+    ["shop", "药剂店晒药", 174, "把刚收的草药摊在门口晒，一筐一筐翻了一遍"],
+    ["guild", "冒险者公会抄布告", 186, "把新贴的委托抄到册子上，字写得飞快"],
+  ],
+  manaliaacad: [
+    ["inn", "学园宿舍帮工", 162, "给客房换了床单，走廊里来往的都是夹着书的学生"],
+    ["guild", "学园公会送信", 186, "抱着几封回执在回廊里跑，把导师的批条送到各处"],
+    ["library", "尖顶图书馆理架", 144, "把还回来的书按编号插回架子，踮脚够了半天"],
+    ["alchemy", "炼金实验室洗瓶", 228, "洗了一整天烧瓶和试管，手上全是淡淡的药味"],
+    ["eatery", "学院食堂帮厨", 156, "端着托盘在长桌间来回，收摊时厨子塞给她两个面包"],
+    ["school", "校长办公室整理学籍", 198, "在长桌边把一摞学籍册按年级排好，菲娜校长翻了翻说做得挺齐整"],
+  ],
+  stonestep: [
+    ["inn", "法拉旅社帮厨", 162, "削了一下午药材和根茎，灶台边全是药香"],
+    ["guild", "法拉公会抄价", 174, "把当日的药材收购价抄上木牌，站了半天"],
+    ["alchemy", "炼金工坊看火", 246, "守着火候添炭，师傅教她认了几种最容易烧过头的药草"],
+    ["shop", "药材铺分拣", 180, "把新收的药材按成色分堆，手上全是草汁"],
+    ["herbfield", "药草田除草", 156, "在田里蹲了半天，把杂草一根根挑出来"],
+    ["market", "草药集市看摊", 168, "替摊主看着一摊药草，把成捆的草码整齐"],
+  ],
+  bluebay: [
+    ["inn", "麦香旅社帮工", 150, "换了一下午的麦秸床垫，全身都是谷壳"],
+    ["guild", "平原公会记册", 168, "把当天的农活委托一条条登记下来，字写得发酸"],
+    ["market", "谷物集市扛袋", 222, "把一袋袋麦子从车上扛到摊边，肩膀都红了"],
+    ["shop", "大谷仓过秤", 192, "帮人一袋袋过秤记数，谷粒撒了一地"],
+    ["windmill", "风车磨坊添麦", 180, "往磨眼里添了一下午麦子，眉毛都白了"],
+    ["thresh", "麦田割麦", 162, "跟着人把一垄麦子割完，胳膊晒得发红"],
+  ],
+  saltlake: [
+    ["inn", "山谷旅社倒水", 168, "给下工的矿工和铁匠端茶倒水，大堂里总是热的"],
+    ["guild", "矿工公会抄账", 186, "替人抄了几页矿车账，墙上的矿脉图看得眼晕"],
+    ["smith", "熔炉铁匠铺拉风箱", 270, "给老铁匠鼓了一整天风，脸被炉火烤得通红"],
+    ["shop", "宝石加工铺擦石头", 198, "把加工好的宝石一颗颗擦亮，摆回小绒布上"],
+    ["market", "矿石集市搬筐", 228, "把一筐筐矿石从车边码到摊上，手指被划了几道口子"],
+    ["school", "山谷瀑布下捡石子", 126, "在瀑布下的浅潭里摸了一下午卵石，挑出几颗颜色亮的"],
+  ],
+  greenstone: [
+    ["inn", "暖灯旅社劈柴", 174, "把一垛木料劈成细柴，冻僵的手慢慢暖了回来"],
+    ["guild", "关隘公会抄雪线", 186, "把当天的雪线消息抄上木牌，过路的人都围过来看"],
+    ["market", "补给集市看摊", 168, "守着一摊厚手套和干粮，棚顶的雪积了一层"],
+    ["shop", "补给商店搬货", 192, "把一箱箱补给从后面搬到货架上，喘出的气都是白的"],
+    ["gate", "关隘大门扫雪", 150, "把门洞下的雪铲到路边，手冻得几乎握不住锹"],
+    ["school", "城墙望楼巡查", 204, "跟着哨兵在望楼上转了几圈，雪谷的风刮得耳朵疼"],
+  ],
+  goldwheat: [
+    ["inn", "湖滨旅社跑堂", 168, "给来度假的客人端茶送水，窗外的湖面亮了一整天"],
+    ["guild", "湖畔公会抄路线", 180, "把环湖路线抄成纸交给游客，嘴都说干了"],
+    ["market", "花田集市看摊", 168, "替人看着一摊湖鱼和鲜花，把花束扎得整整齐齐"],
+    ["eatery", "湖景饭馆端菜", 186, "端着刚捞上来的鱼在露台上穿来穿去，湖风很舒服"],
+    ["port", "湖滨栈桥搭手", 198, "在栈桥上接船，帮人把货一筐筐往上递"],
+    ["view", "观景台收门票", 144, "在观景台的小窗口收了一下午门票，风景看了个够"],
+  ],
+  skyport: [
+    ["inn", "云港旅社帮工", 168, "给客房换床单，窗外的系泊塔上缆绳一天都没停过响"],
+    ["guild", "空港公会抄班次", 192, "把飞空艇的班次一条条抄上黑板，字总是被手擦花"],
+    ["port", "系泊空港搭手", 246, "在栈台上给飞空艇系缆、递货，风大得差点站不稳"],
+    ["market", "云上集市看摊", 174, "替摊主守着一摊从浮岛运下来的稀奇货，听了一肚子奇闻"],
+    ["warehouse", "货运仓库搬箱", 234, "把一箱箱货码上货架，麻袋把肩膀压得发酸"],
+    ["dock", "船坞码头擦艇壳", 210, "把新打磨的艇壳擦了一遍，木头的纹路亮得很"],
+  ],
+  anvil: [
+    ["inn", "营火旅社添柴", 174, "给大堂的篝火添了一晚上柴，听冒险者讲了一晚上遗迹"],
+    ["guild", "探险者公会抄草图", 198, "把墙上的遗迹草图临了一份，线条画得歪歪扭扭"],
+    ["market", "补给集市看摊", 168, "守着一摊火把和绳索，来问价的人不少"],
+    ["shop", "补给品商店搬货", 192, "把新到的干粮和药水搬上货架，货箱比人还沉"],
+    ["ruin", "遗迹石门外捡碎料", 240, "在石门外的碎砾里翻了一下午，挑出来几块带符文的石片"],
+    ["camp", "帐篷营地帮搭架", 180, "跟着人把一顶帐篷的支架重新立好，手上全是木刺"],
+  ],
+  lampwick: [
+    ["inn", "星湾旅社收拾天窗", 162, "把旅社的天窗擦了一遍，夜里能看见整片星河"],
+    ["guild", "前哨公会登记", 180, "替人把进岛的登记一条条抄好，问东问西的人不少"],
+    ["market", "星湾集市看摊", 168, "守着一摊灯油和航海图，把摊布压了又压"],
+    ["shop", "船具补给上货", 192, "把成捆的帆布和缆索码上货架，绳头勒得手疼"],
+    ["port", "浮空栈台接缆", 210, "在灯塔脚下的栈台上接飞空艇的缆绳，风里带着水汽"],
+  ],
+  cloudtop: [
+    ["inn", "云顶木屋劈柴", 186, "把整垛木料劈成细柴，屋外的山风一直没停"],
+    ["guild", "云顶公会抄湖区图", 198, "把墙上的湖区草图临了一份，标出几个值得去的点"],
+    ["herb", "药材研究屋晒草", 186, "把新采的发光草摊开晒，屋子里的光一明一暗"],
+    ["tent", "补给帐篷理货", 174, "把干粮、绳索和伤药分门别类码好，帐篷里矮得直不起腰"],
+    ["market", "营地集市看摊", 180, "替人看着一摊稀有材料，讲价声比风还急"],
+    ["lake", "云顶湖畔钓鱼", 192, "在湖边蹲了一下午，钓上来两条不认识的鱼"],
+  ],
+  gullport: [
+    ["inn", "重建旅社帮工", 162, "给新砌的客房刷墙，满屋子都是木料和石灰的味道"],
+    ["guild", "复兴公会记工", 174, "把当天的招工和上工名单一条条记下来，纸用了一大摞"],
+    ["workshop", "木工坊推刨子", 240, "跟着师傅推了一下午刨子，刨花堆到了脚边"],
+    ["shop", "建材行搬料", 192, "把钉子、合页和木板一捆捆搬上货架，掌柜忙得没空抬头"],
+    ["market", "工坊集市看摊", 168, "守着一摊新打的家具，问价的多是来重建的工匠"],
+    ["scaffold", "脚手架递料", 204, "在两层架子之间递了一下午木料，下来时腿都是软的"],
+  ],
+  duneport: [
+    ["inn", "花藤旅社换花", 162, "把大堂花瓶里的花换成新开的，满屋子都是甜香"],
+    ["guild", "温室公会抄图谱", 186, "把各种魔法植物的图谱临了一份，画得手都酸了"],
+    ["greenhouse", "玻璃温室修枝", 228, "在穹顶下面剪了一下午的花枝，身上缠满了藤"],
+    ["shop", "炼金材料店分瓶", 186, "把新到的材料按颜色分装进小瓶，贴上手写的标签"],
+    ["arcade", "拱廊商铺看摊", 168, "替人看着一摊香精和花种，闻了一下午各种味道"],
+    ["garden", "魔法植物园浇水", 174, "拎着水壶把整片苗圃浇了一遍，光落在花叶上很漂亮"],
+  ],
 };
 export const JOBS = JOBS_BY_CITY.salin;
 export const JOB_HOURS = 2;
@@ -1804,9 +1929,16 @@ export function learn(w, args, now, events) {
   // 光靠 shopRecipes() 不上架是不够的 —— learn() 是另一条入口，能绕过货架直接学。
   if (RECIPE_SOURCE[rid]?.source === "achievement")
     throw Error("这张是成就给的，买不到 —— 走遍南方海角八城才有");
+  // 2026-12-26：学园学分装备只能到校长办公室学分兑换，不能被学/买/抽到。
+  if (RECIPE_SOURCE[rid]?.source === "credit" || r[5]?.creditOnly)
+    throw Error("这张是学园学分兑换专属，买不到也学不到 —— 去玛拉利亚学园城的校长办公室换");
   // 技能树配方只能花炼金点在树上解锁；通用学习入口不能绕过这条成长线。
   if (RECIPE_SOURCE[rid]?.source === "tree")
     throw Error("这张要去炼金技法树解锁，不能直接花钱学");
+  // 2026-12-27 用户拍板（配方学费）：科技树 / 任务委托 / 天赋都是点数或任务给的，不收钱；
+  // 只有商店（配方小铺 / 铁匠铺）卖的那批才真要付金币。贤者之石走天赋「等价」，不能花钱学。
+  if (RECIPE_SOURCE[rid]?.source === "talent")
+    throw Error("这张是炼金天赋「等价」点出来的，不能花钱学 —— 去天赋里点");
   // 等级门槛（用户 m02685）：高阶配方要炼金等级够才学得会，硬拦。
   const lv = levelsOf(w);
   const needTier = recipeTier(rid);
@@ -1854,6 +1986,8 @@ export function commissionList(w, now) {
   return commissionListFor(day, s.known, myTier(w), city, RECIPE_SOURCE).map((c) => ({
     ...c,
     claimed: claimed.includes(c.index),
+    // 2026-12-26：玛拉利亚一带（学园委托）多给学分，写在单子上。
+    credits: schoolCreditFor(city, c.index),
     have: s.goods.some(
       (g) => g.recipeId === c.recipeId && !equipped.has(g.uid),
     ),
@@ -1892,6 +2026,10 @@ export function claim(w, now, events, args = {}) {
     throw Error("这件正装备着，先取下来再交");
   s.goods = s.goods.filter((g) => g.uid !== cand.uid);
   s.gold += c.reward;
+  // 2026-12-26 用户 m02307：「学校的委托额外学分报酬，可以到校长室兑换」。
+  // 玛拉利亚一带（国别 manalia）的每日委托多给一份学分；其他城没有。
+  const creditGain = schoolCreditFor(city, c.index);
+  if (creditGain > 0) s.credits += creditGain;
   if (!s.claimedDaily || typeof s.claimedDaily !== "object") s.claimedDaily = {};
   s.claimedDaily[key] = [...done, c.index];
   // 兼容老字段：第一单交掉时也写上 claimedDay（历史回填、旧代码都读它）
@@ -1964,6 +2102,8 @@ export function claim(w, now, events, args = {}) {
     bonusLabel: c.bonusLabel || "",
     // 用户 m04863：搭赠从「图纸」换成「成品」，历史里也记一笔，方便查。
     bonusGoodLabel: bonusGood ? bonusGood.label : "",
+    // 2026-12-26：学校委托额外学分也记进历史（没给学分的城是 0）。
+    credits: creditGain || 0,
   });
   bump(w, "quest", 1);
   events.push({
@@ -1987,6 +2127,7 @@ export function claim(w, now, events, args = {}) {
     bonusLabel: c.bonusLabel || "",
     bonusGood: c.bonusGood || "",
     bonusGoodLabel: bonusGood ? bonusGood.label : "",
+    credits: creditGain || 0,
   };
 }
 
@@ -2037,6 +2178,10 @@ export function questPanel(w) {
       unlock: chain.unlock || null,
       // 用户 m05506：封存的线（四叶草 / 魔女）前端要能整块收起来，别占着任务页。
       sealed: chain.sealed || "",
+      // 2026-12-26：校长室线（四叶草 / 学园线）由校长办公室接取与交付，公会那边不重复摆。
+      principal: isPrincipalChain(chain),
+      needCity: chain.needCity || "",
+      minLevel: Number(chain.minLevel) || 0,
       accepted: !!prog.accepted,
       canAccept: accept.ok,
       why: accept.why,
@@ -2057,6 +2202,8 @@ export function questAccept(w, args, now = Date.now()) {
   if (prog.accepted) throw Error("这条任务已经接了");
   const gate = canAccept(chain, s.quests, w);
   if (!gate.ok) throw Error(gate.why);
+  const here = atPrincipalOffice(w, chain);
+  if (!here.ok) throw Error(here.why);
   prog.accepted = true;
   prog.acceptedAt = now;
   for (const rid of QUEST_START_RECIPES[chain.id] || []) {
@@ -2074,6 +2221,8 @@ export function questTurnIn(w, args, now, events) {
   if (!chain) throw Error("没有这条任务");
   const prog = s.quests[chain.id];
   if (!prog || !prog.accepted) throw Error("这条任务还没接");
+  const atOffice = atPrincipalOffice(w, chain);
+  if (!atOffice.ok) throw Error(atOffice.why);
   if (!Array.isArray(prog.done)) prog.done = [];
   const stage = chain.stages.find((st) => !prog.done.includes(st.id));
   if (!stage) throw Error("这条线已经走完了");
@@ -2121,6 +2270,9 @@ export function questTurnIn(w, args, now, events) {
   s.goods = s.goods.filter((g) => !uids.has(g.uid));
   const gold = Math.max(0, Math.round(stage.reward?.gold || 0));
   s.gold += gold;
+  // 2026-12-26：学园线的每一段都带学分（校长室的任务，学分进同一个池子，去校长室兑换）。
+  const creditGain = Math.max(0, Math.round(stage.reward?.credits || 0));
+  if (creditGain > 0) s.credits = (Number(s.credits) || 0) + creditGain;
   for (const rid of stage.reward?.recipes || []) {
     if (!recipe(rid)) throw Error(`任务图纸不存在：${rid}`);
     if (!s.known.includes(rid)) s.known.push(rid);
@@ -2140,6 +2292,7 @@ export function questTurnIn(w, args, now, events) {
     count: picked.length,
     quest: chain.id,
     stage: stage.id,
+    credits: creditGain || 0,
   });
   bump(w, "quest", 1);
   events.push({
@@ -2160,6 +2313,7 @@ export function questTurnIn(w, args, now, events) {
     stage: stage.id,
     title: stage.title,
     gold,
+    credits: creditGain || 0,
     count: picked.length,
     labels: picked.map((g) => g.label),
     next: next ? { id: next.id, title: next.title } : null,
@@ -2606,6 +2760,69 @@ export function stallSell(w, args, now, events, actor) {
 
 // ── 给前端的快照 ─────────────────────────────────────
 const MAT_BY_ID = new Map(MATERIALS.map((m) => [m[0], m]));
+
+// ── 学园学分兑换（2026-12-26 用户 m02307）─────────────────────────────
+// 规则：
+//   · 只有玛拉利亚一带（国别 manalia）的每日委托多给学分：第 1 单 3 分、第 2 单 2 分、第 3 单 1 分；
+//     其他国度的城没有这一个额外档（普通委托照旧只给金币）。
+//   · 学分到学园城的校长办公室兑换，列 8 件「学园制式」3.5 阶装备（Lv40–59 可直接穿戴），
+//     每件标价 6~14 分，首兑后价钱不变、可重复兑（学分是消耗品：每次兑都扣分）。
+//   · 兑换的成品直接进库里（优良品质），不是发图纸 —— 校长室是发装备的地方，不是发配方。
+export const CREDIT_CITIES = ["pinewind", "manaliaacad", "stonestep", "bluebay", "saltlake", "greenstone"];
+export const CREDIT_DAILY_BY_INDEX = [3, 2, 1];
+export function schoolCreditFor(city, index) {
+  if (!CREDIT_CITIES.includes(String(city || ""))) return 0;
+  const i = Number(index);
+  return CREDIT_DAILY_BY_INDEX[i] || 0;
+}
+// 学分商店的货单：id=配方 id、price=学分、tier=显示阶位 3。
+export const CREDIT_SHOP = [
+  { id: "gear_credit_pendant", price: 14 },
+  { id: "gear_credit_robe", price: 12 },
+  { id: "gear_credit_blade", price: 12 },
+  { id: "gear_credit_shield", price: 11 },
+  { id: "gear_credit_hat", price: 10 },
+  { id: "gear_credit_boots", price: 10 },
+  { id: "gear_credit_gloves", price: 10 },
+  { id: "gear_credit_belt", price: 8 },
+];
+export function creditShop(w) {
+  const s = ensure(w);
+  return CREDIT_SHOP.map((it) => {
+    const r = recipe(it.id) || ["", it.id];
+    const e = r[5] || {};
+    return {
+      id: it.id,
+      label: r[1],
+      price: it.price,
+      icon: `/assets/good-${it.id}.webp`,
+      desc: recipeDesc(it.id),
+      stats: scaleEffectForQuality(e, 70),
+      effectText: describeEffect(e, 70),
+      owned: s.goods.filter((g) => g.recipeId === it.id).length,
+      bought: Number(s.creditBought?.[it.id]) || 0,
+      affordable: s.credits >= it.price,
+    };
+  });
+}
+export function redeemCredit(w, args, now, events) {
+  const s = ensure(w);
+  if ((w.base || "salin") !== "manaliaacad") throw Error("学分只能在玛拉利亚学园城的校长办公室兑换");
+  const id = String(args?.id || "");
+  const item = CREDIT_SHOP.find((x) => x.id === id);
+  if (!item) throw Error("校长室的兑换单上没有这一件");
+  if (s.credits < item.price) throw Error(`学分不够：要 ${item.price} 分，现在 ${s.credits} 分`);
+  const r = recipe(id);
+  if (!r) throw Error("没有这件装备的配方");
+  s.credits -= item.price;
+  s.creditBought = s.creditBought || {};
+  s.creditBought[id] = (Number(s.creditBought[id]) || 0) + 1;
+  const score = 70; // 兑换品统一「优良」品质，跟小卖部/委托搭赠同档
+  const q = qualityOf(score);
+  const g = makeGood(w, id, { label: r[1], score, quality: q.key, qualityLabel: q.label, value: priceOf(r[4], score), tint: null }, now, { fromCredit: true });
+  events.push({ id: randomUUID(), type: "credit_redeem", at: now, data: { id, price: item.price, uid: g.uid } });
+  return { ok: true, id, label: r[1], uid: g.uid, price: item.price, credits: s.credits };
+}
 
 export function publicWorkshop(w, now) {
   const s = ensure(w);
@@ -3062,7 +3279,13 @@ export function publicWorkshop(w, now) {
         base,
         effect,
         known: s.known.includes(id),
-        cost: base * RECIPE_LEARN_FACTOR,
+        // 2026-12-27 用户拍板（配方学费）：只有商店卖的（shop 配方小铺 / smith 铁匠铺）才要花金币，
+        // 科技树（炼金点）/ 任务委托 / 成就 / 天赋 / 学分兑换都不花钱 —— cost 对它们报 0，
+        // 界面 / QQ 摘要按「学费 X」读就不会再报一个根本不用付的数。
+        cost: (() => {
+          const src = RECIPE_SOURCE[id]?.source || "";
+          return src === "shop" || src === "smith" ? base * RECIPE_LEARN_FACTOR : 0;
+        })(),
         icon: `/assets/good-${id}.webp`,
         // 用户 m05744 第 4 条「配方（明细要显示获取方式）」：
         // 让配方卡直接说清「这张怎么来的」，不要让人翻技能树猜。
@@ -3164,6 +3387,8 @@ export function publicWorkshop(w, now) {
       tier: recipeTier(x.recipeId),
       tierLabel: TIER_LABEL[recipeTier(x.recipeId)],
       reward: x.reward,
+      // 2026-12-26：学校委托额外学分（玛拉利亚一带才有，别的城是 0）。
+      credits: Number(x.credits) || 0,
       claimed: x.claimed,
       have: x.have,
       // 2026-11-09 m12050：每单额外送一份限量素材（采集地拿不到的）
@@ -3223,6 +3448,8 @@ export function publicWorkshop(w, now) {
     // 具名任务链（任务包 9）：三条线 + 每阶段奖励预览 + 当前阶段够不够交。
     // 前端的那一栏直接读它，不要自己再算一遍「够不够」—— 口径必须跟 questTurnIn 一致。
     questLines: questPanel(w),
+    // 2026-12-26：校长室线（四叶草 + 学园线）单独给校长办公室面板用，跟公会那页分开。
+    principalChains: questPanel(w).filter((l) => l.principal),
     achievements: achievementPanel(w),
     // 成就总览（2026-11-24 重做）：面板顶部「已领 12/34 · 可领 3」+ 分组进度条。
     achievementSummary: achievementSummary(w),

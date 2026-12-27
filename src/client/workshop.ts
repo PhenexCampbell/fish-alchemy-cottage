@@ -35,6 +35,9 @@ const CATEGORY: Record<string, string> = {
   // 服务端 _catOf() 会把 effect.slot === "tool" 的那些改标成 "tool"，
   // 这里补上译名，页签就多出一档「工具」。行情仍旧按 gear 算（CATEGORIES 里没有 tool）。
   tool: "工具",
+  // 2026-12-27 用户拍板：中间产物分显示两档 —— 金属锭归「素材」，共享部件 / 飞艇件归「特殊物品」。
+  material: "素材",
+  special: "特殊物品",
   curio: "小物",
   // 技能卷轴那一类 category 是 "skill"，原来没译名，配方架页签上直接写英文
   // 「skill」—— 用户 m2853 让这一排能分组之后它更显眼了，补上中文。
@@ -881,9 +884,10 @@ export function createWorkshopUI(deps: Deps) {
     head.append(codexBtn);
     // 用户 m08750：再加个分类 —— 素材 / 装备 / 卷轴 / 其他。
     // 箱子里攒到几十件以后，素材和成品混在一起根本找不到东西。
+    // 2026-12-27 用户拍板：多一档「特殊物品」（共享部件 / 飞艇件）；金属锭归「素材」。
     head.append(
       tabs(
-        ["", "mat", "gear", "tool", "scroll", "other"],
+        ["", "mat", "gear", "tool", "special", "scroll", "other"],
         (k) =>
           ({
             "": "全部",
@@ -892,6 +896,7 @@ export function createWorkshopUI(deps: Deps) {
             // 2026-12-23 鱼鱼反馈 fb:mxzux3en：原来分类里没有「工具」，
             // 采集工具（cat=tool）在「装备」页签里一件都查不到，看着像消失了。
             tool: "工具",
+            special: "特殊物品",
             scroll: "卷轴",
             other: "其他",
           })[k] || k,
@@ -908,7 +913,8 @@ export function createWorkshopUI(deps: Deps) {
     fixed.append(head);
 
     const showMats = !chestTab || chestTab === "mat";
-    const showGoods = !chestTab || chestTab !== "mat";
+    // 2026-12-27：素材页签里除了采回来的素材，也列炼好的金属锭（显示分类 material）。
+    const showGoods = true;
 
     if (showMats) {
       // 标签筛选（鱼鱼 fb:mx5k9bx8）：把 93 种素材身上出现过的标签都收上来，
@@ -974,14 +980,25 @@ export function createWorkshopUI(deps: Deps) {
       body.append(fixed, scroll);
       return;
     }
-    // 分类过滤：卷轴在数据里是 scroll（skill 那一类配方 2026-11-13 已取消，留着兼容老存档）。
+    // 分类过滤：优先用服务端算好的显示分类 g.cat（工具 tool / 金属锭 material / 特殊物品 special），
+    // 老数据没有 cat 时退回 category。卷轴/技能卷都归 scroll。
     const catOf = (g: any) => {
-      if (g.category === "gear") return "gear";
-      if (g.category === "scroll" || g.category === "skill") return "scroll";
+      const c = g.cat || g.category || "";
+      if (c === "tool" || c === "special" || c === "material" || c === "gear") return c;
+      if (c === "scroll" || c === "skill") return "scroll";
       return "other";
     };
-    const shownGoods = chestTab ? goods.filter((g: any) => catOf(g) === chestTab) : goods;
-    scroll.append(section(`成品 · ${shownGoods.length} 件`));
+    // 「素材」页签 = 采回来的素材 + 炼好的金属锭（显示分类 material 都在这一档）。
+    const shownGoods = chestTab
+      ? goods.filter((g: any) =>
+          chestTab === "mat" ? catOf(g) === "material" : catOf(g) === chestTab,
+        )
+      : goods;
+    scroll.append(
+      section(
+        chestTab === "mat" ? `金属锭 · ${shownGoods.length} 件` : `成品 · ${shownGoods.length} 件`,
+      ),
+    );
     if (wornCount)
       scroll.append(el("p", `另有 ${wornCount} 件正穿着，去装备配置里换。`, "subtle"));
     if (!shownGoods.length) {
@@ -1009,6 +1026,8 @@ export function createWorkshopUI(deps: Deps) {
         );
         // 穿着的已经不在这个列表里了，只剩「已上架」要标。
         if (g.price != null) card.append(el("em", "已上架 ¥" + g.price, "market-tag"));
+        // 2026-12-27 用户拍板：中间产物（特殊物品 / 金属锭）不能售卖，卡上直接标出来。
+        else if (g.noSell) card.append(el("em", "不可出售", "market-tag"));
         // 2026-12-23 鱼鱼反馈 fb:mxzux3en：装进工具栏的成品在成品库里要能看出「装着中」。
         if ((w.backpack || []).includes(g.uid))
           card.append(el("em", "已在工具栏", "market-tag"));
@@ -1035,6 +1054,8 @@ export function createWorkshopUI(deps: Deps) {
                     { k: "品质", v: g.qualityLabel || "" },
                     { k: "分数", v: String(g.score) },
                     { k: "价值", v: "值 " + g.value },
+                    { k: "品类", v: CATEGORY[catOf(g)] || g.categoryLabel || g.category || "" },
+                    ...(g.noSell ? [{ k: "出售", v: `不可出售（${g.noSell}）` }] : []),
                   ],
             effect: g.effectText || "",
             desc: g.desc || "",
@@ -1478,7 +1499,7 @@ export function createWorkshopUI(deps: Deps) {
     };
     // 大锅这边也照着配方架的「阶 × 品类」分组来（用户 m10611 说的是配方架，
     // 但两页长得一样，只改一边会显得一边乱一边整齐）。大锅本来就只列已学会的。
-    const CAULDRON_CAT_ORDER = ["potion", "food", "ink", "scroll", "gear", "tool", "curio", "skill"];
+    const CAULDRON_CAT_ORDER = ["potion", "food", "ink", "scroll", "gear", "tool", "material", "special", "curio", "skill"];
     const catRankC = (c: string) => {
       const i = CAULDRON_CAT_ORDER.indexOf(c);
       return i < 0 ? 99 : i;
@@ -2006,7 +2027,7 @@ export function createWorkshopUI(deps: Deps) {
       if (c && !cats.includes(c)) cats.push(c);
     }
     cats.sort((a, b) => {
-      const order = ["potion", "food", "ink", "scroll", "gear", "tool", "curio", "skill"];
+      const order = ["potion", "food", "ink", "scroll", "gear", "tool", "material", "special", "curio", "skill"];
       const ia = order.indexOf(a);
       const ib = order.indexOf(b);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -2046,7 +2067,7 @@ export function createWorkshopUI(deps: Deps) {
     // 同一阶内的品类顺序：药水 → 食物 → 材料 → 卷轴 → 装备 → 工具 → 小物。
     // 和上面那排页签的排序是同一个口径（那排是 cats.sort 里写死的 order 数组，
     // 这里不能复用 CAT_ORDER —— 那个常量是技能树的分类，不是配方品类）。
-    const SHELF_CAT_ORDER = ["potion", "food", "ink", "scroll", "gear", "tool", "curio", "skill"];
+    const SHELF_CAT_ORDER = ["potion", "food", "ink", "scroll", "gear", "tool", "material", "special", "curio", "skill"];
     const catRank = (c: string) => {
       const i = SHELF_CAT_ORDER.indexOf(c);
       return i < 0 ? 99 : i;

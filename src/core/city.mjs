@@ -14,6 +14,13 @@
 
 import { material } from "./alchemy.mjs";
 import { MAX_TIER } from "./levels.mjs";
+import {
+  NEW_CITIES,
+  NEW_CITY_SHELF,
+  NEW_CITY_RULES,
+  NEW_EVENT_POOLS,
+  NEW_EVENT_LOOT,
+} from "./city-newdata.mjs";
 
 // kind：square 广场 / shop 店 / guild 公会 / school 学校 / port 港口 / nature 自然 / craft 工房 / inn 旅社
 const SALIN_PLACES = [
@@ -954,6 +961,10 @@ export const CITIES = {
   },
 };
 
+// ── 2026-12-25：马纳利亚 6 城 + 浮空群岛 7 城（用户 m03875 画的城区图/城外图，
+//    数据表在 city-newdata.mjs；这里只做挂载，不改上面八城的任何一条）──
+for (const [nid, nc] of Object.entries(NEW_CITIES)) CITIES[nid] = nc;
+
 /** 默认（也是开局）的据点。 */
 export const CITY = { id: "salin", name: "萨林", kingdom: "托里斯汀王国", desc: CITIES.salin.desc };
 /** 兼容老代码：默认城市的设施表。 */
@@ -1039,6 +1050,8 @@ const CITY_RECIPE_SHELF = {
     "curio_birdnest", "curio_featherpen", "curio_toy", "curio_glassflower",
   ],
 };
+// 2026-12-25：13 座新城的货架（取自 RESERVED 与学园/浮空专属配方）
+Object.assign(CITY_RECIPE_SHELF, NEW_CITY_SHELF);
 
 /**
  * 还没派给任何城的存底 —— 用户 m05572「你也要为后面的地图预留一些」。
@@ -1108,6 +1121,8 @@ const CITY_SHOP_RULES = {
     smith: { maxTier: 3, materials: 4, recipes: 3, gearPerSlot: 2, ingots: 2 },
   },
 };
+// 2026-12-25：13 座新城的商店规则（每城按 guild/recipe/market/smith 通道只配它真有的入口）
+Object.assign(CITY_SHOP_RULES, NEW_CITY_RULES);
 
 /**
  * 配方货架注入：guild（公会小卖部的配方格）与 recipe（配方小铺）两个通道共用一份，
@@ -1232,6 +1247,8 @@ const EVENT_POOLS = {
     { place: "port", kind: "sight", title: "吊篮一趟", text: "吊篮往上走，一整个山谷慢慢从脚底下摊开。" },
   ],
 };
+// 2026-12-25：13 座新城的每日随机事件池
+Object.assign(EVENT_POOLS, NEW_EVENT_POOLS);
 
 // 事件奖励：按日期稳定地从当天地点的常见素材里挑两样。
 // 后面几项是限量素材（采集地采不到），只从城里这些事件里漏出来。
@@ -1311,6 +1328,8 @@ const EVENT_LOOT_BY_CITY = {
     school: ["ink1", "pow2"],
   },
 };
+// 2026-12-25：13 座新城的随机事件掉落表（按本城特产）
+Object.assign(EVENT_LOOT_BY_CITY, NEW_EVENT_LOOT);
 
 /**
  * 素材 id → 哪些城的随机事件能掉它（只算玩家真走得到的地点）。

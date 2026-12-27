@@ -91,7 +91,10 @@ export const QUEST_CHAINS = [
     // 用户 m05506：「四叶草和魔女线是后期，不急玛拉利亚地图开启后才开四叶草任务暂时封存」
     // ⇒ 数据保留（奖励、阶段、图纸都不动），只是先不对外开接取口。
     //   等玛拉利亚地图开放，把这个 sealed 删掉就整条线复活。
-    sealed: "玛拉利亚地图开启后才开这条线，现在还早。",
+    // 2026-12-26 用户 m02307：「记得设计四叶草装备的任务，校长室需要特殊设计」——
+    // 玛拉利亚地图开了，四叶草线不再封存：35 级、到过学园城才能在校门口接到。
+    minLevel: 35,
+    needCity: "manaliaacad",
     stages: [
       {
         id: "clover-1",
@@ -282,48 +285,48 @@ export const QUEST_CHAINS = [
     desc: "校长室递来的第一张单子：先把学园缺的补上，再跟着老师出门走一趟。",
     unlock: null,
     minLevel: 35,
-    sealed: "等马纳利亚学园城（校长室）建好才能接。",
     stages: [
       {
         id: "acad-1",
         title: "书库缺的那味草",
         hint: "草药房的老师说，学园后山的那种青苔快用完了。先攒二十份回来。",
         need: cond({ type: "gather", material: "herb1" }, 20, "青苔"),
-        reward: { gold: 150, label: "150 金币" },
+        reward: { gold: 150, credits: 10, label: "150 金币 · 10 学分" },
       },
       {
         id: "acad-2",
         title: "把后山清一清",
         hint: "后山那片林子里最近不太平。打退十五只，学生才敢去上课。",
         // ⚠️ 填充符：等学园周边采集点设计好，把 __acad_spot_1 换成真实的点 id。
-        need: cond({ type: "kill", spot: "__acad_spot_1" }, 15, "后山的野兽"),
-        reward: { gold: 200, label: "200 金币" },
+        need: cond({ type: "kill", spot: "acadcourt" }, 15, "附近森林的野兽"),
+        reward: { gold: 200, credits: 15, label: "200 金币 · 15 学分" },
       },
       {
         id: "acad-3",
         title: "地下书库的清点",
         hint: "禁书区在地底下，得有人下去走一趟、把里面的东西清干净。",
         // ⚠️ 填充符：等副本做好，把 __acad_dungeon_1 换成真实的点 id。
-        need: cond({ type: "clearSpots", spots: ["__acad_dungeon_1"] }, 1, "地下书库"),
-        reward: { gold: 260, recipes: ["gear_acad_flask"], label: "260 金币 · 学园魔导烧瓶图纸" },
+        need: cond({ type: "clearSpots", spots: ["acadstone"] }, 1, "旧石回廊"),
+        reward: { gold: 260, credits: 20, recipes: ["gear_acad_flask"], label: "260 金币 · 20 学分 · 学园魔导烧瓶图纸" },
       },
       {
         id: "acad-4",
         title: "五张单子",
         hint: "校长说，光会读书不行。先去把柜台上挂着的委托做满五张。",
         need: cond({ type: "commissions" }, 5, "累计委托"),
-        reward: { gold: 320, label: "320 金币" },
+        reward: { gold: 320, credits: 30, label: "320 金币 · 30 学分" },
       },
       {
         id: "acad-5",
         title: "门口的石像",
         hint: "学园大门那两尊石像，夜里会动。老师说那是试炼，不是闹鬼。",
         // ⚠️ 填充符：等头目设计好，把 __acad_boss_1 换成真实的点 id。
-        need: cond({ type: "boss", spot: "__acad_boss_1" }, 1, "守门的石像"),
+        need: cond({ type: "boss", spot: "acadmanalialake" }, 1, "马纳利亚湖的星陨君王"),
         reward: {
           gold: 420,
+          credits: 50,
           recipes: ["gear_acad_prism", "gear_sky_burner"],
-          label: "420 金币 · 星辉棱镜 / 云焰喷灯图纸",
+          label: "420 金币 · 50 学分 · 星辉棱镜 / 云焰喷灯图纸",
         },
       },
     ],
@@ -358,6 +361,11 @@ export function canAccept(chain, quests, w) {
     const lv = Number(w?.levels?.battle?.level || 0);
     if (lv < minLevel) return { ok: false, why: `战斗等级到 Lv.${minLevel} 才能接（现在 Lv.${lv}）` };
   }
+  // 2026-12-26：有的线要人到过某座城才开（四叶草线：先到玛拉利亚学园城、在校长室接）。
+  if (chain.needCity) {
+    const visited = !!(w?.visitedCities || {})[chain.needCity];
+    if (!visited) return { ok: false, why: `先到${chain.needCity === "manaliaacad" ? "玛拉利亚学园城" : chain.needCity}才接得到这条线（校长室）` };
+  }
   const u = chain.unlock;
   if (!u) return { ok: true, why: "" };
   const up = quests?.[u.chain];
@@ -370,6 +378,16 @@ export function canAccept(chain, quests, w) {
       why: `要先交完「${upChain?.name || u.chain}」的「${upStage?.title || u.stage}」`,
     };
   }
+  return { ok: true, why: "" };
+}
+/** 这条线是不是「校长室线」（只能在学园城的校长办公室接/交）。 */
+export const isPrincipalChain = (chain) => !!chain && (chain.id === "clover" || chain.id === "acad" || chain.needCity === "manaliaacad");
+/** 校长室线的接取/交付额外要求：人就在学园城（在校长办公室逛过一次会 noteHere，这里只认据点城）。 */
+export function atPrincipalOffice(w, chain) {
+  if (!isPrincipalChain(chain)) return { ok: true, why: "" };
+  if ((w?.base || "salin") !== "manaliaacad")
+    return { ok: false, why: "这条线要人在玛拉利亚学园城、到校长办公室才办得了" };
+  // 学园线是校长室递来的委托，跟四叶草线一样在校长办公室接与交。
   return { ok: true, why: "" };
 }
 

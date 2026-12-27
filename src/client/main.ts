@@ -1445,15 +1445,20 @@ function innTeleport(button?: HTMLButtonElement) {
   const base = inn.city || "";
   const tp = inn.teleport || {};
   open("传送阵 · 去哪座城");
+  // 2026-12-27 用户 m03483：浮空群岛各城只能搭飞空艇（走路、马车、传送阵都不行）。
+  const hereSky = !!all.find((c: any) => c.mine)?.skyisle;
   const tip = element(
     "p",
-    tp.away
+    (tp.away
       ? "她还在外面，回来以后才能走传送阵。没去过的城本来也只能走路或雇马车。"
       : tp.ready
         ? "去过（住过一晚）的城可以直接传送，不要钱、不花路上时间；没去过的得自己走过去或者雇马车。"
         : "传送阵冷却中，还剩 " +
           (tp.leftLabel || "一会儿") +
-          "。这期间去没去过的城照旧走路或雇马车。",
+          "。这期间去没去过的城照旧走路或雇马车。") +
+      (hereSky
+        ? "浮空群岛的城只能搭飞空艇——这里传送阵到不了，得去城里的码头搭飞空艇。"
+        : "浮空群岛的城只能搭飞空艇，传送阵到不了。"),
     "subtle",
   );
   const grid = element("div", "", "city-travel-grid");
@@ -1468,8 +1473,8 @@ function innTeleport(button?: HTMLButtonElement) {
         "p",
         air.enabled
           ? air.here
-            ? "飞空艇：这座城市有码头，可以飞往 " + ports.map((p: any) => p.label).join("、") + "。"
-            : "飞空艇：这座城市没有码头，得先到有码头的城才能飞。"
+            ? "飞空艇：这座城市有码头（只有各区域主城和浮空群岛各城有），可以飞往 " + ports.map((p: any) => p.label).join("、") + "。"
+            : "飞空艇：这座城市没有码头——飞空艇只在各区域的主城（萨林、马纳利亚学园城）和浮空群岛各城；要飞得先回本区主城。"
           : air.note || "飞空艇还没开通。",
         "subtle city-travel-air",
       ),
@@ -1492,24 +1497,32 @@ function innTeleport(button?: HTMLButtonElement) {
     card.append(shot, name, note);
     // 2026-12-26：别的国度去不了 —— 传送阵只连通同一大区域，跨区只能去码头搭飞空艇。
     const farNation = c.sameNation === false;
+    // 2026-12-27 用户 m03483：浮空群岛各城只能搭飞空艇，连本区域之内的传送阵也不通。
+    const bySky = c.skyisle === true;
     const tag = element(
       "em",
       c.mine
         ? "就是这儿"
-        : farNation
-          ? c.nationLabel + " · 要搭飞空艇"
-          : c.visited
+        : bySky
+          ? c.nationLabel + " · 只能搭飞空艇"
+          : farNation
+            ? c.nationLabel + " · 要搭飞空艇"
+            : c.visited
             ? tp.ready
               ? "传送 · 免费"
               : "传送冷却中"
             : "没去过 · 走过去",
       "city-travel-tag" +
-        (c.mine ? " is-here" : farNation ? " is-cool" : c.visited ? (tp.ready ? " is-tp" : " is-cool") : ""),
+        (c.mine ? " is-here" : bySky || farNation ? " is-cool" : c.visited ? (tp.ready ? " is-tp" : " is-cool") : ""),
     );
     card.append(tag);
     if (c.mine) {
       card.disabled = true;
       card.classList.add("is-off");
+    } else if (bySky) {
+      card.disabled = true;
+      card.classList.add("is-off");
+      card.title = "浮空群岛的城只能搭飞空艇进出，传送阵通不了浮在云上的岛";
     } else if (farNation) {
       card.disabled = true;
       card.classList.add("is-off");
@@ -1524,6 +1537,11 @@ function innTeleport(button?: HTMLButtonElement) {
 
 /** 传送阵第二步：单独一段确认，避免点一下就上路。 */
 function confirmTeleport(city: any, button?: HTMLButtonElement): void {
+  // 2026-12-27 用户 m03483：浮空群岛的城只能搭飞空艇，传送阵到不了。
+  if (city.skyisle) {
+    notice("浮空群岛的城只能搭飞空艇，传送阵到不了。");
+    return;
+  }
   const inn = (world as any)?.inn || {};
   const tp = inn.teleport || {};
   const coachCost = Number(inn.coachCost) || 0;
@@ -1633,12 +1651,23 @@ function openPort(_placeId?: string) {
     (Array.isArray(air.ports) ? air.ports : []).map((p: any) => p.id as string),
   );
   const airMs = Number(air.ms) || 0;
+  // 2026-12-27 用户 m03483：飞空艇只在各区域主城 + 浮空群岛各城；浮空群岛只能搭飞空艇。
+  const hereDock = ports.has(base);
+  const hereSky = !!all.find((c: any) => c.mine)?.skyisle;
   open("码头 · 去哪座城");
   body.append(
     element(
       "p",
       air.enabled
-        ? "飞空艇通着：两头都有码头的城能直飞，天上走 " + Math.round(airMs / 60000) + " 分钟。"
+        ? hereDock
+          ? hereSky
+            ? "浮空群岛各城之间只能搭飞空艇（浮在云上，没有路也没有马车）；这儿也有飞去萨林、马纳利亚学园城的班次，天上走 " +
+              Math.round(airMs / 60000) +
+              " 分钟。"
+            : "飞空艇通着：两头都有码头的城能直飞（飞空艇只在各区域的主城和浮空群岛各城），天上走 " +
+              Math.round(airMs / 60000) +
+              " 分钟。"
+          : "这座城市没有飞空艇码头——飞空艇只在各区域的主城（萨林、马纳利亚学园城）和浮空群岛各城。同区域的城可以走路或雇马车去；要飞去别的大区域，得先回本区主城的码头。"
         : "飞空艇还没开通，" + (air.note || "等云港那边把班次排出来。"),
       "subtle city-travel-air",
     ),
@@ -1661,26 +1690,40 @@ function openPort(_placeId?: string) {
       const flyable = !!air.enabled && ports.has(base) && ports.has(c.id);
       // 2026-12-26：跨大区域只能搭飞空艇 —— 别的国度只能「直飞」或者灰着。
       const farNation = c.sameNation === false;
-      const canGo = flyable || !farNation;
+      // 2026-12-27 用户 m03483：浮空群岛各城只能搭飞空艇，没有走路/马车。
+      const sky = c.skyisle === true;
+      // 陆路只存在于同一个大区域、且两头都不是浮空群岛的城市之间。
+      const canLand = !farNation && !sky && !hereSky;
+      const canGo = flyable || canLand;
       card.append(
         element(
           "em",
           c.mine
             ? "就是这儿"
             : flyable
-              ? "飞空艇 · 直飞"
-              : farNation
-                ? c.nationLabel + " · 没有航班"
-                : c.visited
+              ? sky
+                ? "飞空艇 · 浮空群岛"
+                : "飞空艇 · 直飞"
+              : canLand
+                ? c.visited
                   ? "去过 · 走过去"
-                  : "没去过 · 走过去",
+                  : "没去过 · 走过去"
+                : c.nationLabel + " · 没有航班",
           "city-travel-tag" + (c.mine ? " is-here" : flyable ? " is-tp" : ""),
         ),
       );
       if (c.mine || !canGo) {
         card.disabled = true;
         card.classList.add("is-off");
-        if (!c.mine) card.title = farNation ? "跨大区域只能搭飞空艇；这座城市没有通航" : "";
+        if (!c.mine) {
+          card.title = sky || hereSky
+            ? "浮空群岛的城只能搭飞空艇——只有主城和浮空群岛各城有飞空艇码头"
+            : farNation
+              ? hereDock
+                ? "跨大区域只能搭飞空艇；飞空艇只到各区域主城和浮空群岛各城"
+                : "跨大区域只能搭飞空艇；先回本区主城的码头再飞"
+              : "";
+        }
       } else {
         card.onclick = () => confirmPort(c, flyable, _placeId);
       }
@@ -1701,6 +1744,11 @@ function openPort(_placeId?: string) {
 /** 码头的第二步：说清走法，别点一下就上路。 */
 function confirmPort(city: any, flyable: boolean, placeId?: string): void {
   const inn = (world as any)?.inn || {};
+  const all: any[] = Array.isArray(inn.cities) ? inn.cities : [];
+  // 2026-12-27 用户 m03483：浮空群岛只能搭飞空艇；陆路只在同区两座陆地城之间。
+  const hereSky = !!all.find((c: any) => c.mine)?.skyisle;
+  const sky = city.skyisle === true;
+  const canLand = city.sameNation !== false && !sky && !hereSky;
   const coachCost = Number(inn.coachCost) || 0;
   const coachMs = Number(inn.coachMs) || 0;
   const walkMs = Number(city.walkMs) || coachMs * 2 || 0;
@@ -1718,13 +1766,19 @@ function confirmPort(city: any, flyable: boolean, placeId?: string): void {
     city.desc ? element("p", city.desc, "subtle") : element("p", "", ""),
     element(
       "p",
-      city.sameNation === false
-        ? "这里是另一个大区域，只能搭飞空艇过去。"
-        : (flyable ? "两头都有码头，能搭飞空艇直飞；" : "") +
-          "也能走过去（约 " +
-          mins(walkMs) +
-          "）" +
-          (coachCost > 0 ? "，或者雇马车（" + coachCost + " 金，约 " + mins(coachMs) + "）。" : "。"),
+      sky || hereSky
+        ? flyable
+          ? "浮空群岛是浮在云上的岛——只能搭飞空艇过去，没有路，也雇不了马车。"
+          : "这里只能搭飞空艇进出；这座城市没有飞空艇码头。"
+        : city.sameNation === false
+          ? flyable
+            ? "这里是另一个大区域，只能搭飞空艇过去。"
+            : "跨大区域只能搭飞空艇；这座城市没有飞空艇码头。"
+          : (flyable ? "两头都有码头，能搭飞空艇直飞；" : "") +
+            "也能走过去（约 " +
+            mins(walkMs) +
+            "）" +
+            (coachCost > 0 ? "，或者雇马车（" + coachCost + " 金，约 " + mins(coachMs) + "）。" : "。"),
       "subtle city-travel-timing",
     ),
   );
@@ -1738,8 +1792,8 @@ function confirmPort(city: any, flyable: boolean, placeId?: string): void {
     };
     row.append(fly);
   }
-  const sameNation = city.sameNation !== false;
-  if (sameNation) {
+  // 2026-12-27 用户 m03483：浮空群岛没有陆路（走路/马车都不行），只有同区陆地城之间才有。
+  if (canLand) {
     const walk = element("button", "走过去（约 " + mins(walkMs) + "）", "") as HTMLButtonElement;
     walk.type = "button";
     walk.onclick = () => {
@@ -1748,7 +1802,7 @@ function confirmPort(city: any, flyable: boolean, placeId?: string): void {
     };
     row.append(walk);
   }
-  if (coachCost > 0 && sameNation) {
+  if (coachCost > 0 && canLand) {
     const coach = element(
       "button",
       "雇马车 · " + coachCost + " 金",

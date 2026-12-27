@@ -15,7 +15,8 @@ type Deps = {
       | "market"
       | "recipeshop"
       | "smith"
-      | "harbor",
+      | "harbor"
+      | "principal",
     placeId?: string,
   ) => void;
   // 旅社借锅炼金（用户 m03131「旅社可以炼金（需要带炼金套装）」）：
@@ -48,6 +49,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") 
 // 但和 recipeshop 不同的是：自己城的那个也能进（用户就是住在月镜镇、
 // 点月镜镇熔炉工房时发现进去变成自家大锅的）。
 const READY_ENTER = new Set([
+  // 2026-12-26：校长办公室（学园学分兑换 + 四叶草任务链接取）。
+  "principal",
   "workshop",
   "guild",
   "inn",
@@ -364,6 +367,13 @@ const resolve = (id?: string) => {
       go.type = "button";
       go.textContent = "搭飞空艇";
       go.onclick = () => enter("harbor", id);
+      row.append(go);
+    } else if (p.enter === "principal") {
+      // 校长办公室（2026-12-26）：点进去开校长室面板（学分兑换 + 四叶草线）。
+      // 不是场景房间，进一次 city_visit 让这里的随机事件照旧可领。
+      const go = el("button", "进校长办公室", "primary") as HTMLButtonElement;
+      go.type = "button";
+      go.onclick = () => void enterWithEvent("principal", id);
       row.append(go);
     } else if (p.enter && !READY_ENTER.has(p.enter)) {
       // 用户 m16948：空港/码头这类还没做的屋子，别再给一颗点了会掉进工房的

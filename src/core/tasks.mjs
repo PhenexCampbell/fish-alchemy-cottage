@@ -25,11 +25,15 @@ import { CITIES } from "./city.mjs";
 import { RECIPES, MATERIALS } from "./alchemy.mjs";
 import { PLACES } from "./places.mjs";
 import { AREA_MAPS } from "./region.mjs";
+// 成就计数器（计数型恶搞任务读它）：achievements.mjs 只依赖 alchemy/region/places/city/combat，
+// 不回头 import tasks，没有环。
+import { syncCounters } from "./achievements.mjs";
 
 export const TASK_KINDS = {
   main: { label: "主线", desc: "一路走下来必然要过的坎，过了给技能点。" },
   guide: { label: "攻略", desc: "把一片地方的敌人清干净。按阶位一批一批放，不一起堆给你。" },
   random: { label: "随机", desc: "走到哪儿都可能撞上的事。每座城固定 10 件，做完就没了。" },
+  prank: { label: "恶搞", desc: "两片新区域流传的怪事，办的都不是正经事，换回来的也是些邪门玩意儿。" },
 };
 
 // ── 需求类型的说明文本（前端只读这个，别自己拼） ──────────
@@ -84,6 +88,12 @@ export function needText(need, meta = {}) {
       return `去野外打怪找回 ${itemLabel(n.item)} ×${n.count}`;
     case "level":
       return n.track === "battle" ? `战斗等级到 ${n.count} 级` : `炼金等级到 ${n.count} 级`;
+    case "counter": {
+      const c = PRANK_COUNTER_LABEL[n.key];
+      return c ? `累计${c[0]} ×${n.count} ${c[1]}` : `累计 ${n.key} ×${n.count}`;
+    }
+    case "gained":
+      return `累计获得 ${MAT_LABEL[n.material] || n.material} ×${n.count}`;
     default:
       return "把它办完";
   }
@@ -300,6 +310,9 @@ function parseNeed(raw) {
     case "visit": return { type: "visit", place: a };
     // drop:<道具id>:<数量> —— 打野怪随机掉的任务道具（见 TASK_ITEMS）。
     case "drop": return { type: "drop", item: a, count: Number(b) || 1 };
+    // counter:<成就计数器键>:<数量> —— 恶搞任务的「奇怪条件」（累计击败/炸锅/炼成…）。
+    case "counter": return { type: "counter", key: a, count: Number(b) || 1 };
+    case "gained": return { type: "gained", material: a, count: Number(b) || 1 };
     default: return { type: "none" };
   }
 }
@@ -349,7 +362,118 @@ export const RANDOM_TASKS = Object.entries(RANDOM_RAW).flatMap(([city, rows]) =>
   }),
 );
 
-export const ALL_TASKS = [...MAIN_TASKS, ...GUIDE_TASKS, ...RANDOM_TASKS];
+// ── 恶搞任务（2026-12-27）：玛拉利亚 6 城 + 浮空群岛 7 城 各 1 条 ──
+// 用户 12-23 定的「奇怪条件」：把 12-23 定下的条件做成新区域的奇怪委托，
+// 办的都不是正经事，换回来的是 12 件恶搞饰品 + 1 张鲈鱼垂钓者图纸。
+// 条件都走成就计数器（counter:键:数量）或累计获得（gained:素材:数量）——
+// 和成就那边同一本账，不另开计数器。
+// 「鲈鱼王认证」原话是上交 100 条鲈鱼：储物箱单素材上限 99，所以改成
+// 「累计获得 鲈鱼 ×100」（gained 读 workshop.gained，不受 99 限制）。
+const PRANK_COUNTER_LABEL = {
+  killGoblin: ["击败地精", "只"],
+  killConstruct: ["击败构造体", "只"],
+  killDragon: ["击败龙族", "只"],
+  killBeast: ["击败野兽", "只"],
+  killUndead: ["击败死灵", "只"],
+  killFish: ["击败鱼类", "只"],
+  brewFail: ["炸锅", "次"],
+  brew: ["炼成", "次"],
+  gather: ["带回素材", "份"],
+  trip: ["出门远征", "趟"],
+};
+const PRANK_CITIES = [
+  {
+    city: "pinewind", id: "prank_pinewind_fishking", title: "一百条鲈鱼",
+    desc: "玛卡镇的公会门口贴着一张褪色的告示：谁能累计钓到一百条鲈鱼，老渔民就把压箱底的证书让出来。没人知道那证书是真是假。",
+    need: { type: "gained", material: "fish_bass", count: 100 },
+    reward: { gold: 260, recipeId: "gear_joke_fishking" },
+  },
+  {
+    city: "manaliaacad", id: "prank_acad_goggles", title: "捡漏者的眼镜",
+    desc: "学园城的一位老教授说：捡过一千样东西的人，才配得上他这副眼镜。",
+    need: { type: "counter", key: "gather", count: 1000 },
+    reward: { gold: 220, recipeId: "gear_joke_goggles" },
+  },
+  {
+    city: "stonestep", id: "prank_stonestep_badluck", title: "炸锅十次",
+    desc: "法拉镇以炼金术闻名。镇上的炼金师们说，连炸十锅还没放弃的人，才配得上那枚倒霉蛋护符。",
+    need: { type: "counter", key: "brewFail", count: 10 },
+    reward: { gold: 180, recipeId: "gear_joke_badluck" },
+  },
+  {
+    city: "bluebay", id: "prank_bluebay_mala", title: "五百份收成",
+    desc: "卡米希尔平原今年大丰收。田埂上的老农把一串磨得发亮的木念珠挂在稻草人身上：收够五百份东西，它就归你。",
+    need: { type: "counter", key: "gather", count: 500 },
+    reward: { gold: 180, recipeId: "gear_joke_mala" },
+  },
+  {
+    city: "saltlake", id: "prank_saltlake_golem", title: "会动的铁疙瘩",
+    desc: "卡伦西亚山谷的晶石洞里，那些铁疙瘩最近越来越多了。镇上的人说，打倒一千个，这枚齿轮就归你。",
+    need: { type: "counter", key: "killConstruct", count: 1000 },
+    reward: { gold: 320, recipeId: "gear_joke_golembreaker" },
+  },
+  {
+    city: "greenstone", id: "prank_greenstone_dragon", title: "龙脊雪山上的屠户",
+    desc: "霜脊山谷的猎人协会挂了块铜牌：在龙脊雪山的传说里，屠过五百条龙族的人才有资格拿走它。",
+    need: { type: "counter", key: "killDragon", count: 500 },
+    reward: { gold: 360, recipeId: "gear_joke_dragonslayer" },
+  },
+  {
+    city: "goldwheat", id: "prank_goldwheat_bassrod", title: "鲈鱼垂钓者",
+    desc: "艾尔米西亚湖的湖心栈桥上坐着个老头，只钓鲈鱼。他说只要你能攒下三十条鲈鱼，就把他那根鱼竿的图纸给你。",
+    need: { type: "gather", material: "fish_bass", count: 30 },
+    reward: { gold: 200, recipeId: "gear_joke_bass_rod" },
+  },
+  {
+    city: "skyport", id: "prank_skyport_goblin", title: "云港的哥布林",
+    desc: "飞艇货场的哥布林把搬运工折腾得够呛。云港的公会悬赏：谁能累计打倒五百只哥布林，就把这枚兽牙徽章别在他胸前。",
+    need: { type: "counter", key: "killGoblin", count: 500 },
+    reward: { gold: 300, recipeId: "gear_joke_goblinbadge" },
+  },
+  {
+    city: "anvil", id: "prank_anvil_undead", title: "夜空遗迹的鬼火",
+    desc: "夜空遗迹里游荡的鬼火一到夜里就格外精神。遗迹看守说，累计打倒五百个亡者之流，这截银十字就送给你。",
+    need: { type: "counter", key: "killUndead", count: 500 },
+    reward: { gold: 300, recipeId: "gear_joke_undeadfoe" },
+  },
+  {
+    city: "lampwick", id: "prank_lampwick_cat", title: "猫的护符",
+    desc: "夜星湾的渔夫们最近很头疼——海里的鱼都被一只猫盯上了。他说你只要累计打倒两百条鱼，这个小猫爪印就归你。",
+    need: { type: "counter", key: "killFish", count: 200 },
+    reward: { gold: 160, recipeId: "gear_joke_cat_charm" },
+  },
+  {
+    city: "cloudtop", id: "prank_cloudtop_glass", title: "五百炉玻璃",
+    desc: "云顶湖的玻璃匠说，连着开五百炉火的人，手稳得能捏住玻璃——所以这枚拳头大小的玻璃蛋只能给他。",
+    need: { type: "counter", key: "brew", count: 500 },
+    reward: { gold: 340, recipeId: "gear_joke_glasscannon" },
+  },
+  {
+    city: "gullport", id: "prank_gullport_beast", title: "浮岛上的野兽",
+    desc: "卡拉米特浮岛的羊毛被野兽叼走了一半。岛民们放话：累计打倒一千只野兽，这撮狼毛就归谁。",
+    need: { type: "counter", key: "killBeast", count: 1000 },
+    reward: { gold: 300, recipeId: "gear_joke_beastbane" },
+  },
+  {
+    city: "duneport", id: "prank_duneport_floatstone", title: "飘起来的石头",
+    desc: "希米尔德浮岛上的老人已经出门三百趟了。他说等你累计出门次数跟他一样多，就把这块不肯落地的石头送给你。",
+    need: { type: "counter", key: "trip", count: 300 },
+    reward: { gold: 260, recipeId: "gear_joke_floatstone" },
+  },
+];
+export const PRANK_TASKS = PRANK_CITIES.map((t) => ({
+  id: t.id,
+  kind: "prank",
+  city: t.city,
+  title: t.title,
+  desc: t.desc,
+  trigger: { kind: "place", city: t.city, place: "guild" },
+  turnIn: { kind: "place", city: t.city, place: "guild" },
+  need: t.need,
+  reward: t.reward,
+}));
+
+export const ALL_TASKS = [...MAIN_TASKS, ...GUIDE_TASKS, ...RANDOM_TASKS, ...PRANK_TASKS];
 const BY_ID = new Map(ALL_TASKS.map((t) => [t.id, t]));
 
 export function taskById(id) {
@@ -438,6 +562,14 @@ export function taskProgress(w, task) {
       const hist = Array.isArray(ws.claimHistory) ? ws.claimHistory : [];
       return hist.filter((h) => !h.quest).length;
     }
+    case "counter": {
+      // 恶搞任务：读成就计数器那本账（击杀分族 / 炸锅 / 炼成 / 带回素材 / 出门…）。
+      // 先同步一次，老存档的 counters 才会从 enemiesBeaten / gained 这些总账回填。
+      try { syncCounters(w); } catch {}
+      return Number(w?.achievements?.counters?.[n.key]) || 0;
+    }
+    case "gained":
+      return Number((ws.gained || {})[n.material]) || 0;
     default:
       return 0;
   }

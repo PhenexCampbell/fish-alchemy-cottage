@@ -1699,10 +1699,20 @@ export function apply(w, command, actor, now, events) {
     const fromNation = cityOf(w.base || CITY.id)?.nation || "tristain";
     const toNation = cityOf(target)?.nation || "tristain";
     const NATION_NAME = { tristain: "托里斯汀", manalia: "玛拉利亚", skyisle: "浮空群岛" };
+    // 2026-12-27 用户 m03483：「飞空艇要改，只有几个区域的主城才能用飞空艇，
+    // 但是浮空群岛每个城市必须用飞空艇，马车不行因为是浮空岛」。
+    // ⇒ 浮空群岛每一座城都只有飞空艇这一条路：走路、马车、传送阵全拦下。
+    if ((fromNation === "skyisle" || toNation === "skyisle") && !args.airship) {
+      if (args.teleport)
+        throw Error("浮空群岛的城只能搭飞空艇进出，传送阵通不了浮在云上的岛");
+      if (args.coach)
+        throw Error("浮空群岛是浮空岛，马车到不了 —— 只能搭飞空艇");
+      throw Error("浮空群岛各城只能搭飞空艇进出 —— 浮在云上，没有路可以走过去");
+    }
     if (fromNation !== toNation && !args.airship) {
       if (args.teleport)
-        throw Error(`传送阵只能在同一大区域里用；去${NATION_NAME[toNation] || toNation}得去码头搭飞空艇`);
-      throw Error("跨大区域只能去码头搭飞空艇；走路和马车到不了别的国度");
+        throw Error(`传送阵只能在同一大区域里用；去${NATION_NAME[toNation] || toNation}得去主城码头搭飞空艇`);
+      throw Error("跨大区域只能去主城码头搭飞空艇；走路和马车到不了别的国度");
     }
     // CITIES 里叫 name，NATIONS 里叫 label —— 统一取一个显示名
     const info = knownCity || CITY;
@@ -1722,8 +1732,15 @@ export function apply(w, command, actor, now, events) {
     // 判定放在 hasOwnAirship（workshop.mjs），用炼制账本，卖成品也不会丢掉航程。
     if (args.airship) {
       if (!AIRSHIP.enabled) throw Error(AIRSHIP.note);
-      if (!cityHasAirship(w.base || CITY.id)) throw Error("这座城没有飞空艇码头，得先到有码头的城才能飞");
-      if (!cityHasAirship(target)) throw Error("那边没有飞空艇码头");
+      // 2026-12-27 用户 m03483：飞空艇码头只在各区域的主城（和浮空群岛每个城）——
+      // 别的地方要飞，先回自己这一区的主城；飞也只飞到主城。
+      const fromCity = cityOf(w.base || CITY.id);
+      const fromLabel = fromCity?.label || infoName;
+      const homeNation = NATIONS.find((n) => n.id === fromNation);
+      if (!cityHasAirship(w.base || CITY.id))
+        throw Error(`${fromLabel}没有飞空艇码头 —— 只有主城才有。得先回${homeNation?.capital || "主城"}才能搭飞空艇`);
+      if (!cityHasAirship(target))
+        throw Error(`飞空艇只到各区域的主城和浮空群岛各城，${infoName}没有飞空艇码头`);
       if (w.travel.current) throw Error("她还在外面呢");
       const ownShip = hasOwnAirship(w);
       const flyMs = ownShip ? Math.round(AIRSHIP.ms / 2) : AIRSHIP.ms;
@@ -2303,7 +2320,7 @@ export function publicWorld(w, now) {
           note: hasOwnAirship(w)
             ? "码头停着你自己的飞空艇，航程只要 45 分钟（八件套齐了才有的待遇）。"
             : AIRSHIP.note,
-          // 本站有没有码头（没有的话，将来那颗「搭飞空艇」按钮要禁用并说明原因）
+          // 本站有没有码头（2026-12-27 起只有主城和浮空群岛各城有）
           here: cityHasAirship(base),
           // 哪些城有码头 —— 只列三国有定义的城（含还没画城区图的马纳利亚/云港）
           ports: NATIONS.flatMap((n) =>
@@ -2327,6 +2344,10 @@ export function publicWorld(w, now) {
                 nationLabel: n.label,
                 // 2026-12-26：跨大区域只能搭飞空艇 —— 前端据此把别国城标成「只能飞」
                 sameNation: n.id === fromNation,
+                // 2026-12-27 用户 m03483：浮空群岛各城只能搭飞空艇（没有走路/马车/传送阵）；
+                // hasAirship = 这座城有没有飞空艇码头（决定能不能直飞）。
+                skyisle: n.id === "skyisle",
+                hasAirship: cityHasAirship(c.id),
                 mine: c.id === base,
               visited: !!w.visitedCities[c.id],
               playable: true,

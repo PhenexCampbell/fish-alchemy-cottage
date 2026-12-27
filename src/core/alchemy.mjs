@@ -120,6 +120,7 @@ export const MATERIALS = [
   ["coral2", "珊瑚枝", 2, 18, ["海", "石"]],
   ["fish3", "灯笼鱼", 3, 40, ["鱼", "水", "光"]],
   ["eel1", "鳗鱼", 2, 16, ["鱼", "兽"]],
+  ["fish_bass", "鲈鱼", 2, 18, ["鱼", "水"]],
   ["shell3", "螺旋壳", 2, 16, ["海"]],
   // 兽：皮、骨、肉、爪、尾、鳞、毛、奶、黏液
   ["claw2", "利爪", 2, 14, ["兽", "骨"]],
@@ -1310,7 +1311,7 @@ const EGG_RECIPES = [
   ["gear_star_compass", "星海罗盘", "gear", [["星", 2], ["星辉", 1]], 700, { slot: "tool", duration: -0.25 }, "指针不指北，指最近的路。"],
   ["gear_abyss_fishing", "深渊鱼竿", "gear", [["骨", 2], ["星辉", 1]], 720, { slot: "tool", job: "fishing", rare: 0.22, extra: 0.5 }, "线沉得进最深的水里，拉上来时还带着海底的冷气。"],
   // ── 18 件恶搞采集工具（配方树里都在 DIY） ──
-  ["gear_joke_bass_rod", "鲈鱼垂钓者", "gear", [["鱼", 2], ["木", 1]], 150, { slot: "tool", job: "fishing", rare: -0.15, extra: 0.4 }, "名字叫鲈鱼垂钓者，可它只对鲈鱼有反应——这条河里根本没有鲈鱼。"],
+  ["gear_joke_bass_rod", "鲈鱼垂钓者", "gear", [["鱼", 2], ["木", 1]], 150, { slot: "tool", job: "fishing", rare: -0.15, extra: 0.4, matBoost: { fish_bass: 0.4 } }, "名字叫鲈鱼垂钓者，只对鲈鱼有反应——拎着它去湖边，鲈鱼特别容易上钩，别的鱼倒不太理它。"],
   ["gear_joke_holenet", "千疮百孔的渔网", "gear", [["布", 1], ["草", 1]], 60, { slot: "tool", job: "fishing", extra: 0.5, rare: -0.25 }, "网眼大得能漏过整条鱼，但捞上来的东西反倒多了。"],
   ["gear_joke_rustpick", "生锈的鹤嘴锄", "gear", [["矿", 1]], 55, { slot: "tool", job: "mining", extra: 0.4, rare: -0.3 }, "锈到一敲就掉渣，渣子砸在石头上，反而崩出不少碎料。"],
   ["gear_joke_owl_lamp", "夜猫子提灯", "gear", [["矿", 1], ["水", 1]], 130, { slot: "tool", night: true, energy: 0.15 }, "灯油里掺了提神的东西，走一晚上都不困——就是白天也睡不着。"],
@@ -1731,6 +1732,86 @@ for (const row of [...ACAD_ROWS, ...SKY_ROWS, ...SMITH_ROWS, ...ALCHEMY_GEAR_ROW
   }
 }
 
+// ── 学园学分兑换装备（2026-12-26 用户 m02307「学校的委托额外学分报酬，可以到校长室兑换，
+//    比如玛拉利亚的装备 3.5 阶大概 40-50 级」）─────────────────────────────
+// 定位：三阶（Lv40~59）与四阶（Lv60~79）之间的「3.5 阶」过渡装，只走校长室学分兑换，
+// 不进技能树、不上任何商店货架（creditOnly → RECIPE_SOURCE 里判成 credit）。
+// 数值口径：在三阶顶端（云纹披风 def19.4/mdef10.8/hp32.4 等）与四阶入门（龙鳞护甲 def22…
+// /hp55）之间取中间值；源码值是运行时×10（下面 scaledCombat 统一 ÷10）。
+const CREDIT_ROWS = [
+  ["gear_credit_blade", "学园制式长剑", "gear", [["矿", 2], ["魔", 1]], 238, { slot: "hand", kind: "melee", atk: 250, spd: 15, creditOnly: true },
+    "铸造课优等生的毕业作业：剑脊上压了一道学园银线，比普通银剑重，也更稳。"],
+  ["gear_credit_robe", "学园制式长袍", "gear", [["布", 3], ["魔", 1]], 250, { slot: "charm", def: 230, mdef: 140, hp: 360, creditOnly: true },
+    "深蓝长袍罩着一层魔导丝，胸口别着校徽位置的空扣眼——等你自己别上一枚。"],
+  ["gear_credit_hat", "学园制式礼帽", "gear", [["布", 2], ["晶", 1]], 215, { slot: "head", def: 165, mdef: 120, creditOnly: true },
+    "帽檐比校服帽宽一截，帽带里缝着几缕导魔的银丝。"],
+  ["gear_credit_boots", "学园制式长靴", "gear", [["皮", 2], ["魔", 1]], 225, { slot: "foot", def: 120, mdef: 70, spd: 50, creditOnly: true },
+    "靴筒翻出一道银边，走路几乎没声，踏进图书馆也不会被管理员瞪。"],
+  ["gear_credit_gloves", "学园制式手套", "gear", [["皮", 1], ["布", 1], ["魔", 1]], 220, { slot: "gloves", def: 165, mdef: 100, atk: 30, creditOnly: true },
+    "手心垫了防滑皮，手背绣着学院的花纹。握剑、翻书两不误。"],
+  ["gear_credit_belt", "学园制式腰带", "gear", [["布", 2], ["晶", 1]], 210, { slot: "waist", def: 150, mdef: 110, hp: 220, creditOnly: true },
+    "宽腰带里衬了软布，挂着魔导器也不勒。"],
+  ["gear_credit_pendant", "学园优等生徽章", "gear", [["晶", 2], ["光", 1]], 235, { slot: "trinket", mag: 320, mdef: 130, energy: 0.05, creditOnly: true },
+    "金边星形徽章，只有学分攒够了才换得到。别在胸口，念咒都顺一点。"],
+  ["gear_credit_shield", "学园制式圆盾", "gear", [["矿", 2], ["皮", 1]], 228, { slot: "offhand", def: 195, mdef: 95, hp: 260, creditOnly: true },
+    "圆盾正面铸着学院的星纹，背面衬了减震的皮。"],
+];
+RECIPES.push(...CREDIT_ROWS);
+for (const row of CREDIT_ROWS) REC.set(row[0], row);
+export const CREDIT_RECIPES = CREDIT_ROWS.map((r) => r[0]);
+
+// ── 恶搞饰品（2026-12-26 / 12-23 方案落地）─────────────────────────
+// 12 件「奇怪条件领取」的娱乐向饰品：全部 questOnly（任务专属）——
+// 不进技能树、不上任何货架、也不能花钱学；图纸只由玛拉利亚 / 浮空群岛的
+// 「奇怪任务」发（见 tasks.mjs 的 RANDOM_RAW）。
+// 主打新机制 vsFamily：{ 怪物族名: 伤害加成 }，键名与 combat.mjs 的 ENEMY_TYPE 一致
+// （地精 / 鱼 / 野兽 / 巨龙 / 飞龙 / 幽灵 / 恶魔 / 构造体 / 巨人）。
+//   物攻/魔攻类的 atkPct / defPct 是整场百分比（effectsOf 汇总、combat 读）。
+//   数值量级参考同阶普通饰品（一~三阶基值 74~260、四阶 340~410）。
+const JOKE_TRINKETS = [
+  ["gear_joke_goblinbadge", "哥布林杀手徽章", "gear", [["兽", 2], ["矿", 1]], 230,
+    { slot: "trinket", vsFamily: { 地精: 0.30 }, questOnly: true, atk: 50 },
+    "兽牙磨的小徽章，背面刻着一行歪歪扭扭的字：地精见了绕道走。别在胸口时，遇上地精总觉得手更痒。"],
+  ["gear_joke_fishking", "鲈鱼王认证", "gear", [["鱼", 2], ["水", 1]], 210,
+    { slot: "trinket", vsFamily: { 鱼: 0.25 }, questOnly: true, atkPct: -0.10 },
+    "一张用鱼鳞压成的证书，证明你钓上过一条比胳膊还长的鲈鱼。对鱼特别狠，就是举着力气小了些。"],
+  ["gear_joke_badluck", "倒霉蛋护符", "gear", [["兽", 1], ["草", 2]], 150,
+    { slot: "trinket", rare: -0.20, hp: 200, questOnly: true },
+    "据说戴过它的人都炸过锅。护符很沉，沉得人莫名踏实。"],
+  ["gear_joke_goggles", "捡漏者的眼镜", "gear", [["光", 2], ["机", 1]], 160,
+    { slot: "trinket", rare: 0.08, energy: -0.10, questOnly: true },
+    "镜片擦得再亮也看不出哪里沾了灰。戴上后眼神好得过头，就是走两步就喘。"],
+  ["gear_joke_dragonslayer", "巨龙屠夫", "gear", [["骨", 2], ["龙", 1]], 400,
+    { slot: "trinket", vsFamily: { 飞龙: 0.25, 巨龙: 0.25 }, questOnly: true },
+    "一枚刻着龙翼的铜牌，是自称屠过龙的人留下的。飞龙和巨龙闻见味儿就多长两分脾气。"],
+  ["gear_joke_beastbane", "野兽克星", "gear", [["皮", 2], ["骨", 1]], 250,
+    { slot: "trinket", vsFamily: { 野兽: 0.20 }, questOnly: true },
+    "一撮狼毛编成的结。野狼、野猪、雪兔这类野兽见了都要多挨两下。"],
+  ["gear_joke_undeadfoe", "亡者之敌", "gear", [["晶", 2], ["光", 1]], 250,
+    { slot: "trinket", vsFamily: { 幽灵: 0.25, 恶魔: 0.25 }, questOnly: true },
+    "一小截银十字挂着，夜里会自己发凉。幽灵和恶魔这类亡者之物都怕它。"],
+  ["gear_joke_golembreaker", "构造体克星", "gear", [["矿", 2], ["火", 1]], 250,
+    { slot: "trinket", vsFamily: { 构造体: 0.20, 巨人: 0.20 }, questOnly: true },
+    "从魔像身上掰下来的一颗齿轮，掂起来还挺沉。构造体和巨人挨它一下特别疼。"],
+  ["gear_joke_glasscannon", "玻璃大炮", "gear", [["晶", 2], ["火", 1]], 360,
+    { slot: "trinket", atkPct: 0.30, defPct: -0.50, questOnly: true },
+    "一颗雕成拳头形状的玻璃蛋，亮得晃眼。打出去的东西更狠，可自己也更容易碎。"],
+  ["gear_joke_mala", "苦行僧念珠", "gear", [["草", 2], ["花", 1]], 150,
+    { slot: "trinket", energy: 0.20, spd: -50, questOnly: true },
+    "一串磨得发亮的木念珠。心静下来省力气，就是走得慢，慢得像在数珠子。"],
+  ["gear_joke_floatstone", "反重力的石头", "gear", [["星", 2], ["光", 1]], 220,
+    { slot: "trinket", duration: -0.15, hp: -100, questOnly: true },
+    "一块永远落不了地的石头，拴在腰间连步子都轻了。就是一路上都觉得自己也飘着。"],
+  ["gear_joke_cat_charm", "猫的护符", "gear", [["鱼", 1], ["羽", 1]], 130,
+    { slot: "trinket", vsFamily: { 鱼: 0.15, 飞鸟: 0.15 }, questOnly: true },
+    "一个小小的猫爪印牌子。戴上去以后，鱼和鸟都莫名招你恨。"],
+];
+for (const row of JOKE_TRINKETS) {
+  if (!RECIPES.some((r) => r[0] === row[0])) RECIPES.push(row);
+  REC.set(row[0], row);
+}
+export const JOKE_TRINKET_IDS = JOKE_TRINKETS.map((r) => r[0]);
+
 // ── 玛拉利亚 / 浮空群岛 前置设计（2026-12-01 用户 m02223）────────────
 // 用户原话：「玛拉利亚在25-50级之间 浮空岛在35-55级之间，图可以不用画，
 //   你可以预先设计一些对应的怪物等，城市可以先用ABC代替⋯⋯预计15-20个你要画一个大图了」。
@@ -1833,7 +1914,10 @@ for (const row of [...RECIPES, ...CLOVER_VARIANTS]) {
     e.skillScale = SPECIAL_SKILL_SCALE.witch[tier] || 0.9;
   } else {
     for (const k of ["atk", "mag", "def", "mdef", "hp", "mp", "sp"]) {
-      if (e[k]) e[k] = scaledCombat(e[k]);
+      // 2026-12-26 恶搞饰品：反重力的石头 hp:-100 是「扣血」—— scaledCombat 原本
+      // 只用 Math.max(1, …) 保正数，负数会被夹成 +1，扣血饰品变成加血。负数照绝对值
+      // 缩放后把符号带回去；现有配方只有 spd 有负数、不在这张表里，所以不影响别的装备。
+      if (e[k]) e[k] = e[k] < 0 ? -scaledCombat(-e[k]) : scaledCombat(e[k]);
     }
     if (isWeapon) {
       const physical = (e.atk || 0) >= (e.mag || 0);
@@ -2301,7 +2385,7 @@ export function lootRows(place, playerTier = 1) {
  * 摇一地点的一趟掉落。
  * tier = 采集者的阶位（决定件数），rare = 采集装备的稀有加成（让低阶里更偏难得的那几样）。
  */
-export function rollLoot(place, { rare = 0, extra = 0, tier = 1 } = {}) {
+export function rollLoot(place, { rare = 0, extra = 0, tier = 1, matBoost = {} } = {}) {
   const pool = placePool(place);
   const pTier = Math.max(1, Math.min(MAX_TIER, Math.round(tier) || 1));
   const spot = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
@@ -2316,12 +2400,16 @@ export function rollLoot(place, { rare = 0, extra = 0, tier = 1 } = {}) {
   const count = 3 + (Math.random() < 0.5 ? 1 : 0) + extra + (TIER_LOOT_EXTRA[pTier] || 0);
   const picked = new Set();
   const out = [];
+  // 2026-12-26 恶搞饰品：matBoost = { 素材 id: 概率加成 }（鲈鱼垂钓者 → 鲈鱼 +40%）。
+  // 只在该素材已被本地点掉落池收录时才有意义（没收录的 boost 不会凭空造出它）。
+  const boostOf = (id) => (Number(matBoost?.[id]) || 0) + (Number(matBoost?.all) || 0);
+  const wOf = (x) => x.w * (1 + Math.max(0, boostOf(x.id)));
   const pickFrom = (list) => {
     const rest = list.filter((x) => !picked.has(x.id));
     const from = rest.length ? rest : list;
-    let roll = Math.random() * from.reduce((a, x) => a + x.w, 0);
+    let roll = Math.random() * from.reduce((a, x) => a + wOf(x), 0);
     for (const x of from) {
-      roll -= x.w;
+      roll -= wOf(x);
       if (roll <= 0) {
         picked.add(x.id);
         return x.id;
@@ -2363,7 +2451,7 @@ const JOB_TAGS = {
   herb: ["草", "花", "菌", "果", "谷"],
   mining: ["矿", "石", "火", "机"],
 };
-export function rollJobBonus(place, { luck = 0 } = {}) {
+export function rollJobBonus(place, { luck = 0, matBoost = {} } = {}) {
   const tags = JOB_TAGS[place.action] || [];
   const table = lootTableOf(place);
   const same = table.filter(([id]) => (material(id)?.[4] || []).some((t) => tags.includes(t)));
@@ -2374,11 +2462,13 @@ export function rollJobBonus(place, { luck = 0 } = {}) {
   const out = [];
   // 额外素材也不该重样：挑过的先从池子里摘掉，池子不够才允许重复。
   const rest = [...pool];
+  const boostOf = (id) => Math.max(0, Number(matBoost?.[id]) || 0) + Math.max(0, Number(matBoost?.all) || 0);
   for (let i = 0; i < n && rest.length; i++) {
-    let roll = Math.random() * rest.reduce((a, [, w]) => a + w, 0);
+    const wOf = ([id, w]) => w * (1 + boostOf(id));
+    let roll = Math.random() * rest.reduce((a, row) => a + wOf(row), 0);
     let idx = rest.length - 1;
     for (let j = 0; j < rest.length; j++) {
-      roll -= rest[j][1];
+      roll -= wOf(rest[j]);
       if (roll <= 0) {
         idx = j;
         break;
@@ -2953,6 +3043,11 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
     seriesBoost: {},
     atkPct: 0,
     defPct: 0,
+    // 2026-12-26：恶搞饰品的两个新字段（只从装备格汇总，不读技能）。
+    //   vsFamily = { 怪物族名: 伤害加成 } —— 对 ENEMY_TYPE 同名族打出来多 X（combat.mjs 叠加）。
+    //   matBoost = { 素材 id 或「全部」: 概率加成 } —— 指定素材的获取概率（world.mjs 采集时读）。
+    vsFamily: {},
+    matBoost: {},
     // 2026-11-20 用户 m07185 备注里的两条**被动**（学会就一直生效）：
     //   元素附魔「每次攻击随机附带一次魔法伤害」→ rndMagic
     //   电光一闪「被动技能，冲刺后附带额外攻击」→ chase
@@ -3024,6 +3119,21 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
     if (se.hp) out.hp += se.hp;
     if (se.mp) out.mp += se.mp;
     if (se.sp) out.sp += se.sp;
+    // 2026-12-26 恶搞饰品：对特定种族伤害 / 指定素材获取率（同样只从装备格汇总）。
+    if (e.vsFamily && typeof e.vsFamily === "object") {
+      for (const [fam, v] of Object.entries(e.vsFamily)) {
+        if (Number(v)) out.vsFamily[fam] = (out.vsFamily[fam] || 0) + Number(v);
+      }
+    }
+    if (e.matBoost && typeof e.matBoost === "object") {
+      for (const [mid, v] of Object.entries(e.matBoost)) {
+        if (Number(v)) out.matBoost[mid] = (out.matBoost[mid] || 0) + Number(v);
+      }
+    }
+    // 恶搞饰品的整场百分比（玻璃大炮 +30% 物攻 / 鲈鱼王认证 -10% 物攻）。
+    // 技能那条汇总在后面的 skills 循环里接着累加，两条不冲突。
+    if (e.atkPct) out.atkPct += Number(e.atkPct);
+    if (e.defPct) out.defPct += Number(e.defPct);
     // 赋色件的主属性加成（用户 m02423）：同一属性叠多件就累加，最后夹在 60%。
     if (e.attr && e.attrBoost) {
       out.attrBoost[e.attr] = (out.attrBoost[e.attr] || 0) + e.attrBoost;
@@ -3067,6 +3177,14 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
     if (se.energy) out.energy -= se.energy;
     if (se.bonus) out.bonus += se.bonus;
     if (e.night) out.night = true;
+    // 2026-12-26 恶搞工具：鲈鱼垂钓者这类「指定素材获取率」写在工具栏那几件上。
+    // 带 job 的只在该活计里生效（放 out.job.<job>.matBoost），不写 job 的才是通用。
+    if (e.matBoost && typeof e.matBoost === "object") {
+      const dst = e.job ? ((out.job[e.job] ||= { rare: 0, extra: 0, matBoost: {} }).matBoost ||= {}) : (out.matBoost ||= {});
+      for (const [mid, v] of Object.entries(e.matBoost)) {
+        if (Number(v)) dst[mid] = (dst[mid] || 0) + Number(v);
+      }
+    }
   }
   // 学会的技能是永久的，不占装备位。
   for (const id of learned || []) if (skill(id)) out.skills.push(id);
@@ -3204,6 +3322,15 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
   }
   out.atkPct = Math.min(0.6, Math.max(-0.5, out.atkPct));
   out.defPct = Math.min(0.6, Math.max(-0.5, out.defPct));
+  // 恶搞饰品：单族加成封顶 +60（和 seriesBoost 一个量级）；指定素材获取率封顶 +80%。
+  for (const k of Object.keys(out.vsFamily)) {
+    out.vsFamily[k] = Math.min(0.6, out.vsFamily[k]);
+    if (out.vsFamily[k] <= 0) delete out.vsFamily[k];
+  }
+  for (const k of Object.keys(out.matBoost)) {
+    out.matBoost[k] = Math.min(0.8, out.matBoost[k]);
+    if (!out.matBoost[k]) delete out.matBoost[k];
+  }
   out.rndMagic = Math.min(1, Math.max(0, out.rndMagic));
   out.chase = Math.min(1, Math.max(0, out.chase));
   return out;
@@ -3278,6 +3405,7 @@ export const MATERIAL_DESC = {
   wood2: "有一股干净的香味，虫子不怎么肯碰。做柜子、做弓背都用它。",
   herb3: "只在月出后开一次花，天亮前就合上了。摘的时候手指会沾到一点凉。",
   fish2: "侧线亮得像镀了银，挣扎起来打手。烤着吃比煮汤香。",
+  fish_bass: "背上有一道青黑的纹，性子比银鳞鱼凶。钓上来还会甩尾巴，得双手按住。",
   crab2: "躲在礁石缝里，钳子比身子还大。抓它得从背后按住壳。",
   clay1: "河边挖出来的软泥，捏得出形状，烧过之后会变硬。",
   silk2: "不知道是谁留下的，一抽就能抽很长。轻得像没有重量。（商店/委托/事件才有）",
@@ -4697,7 +4825,10 @@ export function describeEffect(effect, score) {
   const jobPrefix = e.job ? JOB_LABEL[e.job] || e.job : "";
   if (e.slot) {
     const parts = ["装备在" + (GEAR_KIND_LABEL[e.slot] || e.slot)];
-    if (e.rare) parts.push(`${jobPrefix}稀有素材 +${Math.round(e.rare * 100)}%`);
+    if (e.rare) {
+      const rp = Math.round(e.rare * 100);
+      parts.push(`${jobPrefix}稀有素材 ${rp > 0 ? "+" : ""}${rp}%`);
+    }
     if (e.duration) {
       const pct = Math.round(e.duration * 100);
       parts.push("出行时长 " + (pct > 0 ? "+" : "") + pct + "%");
@@ -4726,6 +4857,22 @@ export function describeEffect(effect, score) {
     if (e.def) parts.push("物防" + signed(e.def));
     if (e.mdef) parts.push("魔防" + signed(e.mdef));
     if (e.spd) parts.push("速度" + signed(e.spd));
+    // 2026-12-26 恶搞饰品：种族克制 + 整场百分比增减（由字段生成，desc 不写数字）。
+    if (e.vsFamily && typeof e.vsFamily === "object") {
+      for (const [fam, v] of Object.entries(e.vsFamily)) {
+        if (Number(v)) parts.push(`对${fam}伤害 +${Math.round(Number(v) * 100)}%`);
+      }
+    }
+    if (e.atkPct) parts.push("物攻" + signed(Math.round(e.atkPct * 100)) + "%");
+    if (e.defPct) parts.push("物防" + signed(Math.round(e.defPct * 100)) + "%");
+    if (e.matBoost && typeof e.matBoost === "object") {
+      for (const [mid, v] of Object.entries(e.matBoost)) {
+        if (Number(v)) {
+          const nm = mid === "all" ? "全部素材" : material(mid)?.[1] || mid;
+          parts.push(`${nm}获取率 +${Math.round(Number(v) * 100)}%`);
+        }
+      }
+    }
     // 2026-11-24 描述审计（docs/描述审计报告.md 第 3 条）：146 件赋色装备带着
     // `attr` + `attrBoost`（四叶草 77 + 魔女 69 的赋色后缀），但 describeEffect
     // 从来没把它们写进卡面 —— 加成数字只藏在手写的 desc 里，四叶草那 77 条还只写
@@ -4804,9 +4951,9 @@ export function describeEffect(effect, score) {
       : "";
     return `${name} · ${e.componentTier || 1} 阶 · 用于多部件制作${e.color ? " · 决定元素颜色" : ""}${ingotNeed}`;
   }
-  // 2026-11-23 用户 m11771 的金属锭：不穿不喝，就是一块能卖的料。
-  // 不认这一条的话会落到最后那句「摆着好看，别的没什么用」，等于把它的用途说反了。
-  if (e.ingot) parts.push("铸好的金属锭，可制作共享部件，也可以直接卖钱");
+  // 2026-11-23 用户 m11771 的金属锭：不穿不喝，就是一块能用的料。
+  // 2026-12-27 用户拍板：金属锭归「素材」显示，并且中间产物不能售卖 —— 文案同步改掉「能卖钱」。
+  if (e.ingot) parts.push("铸好的金属锭，可制作共享部件与装备");
   // 2026-12-23：恶搞药剂/食物会写负数效果，原来「回 -35 点饱食」读不通，
   // 统一按符号拼：正数仍是「回 N 点X」，负数写成「X -N」。
   const statText = (v, unit) => (v < 0 ? `${unit} ${v}` : `回 ${v} 点${unit}`);
@@ -4968,7 +5115,9 @@ export function commissionListFor(
       (!source ||
         (source[id]?.source !== "quest" &&
           source[id]?.source !== "achievement" &&
-          !recipe(id)?.[5]?.achievementOnly)),
+          source[id]?.source !== "credit" &&
+          !recipe(id)?.[5]?.achievementOnly &&
+          !recipe(id)?.[5]?.creditOnly)),
   );
   const goodSorted = [...goodPool].sort((a, b) =>
     createHash("sha256")
@@ -5195,6 +5344,7 @@ export function blueprintRewardFor(
       const src = source[id]?.source || "";
       if (src === "tree") return false;
       if (src === "quest" && !allowQuest) return false;
+      if (src === "credit" || src === "achievement") return false;
     }
     return true;
   });
@@ -5320,10 +5470,14 @@ export function shopFor(
       // 即使调用方没传 source，这里也挡住，避免移植/新调用点漏过滤（移植版真漏过）。
       !/^(witch[456]|clover)_/.test(id) &&
       !effect?.questOnly &&
+      // 2026-12-26：学园学分装备不上任何货架（不论调用方有没有传 source）。
+      !effect?.creditOnly &&
       withinTier(id, category, alchemyTier, battleTier) &&
-      // 2026-12-03 用户 m05725「当地特色的小配方」：带 shopOnly 标记的配方不受
-      // 「柜台只卖本地装饰小物」白名单限制（那批是配方小铺的常备货，按本城调价）。
-      (!shopOnly || shopOnly.has(id) || effect?.shopOnly) &&
+      // 2026-12-26：小卖部只卖本城货架（rule.only）上的那几张。原来这里放行了
+      // `effect.shopOnly`，结果 30 条恶搞配方（盲盒池）+ 外地药水全都直接摆在
+      // 每座城的公会柜台上 —— 盲盒等于白做。shopOnly/randomShop/smithOnly 一律不许走小卖部。
+      (!shopOnly || shopOnly.has(id)) &&
+      !effect?.shopOnly && !effect?.randomShop && !effect?.smithOnly &&
       (!source || source[id]?.source === "shop" || (source[id]?.source === "tree" && !shopOnly)),
   );
   const recipeSorted = [...recipePool].sort((a, b) =>
@@ -5419,7 +5573,9 @@ export function shopFor(
       (!source ||
         (source[id]?.source !== "quest" &&
           source[id]?.source !== "achievement" &&
-          !recipe(id)?.[5]?.achievementOnly)),
+          source[id]?.source !== "credit" &&
+          !recipe(id)?.[5]?.achievementOnly &&
+          !recipe(id)?.[5]?.creditOnly)),
   );
   const gearPick = [...gearPool].sort((a, b) =>
     shopRank(day, a[0], city).localeCompare(shopRank(day, b[0], city)),
@@ -5479,6 +5635,8 @@ export function recipeShopFor(
     return src === "shop";
   };
   const pool = RECIPES.filter(
+    ([id, , , , , effect]) => !effect?.randomShop && !effect?.shopOnly || only?.has(id),
+  ).filter(
     ([id, , category]) =>
       withinTier(id, category, alchemyTier) &&
       sellable(id) &&
@@ -5654,7 +5812,8 @@ export function smithFor(
     // 2026-11-28：成就专属武器（ach_*）要的材料是 矿/机，能过 isMetalWant，
     // 原来这一格只挡 quest ⇒ 五件「里程」武器会直接摆上铁匠铺配方格，成就等于白给。
     if (effect?.achievementOnly) return false;
-    if (source && (source[id]?.source === "quest" || source[id]?.source === "achievement")) return false;
+    if (effect?.creditOnly) return false;
+    if (source && (source[id]?.source === "quest" || source[id]?.source === "achievement" || source[id]?.source === "credit")) return false;
     if ((effect?.slot || "") === "head") return false;
     if ((effect?.slot || "") === "hand" && (effect?.mag || 0) > 0) return false;
     return true;
@@ -5858,7 +6017,7 @@ export function stallFor(
       (category === "potion" || category === "curio") &&
       !avoid.has(id) &&
       withinTier(id, category, alchemyTier, battleTier) &&
-      (!source || source[id]?.source !== "quest"),
+      (!source || (source[id]?.source !== "quest" && source[id]?.source !== "credit")),
   );
   const craftPicked = [...craftPool]
     .sort((a, b) => stallRank(a[0]).localeCompare(stallRank(b[0])))

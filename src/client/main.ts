@@ -2,6 +2,7 @@ import { openDiary } from "./diary";
 import { createArcadeUI } from "./arcade";
 import { createWorkshopUI } from "./workshop";
 import { createGuildUI } from "./guild";
+import { createPrincipalUI } from "./principal";
 import { createCityUI } from "./city";
 import { createGardenUI } from "./garden";
 import { createPondUI } from "./pond";
@@ -911,6 +912,10 @@ const guildUI = createGuildUI({
   notice,
   world: () => world,
 });
+// 校长办公室（2026-12-26 用户 m02307）：学分兑换 + 四叶草线。
+let principalUIRef: { show: () => void } | null = null;
+const principalUI = createPrincipalUI({ open, body, command, notice, world: () => world });
+principalUIRef = principalUI;
 // 萨林城（用户 m10638）：点地图上的地点看说明，工房/公会可以直接进。
 const cityUI = createCityUI({
   open,
@@ -942,6 +947,10 @@ const cityUI = createCityUI({
     // 上级城里能进的屋子：公会、旅社（用户 m15791），工房。其余（空港/码头）没有场景，
     // city.ts 那边已经换成灰按钮「此区域尚未开放」，这里不再兜底成工房 ——
     // 兜底会让用户以为点了码头却进了工房（用户 m16948）。
+    if (room === "principal") {
+      principalUIRef?.show();
+      return;
+    }
     if (room === "guild" || room === "inn" || room === "workshop" || room === "market")
       showRoom(room);
   },
@@ -1061,14 +1070,24 @@ function syncMarketScene() {
 // 图是 720x540 横构图，用 object-fit: contain（见 .workshop-frame 的原生规则），
 // 城名浮在左上角，免得分不清自己住进了哪家。
 function syncInnScene() {
-  // 屋里那张图五城是同一间（床 + 炼金锅 + 木箱），所以只换左上角的城名，
-  // 不按城换图 —— city-<城>-inn.webp 是「旅社门脸」的外景，用在屋内会错位。
+  // 2026-12-26：学园宿舍在家时才把草药园/鱼池两颗摆出来（in-dorm）。
+  const ww = world as any;
+  const dormHome = (ww?.region?.home || "salin") === "manaliaacad" && (ww?.region?.base || ww?.city?.id) === "manaliaacad";
+  document.body.classList.toggle("in-dorm", dormHome);
   const w = world as any;
   const name = w?.city?.name || "";
+  const art = $("innArt") as HTMLImageElement | null;
+  if (art) {
+    // 学园宿舍：换成学园宿舍那张图；别的城仍是通用的旅社图。
+    const want = dormHome ? "/assets/city-manaliaacad-inn.webp" : "/assets/city-inn.webp";
+    if (art.getAttribute("src") !== want) art.setAttribute("src", want);
+  }
   const label = $("innCity");
-  if (label) label.textContent = name ? `${name} · 旅社` : "旅社";
+  if (label) label.textContent = dormHome ? `${name} · 学园宿舍` : name ? `${name} · 旅社` : "旅社";
   const hint = $("innHint");
-  if (hint) hint.textContent = "床 · 炼金锅 · 壁炉（壁炉能送她去住过的城）";
+  if (hint) hint.textContent = dormHome
+    ? "学园宿舍 · 你的家：后院有草药园和鱼池，床能睡觉，炼金锅能借"
+    : "床 · 炼金锅 · 壁炉（壁炉能送她去住过的城）";
 }
 // 公会场景（用户 m16831「所有的冒险者工会进入后都恢复原来的背景图，还有点击区域」）。
 // 五座城共用同一张 600×800 竖图 + 四个图内热区（委托板 ×2 / 前台 / 小卖部），
@@ -1097,17 +1116,23 @@ function syncGuildScene() {
 // 用户 m16831：「萨林的据点是工坊 / 其他城市的据点是旅社（另外记得不能切换到后院和房间）」
 // ⇒ 「家」那一颗按钮随据点变：萨林是工房（#workshop），别的城是旅社（#inn）。
 // 站在旅社据点时，房间和后院两颗直接藏掉 —— 那两间屋子只在萨林工房那套里存在。
+// 2026-12-26：家看「激活的家据点」w.home（萨林工房 / 学园宿舍都是家，带后院）；
+// 别处的旅社不是家。以前写成「萨林以外都是旅社」，学园宿舍要加后院就得改成这个。
 function homeScene(): Scene {
-  const base = (world as any)?.region?.base || (world as any)?.city?.id || "salin";
-  return base === "salin" ? "workshop" : "inn";
+  const w = world as any;
+  const home = w?.region?.home || "salin";
+  const base = w?.region?.base || w?.city?.id || "salin";
+  if (base === "salin") return "workshop"; // 萨林的场景永远是工房（是不是「家」看 home）
+  return "inn"; // 学园宿舍(家时带后院)/别的旅社 都在 inn 场景里
 }
 function syncSceneBar() {
   const bar = $("sceneBar");
   if (!bar) return;
-  // 旅社（用户 m15791）跟公会一样是「城里的屋子」：站在里面只该看到「家 / 城区 / 出城」，
-  // 不该把房间和后院两颗也放出来（那得先回工房）。
-  const home = homeScene();
-  const homeIsInn = home === "inn";
+  const w = world as any;
+  const homeId = w?.region?.home || "salin";
+  const base = w?.region?.base || w?.city?.id || "salin";
+  const atHome = base === homeId;
+  const home: Scene = atHome ? (homeId === "salin" ? "workshop" : "yard") : "inn";
   const interior =
     currentRoom === "living" ||
     currentRoom === "workshop" ||
@@ -1117,25 +1142,25 @@ function syncSceneBar() {
   for (const [id, scene] of Object.entries(SCENE_IDS)) {
     const btn = $(id) as HTMLButtonElement | null;
     if (!btn) continue;
-    // 「工房」那颗按钮在这儿兼职当「家」：萨林是工房、别城是旅社，文案跟着换。
+    // 「工房」那颗按钮兼职当「家」：家是萨林工房 / 学园宿舍(后院) / 别处旅社。
     const target: Scene = id === "sceneWorkshop" ? home : (scene as Scene);
-    if (id === "sceneWorkshop") btn.textContent = homeIsInn ? "旅社" : "工房";
-    // 旅社据点下没有房间/后院这两间屋子（用户 m16831「不能切换到后院和房间」）。
-    if (homeIsInn && (id === "sceneHome" || id === "sceneYard")) {
+    if (id === "sceneWorkshop") btn.textContent = atHome && home !== "inn" ? (home === "yard" ? "宿舍" : "工房") : "旅社";
+    // 非家据点（旅社）下没有房间/后院这两间屋子。
+    if (!atHome && home === "inn" && (id === "sceneHome" || id === "sceneYard")) {
       btn.hidden = true;
       continue;
     }
-    // 自身不显示；在公会/旅社这类「城里的屋子」里只留「家」一个口
+    // 萨林工房才有「房间」这颗；学园宿舍家只有后院(宿舍)那一颗。
+    if (id === "sceneHome" && home !== "workshop" && atHome) { btn.hidden = true; continue; }
+    if (id === "sceneYard" && !(atHome && home === "workshop")) { btn.hidden = true; continue; }
     const show = interior ? target !== currentRoom : target === home;
     btn.hidden = !show;
     btn.classList.toggle("is-current", target === currentRoom);
   }
-  // 城区 / 出城：内部三间能直接去；站在工会里也留着，别逼人先绕回工房
   for (const id of ["sceneCity", "sceneOut"]) {
     const btn = $(id) as HTMLButtonElement | null;
     if (btn) btn.hidden = false;
   }
-  // 箱子里有素材时给「工房」那颗加个小角标，免得她攒了一堆没人知道
   const door = $("sceneWorkshop") as HTMLButtonElement | null;
   if (door) {
     const used = world?.workshop?.capacity?.used ?? 0;
@@ -1198,6 +1223,12 @@ $("sceneYard")?.addEventListener("click", () => showRoom("yard"));
 $("sceneCity")?.addEventListener("click", () => cityUI.open());
 // 出城 = 区域大地图，从那儿挑地方；不再有「出门采集」那颗单独的工具按钮。
 $("sceneOut")?.addEventListener("click", () => regionUI.open());
+// 2026-12-26：把当前这座工房/宿舍设为唯一激活的家（带后院的那个）。
+$("setHomeBtn")?.addEventListener("click", (e) => {
+  const btn = e.currentTarget as HTMLButtonElement;
+  const b = (world as any)?.region?.base || (world as any)?.city?.id || "salin";
+  void command("set_home", { city: b }, btn);
+});
 
 for (const spot of document.querySelectorAll<HTMLButtonElement>(
   "#workshop .hotspot, [data-spot][data-room='workshop']",
@@ -1443,28 +1474,30 @@ function innTeleport(button?: HTMLButtonElement) {
     const name = element("strong", c.label, "");
     const note = element("small", c.desc || "……", "");
     card.append(shot, name, note);
+    // 2026-12-26：别的国度去不了 —— 传送阵只连通同一大区域，跨区只能去码头搭飞空艇。
+    const farNation = c.sameNation === false;
     const tag = element(
       "em",
       c.mine
         ? "就是这儿"
-        : c.visited
-          ? tp.ready
-            ? "传送 · 免费"
-            : "传送冷却中"
-          : "没去过 · 走过去",
-      "city-travel-tag" +
-        (c.mine
-          ? " is-here"
+        : farNation
+          ? c.nationLabel + " · 要搭飞空艇"
           : c.visited
             ? tp.ready
-              ? " is-tp"
-              : " is-cool"
-            : ""),
+              ? "传送 · 免费"
+              : "传送冷却中"
+            : "没去过 · 走过去",
+      "city-travel-tag" +
+        (c.mine ? " is-here" : farNation ? " is-cool" : c.visited ? (tp.ready ? " is-tp" : " is-cool") : ""),
     );
     card.append(tag);
     if (c.mine) {
       card.disabled = true;
       card.classList.add("is-off");
+    } else if (farNation) {
+      card.disabled = true;
+      card.classList.add("is-off");
+      card.title = "传送阵到不了别的国度，要飞的话去码头搭飞空艇";
     } else {
       card.onclick = () => confirmTeleport(c, button);
     }
@@ -1610,6 +1643,9 @@ function openPort(_placeId?: string) {
       shot.draggable = false;
       card.append(shot, element("strong", c.label, ""), element("small", c.desc || "……", ""));
       const flyable = !!air.enabled && ports.has(base) && ports.has(c.id);
+      // 2026-12-26：跨大区域只能搭飞空艇 —— 别的国度只能「直飞」或者灰着。
+      const farNation = c.sameNation === false;
+      const canGo = flyable || !farNation;
       card.append(
         element(
           "em",
@@ -1617,15 +1653,18 @@ function openPort(_placeId?: string) {
             ? "就是这儿"
             : flyable
               ? "飞空艇 · 直飞"
-              : c.visited
-                ? "去过 · 走过去"
-                : "没去过 · 走过去",
+              : farNation
+                ? c.nationLabel + " · 没有航班"
+                : c.visited
+                  ? "去过 · 走过去"
+                  : "没去过 · 走过去",
           "city-travel-tag" + (c.mine ? " is-here" : flyable ? " is-tp" : ""),
         ),
       );
-      if (c.mine) {
+      if (c.mine || !canGo) {
         card.disabled = true;
         card.classList.add("is-off");
+        if (!c.mine) card.title = farNation ? "跨大区域只能搭飞空艇；这座城市没有通航" : "";
       } else {
         card.onclick = () => confirmPort(c, flyable, _placeId);
       }
@@ -1663,11 +1702,13 @@ function confirmPort(city: any, flyable: boolean, placeId?: string): void {
     city.desc ? element("p", city.desc, "subtle") : element("p", "", ""),
     element(
       "p",
-      (flyable ? "两头都有码头，能搭飞空艇直飞；" : "") +
-        "也能走过去（约 " +
-        mins(walkMs) +
-        "）" +
-        (coachCost > 0 ? "，或者雇马车（" + coachCost + " 金，约 " + mins(coachMs) + "）。" : "。"),
+      city.sameNation === false
+        ? "这里是另一个大区域，只能搭飞空艇过去。"
+        : (flyable ? "两头都有码头，能搭飞空艇直飞；" : "") +
+          "也能走过去（约 " +
+          mins(walkMs) +
+          "）" +
+          (coachCost > 0 ? "，或者雇马车（" + coachCost + " 金，约 " + mins(coachMs) + "）。" : "。"),
       "subtle city-travel-timing",
     ),
   );
@@ -1681,14 +1722,17 @@ function confirmPort(city: any, flyable: boolean, placeId?: string): void {
     };
     row.append(fly);
   }
-  const walk = element("button", "走过去（约 " + mins(walkMs) + "）", "") as HTMLButtonElement;
-  walk.type = "button";
-  walk.onclick = () => {
-    panel.close();
-    void command("travel_city", { city: city.id }, undefined);
-  };
-  row.append(walk);
-  if (coachCost > 0) {
+  const sameNation = city.sameNation !== false;
+  if (sameNation) {
+    const walk = element("button", "走过去（约 " + mins(walkMs) + "）", "") as HTMLButtonElement;
+    walk.type = "button";
+    walk.onclick = () => {
+      panel.close();
+      void command("travel_city", { city: city.id }, undefined);
+    };
+    row.append(walk);
+  }
+  if (coachCost > 0 && sameNation) {
     const coach = element(
       "button",
       "雇马车 · " + coachCost + " 金",
@@ -1721,6 +1765,10 @@ for (const spot of document.querySelectorAll<HTMLButtonElement>(
     else if (what === "teleport") innTeleport();
     // 用户 m05321：旅社这颗「背包」指的是素材箱（储物箱），不是随身背包。
     else if (what === "pack") workshopUI.show("chest");
+    else if (what === "sethome") {
+      const b = (world as any)?.region?.base || (world as any)?.city?.id || "salin";
+      void command("set_home", { city: b }, spot as HTMLButtonElement);
+    }
     else innSleep();
   };
 }

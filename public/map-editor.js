@@ -632,7 +632,66 @@
     return out;
   }
 
-  /* ---------- 城市 / 列表 ---------- */
+  /* ---------- 区域 / 城市 / 列表 ---------- */
+  /* 2026-12-26 用户：「编辑器这部分加一个区域切换不然城市太多了堆在一起，城区和城外编辑器都加上」
+     21 座城挤在一个列表里 —— 左栏先按「城属于哪个区域」分一组（城图里叫王国：托里斯汀王国 /
+     马纳利亚 / 浮空群岛，来自 city.mjs 的 kingdom），点区域后只列这一国的城。 */
+  var regionName = null; // 当前选中的区域名；null = 还没手动选，跟随当前城所在区域
+  function regionOfCity(c) {
+    return c.kingdom || "其他";
+  }
+  function regions() {
+    var out = [];
+    cities().forEach(function (c) {
+      var r = regionOfCity(c);
+      if (out.indexOf(r) < 0) out.push(r);
+    });
+    return out;
+  }
+  function curRegion() {
+    if (regionName && regions().indexOf(regionName) >= 0) return regionName;
+    var cur = curCity();
+    regionName = cur ? regionOfCity(cur) : regions()[0] || null;
+    return regionName;
+  }
+  function citiesInRegion() {
+    var r = curRegion();
+    return cities().filter(function (c) {
+      return regionOfCity(c) === r;
+    });
+  }
+  function renderRegions() {
+    var box = $("regions");
+    if (!box) return;
+    box.textContent = "";
+    var cur = curRegion();
+    regions().forEach(function (r) {
+      var n = cities().filter(function (c) {
+        return regionOfCity(c) === r;
+      }).length;
+      var b = el("button", r === cur ? "on" : "", r + " · " + n);
+      b.type = "button";
+      b.dataset.region = r;
+      b.title = "只看「" + r + "」的 " + n + " 座城";
+      b.onclick = function () {
+        if (r === curRegion()) return;
+        regionName = r;
+        var list = citiesInRegion();
+        // 切区域后直接落到这个区域的第一座城（该区域原来选中的城优先）
+        var keep = list.filter(function (c) {
+          return c.id === cityId;
+        })[0];
+        cityId = (keep || list[0] || { id: cityId }).id;
+        selected = null;
+        renderRegions();
+        renderCities();
+        renderList();
+        renderMap();
+        renderForm();
+      };
+      box.append(b);
+    });
+  }
   function cities() {
     return DATA.cities;
   }
@@ -660,12 +719,13 @@
   function renderCities() {
     var box = $("cities");
     box.textContent = "";
-    cities().forEach(function (c) {
+    citiesInRegion().forEach(function (c) {
       var b = el("button", c.id === cityId ? "on" : "", c.label);
       b.dataset.city = c.id;
       b.onclick = function () {
         cityId = c.id;
         selected = null;
+        renderRegions();
         renderCities();
         renderList();
         renderMap();
@@ -1457,7 +1517,7 @@
     return dump();
   };
   window.__stateForTest = function () {
-    return { cityId: cityId, selected: selected, dirty: dirty, cities: cities().length };
+    return { cityId: cityId, region: curRegion(), selected: selected, dirty: dirty, cities: cities().length, regions: regions() };
   };
   window.__legacyForTest = function () {
     return LEGACY;
@@ -1475,6 +1535,7 @@
       loadFromServer().then(function (n) {
         selected = null;
         renderCities();
+        renderRegions();
         renderList();
         renderMap();
         renderForm();
@@ -1547,6 +1608,7 @@
       .then(function () {
         LEGACY = uiDiffs();
         renderCities();
+        renderRegions();
         renderList();
         renderMap();
         renderTaxFilters();

@@ -1411,6 +1411,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               "inn",
               // 换据点（用户 m03131）：先到过那座城，才能去它周边的采集点。
               "travel_city",
+              // 2026-12-26：唯一激活的家据点（萨林工房 / 学园宿舍）。
+              "set_home",
               "alchemy_brew",
               "shelf_set",
               "shelf_sell",
@@ -1427,6 +1429,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               "respec_skills",
               "claim_commission",
               "claim_weekly",
+              // 学园学分兑换（2026-12-26）：校长办公室把学分换成 3.5 阶装备。
+              "credit_redeem",
               // 日常委托（2026-12-21 用户 m02333）：接单 / 交付 / 送包裹 / 拆没鉴定的配方卷。
               "errand_accept",
               "errand_deliver",

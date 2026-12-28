@@ -14,7 +14,8 @@
 //   clover  「四叶草之路」5 阶段 —— 素坯 → 七色 → 兵种齐全 → 全色二段
 //   witch   「魔女的武装」3 阶段 —— 四阶入门 → 五阶 → 六阶
 //   curio   「旅人的藏品」2 阶段 —— 杂货 → 成套
-//   airship 「自己的飞空艇」8 阶段 —— 八件一套，炼一件发下一张图纸
+//   airship 「云海造船」8 阶段 —— 浮空群岛主线（2026-12-28 用户拍板 1A/2A/3A/4A/5A/6A/7B/8A）：
+//           八件一套，炼一件发下一张图纸；在卡拉米尔云港的空港船坞接与交，35 级 + 到过云港。
 //           （2026-11-29 用户 m03102「按这个来」；八件集齐航程减半，见 world.mjs）
 //
 // ⚠️ 与任务包 10（分步合成）分开算：素坯前置是 brew 的硬规则，这里是「任务要你交什么」，
@@ -210,65 +211,68 @@ export const QUEST_CHAINS = [
     // 改成 M 版：八件全部吃三阶材料，做出来是四阶；每炼成一件发下一张图纸，
     // 八件都有炼制记录就算装好了自己的飞空艇，跨城航程 90 → 45 分钟。
     id: "airship",
-    name: "自己的飞空艇",
-    desc: "工房后院堆着八张图纸，每一张都对应船上的一个部位。炼一件，老师傅就把下一张给你。",
+    name: "云海造船",
+    desc: "浮空群岛的城都悬在云上，空港船坞的老匠手里有八张没画完的图纸，每一张对应船上的一个部位。炼一件，老匠就把下一张给你。",
     unlock: null,
+    // 2026-12-28：浮空群岛主线。和马纳利亚的四叶草线同口径 —— 35 级、到过云港，在空港船坞接与交。
+    minLevel: 35,
+    needCity: "skyport",
     stages: [
       {
         id: "airship-1",
         title: "先点火：动力炉",
         hint: "八件里的第一件。山铜做壳、火晶做心，炼出来炉子才会着。",
         need: need((g) => g.recipeId === "ship_core4", 1),
-        reward: { gold: 400, recipes: ["ship_balloon4"], label: "400 金币 · 气囊图纸" },
+        reward: { gold: 400, dockTickets: 2, recipes: ["ship_balloon4"], label: "400 金币 · 2 船坞工票 · 气囊图纸" },
       },
       {
         id: "airship-2",
         title: "把船浮起来：气囊",
         hint: "硬皮在外、天蚕丝在内。这一件做完，你才知道船该有多大。",
         need: need((g) => g.recipeId === "ship_balloon4", 1),
-        reward: { gold: 450, recipes: ["ship_keel4"], label: "450 金币 · 龙骨图纸" },
+        reward: { gold: 450, dockTickets: 3, recipes: ["ship_keel4"], label: "450 金币 · 3 船坞工票 · 龙骨图纸" },
       },
       {
         id: "airship-3",
         title: "支起骨架：龙骨",
         hint: "铁木做骨、山铜包边。所有的重量最后都压在它身上。",
         need: need((g) => g.recipeId === "ship_keel4", 1),
-        reward: { gold: 520, recipes: ["ship_sail4"], label: "520 金币 · 云帆图纸" },
+        reward: { gold: 520, dockTickets: 4, recipes: ["ship_sail4"], label: "520 金币 · 4 船坞工票 · 云帆图纸" },
       },
       {
         id: "airship-4",
         title: "让它认风：云帆",
         hint: "天蚕丝的帆面缝起来很费工，但风一过它自己会找方向。",
         need: need((g) => g.recipeId === "ship_sail4", 1),
-        reward: { gold: 560, recipes: ["ship_prop4"], label: "560 金币 · 推进器图纸" },
+        reward: { gold: 560, dockTickets: 4, recipes: ["ship_prop4"], label: "560 金币 · 4 船坞工票 · 推进器图纸" },
       },
       {
         id: "airship-5",
         title: "给它力气：推进器",
         hint: "桨叶接上魔石回路，转起来几乎没有声音——夜里飞也不吵。",
         need: need((g) => g.recipeId === "ship_prop4", 1),
-        reward: { gold: 640, recipes: ["ship_helm4"], label: "640 金币 · 舵机图纸" },
+        reward: { gold: 640, dockTickets: 5, recipes: ["ship_helm4"], label: "640 金币 · 5 船坞工票 · 舵机图纸" },
       },
       {
         id: "airship-6",
         title: "教它听话：舵机",
         hint: "月长石嵌在刻度盘上，夜里发一点冷光，指哪儿船就往哪儿偏。",
         need: need((g) => g.recipeId === "ship_helm4", 1),
-        reward: { gold: 720, recipes: ["ship_anchor4"], label: "720 金币 · 锚索图纸" },
+        reward: { gold: 720, dockTickets: 5, recipes: ["ship_anchor4"], label: "720 金币 · 5 船坞工票 · 锚索图纸" },
       },
       {
         id: "airship-7",
         title: "拴住它：锚索",
         hint: "巨兽骨的锚爪、巨牙绞的粗索。落下去的时候声音很沉。",
         need: need((g) => g.recipeId === "ship_anchor4", 1),
-        reward: { gold: 800, recipes: ["ship_lamp4"], label: "800 金币 · 导航灯图纸" },
+        reward: { gold: 800, dockTickets: 6, recipes: ["ship_lamp4"], label: "800 金币 · 6 船坞工票 · 导航灯图纸" },
       },
       {
         id: "airship-8",
         title: "最后点一盏灯",
         hint: "月光珍珠磨薄做灯罩，隔着云也能看见。装好这一件，船就是你的了——以后跨城不用再等那么久，航程短一半。",
         need: need((g) => g.recipeId === "ship_lamp4", 1),
-        reward: { gold: 1600, label: "1600 金币 · 飞空艇八件齐（跨城航程减半）" },
+        reward: { gold: 1600, dockTickets: 8, label: "1600 金币 · 8 船坞工票 · 飞空艇八件齐（跨城航程减半）" },
       },
     ],
   },
@@ -364,7 +368,12 @@ export function canAccept(chain, quests, w) {
   // 2026-12-26：有的线要人到过某座城才开（四叶草线：先到玛拉利亚学园城、在校长室接）。
   if (chain.needCity) {
     const visited = !!(w?.visitedCities || {})[chain.needCity];
-    if (!visited) return { ok: false, why: `先到${chain.needCity === "manaliaacad" ? "玛拉利亚学园城" : chain.needCity}才接得到这条线（校长室）` };
+    if (!visited) {
+      const office = OFFICE_BY_CITY[chain.needCity];
+      const cn = office ? office.cityName : chain.needCity;
+      const room = office ? `（${office.officeName}）` : "";
+      return { ok: false, why: `先到${cn}才接得到这条线${room}` };
+    }
   }
   const u = chain.unlock;
   if (!u) return { ok: true, why: "" };
@@ -380,10 +389,23 @@ export function canAccept(chain, quests, w) {
   }
   return { ok: true, why: "" };
 }
+// 2026-12-28：办公室线的两处落点：学园城的校长办公室（四叶草 / 学园线）与云港的空港船坞（云海造船）。
+// 两处各管各的接取面板（principalChains / shipyardChains），公会那边都不重复摆。
+const OFFICE_BY_CITY = {
+  manaliaacad: { cityName: "玛拉利亚学园城", officeName: "校长办公室" },
+  skyport: { cityName: "卡拉米尔云港", officeName: "空港船坞" },
+};
 /** 这条线是不是「校长室线」（只能在学园城的校长办公室接/交）。 */
 export const isPrincipalChain = (chain) => !!chain && (chain.id === "clover" || chain.id === "acad" || chain.needCity === "manaliaacad");
+/** 这条线是不是「船坞线」（只能在云港的空港船坞接/交）。 */
+export const isShipyardChain = (chain) => !!chain && (chain.id === "airship" || chain.needCity === "skyport");
 /** 校长室线的接取/交付额外要求：人就在学园城（在校长办公室逛过一次会 noteHere，这里只认据点城）。 */
 export function atPrincipalOffice(w, chain) {
+  if (isShipyardChain(chain)) {
+    if ((w?.base || "salin") !== "skyport")
+      return { ok: false, why: "这条线要人在卡拉米尔云港、到空港船坞才办得了" };
+    return { ok: true, why: "" };
+  }
   if (!isPrincipalChain(chain)) return { ok: true, why: "" };
   if ((w?.base || "salin") !== "manaliaacad")
     return { ok: false, why: "这条线要人在玛拉利亚学园城、到校长办公室才办得了" };

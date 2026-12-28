@@ -171,7 +171,7 @@ export const QUEST_CHAINS = [
       {
         id: "clover-3",
         title: "攒够学分再开第二锅",
-        hint: "学园的委托多给一份学分，学分攒着别花——累计赚到 30 学分（终身累计，花掉也照样算），老匠就把余下的图纸全给你。",
+        hint: "学园的委托多给一份学分，学分攒着别花——累计赚到 30 学分（终身累计，花掉也照样算），菲娜校长就把余下的图纸全给你。",
         minAlchemyLevel: 38,
         need: cond({ type: "creditsEarned" }, 30, "累计获得学园学分"),
         reward: {

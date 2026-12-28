@@ -1894,6 +1894,38 @@ export function createWorkshopUI(deps: Deps) {
     }
 
     const foot = el("div", "", "brew-foot");
+    // 2026-12-28 v2：飞艇部件投料量拉到 50~65 份一锅，逐个点太费手 —— 给一颗「一键投满」：
+    // 主料槽先用阶位最高的料（过阶位闸），其余槽从低阶往高处补，不动已经手动选好的部分。
+    const autoFill = el("button", "一键投满", "") as HTMLButtonElement;
+    autoFill.type = "button";
+    autoFill.disabled = picked.length >= need;
+    autoFill.onclick = () => {
+      const matList: any[] = w.workshop.materials || [];
+      const left = new Map<string, number>();
+      for (const m of matList) left.set(m.id, Number(m.count) || 0);
+      for (const id of picked) left.set(id, (left.get(id) || 0) - 1);
+      const main = recipe.mainPick || null;
+      const needTier = Number(recipe.mainNeedTier) || 1;
+      for (const slot of slots) {
+        while (slot.got < slot.n) {
+          const cand = matList
+            .filter((m: any) => (left.get(m.id) || 0) > 0 && satisfies(m, slot.want))
+            .sort((a: any, b: any) => {
+              const am = main && main.want === slot.want && needTier > 1;
+              const at = Number(a.tier) || 1;
+              const bt = Number(b.tier) || 1;
+              return am ? bt - at : at - bt;
+            });
+          const pick = cand[0];
+          if (!pick) break;
+          picked.push(pick.id);
+          left.set(pick.id, (left.get(pick.id) || 0) - 1);
+          slot.got++;
+        }
+      }
+      refresh();
+    };
+    foot.append(autoFill);
     // 素材齐了还不够：赋色版要有素坯（一次做 N 份就要 N 件），
     // 否则按钮点亮了后端还是会拒，玩家白高兴一场。
     const precShort = prec ? Math.max(0, batch - precPicked.length) : 0;

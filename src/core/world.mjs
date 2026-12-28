@@ -119,6 +119,8 @@ import {
   hasOwnAirship,
   creditShop,
   redeemCredit,
+  dockShop,
+  redeemDock,
 } from "./workshop.mjs";
 // 2026-11-23 用户 m11081：临时增益按「趟」结算（出门一趟结束扣一次）。
 import { consumeTrip, consumeBattle } from "./buffs.mjs";
@@ -1826,6 +1828,9 @@ export function apply(w, command, actor, now, events) {
   } else if (type === "credit_redeem") {
     // 学园学分兑换（2026-12-26 用户 m02307）：到校长办公室把学分换成 3.5 阶装备。
     redeemCredit(w, args, now, events);
+  } else if (type === "dock_redeem") {
+    // 船坞工票兑换（2026-12-28 浮空群岛主线「云海造船」）：到空港船坞用工票换料包。
+    redeemDock(w, args, now, events);
   } else if (type === "set_home") {
     // 2026-12-26 用户 m02307：「玛拉利亚宿舍需要加上草药园和鱼塘和萨林的炼金工房一样，
     // 同时只能激活一处家据点(非旅社)」⇒ 全球只有一处「家」：要么萨林工房、要么学园宿舍。
@@ -2575,6 +2580,10 @@ export function publicWorld(w, now) {
       credits: Number(ensureWorkshop(w).credits) || 0,
       creditShop: creditShop(w),
       creditCity: (w.base || "salin") === "manaliaacad",
+      // 2026-12-28：船坞工票（浮空各城每日委托 + 云海造船各段给，空港船坞兑换料包）。
+      dockTickets: Number(ensureWorkshop(w).dockTickets) || 0,
+      dockShop: dockShop(w),
+      dockCity: (w.base || "salin") === "skyport",
     },
     // 后花园（用户 m13588）：6 块地现在长到哪、有哪些种子、最近收成
     garden: publicGarden(w, now),

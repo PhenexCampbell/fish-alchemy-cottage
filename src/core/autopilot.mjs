@@ -2,7 +2,7 @@
 // 必须由她自己走完，否则播报里永远等不到「炼了一锅」和「交到柜台」。
 // 这里只做决策（返回一条待执行的命令），真正执行还是走 store.transact，
 // 这样事件、播报、存档全和手动操作完全一致。
-import { MATERIALS, recipe, lootTableOf, recipeComponents } from "./alchemy.mjs";
+import { MATERIALS, recipe, lootTableOf, recipeComponents, SCROLL_INK, mainTagSlot, recipeTier } from "./alchemy.mjs";
 import { MENU, dailySupply } from "./catalog.mjs";
 import { commissionList, noSellReason, shop, stall } from "./workshop.mjs";
 import { SEEDS } from "./garden.mjs";
@@ -120,21 +120,37 @@ function mainDishToday(now) {
 
 // 逐槽位挑料：每个槽都要凑够 need 个，同一种素材不会被两个槽重复占。
 // 优先用数量多的（先把囤货消化掉），再优先阶级低的（好料留着做更贵的东西）。
-function pickFor(s, slots) {
+function pickFor(s, slots, recipeId = "") {
+  // 2026-12-28：二阶以上配方的主料槽（mainTagSlot）至少要有一件够阶的料，不然会被
+  // pickTierProblem 拒掉「材料阶不够」。先给主料槽留一个够阶的位置，其余照旧按
+  // 「数量多、阶级低」挑 —— 别为了凑阶把好料全扔进去，够一件就行。
+  const main = recipeId ? mainTagSlot(recipeId) : null;
+  const needTier = recipeId ? recipeTier(recipeId) : 1;
   const pool = Object.entries(s.materials)
     .filter(([, n]) => n > 0)
-    .map(([id, n]) => ({ id, n, tier: MAT.get(id)?.[3] ?? 1 }))
+    .map(([id, n]) => ({ id, n, tier: MAT.get(id)?.[2] ?? 1 }))
     .sort((a, b) => b.n - a.n || a.tier - b.tier);
   const used = new Map();
   const picked = [];
   for (const [want, need] of slots) {
     let got = 0;
+    // 主料槽且二阶以上：先挑一件够阶的（从低阶够阶的里挑，省着用好料）
+    if (main && want === main.want && needTier > 1) {
+      const hi = pool
+        .filter((m) => m.tier >= needTier && (m.id === want || tagsOf(m.id).includes(want)))
+        .sort((a, b) => a.tier - b.tier || b.n - a.n)[0];
+      if (!hi || hi.n - (used.get(hi.id) || 0) <= 0) return null; // 没有够阶的料：这单做不了
+      used.set(hi.id, (used.get(hi.id) || 0) + 1);
+      picked.push(hi.id);
+      got = 1;
+    }
     for (const m of pool) {
       if (got >= need) break;
       const already = used.get(m.id) || 0;
       if (m.n - already <= 0) continue;
       const hit = m.id === want || tagsOf(m.id).includes(want);
       if (!hit) continue;
+      if (main && want === main.want && needTier > 1 && m.tier >= needTier && got === 0) continue; // 上面已经处理
       used.set(m.id, already + 1);
       picked.push(m.id);
       got++;
@@ -194,9 +210,14 @@ export function planHomeWork(w, now) {
     // 八城共 59 次），以前这里会给出「料齐了」的命令、然后被 craft() 以
     // 「请选择对应的成品部件」拒掉，于是她卡在同一个委托上反复空转。
     // 凑不出部件就直接跳过这单，别让它把整轮决策卡死。
-    const needs = recipeComponents(c.recipeId);
+    const needs = [...recipeComponents(c.recipeId)];
+    // 2026-12-28：需要炼金墨水的卷轴，墨水和 part_* 一样是「成品部件」，不凑出来 core
+    // 会直接拒「请选择对应的成品部件（炼金墨水）」—— 所以也在这里凑，凑不出就跳过这单。
+    const inkId = SCROLL_INK[c.recipeId];
+    if (inkId) needs.push({ recipeId: inkId, count: 1, role: "ink" });
     let componentUids = [];
     if (needs.length) {
+      const wornSet = new Set(Object.values(s.equipment || {}).filter(Boolean));
       const usedUid = new Set();
       for (const slot of needs) {
         const want = slot.count || 1;
@@ -204,6 +225,7 @@ export function planHomeWork(w, now) {
           .filter((g) => {
             if (usedUid.has(g.uid)) return false;
             if (g.price != null) return false;
+            if (wornSet.has(g.uid)) return false;
             const ge = recipe(g.recipeId)?.[5] || {};
             return slot.recipeId ? g.recipeId === slot.recipeId : slot.color ? !!ge.color : false;
           })
@@ -213,7 +235,7 @@ export function planHomeWork(w, now) {
       }
       if (!componentUids) continue;
     }
-    const picked = pickFor(s, r[3] || []);
+    const picked = pickFor(s, r[3] || [], c.recipeId);
     if (picked)
       return {
         type: "alchemy_brew",

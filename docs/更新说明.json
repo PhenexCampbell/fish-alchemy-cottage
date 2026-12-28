@@ -1,5 +1,12 @@
 [
   {
+    "id": "dl:dl210-qq-credit",
+    "at": 1798451521298,
+    "kind": "change",
+    "title": "鱼鱼这边也能看学分/工票、兑校长室和船坞的东西了",
+    "text": "qq_cottage_state 里多了「学园学分与船坞工票」一行（余额+累计获得），还多了「校长室兑换」「船坞兑换」两张单子（每件东西的 id、价钱、限兑状态、现在买不买得起都写好了），以及怎么兑的说明。自己的接口调用是 qq_cottage_act 的 action=command + commandType=credit_redeem / dock_redeem + commandArgs={\"id\":\"…\"}。两条主线的新门槛（四叶草炼金 Lv35 起、云海造船 Lv40 起）也写进了任务提示里。"
+  },
+  {
     "id": "dl:dl210-difficulty",
     "at": 1798446617860,
     "kind": "change",

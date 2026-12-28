@@ -3637,7 +3637,7 @@ export const PLACES = [
     level: 38,
     battles: 2,
     boss: true,
-    bossEnemy: "deepwyrm",
+    bossEnemy: "frostdrake",
     env: ["水","鱼","星","光","冰","草"],
     own: [["fish2",9],["star3",7],["water2",8],["pearl3",5],["moon2",6],["shell2",6],["dew2",6],["ice2",5],["glow2",4]],
     label: "夜星湖",

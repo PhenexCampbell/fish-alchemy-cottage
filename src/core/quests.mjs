@@ -47,6 +47,23 @@ const need = (test, count, distinct = false) => ({ test, count, distinct });
 // `__acad_*` 这种填充符占位，等学园城与周边采集点做好再换成真 id。
 const cond = (spec, count, label) => ({ source: "task", need: spec, count, label });
 
+// ── 2026-12-28 v2 难度重做（用户 m08156 对 A–F 的拍板）─────────────────────
+// 一段可以同时要求「备料（累计到手）+ 累计积分 + 开锅（炼成）」：
+// source:"all" 把几种条件 AND 在一起，每种各自算进度、各自有中文名。
+// 另外 stage.minAlchemyLevel 是这一段自己的炼金等级门槛（不够就锁着）。
+const allOf = (...parts) => ({ source: "all", parts });
+/** 一件要开锅炼成的东西（终身制成总账，不吞成品）。 */
+const craftOf = (test, count, label, distinct = false) => ({ test, count, distinct, label });
+/** 某种素材「累计到手」多少（读 w.workshop.gained，花掉也不算白采）。 */
+const gainedOf = (material, count, label) => cond({ type: "gained", material }, count, label);
+// 四叶草三个兵种系（2026-12-28 v2：换兵种从「法杖/近战/弓」扩成法器/物理/盾三组）
+const CLOVER_COLORS = ["agate", "amber", "jade", "aqua", "fluor", "obsidian", "diamond"];
+const CLOVER_CAST = /^clover_(staff|mace|wand|orb)_(agate|amber|jade|aqua|fluor|obsidian|diamond)$/;
+const CLOVER_PHYS = /^clover_(sword|bow|scythe|axe|rapier|katana)_(agate|amber|jade|aqua|fluor|obsidian|diamond)$/;
+const CLOVER_SHIELD = /^clover_shield_(agate|amber|jade|aqua|fluor|obsidian|diamond)$/;
+const cloverVariants = (bases, colors = CLOVER_COLORS) =>
+  bases.flatMap((b) => colors.map((c) => `clover_${b}_${c}`));
+
 // 任务按「终身制成总账」推进：不会要求吞掉玩家正在使用的装备，也不要求先交物品才解锁制作它的图纸。
 export const craftedValue = (w, test, distinct = false) => {
   const entries = Object.entries(w.workshop?.crafted || {}).filter(([id]) => test({ recipeId: id }));
@@ -56,22 +73,45 @@ export const craftedAtValue = (w, test, since = 0) => Object.entries(w.workshop?
   .filter(([id, row]) => Number(row?.at) >= Number(since || 0) && test({ recipeId: id }))
   .reduce((sum, [, row]) => sum + (Number(row?.count) || 0), 0);
 const stageNeed = (stage) => stage?.need?.source === "goods" ? stage.need : null;
+// 2026-12-28 v2：算一项阶段条件的进度（备料 / 积分 / 开锅 / 交成品 / 旧式 task 条件）
+function evalStagePart(part, w) {
+  if (part?.source === "task") {
+    const value = taskProgress(w, { need: part.need || {} });
+    const count = Number(part.count) || 1;
+    return { ok: value >= count, progress: Math.min(value, count), need: count, label: part.label || "", kind: "task", type: part.need?.type || "" };
+  }
+  const value = part?.source === "crafted"
+    ? craftedAtValue(w, part.test ?? (() => true), 0)
+    : craftedValue(w, part.test ?? (() => true), !!part?.distinct);
+  const count = Number(part?.count) || 1;
+  return { ok: value >= count, progress: Math.min(value, count), need: count, label: part?.label || "", kind: "crafted", distinct: !!part?.distinct };
+}
 export function stagePick(stage, w) {
-  if (stageNeed(stage)) return pickForStage(stage, w.workshop?.goods || [], new Set(Object.values(w.workshop?.equipment || {}).filter(Boolean)));
-  if (stage.need?.source === "task") {
-    const value = taskProgress(w, { need: stage.need.need || {} });
-    const count = Number(stage.need.count) || 1;
-    return {
-      ok: value >= count,
-      picked: [],
-      progress: Math.min(value, count),
-      why: value >= count ? "" : `还需 ${count - value}（${stage.need.label || "进度"}）`,
-    };
+  const minLv = Number(stage?.minAlchemyLevel) || 0;
+  const lv = Number(w?.levels?.alchemy?.level || 0);
+  const locked = minLv > 0 && lv < minLv;
+  const lockWhy = locked ? `需炼金等级 Lv.${minLv} 开启（现在 Lv.${lv}）` : "";
+  const needSpec = stage?.need || {};
+  if (needSpec.source === "all") {
+    const conditions = (needSpec.parts || []).map((part) => evalStagePart(part, w));
+    const unmet = conditions.find((c) => !c.ok);
+    const why = lockWhy || (unmet ? `还需 ${unmet.need - unmet.progress}（${unmet.label || "进度"}）` : "");
+    return { ok: !why, picked: [], progress: conditions.filter((c) => c.ok).length, why, locked, conditions };
+  }
+  if (stageNeed(stage)) {
+    const r = pickForStage(stage, w.workshop?.goods || [], new Set(Object.values(w.workshop?.equipment || {}).filter(Boolean)));
+    return { ...r, why: lockWhy || r.why, locked };
+  }
+  if (needSpec.source === "task") {
+    const c = evalStagePart(stage.need, w);
+    return { ok: c.ok && !locked, picked: [], progress: c.progress, why: lockWhy || (c.ok ? "" : `还需 ${c.need - c.progress}（${c.label || "进度"}）`), locked, conditions: [c] };
   }
   const chainId = stage.id.split("-")[0];
   const acceptedAt = w.workshop?.quests?.[chainId]?.acceptedAt || 0;
-  const value = stage.need.source === "crafted" ? craftedAtValue(w, stage.need.test, acceptedAt) : craftedValue(w, stage.need.test, stage.need.distinct);
-  return { ok: value >= stage.need.count, picked: [], progress: Math.min(value, stage.need.count), why: value >= stage.need.count ? "" : `还需制成 ${stage.need.count - value} 件` };
+  const value = needSpec.source === "crafted" ? craftedAtValue(w, needSpec.test, acceptedAt) : craftedValue(w, needSpec.test, needSpec.distinct);
+  const count = Number(needSpec.count) || 1;
+  const c = { ok: value >= count, progress: Math.min(value, count), need: count, label: needSpec.label || "", kind: "crafted", distinct: !!needSpec.distinct };
+  return { ok: c.ok && !locked, picked: [], progress: c.progress, why: lockWhy || (c.ok ? "" : `还需制成 ${count - value} 件`), locked, conditions: [c] };
 }
 
 // 长链入门配方随任务解锁，不新增一套平行技能树：接取时学会素坯，第一步再给赋色与部件。
@@ -94,13 +134,29 @@ export const QUEST_CHAINS = [
     //   等玛拉利亚地图开放，把这个 sealed 删掉就整条线复活。
     // 2026-12-26 用户 m02307：「记得设计四叶草装备的任务，校长室需要特殊设计」——
     // 玛拉利亚地图开了，四叶草线不再封存：35 级、到过学园城才能在校门口接到。
-    minLevel: 35,
+    // 2026-12-28 v2（用户 m08156 A）：改成**炼金等级**开启（战斗等级不再管），从 Lv.35 开始；
+    // 后续每段有自己的炼金等级门槛（35 / 35 / 38 / 40 / 42 / 45）。
+    minAlchemyLevel: 35,
     needCity: "manaliaacad",
     stages: [
       {
         id: "clover-1",
-        title: "先打一件素坯",
-        hint: "先炼出任意一把四叶草素坯。任务按制成记录推进，不会吞掉你的装备。",
+        title: "先备一锅的料",
+        hint: "炼第一把素坯之前，先把这一锅的料攒齐：月见草×3、青苔×8、砂岩×8、树莓×8。采到过就算数（累计），不吞你的素材。",
+        minAlchemyLevel: 35,
+        need: allOf(
+          gainedOf("herb3", 3, "月见草"),
+          gainedOf("herb1", 8, "青苔"),
+          gainedOf("stone1", 8, "砂岩"),
+          gainedOf("berry1", 8, "树莓"),
+        ),
+        reward: { gold: 200, label: "200 金币" },
+      },
+      {
+        id: "clover-2",
+        title: "开第一锅：素坯",
+        hint: "料备齐了就开锅——炼出任意一把四叶草素坯。按制成记录推进，不会吞掉你的装备。",
+        minAlchemyLevel: 35,
         need: need((g) => CLOVER_BASE.test(String(g.recipeId || "")), 1),
         // ⚠️ 2026-11-24 孤儿审计：原来这里发 part_blade3 与 part_focus3（秘银刃部·A /
         // 法器核心·A）。四叶草赋色走的是「素坯 + 武器把手 + 七色宝石」三件，从来不
@@ -110,28 +166,57 @@ export const QUEST_CHAINS = [
         reward: { gold: 120, recipes: ["part_handle", "part_gem_agate", "part_gem_amber", "part_gem_jade", "part_gem_aqua", "part_gem_fluor", "part_gem_obsidian", "part_gem_diamond", "clover_sword_agate", "clover_staff_agate", "clover_bow_agate", "clover_sword_amber", "clover_sword_jade", "clover_sword_aqua", "clover_sword_fluor", "clover_sword_obsidian", "clover_sword_diamond"], label: "120 金币 · 武器把手、七色宝石与赋色图纸" },
       },
       {
-        id: "clover-2",
-        title: "七色各来一件",
-        hint: "七种颜色都要做过。按你的制成记录结算，已拥有的好装备不会被吃掉。",
-        need: need((g) => CLOVER_COLOR.test(String(g.recipeId || "")), 7),
-        reward: { gold: 380, label: "380 金币 · 三阶赋色熟练证明" },
-      },
-      {
         id: "clover-3",
-        title: "换三个兵种试试",
-        hint: "法杖、近战、弓 —— 不同的兵器各制成一件，装备继续留着。",
-        need: need(
-          (g) => CLOVER_COLOR.test(String(g.recipeId || "")) && /_(staff|sword|bow)_/.test(String(g.recipeId || "")),
-          3,
-          true,
-        ),
-        reward: { gold: 520, label: "520 金币" },
+        title: "攒够学分再开第二锅",
+        hint: "学园的委托多给一份学分，学分攒着别花——累计赚到 30 学分（终身累计，花掉也照样算），老匠就把余下的图纸全给你。",
+        minAlchemyLevel: 38,
+        need: cond({ type: "creditsEarned" }, 30, "累计获得学园学分"),
+        reward: {
+          gold: 380,
+          recipes: [
+            // 余下 8 张素坯图纸（法杖/弓已有）
+            ...["clover_mace", "clover_wand", "clover_orb", "clover_scythe", "clover_axe", "clover_rapier", "clover_katana", "clover_shield"],
+            // 法杖/弓余下 12 张赋色图纸（agate 已在段 2 给过）
+            ...cloverVariants(["staff", "bow"], ["amber", "jade", "aqua", "fluor", "obsidian", "diamond"]),
+            // 盾的七色赋色图纸（盾的素坯图纸也在这一段的 8 张里）
+            ...cloverVariants(["shield"]),
+          ],
+          label: "380 金币 · 其余 8 张素坯图纸 + 法杖/弓余下 12 张赋色图纸 + 盾七色图",
+        },
       },
       {
         id: "clover-4",
+        title: "七色各来一件",
+        hint: "七种颜色各炼一件——七种颜色的赋色装备都要是不同的配方（各一件）。按你的制成记录结算，已拥有的好装备不会被吃掉。",
+        minAlchemyLevel: 40,
+        need: need((g) => CLOVER_COLOR.test(String(g.recipeId || "")), 7, true),
+        reward: { gold: 520, label: "520 金币" },
+      },
+      {
+        id: "clover-5",
+        title: "换三个兵种试试",
+        hint: "法器系（法杖/锤/权杖/宝珠）、物理系（剑/弓/镰/斧/刺剑/武士刀）、盾——三组赋色装备各炼成一件，装备继续留着。",
+        minAlchemyLevel: 42,
+        need: allOf(
+          craftOf((g) => CLOVER_CAST.test(String(g.recipeId || "")), 1, "法器系赋色装备"),
+          craftOf((g) => CLOVER_PHYS.test(String(g.recipeId || "")), 1, "物理系赋色装备"),
+          craftOf((g) => CLOVER_SHIELD.test(String(g.recipeId || "")), 1, "盾系赋色装备"),
+        ),
+        reward: {
+          gold: 520,
+          recipes: cloverVariants(["mace", "wand", "orb", "scythe", "axe", "rapier", "katana"]),
+          label: "520 金币 · 其余 7 个兵种的 49 张赋色图纸",
+        },
+      },
+      {
+        id: "clover-6",
         title: "凑齐一整轮",
-        hint: "七种颜色都制成过。按制成记录核验，不需要交出装备。",
-        need: need((g) => CLOVER_COLOR.test(String(g.recipeId || "")), 7),
+        hint: "累计赚到 60 学分，再把七种颜色各炼一件（不同配方）。走完这一程，「魔女的武装」就向你敞开。",
+        minAlchemyLevel: 45,
+        need: allOf(
+          cond({ type: "creditsEarned" }, 60, "累计获得学园学分"),
+          craftOf((g) => CLOVER_COLOR.test(String(g.recipeId || "")), 7, "七色各来一件", true),
+        ),
         reward: { gold: 900, recipes: ["witch4_hat"], label: "900 金币 · 四阶魔女护具图纸 · 解锁「魔女的武装」" },
       },
     ],
@@ -141,7 +226,7 @@ export const QUEST_CHAINS = [
     name: "魔女的武装",
     desc: "魔女、大魔女、魔女之王 —— 三套不同的行头，一件比一件难。",
     // 系列解锁：四叶草线走完（第 4 阶段交完）才开放。
-    unlock: { chain: "clover", stage: "clover-4" },
+    unlock: { chain: "clover", stage: "clover-6" },
     // 2026-12-28 全流程模拟发现：玛拉利亚地图已经开了（四叶草线 12-26 已解封），但魔女线
     // 的 sealed 还留着 → clover-4 奖励写着「解锁『魔女的武装』」，玩家却永远接不了。
     // 删掉 sealed，恢复「四叶草走完 → 魔女线开放」的原本设计（不需要到城里接，任何地方可接）。
@@ -215,64 +300,110 @@ export const QUEST_CHAINS = [
     name: "云海造船",
     desc: "浮空群岛的城都悬在云上，空港船坞的老匠手里有八张没画完的图纸，每一张对应船上的一个部位。炼一件，老匠就把下一张给你。",
     unlock: null,
-    // 2026-12-28：浮空群岛主线。和马纳利亚的四叶草线同口径 —— 35 级、到过云港，在空港船坞接与交。
-    minLevel: 35,
+    // 2026-12-28 v2（用户 m08156 B）：浮空群岛主线，**炼金等级**开启，从 Lv.40 开始
+    // （浮空群岛最高野外点 54 级，60 级才开等于永远接不到）；每段阶梯 40/40/42/44/46/48/50/52。
+    // 每段「先备料（累计到手）→ 再开锅（炼成部件）」，部分段另有「累计获得工票」门槛。
+    minAlchemyLevel: 40,
     needCity: "skyport",
     stages: [
       {
         id: "airship-1",
         title: "先点火：动力炉",
-        hint: "八件里的第一件。山铜做壳、火晶做心，炼出来炉子才会着。",
-        need: need((g) => g.recipeId === "ship_core4", 1),
+        hint: "八件里的第一件。先把料备齐：山铜×15、火晶×10（累计到手就算，不吞库存）；炉子炼出来，这一步才算成。",
+        minAlchemyLevel: 40,
+        need: allOf(
+          gainedOf("ore3", 15, "山铜"),
+          gainedOf("fire3", 10, "火晶"),
+          craftOf((g) => g.recipeId === "ship_core4", 1, "魔钢·动力炉"),
+        ),
         reward: { gold: 400, dockTickets: 2, recipes: ["ship_balloon4"], label: "400 金币 · 2 船坞工票 · 气囊图纸" },
       },
       {
         id: "airship-2",
         title: "把船浮起来：气囊",
-        hint: "硬皮在外、天蚕丝在内。这一件做完，你才知道船该有多大。",
-        need: need((g) => g.recipeId === "ship_balloon4", 1),
+        hint: "备料：鳞纹硬皮×20、天蚕丝×15，再炼成魔钢·气囊。硬皮在外、天蚕丝在内。这一件做完，你才知道船该有多大。",
+        minAlchemyLevel: 40,
+        need: allOf(
+          gainedOf("hide3", 20, "鳞纹硬皮"),
+          gainedOf("silk3", 15, "天蚕丝"),
+          craftOf((g) => g.recipeId === "ship_balloon4", 1, "魔钢·气囊"),
+        ),
         reward: { gold: 450, dockTickets: 3, recipes: ["ship_keel4"], label: "450 金币 · 3 船坞工票 · 龙骨图纸" },
       },
       {
         id: "airship-3",
         title: "支起骨架：龙骨",
-        hint: "铁木做骨、山铜包边。所有的重量最后都压在它身上。",
-        need: need((g) => g.recipeId === "ship_keel4", 1),
+        hint: "备料：铁木×50、山铜×15，炼成魔钢·龙骨；还要累计赚到 20 张船坞工票。铁木做骨、山铜包边，所有的重量最后都压在它身上。",
+        minAlchemyLevel: 42,
+        need: allOf(
+          gainedOf("wood3", 50, "铁木"),
+          gainedOf("ore3", 15, "山铜"),
+          cond({ type: "dockTicketsEarned" }, 20, "累计获得船坞工票"),
+          craftOf((g) => g.recipeId === "ship_keel4", 1, "魔钢·龙骨"),
+        ),
         reward: { gold: 520, dockTickets: 4, recipes: ["ship_sail4"], label: "520 金币 · 4 船坞工票 · 云帆图纸" },
       },
       {
         id: "airship-4",
         title: "让它认风：云帆",
-        hint: "天蚕丝的帆面缝起来很费工，但风一过它自己会找方向。",
-        need: need((g) => g.recipeId === "ship_sail4", 1),
+        hint: "备料：天蚕丝×30、彩羽×10，再炼成魔钢·云帆。天蚕丝的帆面缝起来很费工，但风一过它自己会找方向。",
+        minAlchemyLevel: 44,
+        need: allOf(
+          gainedOf("silk3", 30, "天蚕丝"),
+          gainedOf("feather3", 10, "彩羽"),
+          craftOf((g) => g.recipeId === "ship_sail4", 1, "魔钢·云帆"),
+        ),
         reward: { gold: 560, dockTickets: 4, recipes: ["ship_prop4"], label: "560 金币 · 4 船坞工票 · 推进器图纸" },
       },
       {
         id: "airship-5",
         title: "给它力气：推进器",
-        hint: "桨叶接上魔石回路，转起来几乎没有声音——夜里飞也不吵。",
-        need: need((g) => g.recipeId === "ship_prop4", 1),
+        hint: "备料：山铜×20、魔石×12，炼成魔钢·推进器；还要累计赚到 45 张船坞工票。桨叶接上魔石回路，转起来几乎没有声音——夜里飞也不吵。",
+        minAlchemyLevel: 46,
+        need: allOf(
+          gainedOf("ore3", 20, "山铜"),
+          gainedOf("core3", 12, "魔石"),
+          cond({ type: "dockTicketsEarned" }, 45, "累计获得船坞工票"),
+          craftOf((g) => g.recipeId === "ship_prop4", 1, "魔钢·推进器"),
+        ),
         reward: { gold: 640, dockTickets: 5, recipes: ["ship_helm4"], label: "640 金币 · 5 船坞工票 · 舵机图纸" },
       },
       {
         id: "airship-6",
         title: "教它听话：舵机",
-        hint: "月长石嵌在刻度盘上，夜里发一点冷光，指哪儿船就往哪儿偏。",
-        need: need((g) => g.recipeId === "ship_helm4", 1),
+        hint: "备料：魔石×15、月长石×10，再炼成魔钢·舵机。月长石嵌在刻度盘上，夜里发一点冷光，指哪儿船就往哪儿偏。",
+        minAlchemyLevel: 48,
+        need: allOf(
+          gainedOf("core3", 15, "魔石"),
+          gainedOf("moonstone3", 10, "月长石"),
+          craftOf((g) => g.recipeId === "ship_helm4", 1, "魔钢·舵机"),
+        ),
         reward: { gold: 720, dockTickets: 5, recipes: ["ship_anchor4"], label: "720 金币 · 5 船坞工票 · 锚索图纸" },
       },
       {
         id: "airship-7",
         title: "拴住它：锚索",
-        hint: "巨兽骨的锚爪、巨牙绞的粗索。落下去的时候声音很沉。",
-        need: need((g) => g.recipeId === "ship_anchor4", 1),
+        hint: "备料：巨兽骨×15、巨牙×10，炼成魔钢·锚索；还要累计赚到 80 张船坞工票。巨兽骨的锚爪、巨牙绞的粗索，落下去的时候声音很沉。",
+        minAlchemyLevel: 50,
+        need: allOf(
+          gainedOf("bone3", 15, "巨兽骨"),
+          gainedOf("tusk3", 10, "巨牙"),
+          cond({ type: "dockTicketsEarned" }, 80, "累计获得船坞工票"),
+          craftOf((g) => g.recipeId === "ship_anchor4", 1, "魔钢·锚索"),
+        ),
         reward: { gold: 800, dockTickets: 6, recipes: ["ship_lamp4"], label: "800 金币 · 6 船坞工票 · 导航灯图纸" },
       },
       {
         id: "airship-8",
         title: "最后点一盏灯",
-        hint: "月光珍珠磨薄做灯罩，隔着云也能看见。装好这一件，船就是你的了——以后跨城不用再等那么久，航程短一半。",
-        need: need((g) => g.recipeId === "ship_lamp4", 1),
+        hint: "备料：月长石×10、月光珍珠×10，炼成魔钢·导航灯；还要累计赚到 110 张船坞工票。装好这一件，船就是你的了——以后跨城航程短一半。",
+        minAlchemyLevel: 52,
+        need: allOf(
+          gainedOf("moonstone3", 10, "月长石"),
+          gainedOf("pearl3", 10, "月光珍珠"),
+          cond({ type: "dockTicketsEarned" }, 110, "累计获得船坞工票"),
+          craftOf((g) => g.recipeId === "ship_lamp4", 1, "魔钢·导航灯"),
+        ),
         reward: { gold: 1600, dockTickets: 8, label: "1600 金币 · 8 船坞工票 · 飞空艇八件齐（跨城航程减半）" },
       },
     ],
@@ -365,6 +496,12 @@ export function canAccept(chain, quests, w) {
   if (minLevel > 0) {
     const lv = Number(w?.levels?.battle?.level || 0);
     if (lv < minLevel) return { ok: false, why: `战斗等级到 Lv.${minLevel} 才能接（现在 Lv.${lv}）` };
+  }
+  // 2026-12-28 v2：四叶草 / 云海造船两条炼金线改成用**炼金等级**开局（用户 m08156 A/B）。
+  const minAlchemyLevel = Number(chain.minAlchemyLevel) || 0;
+  if (minAlchemyLevel > 0) {
+    const lv = Number(w?.levels?.alchemy?.level || 0);
+    if (lv < minAlchemyLevel) return { ok: false, why: `炼金等级到 Lv.${minAlchemyLevel} 才能接（现在 Lv.${lv}）` };
   }
   // 2026-12-26：有的线要人到过某座城才开（四叶草线：先到玛拉利亚学园城、在校长室接）。
   if (chain.needCity) {

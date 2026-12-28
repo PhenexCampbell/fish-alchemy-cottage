@@ -215,8 +215,10 @@ export function createGuildUI(deps: Deps) {
     const info = el("div", "", "slot-body");
     info.append(el("div", `${kindLabel} · ${data.label}`));
     const bits = [`报酬 ${data.reward}`];
-    // 2026-12-26：玛拉利亚一带的委托多给学分（学校委托），在报酬后面写出来。
-    if (data.credits) bits.push(`+${data.credits} 学分`);
+  // 2026-12-26：玛拉利亚一带的委托多给学分（学校委托），在报酬后面写出来。
+  if (data.credits) bits.push(`+${data.credits} 学分`);
+  // 2026-12-28：浮空群岛各城的委托多给船坞工票，同样在报酬后面写出来。
+  if (data.dockTickets) bits.push(`+${data.dockTickets} 船坞工票`);
     // 用户 m02685：委托不许超过当前等级 —— 阶位直接写在单子上，别让人猜。
     if (data.tierLabel) bits.push(data.tierLabel);
     // 2026-11-09 m12050：每单还额外送一份采集地拿不到的素材
@@ -252,8 +254,9 @@ export function createGuildUI(deps: Deps) {
           const extra = data.bonusLabel ? `，还搭了一份「${data.bonusLabel}」` : "";
           const bg = data.bonusGoodLabel ? `，另给了一件成品「${data.bonusGoodLabel}」（优良）` : "";
           const sk = data.skillLabel ? `，还学会了「${data.skillLabel}」` : "";
-          const cr = data.credits ? `，另得 ${data.credits} 学分` : "";
-          notice(`交了${kindLabel}「${data.label}」，拿到 ${data.reward} 金币${extra}${bg}${sk}${cr}。`);
+    const cr = data.credits ? `，另得 ${data.credits} 学分` : "";
+    const dk = data.dockTickets ? `，另得 ${data.dockTickets} 张船坞工票` : "";
+    notice(`交了${kindLabel}「${data.label}」，拿到 ${data.reward} 金币${extra}${bg}${sk}${cr}${dk}。`);
           refresh();
         }
       };
@@ -420,7 +423,7 @@ export function createGuildUI(deps: Deps) {
         b.type = "button";
         b.onclick = async () => {
           if (await command("quest_turnin", { chainId: line.id }, b)) {
-            notice(`完成了「${st.title}」，拿到 ${st.reward?.gold || 0} 金币${st.reward?.credits ? ` · ${st.reward.credits} 学分` : ""}。`);
+            notice(`完成了「${st.title}」，拿到 ${st.reward?.gold || 0} 金币${st.reward?.credits ? ` · ${st.reward.credits} 学分` : ""}${st.reward?.dockTickets ? ` · ${st.reward.dockTickets} 张船坞工票` : ""}。`);
             refresh();
           }
         };
@@ -984,7 +987,7 @@ export function createGuildUI(deps: Deps) {
     // 跟上面每日/每周委托是两套：那两套按日期抽、有额度；这条线按顺序走，跨天都算。
     // 用户 m05506：四叶草 / 魔女两条线封存（等玛拉利亚地图），这里整块先不列出来。
     // 2026-12-26：校长室线（四叶草 / 学园线）只在校长办公室接取与交付，公会列表不重复摆。
-    const lines: any[] = (w.workshop.questLines || []).filter((l: any) => !l.sealed && !l.principal);
+    const lines: any[] = (w.workshop.questLines || []).filter((l: any) => !l.sealed && !l.principal && !l.shipyard);
     if (lines.length) {
       body.append(section("系列任务"));
       body.append(

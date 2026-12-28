@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { initial, apply, publicWorld } from "../src/core/world.mjs";
 import * as regionModule from "../src/core/region.mjs";
@@ -780,4 +780,24 @@ test("船坞工票（2026-12-28 7B）：浮空 7 城每日委托多给 3/2/1 张
     assert.equal(WS.DOCK_SHOP.some((x) => /gear_|ship_/.test(x.id)), false, "7B：只换料，不上装备/图纸");
     assert.equal(WS.dockShop(w).every((it) => it.contents.length > 0 && it.icon), true);
   }
+});
+
+test("魔女的武装：四叶草走完后解封（2026-12-28 全流程模拟发现 sealed 残留），不再永远接不了", () => {
+  const w = world();
+  const q = () => WS.questPanel(w).find((l) => l.id === "witch");
+  // 没走完四叶草线：接不了，理由是「要先交完四叶草-4」，而不是封存文案
+  assert.equal(q().sealed, "");
+  assert.equal(q().canAccept, false);
+  assert.match(q().why, /四叶草/);
+  // 走完四叶草：可以接，接了就学会四阶魔女装备图纸
+  w.workshop.quests.clover = { accepted: true, done: ["clover-1", "clover-2", "clover-3", "clover-4"], acceptedAt: now };
+  assert.equal(q().canAccept, true);
+  WS.questAccept(w, { chainId: "witch" }, now);
+  assert.equal(q().accepted, true);
+  assert.ok(A.RECIPES.some((r) => /^witch4_/.test(r[0])), "魔女四阶装备配方存在");
+  // 第一段：炼成一件四阶魔女护具即可交（按制成记录，不吞装备）
+  w.workshop.crafted.witch4_hat = 1;
+  const got = WS.questTurnIn(w, { chainId: "witch" }, now, []);
+  assert.equal(got.gold, 600);
+  assert.equal(w.workshop.known.includes("part_blade4"), true, "第一段给四阶刃部/法器核心图纸");
 });

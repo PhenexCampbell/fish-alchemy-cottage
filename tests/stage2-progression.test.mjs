@@ -532,17 +532,26 @@ test("飞空艇八件套：四阶 / 任务专属 / 四店不卖 / 八段发图�
     assert.ok(!items.some((it) => parts.includes(it.id || it.recipeId)), `${fn.name} 在卖飞空艇部件`);
   }
   const chain = chainById("airship");
-  assert.ok(chain, "没有「自己的飞空艇」这条任务链");
+  assert.ok(chain, "没有「云海造船」这条浮空群岛主线（原 airship 线）");
   assert.equal(chain.stages.length, 8, "八段：一件一段");
   const w = world();
+  // 2026-12-28：浮空群岛主线——35 级、到过云港、在云港空港船坞接与交（同四叶草线的口径）。
+  assert.equal(chain.needCity, "skyport");
+  assert.equal(chain.minLevel, 35);
+  w.visitedCities = { ...(w.visitedCities || {}), skyport: true };
+  w.base = "skyport";
   assert.equal(WS.hasOwnAirship(w), false, "空档不该有自己的飞空艇");
   WS.questAccept(w, { chainId: "airship" }, now);
   assert.ok(w.workshop.known.includes("ship_core4"), "接取时该先给动力炉图纸");
+  let dockEarned = 0;
   chain.stages.forEach((st, i) => {
     const needId = parts[i];
     w.workshop.crafted[needId] = (w.workshop.crafted[needId] || 0) + 1;
-    WS.questTurnIn(w, { chainId: "airship" }, now + i * 1000, []);
+    const got = WS.questTurnIn(w, { chainId: "airship" }, now + i * 1000, []);
+    dockEarned += got.dockTickets || 0;
   });
+  assert.equal(dockEarned, 37, "八段共给 37 张船坞工票（2/3/4/4/5/5/6/8）");
+  assert.equal(w.workshop.dockTickets, 37, "工票进的是独立的船坞工票池，不混学园学分");
   assert.equal(WS.hasOwnAirship(w), true, "八件都炼成过才算装好");
   assert.ok(w.workshop.known.includes("ship_lamp4"), "最后一件的图纸要发全");
   // 航程减半：自己的船 45 分钟，别人的班次还是 90 分钟（码头面板在 public.inn.airship）。
@@ -555,6 +564,8 @@ test("飞空艇八件套：四阶 / 任务专属 / 四店不卖 / 八段发图�
   // 真的飞一趟：任务的 returnAt 必须是 45 分钟以后。
   // 2026-12-27 用户 m03483：飞空艇只在各区域主城 + 浮空群岛各城，霜脊关没有码头了 ⇒
   // 改从萨林（托里斯汀主城）飞到浮空群岛的云港。
+  // （w 此时在云港；先搬回萨林再飞，才能测 45 分钟的跨大区域航程。）
+  w.base = "salin";
   const ev = [];
   apply(w, { type: "travel_city", args: { city: "skyport", airship: true } }, actor, now, ev);
   assert.equal(w.travel.current.returnAt - now, 45 * 60000, "自己的飞空艇该是 45 分钟");
@@ -651,4 +662,122 @@ test("飞空艇新规（2026-12-27 用户 m03483）：只在区域主城 + 浮�
   assert.equal(byId.frostgate.skyisle, false);
   assert.equal(publicWorld(at("frostgate"), now).inn.airship.here, false, "霜脊关没有码头");
   assert.equal(publicWorld(at("skyport"), now).inn.airship.here, true, "云港有码头");
+});
+
+test("浮空群岛主线「云海造船」（2026-12-28）：35 级 + 到过云港 + 人在云港才接得了；接/交/工票都在空港船坞", () => {
+  const w = world();
+  const q = () => WS.questPanel(w).find((l) => l.id === "airship");
+  // 没到过云港、等级不够 —— 都接不了，并给出能看懂的拒绝理由
+  assert.equal(q().name, "云海造船");
+  assert.equal(q().accepted, false);
+  w.levels.battle.level = 20;
+  w.visitedCities = { ...(w.visitedCities || {}), skyport: true };
+  w.base = "skyport";
+  assert.equal(q().canAccept, false);
+  assert.match(q().why, /Lv\.35/);
+  w.levels.battle.level = 50;
+  w.visitedCities = {};
+  assert.equal(q().canAccept, false);
+  assert.match(q().why, /卡拉米尔云港/);
+  // 到过云港、等级够，但人不在云港 ⇒ 仍然办不了
+  w.visitedCities = { ...(w.visitedCities || {}), skyport: true };
+  w.base = "salin";
+  assert.equal(q().canAccept, true, "canAccept 只看等级+到过云港");
+  assert.throws(() => WS.questAccept(w, { chainId: "airship" }, now), /卡拉米尔云港.*空港船坞/);
+  // 人到云港就能接
+  w.base = "skyport";
+  WS.questAccept(w, { chainId: "airship" }, now);
+  assert.equal(q().accepted, true);
+  assert.equal(w.workshop.known.includes("ship_core4"), true, "接下先学着动力炉图纸");
+  // 离开云港后交不了
+  w.base = "salin";
+  w.workshop.crafted.ship_core4 = 1;
+  assert.throws(() => WS.questTurnIn(w, { chainId: "airship" }, now, []), /卡拉米尔云港.*空港船坞/);
+  // 云港里交第一段：金币 + 2 张工票，工票和学园学分是两个池子
+  w.base = "skyport";
+  const goldBefore = w.workshop.gold;
+  const creditsBefore = w.workshop.credits;
+  const got = WS.questTurnIn(w, { chainId: "airship" }, now, []);
+  assert.equal(got.gold, 400);
+  assert.equal(got.dockTickets, 2);
+  assert.equal(w.workshop.gold, goldBefore + 400);
+  assert.equal(w.workshop.credits, creditsBefore, "船坞工票不混学园学分");
+  assert.equal(w.workshop.dockTickets, 2);
+  // 面板数据：船坞线单独给 shipyardChains、不算 principalChains；公会那边不重复摆
+  const pub = publicWorld(w, now);
+  assert.deepEqual(pub.workshop.shipyardChains.map((l) => l.id), ["airship"]);
+  assert.ok(!pub.workshop.principalChains.some((l) => l.id === "airship"));
+  assert.equal(pub.workshop.questLines.find((l) => l.id === "airship").shipyard, true);
+  assert.equal(pub.workshop.questLines.find((l) => l.id === "clover").shipyard, false);
+  // 老存档：没有 dockTickets / dockBought 字段也能自动补齐
+  const w2 = world();
+  delete w2.workshop.dockTickets;
+  delete w2.workshop.dockBought;
+  w2.base = "skyport";
+  assert.throws(() => WS.redeemDock(w2, { id: "dock_pack_fire" }, now, []), /船坞工票不够/);
+  assert.equal(w2.workshop.dockTickets, 0, "ensure 会补 0");
+  assert.deepEqual(w2.workshop.dockBought, {}, "ensure 会补空对象");
+});
+
+test("船坞工票（2026-12-28 7B）：浮空 7 城每日委托多给 3/2/1 张；到云港空港船坞换料包（只换料不换装备）", () => {
+  // ① 浮空七城各给 3/2/1，其他城（萨林 / 玛拉利亚）0
+  const skyCities = ["goldwheat", "skyport", "anvil", "lampwick", "cloudtop", "gullport", "duneport"];
+  for (const city of skyCities) {
+    const w = world();
+    w.base = city;
+    const list = WS.commissionList(w, now);
+    assert.deepEqual(
+      list.map((c) => c.dockTickets),
+      [3, 2, 1],
+      `${city} 的每日委托该按 3/2/1 给工票`,
+    );
+    assert.deepEqual(list.map((c) => c.credits), [0, 0, 0], `${city} 不该给学园学分`);
+  }
+  for (const city of ["salin", "manaliaacad", "pinewind"]) {
+    const w = world();
+    w.base = city;
+    assert.deepEqual(WS.commissionList(w, now).map((c) => c.dockTickets), [0, 0, 0], `${city} 没有船坞工票`);
+  }
+  // ② 交一单云港委托：拿到 3 张工票
+  {
+    const w = world();
+    w.base = "skyport";
+    const c = WS.commissionList(w, now).find((x) => !x.claimed);
+    put(w, c.recipeId);
+    const ev = cmd(w, "claim_commission", { index: c.index });
+    assert.equal(w.workshop.dockTickets, 3);
+    assert.equal(w.workshop.credits, 0);
+    assert.ok(ev.some((e) => e.type === "commission_claimed"));
+  }
+  // ③ 兑换只在云港；票不够/满仓被拒，票不扣
+  {
+    const w = world();
+    w.workshop.dockTickets = 20;
+    w.base = "salin";
+    assert.throws(() => WS.redeemDock(w, { id: "dock_pack_fire" }, now, []), /空港船坞/);
+    assert.equal(w.workshop.dockTickets, 20);
+    w.base = "skyport";
+    assert.throws(() => WS.redeemDock(w, { id: "nope" }, now, []), /没有这一项/);
+    // 火晶：2 张/份？
+    w.workshop.dockTickets = 3;
+    assert.throws(() => WS.redeemDock(w, { id: "dock_pack_fire" }, now, []), /船坞工票不够/);
+    assert.equal(w.workshop.dockTickets, 3);
+    w.workshop.dockTickets = 4;
+    const r = WS.redeemDock(w, { id: "dock_pack_fire" }, now, []);
+    assert.equal(r.ok, true);
+    assert.equal(w.workshop.dockTickets, 0);
+    assert.equal(w.workshop.materials.fire3, 2);
+    assert.equal(w.workshop.found.fire3, now);
+    // 满仓（已有 99 份）装不下：整单拒掉，不扣票
+    w.workshop.dockTickets = 10;
+    w.workshop.materials.hide3 = 98;
+    assert.throws(() => WS.redeemDock(w, { id: "dock_pack_hide" }, now, []), /装不下了/);
+    assert.equal(w.workshop.dockTickets, 10);
+    assert.equal(w.workshop.materials.hide3, 98);
+    // 四样缺料都在兑换单上、都是浮空采不到的
+    const got = [...new Set(WS.DOCK_SHOP.flatMap((x) => Object.keys(x.give)))].sort();
+    assert.deepEqual(got, ["fire3", "hide3", "silk3", "tusk3"]);
+    assert.equal(WS.DOCK_SHOP.some((x) => /gear_|ship_/.test(x.id)), false, "7B：只换料，不上装备/图纸");
+    assert.equal(WS.dockShop(w).every((it) => it.contents.length > 0 && it.icon), true);
+  }
 });

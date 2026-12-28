@@ -74,6 +74,7 @@ import {
   stagePick,
   atPrincipalOffice,
   isPrincipalChain,
+  isShipyardChain,
 } from "./quests.mjs";
 import { commissionDayKey, bjHour } from "./clock.mjs";
 import { placesForTag, sourcesOf, sourcePlan, tagReach, matReach, acquirePlan, tagTopPlaces, tagTopPlacesAnywhere } from "./sources.mjs";
@@ -322,6 +323,9 @@ export function workshopInitial(now) {
     // 学园学分（2026-12-26 用户 m02307）：学校委托额外给、到校长室兑换 3.5 阶装备。
     credits: 0,
     creditBought: {}, // 校长室兑换记录：货品 id → 已兑次数
+    // 船坞工票（2026-12-28 浮空群岛主线）：浮空各城每日委托 + 云海造船各段给，到空港船坞换补给。
+    dockTickets: 0,
+    dockBought: {}, // 船坞兑换记录：货品 id → 已兑次数
     materials: {}, // id → 数量
     goods: [], // 成品，见 makeGood()
     equipment: {
@@ -533,6 +537,8 @@ export function ensure(w) {
   const s = w.workshop;
   if (typeof s.credits !== "number" || !Number.isFinite(s.credits)) s.credits = 0;
   if (!s.creditBought || typeof s.creditBought !== "object") s.creditBought = {};
+  if (typeof s.dockTickets !== "number" || !Number.isFinite(s.dockTickets)) s.dockTickets = 0;
+  if (!s.dockBought || typeof s.dockBought !== "object") s.dockBought = {};
   if (!s.materials) s.materials = {};
   if (!Array.isArray(s.goods)) s.goods = [];
   if (!s.equipment) s.equipment = workshopInitial(Date.now()).equipment;
@@ -1988,6 +1994,8 @@ export function commissionList(w, now) {
     claimed: claimed.includes(c.index),
     // 2026-12-26：玛拉利亚一带（学园委托）多给学分，写在单子上。
     credits: schoolCreditFor(city, c.index),
+    // 2026-12-28：浮空群岛各城的每日委托多给船坞工票（船坞线）。
+    dockTickets: dockTicketFor(city, c.index),
     have: s.goods.some(
       (g) => g.recipeId === c.recipeId && !equipped.has(g.uid),
     ),
@@ -2030,6 +2038,9 @@ export function claim(w, now, events, args = {}) {
   // 玛拉利亚一带（国别 manalia）的每日委托多给一份学分；其他城没有。
   const creditGain = schoolCreditFor(city, c.index);
   if (creditGain > 0) s.credits += creditGain;
+  // 2026-12-28：浮空群岛各城的每日委托多给船坞工票。
+  const dockGain = dockTicketFor(city, c.index);
+  if (dockGain > 0) s.dockTickets = (Number(s.dockTickets) || 0) + dockGain;
   if (!s.claimedDaily || typeof s.claimedDaily !== "object") s.claimedDaily = {};
   s.claimedDaily[key] = [...done, c.index];
   // 兼容老字段：第一单交掉时也写上 claimedDay（历史回填、旧代码都读它）
@@ -2104,6 +2115,7 @@ export function claim(w, now, events, args = {}) {
     bonusGoodLabel: bonusGood ? bonusGood.label : "",
     // 2026-12-26：学校委托额外学分也记进历史（没给学分的城是 0）。
     credits: creditGain || 0,
+    dockTickets: dockGain || 0,
   });
   bump(w, "quest", 1);
   events.push({
@@ -2128,6 +2140,7 @@ export function claim(w, now, events, args = {}) {
     bonusGood: c.bonusGood || "",
     bonusGoodLabel: bonusGood ? bonusGood.label : "",
     credits: creditGain || 0,
+    dockTickets: dockGain || 0,
   };
 }
 
@@ -2180,6 +2193,8 @@ export function questPanel(w) {
       sealed: chain.sealed || "",
       // 2026-12-26：校长室线（四叶草 / 学园线）由校长办公室接取与交付，公会那边不重复摆。
       principal: isPrincipalChain(chain),
+      // 2026-12-28：船坞线（云海造船）由云港空港船坞接取与交付，公会那边同样不重复摆。
+      shipyard: isShipyardChain(chain),
       needCity: chain.needCity || "",
       minLevel: Number(chain.minLevel) || 0,
       accepted: !!prog.accepted,
@@ -2273,6 +2288,9 @@ export function questTurnIn(w, args, now, events) {
   // 2026-12-26：学园线的每一段都带学分（校长室的任务，学分进同一个池子，去校长室兑换）。
   const creditGain = Math.max(0, Math.round(stage.reward?.credits || 0));
   if (creditGain > 0) s.credits = (Number(s.credits) || 0) + creditGain;
+  // 2026-12-28：云海造船每一段给船坞工票（浮空群岛的「地区货币」，到空港船坞换补给）。
+  const dockGain = Math.max(0, Math.round(stage.reward?.dockTickets || 0));
+  if (dockGain > 0) s.dockTickets = (Number(s.dockTickets) || 0) + dockGain;
   for (const rid of stage.reward?.recipes || []) {
     if (!recipe(rid)) throw Error(`任务图纸不存在：${rid}`);
     if (!s.known.includes(rid)) s.known.push(rid);
@@ -2293,6 +2311,7 @@ export function questTurnIn(w, args, now, events) {
     quest: chain.id,
     stage: stage.id,
     credits: creditGain || 0,
+    dockTickets: dockGain || 0,
   });
   bump(w, "quest", 1);
   events.push({
@@ -2314,6 +2333,7 @@ export function questTurnIn(w, args, now, events) {
     title: stage.title,
     gold,
     credits: creditGain || 0,
+    dockTickets: dockGain || 0,
     count: picked.length,
     labels: picked.map((g) => g.label),
     next: next ? { id: next.id, title: next.title } : null,
@@ -2822,6 +2842,105 @@ export function redeemCredit(w, args, now, events) {
   const g = makeGood(w, id, { label: r[1], score, quality: q.key, qualityLabel: q.label, value: priceOf(r[4], score), tint: null }, now, { fromCredit: true });
   events.push({ id: randomUUID(), type: "credit_redeem", at: now, data: { id, price: item.price, uid: g.uid } });
   return { ok: true, id, label: r[1], uid: g.uid, price: item.price, credits: s.credits };
+}
+
+// ── 船坞工票兑换（2026-12-28 浮空群岛主线「云海造船」，用户拍板 1A/2A/3A/4A/5A/6A/7B/8A）────
+// 规则（与学园学分同一套形状）：
+//   · 浮空群岛 7 城的每日委托每单多给船坞工票：第一单 3 张、第二单 2 张、第三单 1 张；
+//     其他国度的城没有（普通委托照旧只给金币）。
+//   · 云海造船（quests.mjs 的 airship 线）每一段另给 2~8 张，整条线共 37 张。
+//   · 工票到云港「空港船坞」兑换：**7B 只卖材料/补给，不新做装备**。
+//     四样料正好是浮空 7 城采不到、而八件飞艇部件要用的：火晶、鳞纹硬皮、巨牙、天蚕丝。
+//   · 每包不限兑次数（跟学分兑换一样，price 固定、bought 只记已兑次数）。
+export const DOCK_CITIES = ["goldwheat", "skyport", "anvil", "lampwick", "cloudtop", "gullport", "duneport"];
+export const DOCK_DAILY_BY_INDEX = [3, 2, 1];
+export function dockTicketFor(city, index) {
+  if (!DOCK_CITIES.includes(String(city || ""))) return 0;
+  const i = Number(index);
+  return DOCK_DAILY_BY_INDEX[i] || 0;
+}
+// 船坞兑换单：id=货品 id、price=船坞工票、give=给什么料（数量）。
+export const DOCK_SHOP = [
+  {
+    id: "dock_pack_fire",
+    label: "船坞料包 · 火晶",
+    icon: "mat-fire3",
+    price: 4,
+    give: { fire3: 2 },
+    desc: "两枚火晶。动力炉的炉心就靠它烧起来，浮空群岛里却采不到。",
+  },
+  {
+    id: "dock_pack_hide",
+    label: "船坞料包 · 鳞纹硬皮",
+    icon: "mat-hide3",
+    price: 5,
+    give: { hide3: 4 },
+    desc: "四张鳞纹硬皮。气囊的外皮要用，浮空群岛没有这种兽。",
+  },
+  {
+    id: "dock_pack_tusk",
+    label: "船坞料包 · 巨牙",
+    icon: "mat-tusk3",
+    price: 4,
+    give: { tusk3: 2 },
+    desc: "两枚巨牙。锚索的粗索靠它绞出来，只有地下的老兽才长。",
+  },
+  {
+    id: "dock_pack_silk",
+    label: "船坞料包 · 天蚕丝",
+    icon: "mat-silk3",
+    price: 4,
+    give: { silk3: 3 },
+    desc: "三束天蚕丝。气囊和云帆的里料都要用，雷针蜂身上才缠得多。",
+  },
+];
+export function dockShop(w) {
+  const s = ensure(w);
+  return DOCK_SHOP.map((it) => ({
+    id: it.id,
+    label: it.label,
+    price: it.price,
+    icon: `/assets/${it.icon}.webp`,
+    desc: it.desc,
+    give: it.give,
+    contents: Object.entries(it.give).map(([mid, count]) => ({
+      id: mid,
+      label: material(mid)?.[1] || mid,
+      count,
+      icon: `/assets/mat-${mid}.webp`,
+    })),
+    bought: Number(s.dockBought?.[it.id]) || 0,
+    affordable: (Number(s.dockTickets) || 0) >= it.price,
+  }));
+}
+export function redeemDock(w, args, now, events) {
+  const s = ensure(w);
+  if ((w.base || "salin") !== "skyport") throw Error("船坞工票只能在卡拉米尔云港的空港船坞兑换");
+  const id = String(args?.id || "");
+  const item = DOCK_SHOP.find((x) => x.id === id);
+  if (!item) throw Error("空港船坞的兑换单上没有这一项");
+  if ((Number(s.dockTickets) || 0) < item.price)
+    throw Error(`船坞工票不够：要 ${item.price} 张，现在 ${Number(s.dockTickets) || 0} 张`);
+  // 先把每一格素材的容量都查一遍，装不下就整单拒掉，别扣了票才失败。
+  for (const [mid, count] of Object.entries(item.give)) {
+    const room = STACK_MAX - (Number(s.materials[mid]) || 0);
+    if (room < count) throw Error(`素材箱里的${material(mid)?.[1] || mid}最多存 ${STACK_MAX} 份，装不下了`);
+  }
+  s.dockTickets = (Number(s.dockTickets) || 0) - item.price;
+  s.dockBought = s.dockBought || {};
+  s.dockBought[id] = (Number(s.dockBought[id]) || 0) + 1;
+  for (const [mid, count] of Object.entries(item.give)) {
+    s.materials[mid] = (Number(s.materials[mid]) || 0) + count;
+    if (!s.found) s.found = {};
+    if (!s.found[mid]) s.found[mid] = now;
+  }
+  events.push({
+    id: randomUUID(),
+    type: "dock_redeem",
+    at: now,
+    data: { id, price: item.price, give: item.give },
+  });
+  return { ok: true, id, label: item.label, price: item.price, dockTickets: s.dockTickets };
 }
 
 export function publicWorkshop(w, now) {
@@ -3389,6 +3508,8 @@ export function publicWorkshop(w, now) {
       reward: x.reward,
       // 2026-12-26：学校委托额外学分（玛拉利亚一带才有，别的城是 0）。
       credits: Number(x.credits) || 0,
+      // 2026-12-28：船坞工票（浮空群岛各城才有，别的城是 0）。
+      dockTickets: Number(x.dockTickets) || 0,
       claimed: x.claimed,
       have: x.have,
       // 2026-11-09 m12050：每单额外送一份限量素材（采集地拿不到的）
@@ -3450,6 +3571,8 @@ export function publicWorkshop(w, now) {
     questLines: questPanel(w),
     // 2026-12-26：校长室线（四叶草 + 学园线）单独给校长办公室面板用，跟公会那页分开。
     principalChains: questPanel(w).filter((l) => l.principal),
+    // 2026-12-28：船坞线（云海造船）单独给空港船坞面板用。
+    shipyardChains: questPanel(w).filter((l) => l.shipyard),
     achievements: achievementPanel(w),
     // 成就总览（2026-11-24 重做）：面板顶部「已领 12/34 · 可领 3」+ 分组进度条。
     achievementSummary: achievementSummary(w),

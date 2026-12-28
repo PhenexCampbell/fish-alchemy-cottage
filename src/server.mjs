@@ -1431,6 +1431,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               "claim_weekly",
               // 学园学分兑换（2026-12-26）：校长办公室把学分换成 3.5 阶装备。
               "credit_redeem",
+              // 船坞工票兑换（2026-12-28）：空港船坞用船坞工票换料包。
+              "dock_redeem",
               // 日常委托（2026-12-21 用户 m02333）：接单 / 交付 / 送包裹 / 拆没鉴定的配方卷。
               "errand_accept",
               "errand_deliver",

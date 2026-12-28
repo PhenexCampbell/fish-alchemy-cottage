@@ -26,6 +26,17 @@ function image(src: string, alt = "") {
   img.draggable = false;
   return img;
 }
+// 2026-12-28 v2：多条件段（备料 / 积分门槛 / 开锅）逐项写成一行。
+function stageConditions(st: any): string[] {
+  const cs: any[] = Array.isArray(st?.conditions) ? st.conditions : [];
+  return cs.map((c: any) => {
+    const mark = c.ok ? " ✓" : "";
+    if (c.kind === "crafted") {
+      return c.label ? `开锅：${c.label} ${c.progress}/${c.need}${mark}` : `制成 ${c.progress}/${c.need} 件（保留成品）${mark}`;
+    }
+    return `${c.label || "进度"} ${c.progress}/${c.need}${mark}`;
+  });
+}
 
 export function createShipyardUI(deps: Deps) {
   const { open, body, command, notice, world } = deps;
@@ -47,7 +58,11 @@ export function createShipyardUI(deps: Deps) {
 
     // 船坞工票余额
     const line = el("div", "", "gold-line");
-    line.append(el("span", "船坞工票"), el("strong", String(w.workshop.dockTickets || 0)));
+    line.append(
+      el("span", "船坞工票"),
+      el("strong", String(w.workshop.dockTickets || 0)),
+      el("small", `（累计获得 ${Number(w.workshop.dockTicketsEarned) || 0}）`, "subtle"),
+    );
     body.append(line);
 
     // 港里的委托：今天还没交的每日委托（浮空七城每单多给 3/2/1 张工票）
@@ -113,13 +128,19 @@ export function createShipyardUI(deps: Deps) {
           const row = el("div", "", "quest-stage" + (st.done ? " is-done" : st.current ? " is-current" : ""));
           const info = el("div", "", "slot-body");
           info.append(el("div", st.done ? `✓ ${st.title}` : st.title));
-          const bits: string[] = [];
-          if (st.consumesGoods) bits.push(st.needDistinct ? `交 ${st.needCount} 件不重样` : `交 ${st.needCount} 件`);
-          else if (st.needLabel) bits.push(`${st.needLabel} ${st.progress || 0}/${st.needCount}`);
-          else bits.push(`制成 ${st.progress || 0}/${st.needCount} 件（保留成品）`);
-          if (st.reward?.label) bits.push(`奖励 ${st.reward.label}`);
-          else if (st.reward?.gold) bits.push(`奖励 ${st.reward.gold} 金币`);
-          info.append(el("small", bits.join(" · "), "subtle"));
+          const conds = stageConditions(st);
+          if (conds.length) {
+            for (const t of conds) info.append(el("small", t, "subtle"));
+            if (st.minAlchemyLevel) info.append(el("small", `炼金等级 ≥ Lv.${st.minAlchemyLevel} 才开这一段（你现在 Lv.${Number(w.levels?.alchemy?.level) || 0}）`, "subtle"));
+          } else {
+            const bits: string[] = [];
+            if (st.consumesGoods) bits.push(st.needDistinct ? `交 ${st.needCount} 件不重样` : `交 ${st.needCount} 件`);
+            else if (st.needLabel) bits.push(`${st.needLabel} ${st.progress || 0}/${st.needCount}`);
+            else bits.push(`制成 ${st.progress || 0}/${st.needCount} 件（保留成品）`);
+            info.append(el("small", bits.join(" · "), "subtle"));
+          }
+          if (st.reward?.label) info.append(el("small", `奖励 ${st.reward.label}`, "subtle"));
+          else if (st.reward?.gold) info.append(el("small", `奖励 ${st.reward.gold} 金币`, "subtle"));
           if (st.current && st.hint) info.append(el("small", st.hint, "subtle"));
           if (st.current && !st.ready && st.why) info.append(el("small", st.why, "subtle"));
           row.append(info);
@@ -148,7 +169,7 @@ export function createShipyardUI(deps: Deps) {
     body.append(
       el(
         "p",
-        "这里只换料，不换装备：四样都是浮空群岛采不到、偏偏八件飞艇部件又离不开的料。每包不限兑的次数。",
+        "四样料包（浮空群岛采不到、八件飞艇部件又离不开的料）不限兑次数；另有三张云海药水配方，每张每天限兑一张。",
         "subtle",
       ),
     );
@@ -159,18 +180,28 @@ export function createShipyardUI(deps: Deps) {
       const thumb = image(it.icon, it.label);
       thumb.className = "slot-thumb";
       const info = el("div", "", "slot-body");
-      info.append(el("div", it.label));
-      const give = (it.contents || []).map((c: any) => `${c.label} ×${c.count}`).join("、");
-      info.append(el("small", `内含：${give} · 已兑 ${it.bought || 0} 包`, "subtle"));
+      info.append(el("div", it.kind === "recipe" ? `${it.label}` : it.label));
+      if (it.kind === "recipe") {
+        info.append(el("small", `学一张配方（学会就永久会用） · ${it.limitText || ""} · 今天已兑 ${it.used || 0}/1`, "subtle"));
+      } else {
+        const give = (it.contents || []).map((c: any) => `${c.label} ×${c.count}`).join("、");
+        info.append(el("small", `内含：${give} · 已兑 ${it.bought || 0} 包`, "subtle"));
+      }
       if (it.desc) info.append(el("small", it.desc, "subtle"));
-      const b = el("button", `${it.price} 工票`, it.affordable ? "primary" : "") as HTMLButtonElement;
+      if (it.effectText) info.append(el("small", it.effectText, "subtle"));
+      const soldOut = it.soldOut || it.known;
+      const b = el(
+        "button",
+        it.known ? "已学会" : soldOut ? "已兑完" : `${it.price} 工票`,
+        it.canBuy ? "primary" : "",
+      ) as HTMLButtonElement;
       b.type = "button";
-      b.disabled = !it.affordable;
+      b.disabled = !it.canBuy;
       if (!it.affordable) b.title = "船坞工票不够";
       b.onclick = async () => {
         b.disabled = true;
         if (await command("dock_redeem", { id: it.id }, b)) {
-          notice(`用 ${it.price} 张船坞工票换了「${it.label}」，已经放进储物箱。`);
+          notice(it.kind === "recipe" ? `用 ${it.price} 张工票换到了「${it.label}」的配方，已经学会。` : `用 ${it.price} 张船坞工票换了「${it.label}」，已经放进储物箱。`);
           refresh();
         } else b.disabled = false;
       };

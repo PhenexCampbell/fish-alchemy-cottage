@@ -407,14 +407,26 @@ export function createGuildUI(deps: Deps) {
       const row = el("div", "", "quest-stage" + (st.done ? " is-done" : st.current ? " is-current" : ""));
       const info = el("div", "", "slot-body");
       info.append(el("div", st.done ? `✓ ${st.title}` : st.title));
-      const bits: string[] = [];
-      if (st.consumesGoods) bits.push(st.needDistinct ? `交 ${st.needCount} 件不重样` : `交 ${st.needCount} 件`);
-      // 2026-12-03：素材/击杀/通关/委托/头目这类条件，写成「后山的野兽 3/15」。
-      else if (st.needLabel) bits.push(`${st.needLabel} ${st.progress || 0}/${st.needCount}`);
-      else bits.push(`制成 ${st.progress || 0}/${st.needCount} 件（保留成品）`);
-      if (st.reward?.label) bits.push(`奖励 ${st.reward.label}`);
-      else if (st.reward?.gold) bits.push(`奖励 ${st.reward.gold} 金币`);
-      info.append(el("small", bits.join(" · "), "subtle"));
+      const conds: any[] = Array.isArray(st.conditions) ? st.conditions : [];
+      if (conds.length) {
+        // 2026-12-28 v2：多条件段（备料 / 积分门槛 / 开锅）逐项列出来。
+        for (const c of conds) {
+          const mark = c.ok ? " ✓" : "";
+          const text = c.kind === "crafted"
+            ? (c.label ? `开锅：${c.label} ${c.progress}/${c.need}${mark}` : `制成 ${c.progress}/${c.need} 件（保留成品）${mark}`)
+            : `${c.label || "进度"} ${c.progress}/${c.need}${mark}`;
+          info.append(el("small", text, "subtle"));
+        }
+      } else {
+        const bits: string[] = [];
+        if (st.consumesGoods) bits.push(st.needDistinct ? `交 ${st.needCount} 件不重样` : `交 ${st.needCount} 件`);
+        // 2026-12-03：素材/击杀/通关/委托/头目这类条件，写成「后山的野兽 3/15」。
+        else if (st.needLabel) bits.push(`${st.needLabel} ${st.progress || 0}/${st.needCount}`);
+        else bits.push(`制成 ${st.progress || 0}/${st.needCount} 件（保留成品）`);
+        info.append(el("small", bits.join(" · "), "subtle"));
+      }
+      if (st.reward?.label) info.append(el("small", `奖励 ${st.reward.label}`, "subtle"));
+      else if (st.reward?.gold) info.append(el("small", `奖励 ${st.reward.gold} 金币`, "subtle"));
       if (st.current && st.hint) info.append(el("small", st.hint, "subtle"));
       if (st.current && !st.ready && st.why) info.append(el("small", st.why, "subtle"));
       row.append(info);

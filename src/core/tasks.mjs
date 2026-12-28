@@ -570,6 +570,12 @@ export function taskProgress(w, task) {
     }
     case "gained":
       return Number((ws.gained || {})[n.material]) || 0;
+    case "creditsEarned":
+      // 2026-12-28 v2（用户 m08156 F「就用现在的」）：学园学分「累计获得」，花掉也不减。
+      return Number(ws.creditsEarned) || 0;
+    case "dockTicketsEarned":
+      // 2026-12-28 v2：船坞工票「累计获得」，花掉也不减。
+      return Number(ws.dockTicketsEarned) || 0;
     default:
       return 0;
   }
@@ -875,6 +881,9 @@ export function grantTask(w, task, now) {
     const give = Math.min(Math.max(0, 99 - has), want);
     if (give > 0) {
       ws.materials[r.materialId] = has + give;
+      // 2026-12-28 v2：任务奖励的素材也记入「累计到手」（任务链备料门槛认 gained）。
+      if (!ws.gained || typeof ws.gained !== "object") ws.gained = {};
+      ws.gained[r.materialId] = (Number(ws.gained[r.materialId]) || 0) + give;
       granted.materialId = r.materialId;
       granted.count = give;
     }

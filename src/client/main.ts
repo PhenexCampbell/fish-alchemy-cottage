@@ -3,6 +3,7 @@ import { createArcadeUI } from "./arcade";
 import { createWorkshopUI } from "./workshop";
 import { createGuildUI } from "./guild";
 import { createPrincipalUI } from "./principal";
+import { createShipyardUI } from "./shipyard";
 import { createCityUI } from "./city";
 import { createGardenUI } from "./garden";
 import { createPondUI } from "./pond";
@@ -916,6 +917,10 @@ const guildUI = createGuildUI({
 let principalUIRef: { show: () => void } | null = null;
 const principalUI = createPrincipalUI({ open, body, command, notice, world: () => world });
 principalUIRef = principalUI;
+// 空港船坞（2026-12-28）：浮空群岛主线「云海造船」接/交 + 船坞工票兑料包。
+let shipyardUIRef: { show: () => void } | null = null;
+const shipyardUI = createShipyardUI({ open, body, command, notice, world: () => world });
+shipyardUIRef = shipyardUI;
 // 萨林城（用户 m10638）：点地图上的地点看说明，工房/公会可以直接进。
 const cityUI = createCityUI({
   open,
@@ -949,6 +954,10 @@ const cityUI = createCityUI({
     // 兜底会让用户以为点了码头却进了工房（用户 m16948）。
     if (room === "principal") {
       principalUIRef?.show();
+      return;
+    }
+    if (room === "shipyard") {
+      shipyardUIRef?.show();
       return;
     }
     // 2026-12-27：学园宿舍已经设为家时，从城区点「回家」走的是和萨林一样的整套家场景

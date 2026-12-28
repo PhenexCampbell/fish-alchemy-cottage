@@ -16,7 +16,8 @@ type Deps = {
       | "recipeshop"
       | "smith"
       | "harbor"
-      | "principal",
+      | "principal"
+      | "shipyard",
     placeId?: string,
   ) => void;
   // 旅社借锅炼金（用户 m03131「旅社可以炼金（需要带炼金套装）」）：
@@ -51,6 +52,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") 
 const READY_ENTER = new Set([
   // 2026-12-26：校长办公室（学园学分兑换 + 四叶草任务链接取）。
   "principal",
+  // 2026-12-28：空港船坞（浮空群岛主线「云海造船」接/交 + 船坞工票兑料包）。
+  "shipyard",
   "workshop",
   "guild",
   "inn",
@@ -379,6 +382,12 @@ const resolve = (id?: string) => {
       const go = el("button", "进校长办公室", "primary") as HTMLButtonElement;
       go.type = "button";
       go.onclick = () => void enterWithEvent("principal", id);
+      row.append(go);
+    } else if (p.enter === "shipyard") {
+      // 空港船坞（2026-12-28）：点进去开船坞面板（云海造船线 + 船坞工票兑换）。
+      const go = el("button", "进空港船坞", "primary") as HTMLButtonElement;
+      go.type = "button";
+      go.onclick = () => void enterWithEvent("shipyard", id);
       row.append(go);
     } else if (p.enter && !READY_ENTER.has(p.enter)) {
       // 用户 m16948：空港/码头这类还没做的屋子，别再给一颗点了会掉进工房的

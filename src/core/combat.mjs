@@ -352,6 +352,13 @@ export const ENEMIES = [
   ["soulwarden", "魂火守卫",22600,520,440,300,260,90,18,[],["灵", "魔", "石", "骨"]],
   ["firstlight", "初光妖灵",21400,480,500,220,330,130,18,[],["光", "星", "晶", "魔"]],
   ["stormgolem", "雷暴巨像",24200,560,380,320,240,70,19,[],["风", "冰", "石", "光"]],
+  // ── 2026-12-29 用户 m10742：① 麦浪田补对应属性的二阶怪；② 低阶龙族（幼龙） ──
+  // 麦浪田（蓝湾城 T2 Lv25，env 草/谷/土/甜/风）原来 pooled 全是 1 阶怪。
+  ["locust", "田垄蝗", 5620, 300, 60, 100, 40, 115, 2, ["bluebayfield"], ["草", "谷", "土"]],
+  ["grainmoth", "麦浪蛾", 4980, 250, 200, 70, 110, 125, 2, ["bluebayfield"], ["草", "甜", "风"]],
+  // 龙眠雪山（T2 Lv39，env 里有「龙」）与卡斯雪山（T2 Lv35）原来 1、2 阶池里一条龙都没有：
+  // 能出的龙（drake/wyvern/dragonlord…）全是 3 阶以上，被阶位窗口挡掉。补一只 2 阶幼龙。
+  ["frostdrake", "霜鳞幼龙", 6100, 310, 120, 150, 90, 100, 4, ["dragonsleep", "kassnow"], ["龙", "冰", "骨", "魔"]],
 ];
 
 /**
@@ -490,6 +497,9 @@ export const ENEMY_TYPE = {
   firegolem: "构造体",
   firebat: "野兽",
   firewisp: "元素生物",
+  locust: "昆虫",
+  grainmoth: "昆虫",
+  frostdrake: "巨龙",
 };
 
 const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
@@ -709,6 +719,9 @@ export const ENEMY_TIER = {
   soulwarden: 4,
   firstlight: 4,
   stormgolem: 4,
+  locust: 2,
+  grainmoth: 2,
+  frostdrake: 2,
 };
 export function enemyTier(id) {
   return ENEMY_TIER[id] || 1;
@@ -2106,6 +2119,9 @@ export const ENEMY_DROPS = {
   soulwarden: ["bone4","gear4","wood4","silk5"],
   firstlight: ["water4","flower5","silk4","star4"],
   stormgolem: ["gear4","sulphur3","ash4","thunderore5"],
+  locust: ["grain2","grass1","grain1"],
+  grainmoth: ["honey2","flower1","wax1"],
+  frostdrake: ["dragon2","dragon1","ice2","scale2"],
 };
 export const enemyDrops = (id) => ENEMY_DROPS[id] || [];
 

@@ -2023,22 +2023,25 @@ for (const row of PART_ROWS) REC.set(row[0], row);
 // （RECIPE_TIER_BASE 的第四段），所以做出来正好是四阶 / M。
 // 用途：八件每样都炼成过 ⇒ 算有了自己的飞空艇，跨城航程从 90 分钟减半（world.mjs）。
 // 图纸只走任务链「自己的飞空艇」八段发，跟四叶草/魔女同一条规矩：任何商店都不卖。
+// 2026-12-28 v2 难度重做（用户 m08156 E「加大投料量，比如飞空艇船体部件 木属性*50 *100 这种加大门槛」）：
+// 八件飞艇部件的投料量整体拉高（合计从 43 份→ 约 400+ 份，单槽不超过 99 的上限），
+// 且主料槽仍写死素材 id（不吃标签槽的阶位闸，见 mainTagSlot）。
 const SHIP_PART_ROWS = [
-  ["ship_core4", "魔钢·动力炉", "gear", [["ore3", 3], ["fire3", 2]], 300, { type: "component", component: "shipCore", componentTier: 4 },
+  ["ship_core4", "魔钢·动力炉", "gear", [["ore3", 15], ["fire3", 10]], 300, { type: "component", component: "shipCore", componentTier: 4 },
     "炉心烧的是火晶，外壳是山铜。它一响，整条船都在抖。"],
-  ["ship_balloon4", "魔钢·气囊", "gear", [["hide3", 4], ["silk3", 3]], 290, { type: "component", component: "shipBalloon", componentTier: 4 },
+  ["ship_balloon4", "魔钢·气囊", "gear", [["hide3", 20], ["silk3", 15]], 290, { type: "component", component: "shipBalloon", componentTier: 4 },
     "缝里灌满了轻气，硬皮在外、天蚕丝在内，戳一下会闷闷地响。"],
-  ["ship_keel4", "魔钢·龙骨", "gear", [["wood3", 5], ["ore3", 3]], 330, { type: "component", component: "shipKeel", componentTier: 4 },
+  ["ship_keel4", "魔钢·龙骨", "gear", [["wood3", 50], ["ore3", 15]], 330, { type: "component", component: "shipKeel", componentTier: 4 },
     "铁木做骨、山铜包边。船身所有的重量最后都压在它身上。"],
-  ["ship_sail4", "魔钢·云帆", "gear", [["silk3", 6], ["feather3", 2]], 270, { type: "component", component: "shipSail", componentTier: 4 },
+  ["ship_sail4", "魔钢·云帆", "gear", [["silk3", 30], ["feather3", 10]], 270, { type: "component", component: "shipSail", componentTier: 4 },
     "天蚕丝的帆面上缀了几片彩羽，风一过会自己找方向。"],
-  ["ship_prop4", "魔钢·推进器", "gear", [["ore3", 4], ["core3", 2]], 340, { type: "component", component: "shipProp", componentTier: 4 },
+  ["ship_prop4", "魔钢·推进器", "gear", [["ore3", 20], ["core3", 12]], 340, { type: "component", component: "shipProp", componentTier: 4 },
     "桨叶后面接着魔石的回路，转起来几乎没有声音。"],
-  ["ship_helm4", "魔钢·舵机", "gear", [["core3", 3], ["moonstone3", 2]], 310, { type: "component", component: "shipHelm", componentTier: 4 },
+  ["ship_helm4", "魔钢·舵机", "gear", [["core3", 15], ["moonstone3", 10]], 310, { type: "component", component: "shipHelm", componentTier: 4 },
     "月长石嵌在刻度盘上，夜里发一点冷光，指哪儿船就往哪儿偏。"],
-  ["ship_anchor4", "魔钢·锚索", "gear", [["bone3", 3], ["tusk3", 2]], 280, { type: "component", component: "shipAnchor", componentTier: 4 },
+  ["ship_anchor4", "魔钢·锚索", "gear", [["bone3", 15], ["tusk3", 10]], 280, { type: "component", component: "shipAnchor", componentTier: 4 },
     "巨兽骨磨成的锚爪，缠着巨牙绞出来的粗索。落下去的时候声音很沉。"],
-  ["ship_lamp4", "魔钢·导航灯", "gear", [["moonstone3", 2], ["pearl3", 2]], 295, { type: "component", component: "shipLamp", componentTier: 4 },
+  ["ship_lamp4", "魔钢·导航灯", "gear", [["moonstone3", 10], ["pearl3", 10]], 295, { type: "component", component: "shipLamp", componentTier: 4 },
     "月光珍珠磨薄了做灯罩，隔着云也能看见一小团暖白。"],
 ];
 RECIPES.push(...SHIP_PART_ROWS);

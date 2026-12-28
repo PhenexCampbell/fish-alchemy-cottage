@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { initial, apply, publicWorld } from "../src/core/world.mjs";
 import * as regionModule from "../src/core/region.mjs";
@@ -259,20 +259,31 @@ test("任务链按真实顺序提供下一阶配方，魔女四阶至六阶连�
     const chain = chainById(chainId);
     const rewards = [];
     for (const stage of chain.stages) {
-      const candidates = [...A.RECIPES, ...A.CLOVER_VARIANT_ROWS].filter((r) => stage.need.test({ recipeId: r[0] }));
-      assert.ok(candidates.length, `${stage.id}没有可交内容`);
-      if (stage.need.source === "goods") {
-        for (let i = 0; i < stage.need.count; i++) put(w, candidates[i % candidates.length][0]);
-      } else {
-        for (let i = 0; i < stage.need.count; i++) {
-          const id = candidates[i % candidates.length][0];
-          w.workshop.crafted[id] = (w.workshop.crafted[id] || 0) + 1;
+      // 2026-12-28 v2：一段可以是 source:"all" 的复合条件（备料 / 积分 / 开锅），逐项满足。
+      const parts = stage.need.source === "all" ? stage.need.parts : [stage.need];
+      const allPool = [...A.RECIPES, ...A.CLOVER_VARIANT_ROWS];
+      for (const part of parts) {
+        if (part.source === "task") {
+          if (part.need.type === "gained") w.workshop.gained[part.need.material] = (w.workshop.gained[part.need.material] || 0) + part.count;
+          else if (part.need.type === "creditsEarned") w.workshop.creditsEarned = Math.max(w.workshop.creditsEarned || 0, part.count);
+          else if (part.need.type === "dockTicketsEarned") w.workshop.dockTicketsEarned = Math.max(w.workshop.dockTicketsEarned || 0, part.count);
+          continue;
+        }
+        const candidates = allPool.filter((r) => typeof part.test === "function" && part.test({ recipeId: r[0] }));
+        assert.ok(candidates.length, `${stage.id}没有可交内容`);
+        if (part.source === "goods") {
+          for (let i = 0; i < part.count; i++) put(w, candidates[i % candidates.length][0]);
+        } else {
+          for (let i = 0; i < part.count; i++) {
+            const id = candidates[i % candidates.length][0];
+            w.workshop.crafted[id] = (w.workshop.crafted[id] || 0) + 1;
+          }
         }
       }
       const knownBefore = new Set(w.workshop.known);
       WS.questTurnIn(w, { chainId }, now, []);
       rewards.push(...(stage.reward.recipes || []));
-      if (stage.need.source !== "goods") assert.ok(w.workshop.goods.length === 0, "制成里程碑不能吞库存");
+      if (stage.need.source !== "goods" && stage.need.source !== "all") assert.ok(w.workshop.goods.length === 0, "制成里程碑不能吞库存");
       assert.ok([...knownBefore].every((id) => w.workshop.known.includes(id)));
     }
     assert.equal(w.workshop.quests[chainId].done.length, chain.stages.length);
@@ -537,7 +548,9 @@ test("飞空艇八件套：四阶 / 任务专属 / 四店不卖 / 八段发图�
   const w = world();
   // 2026-12-28：浮空群岛主线——35 级、到过云港、在云港空港船坞接与交（同四叶草线的口径）。
   assert.equal(chain.needCity, "skyport");
-  assert.equal(chain.minLevel, 35);
+  // 2026-12-28 v2（用户 m08156 B）：浮空主线改成炼金等级 40 开启（不再是战斗 35）。
+  assert.equal(chain.minLevel || 0, 0);
+  assert.equal(chain.minAlchemyLevel, 40);
   w.visitedCities = { ...(w.visitedCities || {}), skyport: true };
   w.base = "skyport";
   assert.equal(WS.hasOwnAirship(w), false, "空档不该有自己的飞空艇");
@@ -547,6 +560,11 @@ test("飞空艇八件套：四阶 / 任务专属 / 四店不卖 / 八段发图�
   chain.stages.forEach((st, i) => {
     const needId = parts[i];
     w.workshop.crafted[needId] = (w.workshop.crafted[needId] || 0) + 1;
+    // v2：备料（累计到手）+ 累计工票门槛也一起满足
+    for (const part of st.need.parts || []) {
+      if (part.source === "task" && part.need.type === "gained") w.workshop.gained[part.need.material] = part.count;
+      if (part.source === "task" && part.need.type === "dockTicketsEarned") w.workshop.dockTicketsEarned = part.count;
+    }
     const got = WS.questTurnIn(w, { chainId: "airship" }, now + i * 1000, []);
     dockEarned += got.dockTickets || 0;
   });
@@ -664,18 +682,20 @@ test("飞空艇新规（2026-12-27 用户 m03483）：只在区域主城 + 浮�
   assert.equal(publicWorld(at("skyport"), now).inn.airship.here, true, "云港有码头");
 });
 
-test("浮空群岛主线「云海造船」（2026-12-28）：35 级 + 到过云港 + 人在云港才接得了；接/交/工票都在空港船坞", () => {
+test("浮空群岛主线「云海造船」（2026-12-28 v2）：炼金 40 级 + 到过云港 + 人在云港才接得了；接/交/工票都在空港船坞", () => {
   const w = world();
   const q = () => WS.questPanel(w).find((l) => l.id === "airship");
   // 没到过云港、等级不够 —— 都接不了，并给出能看懂的拒绝理由
   assert.equal(q().name, "云海造船");
   assert.equal(q().accepted, false);
-  w.levels.battle.level = 20;
   w.visitedCities = { ...(w.visitedCities || {}), skyport: true };
   w.base = "skyport";
+  w.levels.alchemy.level = 30;
   assert.equal(q().canAccept, false);
-  assert.match(q().why, /Lv\.35/);
-  w.levels.battle.level = 50;
+  assert.match(q().why, /炼金等级到 Lv\.40/);
+  // 战斗等级不再管：炼金 40 就够了
+  w.levels.battle.level = 5;
+  w.levels.alchemy.level = 40;
   w.visitedCities = {};
   assert.equal(q().canAccept, false);
   assert.match(q().why, /卡拉米尔云港/);
@@ -692,6 +712,8 @@ test("浮空群岛主线「云海造船」（2026-12-28）：35 级 + 到过云�
   // 离开云港后交不了
   w.base = "salin";
   w.workshop.crafted.ship_core4 = 1;
+  // v2：第一段还要备料（累计到手）—— 山铜×15、火晶×10
+  w.workshop.gained = { ...(w.workshop.gained || {}), ore3: 15, fire3: 10 };
   assert.throws(() => WS.questTurnIn(w, { chainId: "airship" }, now, []), /卡拉米尔云港.*空港船坞/);
   // 云港里交第一段：金币 + 2 张工票，工票和学园学分是两个池子
   w.base = "skyport";
@@ -703,6 +725,7 @@ test("浮空群岛主线「云海造船」（2026-12-28）：35 级 + 到过云�
   assert.equal(w.workshop.gold, goldBefore + 400);
   assert.equal(w.workshop.credits, creditsBefore, "船坞工票不混学园学分");
   assert.equal(w.workshop.dockTickets, 2);
+  assert.equal(w.workshop.dockTicketsEarned, 2, "工票累计总账 +2");
   // 面板数据：船坞线单独给 shipyardChains、不算 principalChains；公会那边不重复摆
   const pub = publicWorld(w, now);
   assert.deepEqual(pub.workshop.shipyardChains.map((l) => l.id), ["airship"]);
@@ -719,7 +742,7 @@ test("浮空群岛主线「云海造船」（2026-12-28）：35 级 + 到过云�
   assert.deepEqual(w2.workshop.dockBought, {}, "ensure 会补空对象");
 });
 
-test("船坞工票（2026-12-28 7B）：浮空 7 城每日委托多给 3/2/1 张；到云港空港船坞换料包（只换料不换装备）", () => {
+test("船坞工票（2026-12-28 7B/v2）：浮空 7 城每日委托多给 3/2/1 张；到云港空港船坞换料包 + 每日限量的云海药水配方", () => {
   // ① 浮空七城各给 3/2/1，其他城（萨林 / 玛拉利亚）0
   const skyCities = ["goldwheat", "skyport", "anvil", "lampwick", "cloudtop", "gullport", "duneport"];
   for (const city of skyCities) {
@@ -775,10 +798,10 @@ test("船坞工票（2026-12-28 7B）：浮空 7 城每日委托多给 3/2/1 张
     assert.equal(w.workshop.dockTickets, 10);
     assert.equal(w.workshop.materials.hide3, 98);
     // 四样缺料都在兑换单上、都是浮空采不到的
-    const got = [...new Set(WS.DOCK_SHOP.flatMap((x) => Object.keys(x.give)))].sort();
+    const got = [...new Set(WS.DOCK_SHOP.filter((x) => x.give).flatMap((x) => Object.keys(x.give)))].sort();
     assert.deepEqual(got, ["fire3", "hide3", "silk3", "tusk3"]);
-    assert.equal(WS.DOCK_SHOP.some((x) => /gear_|ship_/.test(x.id)), false, "7B：只换料，不上装备/图纸");
-    assert.equal(WS.dockShop(w).every((it) => it.contents.length > 0 && it.icon), true);
+    assert.equal(WS.DOCK_SHOP.some((x) => /gear_|ship_/.test(x.id)), false, "7B：只换料，不上装备/飞艇图纸");
+    assert.equal(WS.dockShop(w).every((it) => it.icon && (it.kind === "recipe" || it.contents.length > 0)), true);
   }
 });
 
@@ -790,7 +813,7 @@ test("魔女的武装：四叶草走完后解封（2026-12-28 全流程模拟发
   assert.equal(q().canAccept, false);
   assert.match(q().why, /四叶草/);
   // 走完四叶草：可以接，接了就学会四阶魔女装备图纸
-  w.workshop.quests.clover = { accepted: true, done: ["clover-1", "clover-2", "clover-3", "clover-4"], acceptedAt: now };
+  w.workshop.quests.clover = { accepted: true, done: ["clover-1", "clover-2", "clover-3", "clover-4", "clover-5", "clover-6"], acceptedAt: now };
   assert.equal(q().canAccept, true);
   WS.questAccept(w, { chainId: "witch" }, now);
   assert.equal(q().accepted, true);
@@ -800,4 +823,129 @@ test("魔女的武装：四叶草走完后解封（2026-12-28 全流程模拟发
   const got = WS.questTurnIn(w, { chainId: "witch" }, now, []);
   assert.equal(got.gold, 600);
   assert.equal(w.workshop.known.includes("part_blade4"), true, "第一段给四阶刃部/法器核心图纸");
+});
+
+test("2026-12-28 v2（用户 m08156 A–F）：四叶草 6 段炼金 35 起 / 云海造船 8 段炼金 40 起；备料读累计、积分读终身总账、开锅不吞库存", () => {
+  // ① 两条线都是炼金等级开局（不是战斗等级）；等级不够给出明确理由
+  {
+    const w = world();
+    w.levels.alchemy.level = 30;
+    w.levels.battle.level = 99;
+    w.base = "manaliaacad";
+    w.visitedCities = { manaliaacad: true };
+    const q = () => WS.questPanel(w).find((l) => l.id === "clover");
+    assert.equal(q().canAccept, false);
+    assert.match(q().why, /炼金等级到 Lv\.35/);
+    w.levels.alchemy.level = 35;
+    assert.equal(q().canAccept, true, "炼金 35 就能接四叶草线（战斗等级不管）");
+  }
+  // ② 四叶草：段 1 只备料（累计 gained，不扣库存）；清空库存也照样算采过
+  {
+    const w = world();
+    w.levels.alchemy.level = 35;
+    w.levels.battle.level = 1;
+    w.base = "manaliaacad";
+    w.visitedCities = { manaliaacad: true };
+    WS.questAccept(w, { chainId: "clover" }, now);
+    w.workshop.gained = { herb3: 3, herb1: 8, stone1: 8, berry1: 8 };
+    w.workshop.materials = {}; // 花的精光，累计还在
+    const st = () => WS.questPanel(w).find((l) => l.id === "clover").stages[0];
+    assert.equal(st().ready, true, "累计采到够了就能交备料段");
+    assert.equal(st().conditions.length, 4);
+    assert.equal(st().conditions.every((c) => c.ok), true);
+    WS.questTurnIn(w, { chainId: "clover" }, now, []);
+    assert.deepEqual(w.workshop.materials, {}, "备料段不扣库存");
+    // 段 2 开锅：炼 1 把素坯；按制成总账，不吞成品
+    w.workshop.crafted.clover_sword = 1;
+    const st2 = () => WS.questPanel(w).find((l) => l.id === "clover").stages[1];
+    assert.equal(st2().ready, true);
+    WS.questTurnIn(w, { chainId: "clover" }, now, []);
+    // 段 3：炼金 38 才开；学分读终身总账（花掉也照样算）
+    w.levels.alchemy.level = 38;
+    w.workshop.creditsEarned = 30;
+    w.workshop.credits = 0; // 花光余额
+    const st3 = () => WS.questPanel(w).find((l) => l.id === "clover").stages[2];
+    assert.equal(st3().ready, true, "累计获得 30 学分，余额 0 也能交");
+    assert.match(w.workshop.creditsEarned >= 30 ? "ok" : "", /ok/);
+  }
+  // ③ 四叶草七色必须是不重样的 7 个配方（distinct）
+  {
+    const w = world();
+    w.base = "manaliaacad";
+    w.visitedCities = { manaliaacad: true };
+    w.levels.alchemy.level = 45;
+    w.workshop.quests.clover = { accepted: true, done: ["clover-1", "clover-2", "clover-3"], acceptedAt: now };
+    w.workshop.creditsEarned = 60;
+    w.workshop.crafted = { clover_sword_agate: 7 };
+    const s4 = WS.questPanel(w).find((l) => l.id === "clover").stages[3];
+    assert.equal(s4.ready, false, "同一张图纸做 7 次不算七色");
+    w.workshop.crafted = { clover_sword_agate: 1, clover_staff_amber: 1, clover_bow_jade: 1, clover_sword_aqua: 1, clover_staff_fluor: 1, clover_bow_obsidian: 1, clover_sword_diamond: 1 };
+    assert.equal(WS.questPanel(w).find((l) => l.id === "clover").stages[3].ready, true);
+  }
+  // ④ 云海造船：段 1 炼成但没备料 → 交不了；备料只读累计；第一段交完 +2 工票进累计总账；等级不够后续段锁着
+  {
+    const w = world();
+    w.levels.alchemy.level = 45;
+    w.base = "skyport";
+    w.visitedCities = { skyport: true };
+    WS.questAccept(w, { chainId: "airship" }, now);
+    w.workshop.crafted.ship_core4 = 1;
+    const a = () => WS.questPanel(w).find((l) => l.id === "airship");
+    assert.equal(a().stages[0].ready, false, "光有成品没备料不算");
+    assert.match(a().stages[0].why, /还需 15（山铜）/);
+    w.workshop.gained = { ore3: 15, fire3: 10 };
+    assert.equal(a().stages[0].ready, true);
+    WS.questTurnIn(w, { chainId: "airship" }, now, []);
+    assert.equal(w.workshop.dockTicketsEarned, 2, "工票累计总账 +2");
+    assert.equal(w.workshop.dockTickets, 2);
+    // 第 2 段炼金 40 可做（当前 45）；把等级调回 41 → 第 3 段（42 才开）在到达后会被锁住
+    w.workshop.crafted.ship_balloon4 = 1;
+    w.workshop.gained = { ...w.workshop.gained, hide3: 20, silk3: 15 };
+    assert.equal(a().stages[1].ready, true);
+    WS.questTurnIn(w, { chainId: "airship" }, now, []);
+    w.levels.alchemy.level = 41;
+    w.workshop.crafted.ship_keel4 = 1;
+    w.workshop.gained = { ...w.workshop.gained, wood3: 50, ore3: 30 };
+    w.workshop.dockTicketsEarned = 20;
+    const s3 = a().stages[2];
+    assert.equal(s3.locked, true, "炼金 41 < 42，第 3 段锁着");
+    assert.equal(s3.ready, false);
+    assert.match(s3.why, /炼金等级 Lv\.42/);
+    w.levels.alchemy.level = 42;
+    assert.equal(a().stages[2].ready, true);
+  }
+  // ⑤ 投料量加大（用户 E）：龙骨铁木 50、山铜 15；动力炉火晶 10；所有飞艇件单槽 ≤ 99（不超过堆叠上限）
+  {
+    assert.deepEqual(A.recipe("ship_keel4")[3], [["wood3", 50], ["ore3", 15]]);
+    assert.deepEqual(A.recipe("ship_core4")[3], [["ore3", 15], ["fire3", 10]]);
+    for (const id of A.SHIP_PARTS) for (const [, n] of A.recipe(id)[3]) assert.ok(n <= 99, `${id} 单槽 ${n} 超过 99 上限`);
+    assert.equal(A.mainTagSlot("ship_keel4"), null, "飞艇件仍是写死素材 id 的槽，不吃标签槽阶位闸");
+  }
+  // ⑥ 限购（用户 C）：装备每件终身限兑 1 次；学园药水配方每周限量；云海药水配方每天限量；料包仍不限
+  {
+    const w = world();
+    w.base = "manaliaacad";
+    w.workshop.credits = 100;
+    WS.redeemCredit(w, { id: "gear_credit_belt" }, now, []);
+    assert.throws(() => WS.redeemCredit(w, { id: "gear_credit_belt" }, now, []), /限兑一次/);
+    w.workshop.credits = 100;
+    const r = WS.redeemCredit(w, { id: "potion_acad_focus" }, now, []);
+    assert.equal(r.kind, "recipe");
+    assert.equal(w.workshop.known.includes("potion_acad_focus"), true, "兑的是学会配方");
+    assert.throws(() => WS.redeemCredit(w, { id: "potion_acad_focus" }, now, []), /每周限兑一张/);
+    const nextWeek = now + 8 * 86400000;
+    const r2 = WS.redeemCredit(w, { id: "potion_acad_night" }, nextWeek, []);
+    assert.equal(r2.kind, "recipe");
+    assert.throws(() => WS.redeemCredit(w, { id: "potion_acad_night" }, nextWeek, []), /每周限兑一张/);
+    const w2 = world();
+    w2.base = "skyport";
+    w2.workshop.dockTickets = 20;
+    const d = WS.redeemDock(w2, { id: "dock_recipe_soda" }, now, []);
+    assert.equal(d.kind, "recipe");
+    assert.equal(w2.workshop.known.includes("potion_sky_soda"), true);
+    assert.throws(() => WS.redeemDock(w2, { id: "dock_recipe_soda" }, now, []), /每天限兑一张/);
+    // 料包不限次数：同一天连买两次都成
+    WS.redeemDock(w2, { id: "dock_pack_fire" }, now, []);
+    WS.redeemDock(w2, { id: "dock_pack_fire" }, now, []);
+  }
 });

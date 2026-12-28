@@ -326,6 +326,13 @@ export function workshopInitial(now) {
     // 船坞工票（2026-12-28 浮空群岛主线）：浮空各城每日委托 + 云海造船各段给，到空港船坞换补给。
     dockTickets: 0,
     dockBought: {}, // 船坞兑换记录：货品 id → 已兑次数
+    // 2026-12-28 v2（用户 m08156 F「就用现在的」）：学园学分 / 船坞工票的「累计获得」总账。
+    // 只增不减 —— 花掉不影响任务链的累计门槛（creditsEarned / dockTicketsEarned）。
+    creditsEarned: 0,
+    dockTicketsEarned: 0,
+    // 2026-12-28 v2 限购（用户 m08156 C）：按「本周 / 今天」记的已兑次数，刷新周期自然归零。
+    creditPeriod: {}, // id → { key, n }
+    dockPeriod: {},
     materials: {}, // id → 数量
     goods: [], // 成品，见 makeGood()
     equipment: {
@@ -539,6 +546,13 @@ export function ensure(w) {
   if (!s.creditBought || typeof s.creditBought !== "object") s.creditBought = {};
   if (typeof s.dockTickets !== "number" || !Number.isFinite(s.dockTickets)) s.dockTickets = 0;
   if (!s.dockBought || typeof s.dockBought !== "object") s.dockBought = {};
+  // 2026-12-28 v2：累计总账（老档没有 —— 拿现有余额兜底当起点，总比全 0 好）。
+  if (typeof s.creditsEarned !== "number" || !Number.isFinite(s.creditsEarned))
+    s.creditsEarned = Math.max(0, Number(s.credits) || 0);
+  if (typeof s.dockTicketsEarned !== "number" || !Number.isFinite(s.dockTicketsEarned))
+    s.dockTicketsEarned = Math.max(0, Number(s.dockTickets) || 0);
+  if (!s.creditPeriod || typeof s.creditPeriod !== "object") s.creditPeriod = {};
+  if (!s.dockPeriod || typeof s.dockPeriod !== "object") s.dockPeriod = {};
   if (!s.materials) s.materials = {};
   if (!Array.isArray(s.goods)) s.goods = [];
   if (!s.equipment) s.equipment = workshopInitial(Date.now()).equipment;
@@ -2037,10 +2051,17 @@ export function claim(w, now, events, args = {}) {
   // 2026-12-26 用户 m02307：「学校的委托额外学分报酬，可以到校长室兑换」。
   // 玛拉利亚一带（国别 manalia）的每日委托多给一份学分；其他城没有。
   const creditGain = schoolCreditFor(city, c.index);
-  if (creditGain > 0) s.credits += creditGain;
+  if (creditGain > 0) {
+    s.credits += creditGain;
+    // 2026-12-28 v2：任务链「累计获得学分」门槛读这本终身总账（花掉不减）。
+    s.creditsEarned = (Number(s.creditsEarned) || 0) + creditGain;
+  }
   // 2026-12-28：浮空群岛各城的每日委托多给船坞工票。
   const dockGain = dockTicketFor(city, c.index);
-  if (dockGain > 0) s.dockTickets = (Number(s.dockTickets) || 0) + dockGain;
+  if (dockGain > 0) {
+    s.dockTickets = (Number(s.dockTickets) || 0) + dockGain;
+    s.dockTicketsEarned = (Number(s.dockTicketsEarned) || 0) + dockGain;
+  }
   if (!s.claimedDaily || typeof s.claimedDaily !== "object") s.claimedDaily = {};
   s.claimedDaily[key] = [...done, c.index];
   // 兼容老字段：第一单交掉时也写上 claimedDay（历史回填、旧代码都读它）
@@ -2049,9 +2070,17 @@ export function claim(w, now, events, args = {}) {
   const bonusGained = [];
   if (c.bonusMaterial && material(c.bonusMaterial)) {
     // 用户 m16144：单素材 99 份上限，委托搭赠同样受它约束。
-    if ((s.materials[c.bonusMaterial] || 0) < STACK_MAX)
+    let addedBonus = 0;
+    if ((s.materials[c.bonusMaterial] || 0) < STACK_MAX) {
       s.materials[c.bonusMaterial] = (s.materials[c.bonusMaterial] || 0) + 1;
+      addedBonus = 1;
+    }
     if (!s.found[c.bonusMaterial]) s.found[c.bonusMaterial] = now;
+    // 2026-12-28 v2：累计到手总账也记一笔（任务链「备料」读 gained）。
+    if (addedBonus) {
+      if (!s.gained || typeof s.gained !== "object") s.gained = {};
+      s.gained[c.bonusMaterial] = (Number(s.gained[c.bonusMaterial]) || 0) + 1;
+    }
     bonusGained.push(c.bonusMaterial);
     events.push({
       id: randomUUID(),
@@ -2175,6 +2204,12 @@ export function questPanel(w) {
         needLabel: st.need.label || "",
         consumesGoods: st.need.source === "goods",
         progress: isCurrent && pick ? (pick.progress ?? pick.picked.length) : 0,
+        // 2026-12-28 v2：多条件段（备料 / 积分门槛 / 开锅）逐项进度 + 炼金等级门槛 + 是否被等级锁着。
+        minAlchemyLevel: Number(st.minAlchemyLevel) || 0,
+        locked: isCurrent && pick ? !!pick.locked : false,
+        conditions: isCurrent && pick && Array.isArray(pick.conditions)
+          ? pick.conditions.map((c) => ({ label: c.label || "", progress: c.progress, need: c.need, ok: !!c.ok, kind: c.kind || "" }))
+          : [],
         reward: st.reward,
         done: isDone,
         current: !!isCurrent,
@@ -2197,6 +2232,8 @@ export function questPanel(w) {
       shipyard: isShipyardChain(chain),
       needCity: chain.needCity || "",
       minLevel: Number(chain.minLevel) || 0,
+      // 2026-12-28 v2：炼金等级开启（四叶草 35 / 云海造船 40）。
+      minAlchemyLevel: Number(chain.minAlchemyLevel) || 0,
       accepted: !!prog.accepted,
       canAccept: accept.ok,
       why: accept.why,
@@ -2244,10 +2281,22 @@ export function questTurnIn(w, args, now, events) {
   // 允许前端指定 uid（玩家自己挑），但必须仍是这一阶段认的东西。
   const worn = new Set(Object.values(s.equipment || {}).filter(Boolean));
   let picked = [];
-  if (stage.need.source === "task") {
+  // 2026-12-28 v2：source:"all" 的复合段只核进度（累计），不扣任何东西；
+  // 其中若嵌了 gather 类型（旧式学园段），照旧把素材交出去。
+  if (stage.need.source === "task" || stage.need.source === "all") {
     // 素材/击杀/通关/委托/头目这类条件：只核进度（交给任务系统算），不消耗成品。
     const check = stagePick(stage, w);
     if (!check.ok) throw Error(check.why);
+    if (stage.need.source === "all") {
+      for (const part of stage.need.parts || []) {
+        if (part?.source === "task" && part.need?.type === "gather" && part.need?.material) {
+          const want = Number(part.count) || 1;
+          const have = Number(s.materials?.[part.need.material]) || 0;
+          if (have < want) throw Error(`素材不够：要 ${want} 个，现在 ${have} 个`);
+          s.materials[part.need.material] = have - want;
+        }
+      }
+    } else {
     // 只有「搜集素材」这一类要真的把素材交出去，其余都是累计计数，不扣东西。
     const spec = stage.need.need || {};
     if (spec.type === "gather" && spec.material) {
@@ -2255,6 +2304,7 @@ export function questTurnIn(w, args, now, events) {
       const have = Number(s.materials?.[spec.material]) || 0;
       if (have < want) throw Error(`素材不够：要 ${want} 个，现在 ${have} 个`);
       s.materials[spec.material] = have - want;
+    }
     }
   } else if (stage.need.source !== "goods") {
     const check = stagePick(stage, w);
@@ -2287,10 +2337,16 @@ export function questTurnIn(w, args, now, events) {
   s.gold += gold;
   // 2026-12-26：学园线的每一段都带学分（校长室的任务，学分进同一个池子，去校长室兑换）。
   const creditGain = Math.max(0, Math.round(stage.reward?.credits || 0));
-  if (creditGain > 0) s.credits = (Number(s.credits) || 0) + creditGain;
+  if (creditGain > 0) {
+    s.credits = (Number(s.credits) || 0) + creditGain;
+    s.creditsEarned = (Number(s.creditsEarned) || 0) + creditGain;
+  }
   // 2026-12-28：云海造船每一段给船坞工票（浮空群岛的「地区货币」，到空港船坞换补给）。
   const dockGain = Math.max(0, Math.round(stage.reward?.dockTickets || 0));
-  if (dockGain > 0) s.dockTickets = (Number(s.dockTickets) || 0) + dockGain;
+  if (dockGain > 0) {
+    s.dockTickets = (Number(s.dockTickets) || 0) + dockGain;
+    s.dockTicketsEarned = (Number(s.dockTicketsEarned) || 0) + dockGain;
+  }
   for (const rid of stage.reward?.recipes || []) {
     if (!recipe(rid)) throw Error(`任务图纸不存在：${rid}`);
     if (!s.known.includes(rid)) s.known.push(rid);
@@ -2559,6 +2615,9 @@ function buyFromList(w, list, args, now, events) {
       throw Error(`这个素材箱里已经存了 ${STACK_MAX} 份，装不下了`);
     s.materials[item.materialId] = (s.materials[item.materialId] || 0) + item.count;
     if (!s.found[item.materialId]) s.found[item.materialId] = now;
+    // 2026-12-28 v2：小卖部买的素材也计入「累计到手」。
+    if (!s.gained || typeof s.gained !== "object") s.gained = {};
+    s.gained[item.materialId] = (Number(s.gained[item.materialId]) || 0) + (Number(item.count) || 1);
   } else if (item.kind === "seed") {
     // 种子单独一份存货（不进炼金素材箱，否则会被配方当素材抓走）
     const g = ensureGarden(w);
@@ -2737,8 +2796,11 @@ export function stallBuy(w, args, now, events) {
     const room = STACK_MAX - (s.materials[item.materialId] || 0);
     if (room < (item.count || 1))
       throw Error(`这个素材箱里已经存了 ${STACK_MAX} 份，装不下了`);
-    s.materials[item.materialId] = (s.materials[item.materialId] || 0) + item.count;
-    if (!s.found[item.materialId]) s.found[item.materialId] = now;
+  s.materials[item.materialId] = (s.materials[item.materialId] || 0) + item.count;
+  if (!s.found[item.materialId]) s.found[item.materialId] = now;
+  // 2026-12-28 v2：集市买的素材也计入「累计到手」。
+  if (!s.gained || typeof s.gained !== "object") s.gained = {};
+  s.gained[item.materialId] = (Number(s.gained[item.materialId]) || 0) + (Number(item.count) || 1);
   } else if (item.kind === "craft") {
     // 现成的药水/杂货：直接造一件「优良」品质成品，进储物箱。
     const r = recipe(item.recipeId);
@@ -2796,31 +2858,78 @@ export function schoolCreditFor(city, index) {
   return CREDIT_DAILY_BY_INDEX[i] || 0;
 }
 // 学分商店的货单：id=配方 id、price=学分、tier=显示阶位 3。
+// 2026-12-28 v2（用户 m08156 C「装备什么的可以限定一次，药品配方可以每天或者每周限量」）：
+//   · 8 件学园制式装备 → 每件**终身限兑 1 次**（limit:"once"，不管过多少天）；
+//   · 另加 3 张学园药水配方 → **每周限兑 1 张**（limit:"week"，按 ISO 周刷新）；
+//   · 药水配方兑的是「学会这张配方」（直接进 known），不是成品。
 export const CREDIT_SHOP = [
-  { id: "gear_credit_pendant", price: 14 },
-  { id: "gear_credit_robe", price: 12 },
-  { id: "gear_credit_blade", price: 12 },
-  { id: "gear_credit_shield", price: 11 },
-  { id: "gear_credit_hat", price: 10 },
-  { id: "gear_credit_boots", price: 10 },
-  { id: "gear_credit_gloves", price: 10 },
-  { id: "gear_credit_belt", price: 8 },
+  { id: "gear_credit_pendant", price: 14, limit: "once" },
+  { id: "gear_credit_robe", price: 12, limit: "once" },
+  { id: "gear_credit_blade", price: 12, limit: "once" },
+  { id: "gear_credit_shield", price: 11, limit: "once" },
+  { id: "gear_credit_hat", price: 10, limit: "once" },
+  { id: "gear_credit_boots", price: 10, limit: "once" },
+  { id: "gear_credit_gloves", price: 10, limit: "once" },
+  { id: "gear_credit_belt", price: 8, limit: "once" },
+  { id: "potion_acad_focus", price: 5, kind: "recipe", limit: "week" },
+  { id: "potion_acad_night", price: 6, kind: "recipe", limit: "week" },
+  { id: "potion_acad_tea", price: 4, kind: "recipe", limit: "week" },
 ];
-export function creditShop(w) {
+// 限购的公共记账（学分 / 工票两家共用）：
+//   periodMap = { id: { key, n } }：key 是「今天」或「本周」的键，跨期自然作废重来。
+//   limit = "once"（终身）/ "week"（每周）/ "day"（每天）/ 空（不限）。
+const LIMIT_TEXT = { once: "限兑 1 次", week: "每周限兑 1 次", day: "每天限兑 1 次" };
+function limitKeyFor(limit, now) {
+  return limit === "week" ? weekKeyOf(now) : limit === "day" ? dayOf(now) : "";
+}
+function howManyLeft(boughtMap, periodMap, item, now) {
+  if (!item.limit) return { limit: 0, used: 0, left: Infinity, periodKey: "" };
+  const key = limitKeyFor(item.limit, now);
+  let used;
+  if (item.limit === "once") used = Number(boughtMap?.[item.id]) || 0;
+  else {
+    const row = periodMap?.[item.id];
+    used = row && row.key === key ? Number(row.n) || 0 : 0;
+  }
+  const limit = 1;
+  return { limit, used, left: Math.max(0, limit - used), periodKey: key };
+}
+function noteUse(boughtMap, periodMap, item, now) {
+  if (!item.limit) return;
+  if (item.limit === "once") {
+    boughtMap[item.id] = (Number(boughtMap[item.id]) || 0) + 1;
+    return;
+  }
+  const key = limitKeyFor(item.limit, now);
+  const row = periodMap[item.id];
+  periodMap[item.id] = { key, n: row && row.key === key ? (Number(row.n) || 0) + 1 : 1 };
+}
+export function creditShop(w, now = Date.now()) {
   const s = ensure(w);
   return CREDIT_SHOP.map((it) => {
     const r = recipe(it.id) || ["", it.id];
     const e = r[5] || {};
+    const kind = it.kind === "recipe" ? "recipe" : "gear";
+    const lim = howManyLeft(s.creditBought, s.creditPeriod, it, now);
+    const known = s.known.includes(it.id);
+    const soldOut = lim.left <= 0 || (kind === "recipe" && known);
     return {
       id: it.id,
       label: r[1],
       price: it.price,
+      kind,
       icon: `/assets/good-${it.id}.webp`,
       desc: recipeDesc(it.id),
-      stats: scaleEffectForQuality(e, 70),
+      stats: kind === "gear" ? scaleEffectForQuality(e, 70) : null,
       effectText: describeEffect(e, 70),
       owned: s.goods.filter((g) => g.recipeId === it.id).length,
       bought: Number(s.creditBought?.[it.id]) || 0,
+      limit: it.limit || "",
+      limitText: LIMIT_TEXT[it.limit] || "",
+      used: lim.used,
+      known,
+      soldOut,
+      canBuy: !soldOut && s.credits >= it.price,
       affordable: s.credits >= it.price,
     };
   });
@@ -2831,12 +2940,27 @@ export function redeemCredit(w, args, now, events) {
   const id = String(args?.id || "");
   const item = CREDIT_SHOP.find((x) => x.id === id);
   if (!item) throw Error("校长室的兑换单上没有这一件");
+  // 2026-12-28 v2：限购先于扣分检查（已兑完 / 本周已兑就直接拒，别扣分）。
+  const lim = howManyLeft(s.creditBought, s.creditPeriod, item, now);
+  if (lim.left <= 0) {
+    const when = item.limit === "once" ? "每件限兑一次，这件已经兑过了" : item.limit === "week" ? "这张配方每周限兑一张，本周已经兑过了" : "已经兑过了";
+    throw Error(when);
+  }
+  if (item.kind === "recipe" && s.known.includes(id)) throw Error("这张配方已经学会了，不用再兑");
   if (s.credits < item.price) throw Error(`学分不够：要 ${item.price} 分，现在 ${s.credits} 分`);
   const r = recipe(id);
   if (!r) throw Error("没有这件装备的配方");
   s.credits -= item.price;
   s.creditBought = s.creditBought || {};
-  s.creditBought[id] = (Number(s.creditBought[id]) || 0) + 1;
+  if (!s.creditPeriod || typeof s.creditPeriod !== "object") s.creditPeriod = {};
+  noteUse(s.creditBought, s.creditPeriod, item, now);
+  if (item.kind === "recipe") {
+    // 药品配方：学会即进 known（不是发成品）。
+    s.known.push(id);
+    s.learnedAt[id] = now;
+    events.push({ id: randomUUID(), type: "credit_redeem", at: now, data: { id, price: item.price, kind: "recipe" } });
+    return { ok: true, id, label: r[1], kind: "recipe", price: item.price, credits: s.credits };
+  }
   const score = 70; // 兑换品统一「优良」品质，跟小卖部/委托搭赠同档
   const q = qualityOf(score);
   const g = makeGood(w, id, { label: r[1], score, quality: q.key, qualityLabel: q.label, value: priceOf(r[4], score), tint: null }, now, { fromCredit: true });
@@ -2893,25 +3017,46 @@ export const DOCK_SHOP = [
     give: { silk3: 3 },
     desc: "三束天蚕丝。气囊和云帆的里料都要用，雷针蜂身上才缠得多。",
   },
+  // 2026-12-28 v2（用户 m08156 C）：3 张云海药水配方，每张**每天限兑 1 次**（当天刷新）。
+  // 料包仍然不限次数（它们是浮空群岛唯一补给线，限了会卡死主线）。
+  { id: "dock_recipe_soda", label: "云海药水配方 · 云海汽水", icon: "good-potion_sky_soda", price: 2, kind: "recipe", recipeId: "potion_sky_soda", limit: "day", desc: "学一张云海汽水的配方：回精力 30、饱食 6。每天限兑一张。" },
+  { id: "dock_recipe_warm", label: "云海药水配方 · 云顶暖身汤", icon: "good-potion_sky_warm", price: 2, kind: "recipe", recipeId: "potion_sky_warm", limit: "day", desc: "学一张云顶暖身汤的配方：回精力 19、饱食 22。每天限兑一张。" },
+  { id: "dock_recipe_clear", label: "云海药水配方 · 高空定神剂", icon: "good-potion_sky_clear", price: 3, kind: "recipe", recipeId: "potion_sky_clear", limit: "day", desc: "学一张高空定神剂的配方：回精力 26、心情 13。每天限兑一张。" },
 ];
-export function dockShop(w) {
+export function dockShop(w, now = Date.now()) {
   const s = ensure(w);
-  return DOCK_SHOP.map((it) => ({
-    id: it.id,
-    label: it.label,
-    price: it.price,
-    icon: `/assets/${it.icon}.webp`,
-    desc: it.desc,
-    give: it.give,
-    contents: Object.entries(it.give).map(([mid, count]) => ({
-      id: mid,
-      label: material(mid)?.[1] || mid,
-      count,
-      icon: `/assets/mat-${mid}.webp`,
-    })),
-    bought: Number(s.dockBought?.[it.id]) || 0,
-    affordable: (Number(s.dockTickets) || 0) >= it.price,
-  }));
+  return DOCK_SHOP.map((it) => {
+    const isRecipe = it.kind === "recipe";
+    const lim = howManyLeft(s.dockBought, s.dockPeriod, it, now);
+    const known = isRecipe ? s.known.includes(it.recipeId) : false;
+    const soldOut = lim.left <= 0 || known;
+    const r = isRecipe ? recipe(it.recipeId) : null;
+    return {
+      id: it.id,
+      label: it.label,
+      price: it.price,
+      kind: isRecipe ? "recipe" : "material",
+      recipeId: it.recipeId || "",
+      icon: `/assets/${it.icon}.webp`,
+      desc: it.desc,
+      give: it.give || null,
+      contents: Object.entries(it.give || {}).map(([mid, count]) => ({
+        id: mid,
+        label: material(mid)?.[1] || mid,
+        count,
+        icon: `/assets/mat-${mid}.webp`,
+      })),
+      effectText: r ? describeEffect(r[5], 70) : "",
+      limit: it.limit || "",
+      limitText: LIMIT_TEXT[it.limit] || "",
+      used: lim.used,
+      known,
+      soldOut,
+      bought: Number(s.dockBought?.[it.id]) || 0,
+      canBuy: !soldOut && (Number(s.dockTickets) || 0) >= it.price,
+      affordable: (Number(s.dockTickets) || 0) >= it.price,
+    };
+  });
 }
 export function redeemDock(w, args, now, events) {
   const s = ensure(w);
@@ -2919,8 +3064,22 @@ export function redeemDock(w, args, now, events) {
   const id = String(args?.id || "");
   const item = DOCK_SHOP.find((x) => x.id === id);
   if (!item) throw Error("空港船坞的兑换单上没有这一项");
+  // 2026-12-28 v2：药水配方的每日限兑（先于扣票）。
+  const lim = howManyLeft(s.dockBought, s.dockPeriod, item, now);
+  if (lim.left <= 0) throw Error(item.limit === "day" ? "这张配方每天限兑一张，今天已经兑过了" : "这件已经兑过了");
+  if (item.kind === "recipe" && s.known.includes(item.recipeId)) throw Error("这张配方已经学会了，不用再兑");
   if ((Number(s.dockTickets) || 0) < item.price)
     throw Error(`船坞工票不够：要 ${item.price} 张，现在 ${Number(s.dockTickets) || 0} 张`);
+  if (item.kind === "recipe") {
+    s.dockTickets = (Number(s.dockTickets) || 0) - item.price;
+    s.dockBought = s.dockBought || {};
+    if (!s.dockPeriod || typeof s.dockPeriod !== "object") s.dockPeriod = {};
+    noteUse(s.dockBought, s.dockPeriod, item, now);
+    s.known.push(item.recipeId);
+    s.learnedAt[item.recipeId] = now;
+    events.push({ id: randomUUID(), type: "dock_redeem", at: now, data: { id, price: item.price, kind: "recipe", recipeId: item.recipeId } });
+    return { ok: true, id, label: item.label, kind: "recipe", recipeId: item.recipeId, price: item.price, dockTickets: s.dockTickets };
+  }
   // 先把每一格素材的容量都查一遍，装不下就整单拒掉，别扣了票才失败。
   for (const [mid, count] of Object.entries(item.give)) {
     const room = STACK_MAX - (Number(s.materials[mid]) || 0);
@@ -2928,11 +3087,15 @@ export function redeemDock(w, args, now, events) {
   }
   s.dockTickets = (Number(s.dockTickets) || 0) - item.price;
   s.dockBought = s.dockBought || {};
-  s.dockBought[id] = (Number(s.dockBought[id]) || 0) + 1;
+  if (!s.dockPeriod || typeof s.dockPeriod !== "object") s.dockPeriod = {};
+  noteUse(s.dockBought, s.dockPeriod, item, now);
   for (const [mid, count] of Object.entries(item.give)) {
     s.materials[mid] = (Number(s.materials[mid]) || 0) + count;
     if (!s.found) s.found = {};
     if (!s.found[mid]) s.found[mid] = now;
+    // 2026-12-28 v2：料包到手的也算「累计到手」（任务链备料门槛认 gained）。
+    if (!s.gained || typeof s.gained !== "object") s.gained = {};
+    s.gained[mid] = (Number(s.gained[mid]) || 0) + count;
   }
   events.push({
     id: randomUUID(),

@@ -478,10 +478,13 @@ export function settleParcel(w, now, events) {
       const n = 1 + Math.floor(Math.random() * 2);
       const room = Math.max(0, STACK_MAX - (s.materials[m[0]] || 0));
       const gain = Math.min(n, room);
-      if (gain > 0) {
-        s.materials[m[0]] = (s.materials[m[0]] || 0) + gain;
-        if (!s.found[m[0]]) s.found[m[0]] = now;
-      }
+    if (gain > 0) {
+      s.materials[m[0]] = (s.materials[m[0]] || 0) + gain;
+      if (!s.found[m[0]]) s.found[m[0]] = now;
+      // 2026-12-28 v2：日常奖励的素材也记入「累计到手」（任务链备料门槛认 gained）。
+      if (!s.gained || typeof s.gained !== "object") s.gained = {};
+      s.gained[m[0]] = (Number(s.gained[m[0]]) || 0) + gain;
+    }
       reward = { kind: "material", id: m[0], label: m[1], count: gain };
     }
   } else if (roll < 0.8) {

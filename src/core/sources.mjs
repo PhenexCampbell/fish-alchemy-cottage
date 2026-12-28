@@ -16,6 +16,9 @@ import { FRIES } from "./fishpond.mjs";
 // （city.mjs 的 EVENT_LOOT_BY_CITY，表头写着「只从城里这些事件里漏出来」）。
 // 依赖方向单向：city.mjs 只 import alchemy/levels，不 import 本文件，不成环。
 import { eventSourcesFor } from "./city.mjs";
+// 2026-12-29 用户 m10742 第 3 条：「兑换获取也行，这也是一种兑换方式，以后再开采集掉落」：
+// 云港空港船坞的料包是 巨牙/天蚕丝 这类浮空采不到的料的现成来源 —— 写进素材获取方式里。
+import { DOCK_SHOP } from "./dock-shop.mjs";
 
 // 素材 id → 能采到它的地点名数组
 const byMat = new Map();
@@ -300,6 +303,15 @@ for (const [eid, mats] of Object.entries(ENEMY_DROPS)) {
 
 const seedByCrop = new Map(SEEDS.map((s) => [s[2], { name: s[1], hours: s[3] }]));
 const fryByCrop = new Map(FRIES.map((f) => [f[2], { name: f[1], hours: f[3] }]));
+// 2026-12-29：船坞料包（DOCK_SHOP 的 give）→ 素材 id 映射。只收 kind 是料包（有 give）的。
+const dockByMat = new Map();
+for (const it of DOCK_SHOP) {
+  if (!it.give) continue;
+  for (const [mid, n] of Object.entries(it.give)) {
+    if (!dockByMat.has(mid)) dockByMat.set(mid, []);
+    dockByMat.get(mid).push({ id: it.id, label: it.label, price: it.price, count: n });
+  }
+}
 
 /**
  * 素材 id → 获取方式。
@@ -355,6 +367,15 @@ export function acquirePlan(materialId, city = "") {
     lines.push(`商店：${LIMITED_HOW}`);
     channels.shop = true;
   }
+  // 2026-12-29：船坞料包兑换（云港空港船坞；不限次数）—— 有了这条，巨牙等料不再只写「打怪」。
+  {
+    const dk = dockByMat.get(materialId) || [];
+    if (dk.length) {
+      const parts = dk.map((d) => `${d.label.replace("船坞料包 · ", "")}×${d.count}（${d.price} 工票）`);
+      lines.push(`兑换：云港空港船坞 · ${parts.join(" / ")}`);
+      channels.dock = dk;
+    }
+  }
   // 2026-12-09 用户 m110459 第 4 条「还有什么说明漏加了」：上面五条渠道
   // 一条都写不出来的时候，详情卡就整块没有「获取方式」—— 实测 144 种料里
   // 有 11 种（黑曜石、秘银、以太晶、虚空花、龙脊骨、深渊鳞、血珀、
@@ -402,6 +423,6 @@ export function acquireText(materialId, city = "") {
 // 自检用
 export function orphanMaterials() {
   return MATERIALS.map((m) => m[0]).filter(
-    (id) => !byMat.has(id) && !LIMITED_MATERIALS.includes(id),
+    (id) => !byMat.has(id) && !LIMITED_MATERIALS.includes(id) && !dockByMat.has(id),
   );
 }

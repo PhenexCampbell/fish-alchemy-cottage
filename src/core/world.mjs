@@ -2578,11 +2578,14 @@ export function publicWorld(w, now) {
       ...publicWorkshop(w, now),
       // 2026-12-26：学园学分（学校委托额外给、校长室兑换 3.5 阶装备）。
       credits: Number(ensureWorkshop(w).credits) || 0,
-      creditShop: creditShop(w),
+      // 2026-12-28 v2：累计获得（终身总账，供任务链「累计获得学分/工票」门槛显示）。
+      creditsEarned: Number(ensureWorkshop(w).creditsEarned) || 0,
+      creditShop: creditShop(w, now),
       creditCity: (w.base || "salin") === "manaliaacad",
       // 2026-12-28：船坞工票（浮空各城每日委托 + 云海造船各段给，空港船坞兑换料包）。
       dockTickets: Number(ensureWorkshop(w).dockTickets) || 0,
-      dockShop: dockShop(w),
+      dockTicketsEarned: Number(ensureWorkshop(w).dockTicketsEarned) || 0,
+      dockShop: dockShop(w, now),
       dockCity: (w.base || "salin") === "skyport",
     },
     // 后花园（用户 m13588）：6 块地现在长到哪、有哪些种子、最近收成

@@ -1890,6 +1890,7 @@
   "src/client/principal.ts",
   "src/client/region.ts",
   "src/client/room.ts",
+  "src/client/shipyard.ts",
   "src/client/showcase.ts",
   "src/client/style.css",
   "src/client/tier-paint.ts",

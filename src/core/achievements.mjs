@@ -1316,6 +1316,9 @@ export function claimAchievement(w, id, now, events) {
     const give = Math.min(room, Number(r.count) || 0);
     if (give > 0) {
       w.workshop.materials[r.materialId] = has + give;
+      // 2026-12-28 v2：成就奖励的素材也记入「累计到手」（任务链备料门槛认 gained）。
+      if (!w.workshop.gained || typeof w.workshop.gained !== "object") w.workshop.gained = {};
+      w.workshop.gained[r.materialId] = (Number(w.workshop.gained[r.materialId]) || 0) + give;
       granted.materialId = r.materialId;
       granted.count = give;
     }

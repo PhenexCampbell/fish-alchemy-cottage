@@ -7,6 +7,7 @@ import { createShipyardUI } from "./shipyard";
 import { createCityUI } from "./city";
 import { createGardenUI } from "./garden";
 import { createPondUI } from "./pond";
+import { createAirshipUI } from "./airship";
 import { createBulletinUI } from "./bulletin";
 import { createRegionUI } from "./region";
 // 「发到群里」（用户 m2841）：采集点详情页也放一颗，跟工房/城市那边同一个入口。
@@ -167,8 +168,9 @@ function render(w: World) {
     $(key + "Value").textContent = String(n);
   }
   $("place").textContent =
-    // 扎营（用户 m02471）也算「在外面」，别在状态条上说她在家。
-    w.travel.phase === "away" || w.travel.phase === "camp"
+    (w as any).airship?.aboard || w.location === "airship"
+      ? ((w as any).airship?.flying ? "在飞空艇上 · 航行中" : "在飞空艇上 · 停靠中")
+      : w.travel.phase === "away" || w.travel.phase === "camp"
       ? (w.travel.phase === "camp" ? "在帐篷里 · " : "出门了 · ") +
         w.travel.destination
       : "在家 · " +
@@ -194,8 +196,17 @@ function render(w: World) {
   // 用户 m15041「游戏启动默认在工房，不要在房间」：首次拿到已进入的存档时落到「家」。
   // 只做一次（roomBooted 之后由玩家自己决定停在哪间）。
   // 用户 m16831：家在萨林是工房，在别的城是旅社。
-  applyHomeScene(w);
-  if (!roomBooted && w.entered) showRoom(homeScene());
+  // 在飞空艇上（停泊 aboard 或飞行中 ownShip）自动留在飞空艇场景，同步顶部航程与舱室热区
+  const onShip = !!(w as any).airship?.aboard || w.location === "airship";
+  if (onShip) {
+    if (currentRoom !== "airship" || !roomBooted) showRoom("airship");
+    else airshipUI.syncScene();
+  } else if (currentRoom === "airship") {
+    showRoom(homeScene());
+  } else {
+    applyHomeScene(w);
+  }
+  if (!roomBooted && w.entered) showRoom(onShip ? "airship" : homeScene());
 }
 // 用户 m08490 第 1A 条：右上角那颗 `v 05:33` 角标。
 // 服务端给的 buildAt 是 dist/index.html 的 mtime，也就是「这一版是什么时候 build 的」。
@@ -895,6 +906,7 @@ const guildView = $("guild");
 const innView = $("inn");
 // 集市场景（用户 m20910）：和公会一样是能进去的地方，只是菜单只留买卖。
 const marketView = $("market");
+const airshipView = $("airship");
 const workshopUI = createWorkshopUI({
   open,
   body,
@@ -992,6 +1004,32 @@ const regionUI = createRegionUI({
   openCity: (id?: string) => cityUI.open(id),
   openPlace: (id: string) => openGather(id),
 });
+const airshipUI = createAirshipUI({
+  open,
+  body,
+  command,
+  notice,
+  world: () => world,
+  workshopUI,
+  gardenOpen: () => gardenUI.open(),
+  pondOpen: () => pondUI.open(),
+  openRegion: () => regionUI.open(),
+});
+// 飞空艇入口（在码头面板顶部「上自己的飞空艇」），以及上船/下船按钮
+async function enterOwnAirship() {
+  const a = (world as any)?.airship;
+  if (!a?.owned) { notice("八件飞空艇部件全部炼成后，就能拥有自己的飞空艇。"); return; }
+  if (a?.aboard) { panel.close(); showRoom("airship"); return; }
+  const ok = await command("airship_act", { act: "board" });
+  if (ok) { panel.close(); showRoom("airship"); }
+}
+$("airshipLeaveBtn")?.addEventListener("click", async (e) => {
+  const ok = await command("airship_act", { act: "leave" }, e.currentTarget as HTMLButtonElement);
+  if (ok) { notice("下船回到了城里。"); showRoom(homeScene()); }
+});
+$("airshipBackCityBtn")?.addEventListener("click", () => {
+  showRoom(homeScene());
+});
 // 后花园（用户 m13588）：自己种草药，到时间就熟。
 const gardenUI = createGardenUI({
   open,
@@ -1022,7 +1060,7 @@ const bulletinUI = createBulletinUI({
   },
 });
 
-type Scene = "living" | "workshop" | "yard" | "guild" | "inn" | "market";
+type Scene = "living" | "workshop" | "yard" | "guild" | "inn" | "market" | "airship";
 // 场景条上的五颗按钮：内部三间 + 城区 + 出城
 const SCENE_IDS: Record<string, Scene | null> = {
   sceneHome: "living",
@@ -1063,6 +1101,7 @@ function showRoom(next: Scene) {
   guildView.hidden = next !== "guild";
   innView.hidden = next !== "inn";
   marketView.hidden = next !== "market";
+  if (airshipView) airshipView.hidden = next !== "airship";
   // 动作条 / 工具条按场景切换：靠 body 上的 class，CSS 决定显示哪一组。
   document.body.classList.toggle("in-workshop", next === "workshop");
   document.body.classList.toggle("in-yard", next === "yard");
@@ -1072,6 +1111,7 @@ function showRoom(next: Scene) {
   if (next === "guild") syncGuildScene();
   if (next === "inn") syncInnScene();
   if (next === "market") syncMarketScene();
+  if (next === "airship") airshipUI.syncScene();
   syncSceneBar();
 }
 
@@ -1165,7 +1205,8 @@ function syncSceneBar() {
     currentRoom === "living" ||
     currentRoom === "workshop" ||
     currentRoom === "yard" ||
-    currentRoom === "inn";
+    currentRoom === "inn" ||
+    currentRoom === "airship";
   bar.hidden = false;
   for (const [id, scene] of Object.entries(SCENE_IDS)) {
     const btn = $(id) as HTMLButtonElement | null;
@@ -1664,6 +1705,21 @@ function openPort(_placeId?: string) {
   const hereDock = ports.has(base);
   const hereSky = !!all.find((c: any) => c.mine)?.skyisle;
   open("码头 · 去哪座城");
+  // 飞空艇入口（拍板 2A）：八件套齐 = 自有飞空艇，在有码头城市可上自己的船
+  {
+    const a = (world as any)?.airship;
+    if (a?.owned) {
+      const r = element("div", "", "confirm-row");
+      const b = element("button", "上自己的飞空艇", "primary") as HTMLButtonElement;
+      b.type = "button";
+      b.id = "boardOwnAirshipBtn";
+      b.onclick = () => void enterOwnAirship();
+      r.append(b);
+      body.append(r);
+    } else {
+      body.append(element("p", "自己的飞空艇尚未解锁：集齐云海造船线八件部件（全部炼成过）后，这里会出现「上自己的飞空艇」。", "subtle"));
+    }
+  }
   body.append(
     element(
       "p",

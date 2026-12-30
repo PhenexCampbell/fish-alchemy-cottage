@@ -825,7 +825,8 @@ export function craft(w, args, now, events) {
   const s = ensure(w);
   // 便携式炼金套装（用户 m02471）：「背包额外加一个装备，便携式炼金套装，
   // 可以途中搅大锅，不用等回来再炼成」。所以在外面也允许开锅，只要包里带着它。
-  const away = !!w.travel.current;
+  // 2026-12-30 拍板 4A：在自有飞空艇上航行时，舱内炼金工房就是家用大锅，直接允许开锅（可用船上存货）。
+  const away = !!w.travel.current && !(w.travel.current.airship && w.travel.current.ownShip);
   // 2026-11-22：便携锅也可能是炼出来的 gear_camp_pot（按 uid 记），判定走 bagHasCamp。
   if (
     away &&

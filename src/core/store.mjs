@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { EventEmitter } from "node:events";
+import zlib from "node:zlib";
 import { initial, settle, apply, publicWorld } from "./world.mjs";
 import { bulletinFor } from "./bulletin-events.mjs";
 import { isQuiet, nextQuietEnd } from "./clock.mjs";
@@ -19,7 +20,24 @@ export class Store extends EventEmitter {
       .prepare("INSERT OR IGNORE INTO world VALUES(1,?)")
       .run(JSON.stringify(initial(clock())));
     if (this.raw().schema !== 1) throw Error("不支持的存档版本，禁止自动重建");
+    // 2026-12-30 审计：requests 以前只存整份 publicWorld 的 result、没有时间、也不清理，
+    // 线上一个月涨到 8.6GB（全是每命令 ~2MB 的整份结果）。这里做两件事：
+    //   ① 加 at 列（毫秒时间戳；老行留 NULL，按 rowid 兜底），用于按龄清理；
+    //   ② 新请求的 result 改成 gzip+base64 存（2MB 的 publicWorld 压到 ~100KB），
+    //      幂等重放时解压还原，调用方拿到的还是同一份结果。老行（明文 JSON）照旧可读。
+    // 加列要幂等：ALTER TABLE 重复跑会报错，所以先用 table_info 看一眼。
+    this.hasReqAt = false;
+    try {
+      const cols = this.db.prepare("PRAGMA table_info(requests)").all().map((c) => c.name);
+      if (!cols.includes("at")) this.db.exec("ALTER TABLE requests ADD COLUMN at INTEGER");
+      this.db.exec("CREATE INDEX IF NOT EXISTS requests_at ON requests(at)");
+      this.hasReqAt = true;
+    } catch (e) {
+      this.hasReqAt = false;
+    }
     this.arcade = new Arcade(this);
+    // 启动时清一次过期请求（默认只留最近 7 天；老库里 at 为 NULL 的行按 rowid 前 500 保留）
+    try { this.pruneRequests(); } catch { /* 只读库等场景忽略 */ }
     // 老库里已经排着的、落在夜里的消息任务，统一挪到早上 7 点（用户 m11068）。
     for (const row of this.db
       .prepare(
@@ -51,7 +69,9 @@ export class Store extends EventEmitter {
           .get(actor.id, command.requestId);
         if (found) {
           this.db.exec("COMMIT");
-          return JSON.parse(found.result);
+          const raw = String(found.result);
+          if (raw.startsWith("gz:")) return JSON.parse(zlib.gunzipSync(Buffer.from(raw.slice(3), "base64")).toString());
+          return JSON.parse(raw);
         }
       }
       const w = this.raw(),
@@ -85,10 +105,13 @@ export class Store extends EventEmitter {
         drawing: this.drawingState(),
         arcade: this.arcade.summary(),
       };
-      if (command)
+      if (command) {
+        // 2026-12-30：pressure 压缩存（老行是明文，读时两种都认）
+        const packed = "gz:" + zlib.gzipSync(Buffer.from(JSON.stringify(result))).toString("base64");
         this.db
-          .prepare("INSERT INTO requests VALUES(?,?,?)")
-          .run(actor.id, command.requestId, JSON.stringify(result));
+          .prepare("INSERT INTO requests VALUES(?,?,?,?)")
+          .run(actor.id, command.requestId, packed, now);
+      }
       this.db.exec("COMMIT");
       if (w.revision !== JSON.parse(before).revision)
         this.emit("change", { revision: w.revision });
@@ -270,6 +293,25 @@ export class Store extends EventEmitter {
       this.db.exec("ROLLBACK");
       throw error;
     }
+  }
+  /** 清理 requests 老行。days=保留天数（默认 7）；keep=至少保留最近多少行（默认 500）。 */
+  pruneRequests(days = 7, keep = 500) {
+    if (!this.hasReqAt) return 0;
+    const cutoff = this.clock() - days * 86400000;
+    // 保留最近 keep 行（按 rowid），其余按 at（没有 at 的老行视为最旧）清理。
+    const mc = this.db.prepare("SELECT rowid AS r FROM requests ORDER BY rowid DESC LIMIT 1").get();
+    if (!mc) return 0;
+    const minRow = this.db
+      .prepare("SELECT rowid AS r FROM requests ORDER BY rowid DESC LIMIT 1 OFFSET ?")
+      .get(keep - 1);
+    let deleted = 0;
+    if (minRow) {
+      const r = this.db
+        .prepare("DELETE FROM requests WHERE rowid < ? AND (at IS NULL OR at < ?)")
+        .run(minRow.r, cutoff);
+      deleted = Number(r.changes) || 0;
+    }
+    return deleted;
   }
   close() {
     this.db.close();

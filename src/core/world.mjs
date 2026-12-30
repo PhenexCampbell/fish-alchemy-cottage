@@ -122,6 +122,8 @@ import {
   dockShop,
   redeemDock,
 } from "./workshop.mjs";
+import { airshipSpotOf, airshipSnapshot, onOwnAirship, bindOwnAirship, AIRSHIP_PLACE_ID, rollAirshipTale } from "./airship.mjs";
+bindOwnAirship(hasOwnAirship);
 // 2026-11-23 用户 m11081：临时增益按「趟」结算（出门一趟结束扣一次）。
 import { consumeTrip, consumeBattle } from "./buffs.mjs";
 import { claimAchievement, claimAllAchievements, achievementPanel, achievementSummary, bump, visitAchievement, familyCounterOf } from "./achievements.mjs";
@@ -816,7 +818,7 @@ function arrive(w, events, at) {
   if (w.scrollSpell) delete w.scrollSpell;
   w.travel.lastReturnedAt = at;
   w.travel.nextDecisionAt = at + 20 * 60000;
-  w.location = "home";
+  w.location = trip.airship && trip.ownShip ? (w.airshipAboard = true, AIRSHIP_PLACE_ID) : "home";
   refillAtHome(w, events, at);
   w.activity = { name: "rest", startedAt: at, until: at + 20 * 60000 };
   event(events, "returned", { tripId: trip.id, place: trip.place.label }, at);
@@ -1003,7 +1005,9 @@ export function settle(w, now, events) {
   if (w.travel.current?.returnAt <= now)
     arrive(w, events, w.travel.current.returnAt);
   if (w.travel.current) {
-    w.location = w.travel.current.place.label;
+    w.location = w.travel.current.airship && w.travel.current.ownShip ? AIRSHIP_PLACE_ID : w.travel.current.place.label;
+  } else if (w.airshipAboard && onOwnAirship(w)) {
+    w.location = AIRSHIP_PLACE_ID;
   } else if (w.activity.until <= now) {
     const h = new Date(now + 28800000).getUTCHours();
     const sleep = h >= 23 || h < 7 || w.energy < 20;
@@ -1376,24 +1380,25 @@ export function apply(w, command, actor, now, events) {
     w.furnishings[args.key] = args.value;
     event(events, "furniture_changed", args, now);
   } else if (type === "activity") {
-    if (w.travel.current) throw Error("她还在外面");
+    const aboard = onOwnAirship(w);
+    if (w.travel.current && !aboard) throw Error("她还在外面");
     // 2026-11-16 用户 m14267：去掉「看书」和「哼歌」两个动作条按钮 ——
     // 留着入口但没有按钮，等于让她永远点不到，不如一起摘掉。
-    if (
-      !["walk", "sleep", "wake", "rest", "eat", "tea", "idle", "train"].includes(
-        args.name,
-      )
-    )
-      throw Error("动作无效");
+    const allowedNames = aboard
+      ? ["walk", "sleep", "wake", "rest", "eat", "tea", "idle"]
+      : ["walk", "sleep", "wake", "rest", "eat", "tea", "idle", "train"];
+    if (!allowedNames.includes(args.name)) throw Error("动作无效");
     let mealKind, foodItem;
     if (["eat", "tea"].includes(args.name)) {
-      const food =
+      const wanted = args.item ? MENU.find(([id]) => id === args.item && w.stock[id] > 0) : null;
+      const food = wanted || (
         (args.name === "eat" &&
           MENU.find(([id, , gain]) => gain === 30 && w.stock[id] > 0)) ||
         MENU.find(
           ([id, , gain]) =>
             w.stock[id] > 0 && (args.name === "eat" ? gain >= 10 : gain < 10),
-        );
+        )
+      );
       if (!food) throw Error("冰箱里没有合适的食物");
       mealKind = food[2] === 30 ? "meal" : "drink";
       foodItem = food[0];
@@ -1575,6 +1580,78 @@ export function apply(w, command, actor, now, events) {
       event(events, "city_tale", { place: place.id, tale: tale.id, gain, gained }, now);
     }
     event(events, "city_visit", { place: place.id, label: place.label, hit, gained }, now);
+  } else if (type === "airship_act") {
+    // 飞空艇船上动作（2026-12-30 拍板 1A~5A）
+    const act = String(args.act || "");
+    if (act === "board") {
+      if (!hasOwnAirship(w)) throw Error("还没造出自己的飞空艇（八件套炼成后才能上船）");
+      if (w.travel.current) throw Error("她还在外面呢，先回来再上船");
+      const base = w.base || CITY.id;
+      if (!cityHasAirship(base)) throw Error("这座城没有飞空艇码头，停不了自己的飞空艇");
+      w.airshipAboard = true;
+      w.location = AIRSHIP_PLACE_ID;
+      event(events, "airship_board", { city: base }, now);
+    } else if (act === "leave") {
+      if (w.travel.current) throw Error("飞在天上呢，得下船靠港之后才能下去");
+      w.airshipAboard = false;
+      w.location = "home";
+      event(events, "airship_leave", { city: w.base || CITY.id }, now);
+    } else if (act === "sleep") {
+      if (!onOwnAirship(w)) throw Error("得先登上自己的飞空艇才能进卧室睡觉");
+      if (w.energy >= 98) throw Error("她精神得很，不用睡");
+      // 船上卧室睡一觉：回精力 42，饱食 -8，心情 +6；短时间（30 分钟游戏活动）
+      w.energy = clamp(w.energy + 42);
+      w.hunger = clamp(w.hunger - 8);
+      w.mood = { value: clamp((w.mood?.value ?? 60) + 6), label: "松快" };
+      w.activity = { name: "sleep", startedAt: now, until: now + 30 * 60000, manual: true };
+      event(events, "airship_sleep", {}, now);
+    } else if (act === "stroll") {
+      // 纯介绍景观位「去逛逛」：每个景观位每天一次小故事（掷 tale，带心情/饱食/金币/小素材）
+      const spot = airshipSpotOf(args.spotId);
+      if (!spot || spot.kind !== "sight") throw Error("这里没有可逛的景观位");
+      if (!onOwnAirship(w)) throw Error("得先登上自己的飞空艇");
+      if (!w.airshipStroll || typeof w.airshipStroll !== "object") w.airshipStroll = {};
+      const key = `${dayKey(now)}:${spot.id}`;
+      const prev = w.airshipStroll[key];
+      if (prev) return { ok: true, already: true, text: prev.text, effectText: prev.effectText };
+      const tale = rollAirshipTale();
+      const gain = tale.gain || {};
+      const s = ensureWorkshop(w);
+      const gained = gain.items?.length ? addMaterials(w, gain.items, events, now) : [];
+      if (gain.gold) s.gold = Math.max(0, (Number(s.gold) || 0) + gain.gold);
+      if (gain.hunger) w.hunger = clamp(w.hunger + gain.hunger);
+      if (gain.energy) w.energy = clamp(w.energy + gain.energy);
+      if (gain.mood) w.mood = { value: clamp((w.mood?.value ?? 60) + gain.mood), label: gain.mood >= 3 ? "松快" : (w.mood?.label || "平常") };
+      const effectParts = [];
+      if (gain.mood) effectParts.push(`心情 ${gain.mood > 0 ? "+" : ""}${gain.mood}`);
+      if (gain.hunger) effectParts.push(`饱食 ${gain.hunger > 0 ? "+" : ""}${gain.hunger}`);
+      if (gain.energy) effectParts.push(`精力 ${gain.energy > 0 ? "+" : ""}${gain.energy}`);
+      if (gain.gold) effectParts.push(`金币 +${gain.gold}`);
+      if (gained.length) effectParts.push(`素材 +${gained.length} 份`);
+      const effectText = effectParts.join(" · ");
+      w.airshipStroll[key] = { text: tale.text, effectText, gained, at: now, spot: spot.id };
+      event(events, "airship_stroll", { spot: spot.id, text: tale.text, gain }, now);
+      return { ok: true, text: tale.text, effectText, gained };
+    } else if (act === "inspect_engine" || act === "deck_rest" || act === "lookout") {
+      if (!onOwnAirship(w)) throw Error("得先登上自己的飞空艇");
+      if (!w.airshipAct || typeof w.airshipAct !== "object") w.airshipAct = {};
+      const day = dayKey(now);
+      if (w.airshipAct.day === day && w.airshipAct.kind === act) throw Error("今天已经在船上做过这件事了，明天再来吧");
+      w.airshipAct = { day, kind: act };
+      if (act === "inspect_engine") {
+        w.energy = clamp(w.energy + 5);
+        event(events, "airship_engine_check", { mood: 2 }, now);
+      } else if (act === "deck_rest") {
+        w.mood = { value: clamp((w.mood?.value ?? 60) + 5), label: "松快" };
+        event(events, "airship_deck_rest", { mood: 5 }, now);
+      } else {
+        w.mood = { value: clamp((w.mood?.value ?? 60) + 4), label: "松快" };
+        event(events, "airship_lookout", { mood: 4 }, now);
+      }
+      return { ok: true, mood: w.mood.value, energy: w.energy };
+    } else {
+      throw Error("未知的飞空艇操作");
+    }
   } else if (type === "inn") {
     // 旅社（用户 m03131）：「新城市加上新的功能旅社，可以直接在另一个城市过夜和休息…
     // 可以吃饭，住宿每天 100 块」。在旅社里过夜会把「今天」记账，跨天自然失效。
@@ -1745,6 +1822,7 @@ export function apply(w, command, actor, now, events) {
         throw Error(`飞空艇只到各区域的主城和浮空群岛各城，${infoName}没有飞空艇码头`);
       if (w.travel.current) throw Error("她还在外面呢");
       const ownShip = hasOwnAirship(w);
+      if (ownShip) w.airshipAboard = true;
       const flyMs = ownShip ? Math.round(AIRSHIP.ms / 2) : AIRSHIP.ms;
       w.travel.current = {
         id: randomUUID(),
@@ -1761,6 +1839,7 @@ export function apply(w, command, actor, now, events) {
         phase: "away",
         isTravel: true,
         airship: true,
+        ownShip,
         pickBase: target,
         note: ownShip
           ? `自己的飞空艇起飞了，去${infoName}只要大约 ${Math.round(flyMs / 60000)} 分钟`
@@ -2061,6 +2140,8 @@ export function apply(w, command, actor, now, events) {
 // 2026-12-26：后院（草药园/鱼池）只属于「激活的家」——萨林工房 或 学园宿舍。
 // 在别的地方（别的城的旅社）不能远程种地、捞鱼。
 function requireHomeYard(w) {
+  // 飞空艇温室（2026-12-30 拍板 3A）：在自己的飞空艇上时可以直接用同一套后院田池，不要求基地=激活的家。
+  if (onOwnAirship(w)) return;
   const home = ["salin", "manaliaacad"].includes(w.home) ? w.home : "salin";
   const base = w.base || CITY.id;
   if (base !== home) throw Error(`后院在${home === "salin" ? "萨林炼金工房" : "学园宿舍"}那边，得先回那儿`);
@@ -2130,6 +2211,7 @@ export function publicWorld(w, now) {
         : null,
     petTapReadyAt: w.petTapReadyAt || 0,
     furnishings: w.furnishings,
+    airship: airshipSnapshot(w, now),
     weather: w.weather,
     backpack: w.backpack,
     packing: {

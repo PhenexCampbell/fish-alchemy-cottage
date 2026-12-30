@@ -237,7 +237,8 @@ export function addExp(track, gain) {
     level++;
     levels++;
   }
-  if (level >= MAX_LEVEL) exp = 0;
+  // 2026-12-30 审计：满级（Lv.999）时以前把 exp 清零，加多少经验 final exp 都是 0。
+  // 满级后经验保留（不再溢出升级），至少能看出还在攒；need=0 照旧表示「已满级」。
   t.level = level;
   t.exp = exp;
   return { level, exp, gained, levels };

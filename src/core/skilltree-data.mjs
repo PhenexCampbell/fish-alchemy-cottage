@@ -380,20 +380,26 @@ export function validateLayout(layout) {
   }
 
   // ② 前置：点名的技能得存在、不能点自己、不能成环
+  // 2026-12-30 审计：prevFrom 以前只在 req.prev>0 时校验 —— 而编辑器拖的箭头就是
+  // prevFrom（req.prev 常常是 0），漏过去的悬空 prevFrom 会在 canLearnSkill 里
+  // 变成「要先学会『xxx』」的死锁。两个方向都要查：
+  //   · 目标不在 nodes 里（被删/手写错）→ 错；
+  //   · 目标是编辑器自建的 custom 占位节点（SKILL_TREE 里没有真技能，学不了）→ 错。
   const byId = nodes;
   for (const n of Object.values(nodes)) {
     for (const s of n.req?.skills || []) {
       if (!byId[s]) errs.push(`${n.label || n.id}：点名要求的技能「${s}」不在树里。`);
       if (s === n.id) errs.push(`${n.label || n.id}：前置点了自己。`);
     }
+    const fromAll = Array.isArray(n.req?.prevFrom) ? n.req.prevFrom.filter(Boolean) : [];
+    for (const s of fromAll) {
+      if (!byId[s]) errs.push(`${n.label || n.id}：箭头来源「${s}」不在树里。`);
+      else if (s === n.id) errs.push(`${n.label || n.id}：箭头指回了自己。`);
+      else if (byId[s].custom) errs.push(`${n.label || n.id}：箭头来源「${byId[s].label || s}」是编辑器自建节点（没有真技能），学会不了。`);
+    }
     if (n.req?.prev > 0) {
-      const from = Array.isArray(n.req.prevFrom) ? n.req.prevFrom.filter(Boolean) : [];
-      if (from.length) {
-        for (const s of from) {
-          if (!byId[s]) errs.push(`${n.label || n.id}：箭头来源「${s}」不在树里。`);
-          else if (s === n.id) errs.push(`${n.label || n.id}：箭头指回了自己。`);
-        }
-      } else {
+      const from = fromAll;
+      if (!from.length) {
         const up = Object.values(nodes).find(
           (x) => x.col === n.col && x.group === n.group && x.row === n.row - 1,
         );

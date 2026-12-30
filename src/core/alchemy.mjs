@@ -1342,6 +1342,14 @@ const EGG_RECIPES = [
   ["food_jittercoffee", "抖到停不下来的咖啡", "potion", [["酸", 2], ["水", 1]], 350, { energy: 45, mood: -15 }, "手抖得连杯子都端不稳。"],
   ["food_starsoda", "过期的星光汽水", "potion", [["星辉", 1], ["水", 2]], 500, { energy: 30, mood: -20 }, "气早就跑光了，剩一层发光的糖浆。"],
   ["food_dragonchili", "龙息辣椒", "potion", [["龙", 1], ["酸", 2]], 660, { hunger: 30, energy: 20, mood: -25 }, "咬一口，喉咙里像有龙在喷火。"],
+  // ── 6 张恶搞卷轴（2026-12-30，用户「卷轴配方可以出一点恶搞的」）──
+  // 全部 randomShop：只在《神秘的配方》盲盒 / 日常偶尔掉的那一池里；走真正的 use_scroll。
+  ["scroll_prank_escape", "脚底抹油卷轴", "scroll", [["木", 2], ["风", 1], ["草", 1]], 60, { type: "home" }, "写了半页「先走」，剩下半页是「记得别回头」。撕开之后确实快，就是姿势不太好看。"],
+  ["scroll_prank_fog", "糊脸卷轴", "scroll", [["草", 2], ["水", 1], ["土", 1]], 55, { type: "gather", buff: { extra: -0.15, rare: -0.2 }, trips: 2 }, "一撕开就起一团灰，糊自己一脸。她说本来是要糊别人的。"],
+  ["scroll_prank_moth", "引蛾卷轴", "scroll", [["花", 2], ["光", 1], ["星", 1]], 90, { type: "luck", buff: { rare: 0.3, extra: -0.2 }, trips: 2 }, "夜里撕开，翅膀扑棱扑棱的。好东西确实来了，就是别的也来了。"],
+  ["scroll_prank_dust", "起灰卷轴", "scroll", [["土", 2], ["矿", 1]], 70, { type: "gather", buff: { extra: 0.35, rare: -0.3 }, trips: 2 }, "纸上全是灰，一抖满屋子都是。灰多了，什么都能多捡两样。"],
+  ["scroll_prank_hiccup", "打嗝卷轴", "scroll", [["谷", 1], ["水", 1], ["菌", 1]], 65, { type: "magic", spell: { use: "burst", element: "magic", damageMin: 1, damageMax: 3 } }, "撕开之后谁都忍不住打了个嗝。敌人好像被吓了一跳，好像又没有。"],
+  ["scroll_prank_mirror", "照妖卷轴", "scroll", [["光", 1], ["魔", 1], ["水", 1]], 85, { type: "magic", spell: { use: "barrier", element: "magic", guard: 0.1 } }, "纸面亮得能照出人影。撕开后罩住的那一层薄得跟纸一样。"],
 ];
 // 只有前 8 件正经工具留在配方树上（花炼金点学）；恶搞工具与恶搞药剂/食物
 // 一律 `shopOnly: true` —— 不进 ALCHEMY_TREE（否则会占炼金点、且节点是 hidden 的学不到），
@@ -2132,6 +2140,9 @@ export const SCROLL_INK = {
   scroll_fire: "potion_ink_crystal", scroll_frost: "potion_ink_crystal", scroll_thunder: "potion_ink_crystal",
   scroll_world: "potion_ink_dragon", scroll_dragonhide: "potion_ink_dragon", scroll_return_all: "potion_ink_dragon",
   scroll_escape: "potion_ink_crystal", scroll_massheal: "potion_ink_crystal",
+  // 2026-12-30 恶搞卷轴（randomShop 池）
+  scroll_prank_escape: "potion_ink_magic", scroll_prank_fog: "potion_ink_magic", scroll_prank_moth: "potion_ink_magic",
+  scroll_prank_dust: "potion_ink_magic", scroll_prank_hiccup: "potion_ink_magic", scroll_prank_mirror: "potion_ink_magic",
 };
 
 // ── 品质 ───────────────────────────────────────────────
@@ -5005,7 +5016,7 @@ export function describeEffect(effect, score) {
     };
     const bits = Object.entries(e.buff)
       .filter(([, v]) => Number(v))
-      .map(([k, v]) => `${NAME[k] || k} +${Math.round(Number(v) * 100)}%`);
+      .map(([k, v]) => `${NAME[k] || k} ${v > 0 ? "+" : ""}${Math.round(Number(v) * 100)}%`);
     if (bits.length) {
       const dur = e.battles
         ? `持续 ${e.battles} 场战斗`
@@ -5507,7 +5518,9 @@ export function shopFor(
   // 2026-12-23 用户发移植版截图指出「售卖错误」：普通素材这一支原来**没有按阶位过滤**，
   // 一阶柜台上会摆五阶神砂（×3 = 645 金）、六阶永恒之核（×3 = 1860 金）。
   // 配方 / 成品 / 技能书都有闸，只有素材漏了 —— 这里补上（用户 m18422「不能售卖高于当前阶级的」）。
-  const tierOkMats = MATERIALS.filter((m) => (m[2] || 1) <= alchemyTier);
+  // 2026-12-30 审计：普通素材这一支之前没排除限量料 —— `LIMITED_MATERIALS` 里那几条
+  // 在下面 3b 的限量池里还会再取一次，同一天同一城就出现「同一种素材两条货」。
+  const tierOkMats = MATERIALS.filter((m) => (m[2] || 1) <= alchemyTier && !LIMITED_MATERIALS.includes(m[0]));
   const matSorted = [...tierOkMats].sort((a, b) => {
     if (localIds) {
       const la = localIds.has(a[0]) ? 0 : 1;

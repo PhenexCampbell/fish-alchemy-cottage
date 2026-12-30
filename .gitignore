@@ -1,0 +1,27 @@
+node_modules/
+dist/
+
+# 运行数据：存档、照片、日志一律不进仓库。
+# 但下面两份是「技能树 / 天赋树的排版与文案真值」（手摆的格子顺序、名字、说明），
+# 不是存档 —— 缺了它们，别人装出来看到的是代码现算的默认排布，跟这边不一样。
+state/*
+!state/skilltree-layout.json
+!state/talents-layout.json
+
+config.local.json
+.dev.vars
+.wrangler/
+release/
+*.db*
+*.log
+XIAOHEIHE_POST.md
+playwright-*
+
+# 本地打包/截图/备份/无头浏览器 profile
+shots/
+_backup/
+backups/
+_edge-*/
+edge-*/
+_tmp*/
+__pycache__/

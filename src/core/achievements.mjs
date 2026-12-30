@@ -517,8 +517,11 @@ export const ACHIEVEMENT_POINTS = {
 //   · 实测合计 **884**（global 560 + region 324；条目 563 条）
 // ⇒ 只开放约一成地图就封顶违背用户 m02676 的要求，
 //    所以当前 884 分落在总成就 Lv.14（Lv.14=800 / Lv.15=900），剩 36 级留给未开放的区域。
-// 2026-12-21 新增日常五条线（各 10 档 × 1 点 = +50）⇒ 884 → 934（仍在 Lv.14，没跨档）。
-export const ACHIEVEMENT_POINT_CAP = 934;
+// 2026-12-21 新增日常五条线（各 10 档 × 1 点 = +50）⇒ 884 → 934。
+// 2026-12-30 审计重算：后面又加了几条线（四叶草/魔女/达菲鱼套/空投/……），
+// 实测 allAchievements 合计 1392（global 610 + 地区/海角 782），条目 670。
+// 这里用实测值更新；另脚本 scripts/_probe_ach_cap.mjs 可再核。
+export const ACHIEVEMENT_POINT_CAP = 1392;
 // ── 累计成就 50 级（2026-11-26 用户 m00426）────────────────
 //
 // 用户原话：「累计奖励直接放上面，如果完成的多，LV1 领完 再刷LV2领取一个一个领，
@@ -705,7 +708,7 @@ export function achievementCategoryBonusPoints(w, cats) {
   return out;
 }
 
-/** 额外点数合计：里程碑（天赋点/战斗点/炼金点）+ 分类完成点。派生值，不另存。 */
+/** 额外点数合计：里程碑（天赋点/战斗点/炼金点）+ 成就自身奖励的战斗/炼金点 + 分类完成点。派生值，不另存。 */
 export function achievementBonusPoints(w, cats) {
   const s = achievementState(w);
   const out = { battle: 0, alchemy: 0, talent: 0 };
@@ -713,6 +716,16 @@ export function achievementBonusPoints(w, cats) {
     if (!s.claimed[m.id]) continue;
     const r = m.reward || {};
     out.talent += Number(r.talentPoints) || 0;
+    out.battle += Number(r.battlePoints) || 0;
+    out.alchemy += Number(r.alchemyPoints) || 0;
+  }
+  // 2026-12-30 审计：区域/城任务/套装等**普通成就**的奖励里也写着 battlePoints /
+  // alchemyPoints（`claimAchievement` 只在回执里写 granted，从不落库），
+  // 以前这里只扫里程碑 ⇒ 那些点永远拿不到。现在按已领清单一起派生。
+  // （天赋点仍走 workshop.talentBonus 单独记账，这里只补战斗/炼金点。）
+  for (const a of allAchievements()) {
+    if (!s.claimed[a.id]) continue;
+    const r = a.reward || {};
     out.battle += Number(r.battlePoints) || 0;
     out.alchemy += Number(r.alchemyPoints) || 0;
   }

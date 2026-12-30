@@ -585,6 +585,7 @@ const FAR = [
     nation: "ember",
     city: "emberhold",
     desc: "地面是灰的，踩上去很轻。偶尔能从土里翻出还温着的东西。",
+    retired: "已从区域底图移除的旧点；city 保持原值，只为兼容历史记录",
   },
   {
     id: "violetdunes",
@@ -594,6 +595,7 @@ const FAR = [
     nation: "ember",
     city: "violet",
     desc: "沙子是淡紫色的，风吹起来像雾。方向在这里不太靠得住。",
+    retired: "已从区域底图移除的旧点；city 保持原值，只为兼容历史记录",
   },
   {
     id: "oldisle",
@@ -603,6 +605,7 @@ const FAR = [
     nation: "isles",
     city: "lamp",
     desc: "散在海上的十几座小岛，每座岛上都立着一盏一直亮着的灯。没人知道谁在点。",
+    retired: "已从区域底图移除的旧点；city 保持原值，只为兼容历史记录",
   },
   {
     id: "sunkentower",
@@ -612,6 +615,7 @@ const FAR = [
     nation: "aure",
     city: "sunkentower",
     desc: "大半截埋进地里的石塔，露在外面的部分刻满看不懂的字。塔门是关着的。",
+    retired: "已从区域底图移除的旧点；city 保持原值，只为兼容历史记录",
   },
   // ── 每座城的「近郊」（用户 m03131）──
   // 一个据点只有一个远去点太单薄，而且新据点刚开时她连一件像样的料都摸不到。

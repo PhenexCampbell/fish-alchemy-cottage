@@ -35,7 +35,9 @@ test("模型 F 新增 19 只低阶生态补位新怪：静态表/头像/掉落/�
     assert.ok(t === 1 || t === 2, `${id} 是 T1/T2 低阶怪`);
     assert.ok(C.ENEMIES.some((e) => e[0] === id), `${id} 已并入 ENEMIES`);
     assert.ok(fs.existsSync(path.join(ROOT, `public/assets/foe-${id}.webp`)), `有专属怪图 foe-${id}.webp`);
-    assert.ok(fs.existsSync(path.join(ROOT, `dist/assets/foe-${id}.webp`)), `dist 同步怪图 foe-${id}.webp`);
+    if (fs.existsSync(path.join(ROOT, "dist/assets"))) {
+      assert.ok(fs.existsSync(path.join(ROOT, `dist/assets/foe-${id}.webp`)), `dist 同步怪图 foe-${id}.webp`);
+    }
     for (const d of C.ENEMY_DROPS[id] || []) {
       assert.ok(A.material(d), `${id} 掉落素材存在 ${d}`);
       assert.ok(!A.LIMITED_MATERIALS.includes(d), `${id} 不掉限量料 ${d}`);

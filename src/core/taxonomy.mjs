@@ -201,6 +201,26 @@ export const TAXONOMY = {
   titanbone6: { elements: ["神圣"], kind: "骨", exts: [] },
 };
 
+// 2026-12-31（用户拍板「水和海都算海洋」）：带「水」标签、原本未标元素的水系素材归入「海洋」元素，
+// 这样勾「海洋」时水系素材与海洋怪能对上。同时登记编辑器补充的新素材分类。
+const WATER_MAT_IDS_FOR_OCEAN = ["water1","fish1","shell1","shell2","salt1","glass2","dew2","fish2","crab2","pearl3","moss2","moss3","cap3","water2","salt2","coral2","fish3","fish_bass","shell3","milk1","scale2","slime2","ink1","bloodink3","deepcoral3","abyssscale5","water4","acid2","acid3","acid4","acid5","acid6"];
+for (const id of WATER_MAT_IDS_FOR_OCEAN) {
+  if (TAXONOMY[id] && !TAXONOMY[id].elements.includes("海洋")) TAXONOMY[id] = { ...TAXONOMY[id], elements: [...TAXONOMY[id].elements, "海洋"] };
+}
+Object.assign(TAXONOMY, {
+  stonefire1: { elements: ["烈焰"], kind: "矿石", exts: [] },
+  soulherb1: { elements: ["灵魂"], kind: "草", exts: [] },
+  soulcrys2: { elements: ["灵魂"], kind: "晶体", exts: [] },
+  sunlily1: { elements: ["神圣"], kind: "花", exts: [] },
+  stardust1: { elements: ["星辰"], kind: "砂石", exts: [] },
+  winddown1: { elements: ["风暴"], kind: "羽", exts: [] },
+  spacegem2: { elements: ["空间"], kind: "晶体", exts: [] },
+  silkspider2: { elements: [], kind: "丝", exts: ["布"] },
+  gemcolor2: { elements: ["神圣"], kind: "宝石", exts: [] },
+  hornmini1: { elements: [], kind: "角", exts: [] },
+  clawmini1: { elements: [], kind: "爪", exts: [] },
+});
+
 /** 某个素材的三层分类，没有就返回空的（新增素材还没分类时的正常状态）。 */
 export function taxonomyOf(id) {
   return TAXONOMY[id] || { elements: [], kind: "", exts: [] };

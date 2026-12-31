@@ -13,6 +13,8 @@ import { config, ROOT } from "./config.mjs";
 import { Weather } from "./weather.mjs";
 import { PLACES } from "./core/world.mjs";
 import { mapBaseline } from "./core/editor-baseline.mjs";
+import { evaluateSpot, TERRAIN_DEFAULTS } from "./core/spot-filter-eval.mjs";
+import * as A from "./core/alchemy.mjs";
 import { contentDefaults } from "./core/content-editor-data.mjs";
 // 2026-11-19 用户 m01884：技能树编辑器（拖位置 / 定阶位 / 设前置）。
 // 默认布局从 SKILL_TREE 现算，生效布局读 state/skilltree-layout.json。
@@ -660,13 +662,51 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
         (url.pathname === "/api/map-baseline" && req.method === "GET") ||
         (url.pathname === "/api/map-legacy" && req.method === "GET") ||
         (url.pathname === "/api/map-load" && req.method === "GET") ||
-        (url.pathname === "/api/map-save" && req.method === "POST")
+        (url.pathname === "/api/map-save" && req.method === "POST") ||
+        (url.pathname === "/api/map-preview" && req.method === "POST") ||
+        (url.pathname === "/api/map-terrain-defaults" && req.method === "GET")
       ) {
         if (!originOK(req)) {
           json({ ok: false, error: "来源无效" }, 403);
           return;
         }
         const file = path.join(ROOT, "state", "map-drafts.json");
+        if (url.pathname === "/api/map-preview" && req.method === "POST") {
+          let raw = "";
+          for await (const chunk of req) raw += chunk;
+          const body = JSON.parse(raw || "{}");
+          const place = body.place && typeof body.place === "object" ? body.place : {};
+          const ev = evaluateSpot(place);
+          const tier = Math.max(1, Math.min(6, Number(place.tier) || 1));
+          // 附上按当前筛选建议写入 places.mjs 的 own 与 env（仅自定义池时有意义）
+          let suggestedOwn = Array.isArray(place.own) ? place.own : [];
+          if (ev.custom) {
+            suggestedOwn = ev.own.map((x) => [x.id, 10]);
+            if (!suggestedOwn.length && ev.lows) {
+              for (const k of Object.keys(ev.lows)) for (const x of ev.lows[k]) if (!suggestedOwn.some((o) => o[0] === x.id)) suggestedOwn.push([x.id, 6]);
+            }
+          }
+          const suggestedEnv = [];
+          if (ev.custom) {
+            const cnt = {};
+            for (const x of ev.own) {
+              const m = A.material(x.id);
+              for (const t of (m && m[4]) || []) cnt[t] = (cnt[t] || 0) + 1;
+            }
+            const sorted = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+            for (const t of sorted) { if (suggestedEnv.length >= 6) break; suggestedEnv.push(t); }
+            for (const el of ev.selection.wantElements) {
+              const et = { 烈焰: "火", 奥术: "魔", 暗影: "魔", 海洋: "水", 神圣: "光", 星辰: "星", 风暴: "风", 空间: "晶", 灵魂: "灵", 冰霜: "冰", 巨龙: "龙" }[el];
+              if (et && !suggestedEnv.includes(et) && suggestedEnv.length < 6) suggestedEnv.push(et);
+            }
+          }
+          json({ ok: true, preview: ev, terrainDefaults: TERRAIN_DEFAULTS, suggestedOwn, suggestedEnv });
+          return;
+        }
+        if (url.pathname === "/api/map-terrain-defaults" && req.method === "GET") {
+          json({ ok: true, terrainDefaults: TERRAIN_DEFAULTS });
+          return;
+        }
         if (url.pathname === "/api/map-baseline") {
           json({ ok: true, baseline: mapBaseline(), takenAt: Date.now() });
           return;
@@ -1597,6 +1637,11 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
       json({ ok: false, error: String(e.message).slice(0, 100) }, 400);
     }
   });
+  // 2026-12-31：keepAliveTimeout 默认 5s，本机快照稍慢（约 5~6s 一轮）时，
+  // 客户端 undici 恰好复用正在关闭的空闲连接会偶发 read ECONNRESET（mood.test 稳定复现）。
+  // 放宽到 60s，并在 headersTimeout 保持大于 keepAliveTimeout。
+  server.keepAliveTimeout = 60 * 1000;
+  server.headersTimeout = 65 * 1000;
   const ws = new WebSocketServer({ noServer: true, maxPayload: 1024 });
   server.on("upgrade", (req, socket, head) => {
     if (

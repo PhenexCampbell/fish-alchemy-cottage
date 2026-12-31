@@ -47,6 +47,12 @@ export function spotSnapshot(place, regionPlace, areaSpot) {
     level: p.level != null ? p.level : null,
     env: p.env || [],
     own: p.own || [],
+    // 2026-12-31 自定义属性池：勾选条件本身写进 places.mjs（方案 ①，未保存的老点全为空不影响原怪池）
+    wantElements: p.wantElements || [],
+    wantKinds: p.wantKinds || [],
+    wantExts: p.wantExts || [],
+    wantFamilies: p.wantFamilies || [],
+    customPool: !!p.customPool,
     danger: DANGER[areaSpot.id] != null ? DANGER[areaSpot.id] : (rp.tier >= 3 ? 60 : 20),
     safe: !!SAFE[areaSpot.id],
     battles: p.battles != null ? p.battles : null,
@@ -60,8 +66,8 @@ export function spotSnapshot(place, regionPlace, areaSpot) {
 }
 
 /* 返回 { 城市id: [spot, ...] }，和 state/map-drafts.json 的 cities 同构。 */
-export function mapBaseline() {
-  const placeOf = new Map(PLACES.map((p) => [p.id, p]));
+export function mapBaseline(placesOverride) {
+  const placeOf = new Map((placesOverride || PLACES).map((p) => [p.id, p]));
   const rpOf = new Map(REGION_PLACES.map((p) => [p.id, p]));
   const out = {};
   for (const [cid, area] of Object.entries(AREA_MAPS)) {

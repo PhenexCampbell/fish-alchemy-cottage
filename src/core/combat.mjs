@@ -503,6 +503,8 @@ export const ENEMY_TYPE = {
 };
 
 import POOL_FILLER from "./poolfiller-data.mjs";
+import { EXTRA_FILTER_FOES } from "./spot-elements-data.mjs";
+import { deriveFoeElements, hasCustomPool, foeHitsSelection } from "./spot-elements.mjs";
 for (const row of GENCONTENT.foes || []) {
   if (!ENEMIES.some((e) => e[0] === row[0])) ENEMIES.push(row);
 }
@@ -513,6 +515,14 @@ for (const row of POOL_FILLER.extraFoes || []) {
 }
 Object.assign(ENEMY_TYPE, POOL_FILLER.extraType || {});
 const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
+
+/** 怪物正式元素表（由标签+族推导，水/海都算海洋）：独立于战斗 element（仍只有 physical/magic）。 */
+export const ENEMY_ELEMENTS = {};
+export const enemyElementsOf = (id) => {
+  const e = ENEMY_BY_ID.get(id);
+  if (!e) return [];
+  return ENEMY_ELEMENTS[id] || deriveFoeElements(e[10] || [], ENEMY_TYPE[id] || "野兽");
+};
 
 /**
  * 一个地点会出哪些怪。
@@ -557,6 +567,39 @@ function poolFor(place) {
     return aExp - bExp;
   });
   const nearAll = ENEMIES.filter((e) => inWindow(e) && !isSeaBeast(e));
+
+  // 2026-12-31 自定义属性池（方案 ①）：仅当该点在编辑器里勾过并保存了属性（hasCustomPool）时走这里。
+  // 规则：全 OR（元素 OR 怪物族），「有就放，没有就放空」—— 0 只也照实返回空池，不拿无关怪补位。
+  if (hasCustomPool(place)) {
+    const out = [];
+    const cand = ENEMIES.filter((e) => inWindow(e) && !isSeaBeast(e) && foeHitsSelection(e, place, enemyElementsOf, (id) => ENEMY_TYPE[id] || "野兽"));
+    // 排序：元素/族双命中的优先，其次命中 wantElements/wantFamilies 顺序，再按阶贴近
+    const wantE = place.wantElements || [];
+    const wantF = place.wantFamilies || [];
+    const scoreOf = (e) => {
+      const els = enemyElementsOf(e[0]);
+      const fam = ENEMY_TYPE[e[0]] || "野兽";
+      let s = 0;
+      if (wantE.length && els.some((x) => wantE.includes(x))) s += 10;
+      if (wantF.length && wantF.includes(fam)) s += 8;
+      return s - Math.abs(etier(e) - tier);
+    };
+    cand.sort((a, b) => scoreOf(b) - scoreOf(a));
+    // 上限 8 只，同时若勾了多个元素/族，保证每个非空维度至少尽量出 1 只代表
+    const MAX = 8;
+    // 同族软上限 2，尽量让勾中的每个维度/族都有代表
+    for (const cap of [2, 99]) {
+      for (const e of cand) {
+        if (out.length >= MAX) break;
+        if (out.includes(e)) continue;
+        const fam = ENEMY_TYPE[e[0]] || "野兽";
+        if (out.filter((x) => (ENEMY_TYPE[x[0]] || "野兽") === fam).length >= cap) continue;
+        out.push(e);
+      }
+      if (out.length >= MAX) break;
+    }
+    return out;
+  }
   const nearFit = nearAll.filter((e) => tOK(e) === 1);
   const near = nearFit.length >= 3 ? nearFit : nearAll;
 
@@ -777,6 +820,14 @@ export const ENEMY_TIER = {
 
 Object.assign(ENEMY_TIER, GENCONTENT.foeTier || {});
 Object.assign(ENEMY_TIER, POOL_FILLER.extraTier || {});
+// 属性池补充怪（补 T1 灵魂元素怪等）——放在 ENEMY_TIER 建表之后并入
+for (const row of EXTRA_FILTER_FOES || []) {
+  if (!ENEMIES.some((e) => e[0] === row[0])) ENEMIES.push(row);
+  ENEMY_TYPE[row[0]] = "幽灵";
+  ENEMY_TIER[row[0]] = 1;
+  ENEMY_BY_ID.set(row[0], row);
+}
+for (const e of ENEMIES) ENEMY_ELEMENTS[e[0]] = deriveFoeElements(e[10] || [], ENEMY_TYPE[e[0]] || "野兽");
 export function enemyTier(id) {
   return ENEMY_TIER[id] || 1;
 }
@@ -920,6 +971,8 @@ export function rollEncounter(place, stats, rand = Math.random, factor = 1, forc
   const scaled = Math.max(0, Math.min(100, Math.round(chance * factor)));
   if (!force && rand() * 100 >= scaled) return null;
   const list = poolFor(place);
+  // 自定义属性池「没有就放空」：筛不出怪时该点不刷怪，直接返回 null（world.mjs 遇到 !enc 记为「这轮空了」）
+  if (!list.length) return null;
   // 头目：挑本点能出的最强那只（strengthOf 最大）；没有怪池就退回全表最强。
   // 2026-11-30 用户 m00546 第②条 / 2A：八个点改成 places.mjs 里手写 `bossEnemy`，
   // 优先用指定那只（按 id 全表查，即便它不在本点常规怪池里 —— 手写头目就是要它自己），
@@ -2194,6 +2247,17 @@ export const ENEMY_DROPS = {
 
 Object.assign(ENEMY_DROPS, GENCONTENT.foeDrops || {});
 Object.assign(ENEMY_DROPS, POOL_FILLER.extraDrops || {});
+// 蛛怪掉新补的非限量「蛛丝」（silkspider2）；低阶野兽补掉小兽角/小兽爪；幽蓝小魂火掉灵魂料
+ENEMY_DROPS.foee_soulwisp = ["soulcrys2", "soulherb1", "pow2"];
+for (const sid of ["minespider", "cavespider", "frostspider", "ruinspider", "lifespider", "voidspider", "thunderspider"]) {
+  if (ENEMY_DROPS[sid] && !ENEMY_DROPS[sid].includes("silkspider2")) ENEMY_DROPS[sid].unshift("silkspider2");
+}
+for (const bid of ["mouse", "goat", "timbermouse", "frostmouse", "shadowmouse", "starmouse"]) {
+  if (ENEMY_DROPS[bid] && !ENEMY_DROPS[bid].includes("hornmini1")) ENEMY_DROPS[bid].push("hornmini1");
+}
+for (const bid of ["wolf", "fox", "snowfox", "bee", "clawbug"]) {
+  if (ENEMY_DROPS[bid] && !ENEMY_DROPS[bid].includes("clawmini1")) ENEMY_DROPS[bid].push("clawmini1");
+}
 export const enemyDrops = (id) => ENEMY_DROPS[id] || [];
 
 /** 怪的族类。找不到就按野兽算 —— 新增怪忘了登记类型时不会崩，只会掉进最常见那一族。 */

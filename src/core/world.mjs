@@ -7,7 +7,8 @@ import { MENU, PACK, PACK_MAX, GEAR, dailySupply, innMenuFor } from "./catalog.m
 export { MENU, PACK } from "./catalog.mjs";
 import { PLACES, terrainLabel } from "./places.mjs";
 export { PLACES };
-import { rollLoot, rollJobBonus, material, lootTableOf, lootRows, recipe, hasTeleportSkill, bagHasCamp } from "./alchemy.mjs";
+import { rollLoot, rollJobBonus, material, isLimitedMaterial, lootTableOf, lootRows, recipe, hasTeleportSkill, bagHasCamp, hasCustomPool, isAnimalMaterial } from "./alchemy.mjs";
+import { taxonomyOf } from "./taxonomy.mjs";
 import { cityPlaceOf, cityPlacesOf, cityInfo, CITY_IDS, cityEventFor, cityEventsFor, eventItemsFor, CITY_PLACES, CITY } from "./city.mjs";
 // 城里「看热闹」的小故事（用户 m02132）：领事件时掷一段带具体好处的见闻。
 import { rollTale } from "./tales.mjs";
@@ -61,6 +62,7 @@ import {
   encounterPlan,
   ENEMY_TIER,
   enemiesAt,
+  enemyDrops,
   enemyBook,
   maxHpOf,
   maxVitalsOf,
@@ -687,6 +689,31 @@ function arrive(w, events, at) {
       matBoost: eff.job?.[trip.place.action]?.matBoost || eff.matBoost || {},
     });
     if (battleDrops.length) dropped = [...dropped, ...battleDrops];
+    // 自定义属性池（2026-12-31）：勾了「角/皮/羽/丝…」等动物类型时，动物产出严格来自本点实际配置的怪种。
+    // 不用真打过也有概率按怪种剥到（用户 m01148「没有战斗也随机掉，按配置的怪物类型掉落」）。
+    if (hasCustomPool(trip.place)) {
+      const spotFoes = enemiesAt(trip.place.id, trip.place);
+      const wantK = trip.place.wantKinds || [];
+      const wantX = trip.place.wantExts || [];
+      const wantE = trip.place.wantElements || [];
+      const anySel = wantE.length || wantK.length || wantX.length;
+      const fromBeasts = new Set();
+      for (const f of spotFoes) {
+        for (const did of enemyDrops(f.id) || []) {
+          if (!material(did) || isLimitedMaterial(did)) continue;
+          if (!isAnimalMaterial(did, material(did))) continue;
+          const tax = taxonomyOf(did);
+          const ok = !anySel ||
+            (tax.elements || []).some((e) => wantE.includes(e)) ||
+            (wantK.length && wantK.includes(tax.kind)) ||
+            (tax.exts || []).some((x) => wantX.includes(x));
+          if (ok) fromBeasts.add(did);
+        }
+      }
+      for (const did of fromBeasts) {
+        if (Math.random() < 0.5) dropped.push(did);
+      }
+    }
     // 采集装备的「多带一件」：2026-11-09 用户 m12050 指出原来的储物箱 +20 格
     // 根本没边（箱子上限 999），改成按概率真的多带一件回来。
     if (eff.extra + jobExtra > 0 && Math.random() < eff.extra + jobExtra) {
@@ -2773,6 +2800,7 @@ export function publicWorld(w, now) {
           // 前端拿 hasArt 决定是画图还是画一个「插画还没画」的占位牌。
           image: `/assets/place-${p.id}.webp`,
           hasArt: hasPlaceArt(p.id),
+          // 自定义属性池的点：本阶筛空时 materials 不拿别的料冒充（真实 lootTableOf 已不塞无关料）
           materials: lootTableOf(p).map(([id]) => {
             const m = material(id);
             return m ? { id, label: m[1], tier: m[2] } : { id, label: id, tier: 1 };

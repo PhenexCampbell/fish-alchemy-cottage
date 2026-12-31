@@ -40,12 +40,12 @@ import { spawnSync } from "node:child_process";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
-const DRAFT_FILE = path.join(ROOT, "state", "map-drafts.json");
-const REPORT_FILE = path.join(ROOT, "state", "apply-map-report.json");
+const DRAFT_FILE = process.env.MAP_DRAFT_FILE || path.join(ROOT, "state", "map-drafts.json");
+const REPORT_FILE = process.env.MAP_REPORT_FILE || path.join(ROOT, "state", "apply-map-report.json");
 const SOURCES = {
-  places: path.join(ROOT, "src", "core", "places.mjs"),
+  places: process.env.MAP_PLACES_FILE || path.join(ROOT, "src", "core", "places.mjs"),
   region: path.join(ROOT, "src", "core", "region.mjs"),
-  combat: path.join(ROOT, "src", "core", "combat.mjs"),
+  combat: process.env.MAP_COMBAT_FILE || path.join(ROOT, "src", "core", "combat.mjs"),
 };
 const REPORT_MAX_AGE_MS = 30 * 60 * 1000;
 
@@ -56,16 +56,24 @@ const VERIFY = argv.includes("--verify");
 const rel = (p) => path.relative(ROOT, p).replace(/\\/g, "/");
 
 /* ---------- 读源码（当前真相） ---------- */
-const { PLACES } = await import("../src/core/places.mjs");
+const { pathToFileURL } = await import("node:url");
+const PLACES = process.env.MAP_PLACES_FILE
+  ? (await import(pathToFileURL(process.env.MAP_PLACES_FILE).href)).PLACES
+  : (await import("../src/core/places.mjs")).PLACES;
 const { AREA_MAPS } = await import("../src/core/region.mjs");
 const { MATERIALS } = await import("../src/core/alchemy.mjs");
+import { MATERIAL_ELEMENTS, MONSTER_FAMILIES, MATERIAL_KINDS, MATERIAL_EXTS } from "../src/core/taxonomy.mjs";
 const { SAFE } = await import("../src/core/combat.mjs");
 const { mapBaseline } = await import("../src/core/editor-baseline.mjs");
 
-const SRC = mapBaseline(); // { 城市id: [spot] }，和草稿同构
+const SRC = mapBaseline(PLACES); // { 城市id: [spot] }，和草稿同构
 const placeById = new Map(PLACES.map((p) => [p.id, p]));
 const matById = new Map(MATERIALS.map((m) => [m[0], m]));
 const TAG_SET = new Set(MATERIALS.flatMap((m) => m[4] || []));
+const EL_SET = new Set(MATERIAL_ELEMENTS);
+const FAM_SET = new Set(MONSTER_FAMILIES);
+const KIND_SET = new Set(MATERIAL_KINDS);
+const EXT_SET = new Set(MATERIAL_EXTS);
 let areaSpotCount = 0;
 for (const area of Object.values(AREA_MAPS)) areaSpotCount += (area.spots || []).length;
 
@@ -235,11 +243,21 @@ for (const cid of Object.keys(draftCities)) {
       else consider(cid, d.id, "env", "env", d.env, "places");
     }
 
-    /* own 是派生值：编辑器每次保存都按 env+tier 重算，只在 env/tier 真动过才认 */
-    if (Array.isArray(d.own) && (T.includes("env") || T.includes("tier"))) {
+    /* own：2026-12-31 起用户可在编辑器勾选元素/类型/扩展/怪物族直接决定 own 与怪池，
+     * 不再只挂在 env/tier 上——只要 env/tier/wantElements/wantKinds/wantExts/own 任一被改过，就认编辑器算好的 own。 */
+    if (Array.isArray(d.own) && (T.includes("own") || T.includes("env") || T.includes("tier") || T.includes("wantElements") || T.includes("wantKinds") || T.includes("wantExts"))) {
       const bad = d.own.filter((o) => !Array.isArray(o) || !matById.has(o[0]) || !(Number(o[1]) > 0));
       if (bad.length) ERRORS.push(`${key}：own 里有不存在的素材 id 或非法权重（${bad.map((o) => (o && o[0]) || "?").join("、")}）`);
       else consider(cid, d.id, "own", "own", d.own, "places");
+    }
+
+    /* 自定义属性池勾选：wantElements / wantKinds / wantExts / wantFamilies（仅这些真正写进 places.mjs 的筛选维度） */
+    for (const [fld, set, label] of [["wantElements", EL_SET, "元素"], ["wantKinds", KIND_SET, "素材类型"], ["wantExts", EXT_SET, "扩展"], ["wantFamilies", FAM_SET, "怪物类型"]]) {
+      if (d[fld] === undefined) continue;
+      if (!Array.isArray(d[fld])) { ERRORS.push(`${key}：${fld} 不是数组`); continue; }
+      const bad = d[fld].filter((v) => !set.has(v));
+      if (bad.length) { ERRORS.push(`${key}：${label} ${fld} 含未知项 ${bad.join("、")}`); continue; }
+      consider(cid, d.id, fld, fld, [...new Set(d[fld])], "places");
     }
 
     /* 编辑器改不了的字段：只报出来，绝不写回 */
@@ -444,6 +462,15 @@ if (placesPlan.size) {
         /* level 是 2026-11-27 新加的字段（用户 m03259 把「1-6 阶」改成「填 Lv.1~100」），
          * places.mjs 里老点都没有这一行 —— 不报错，插在 tier 后面。
          * 其他字段缺了才是真问题（说明源码结构变了，别乱写）。 */
+        if (field === "wantElements" || field === "wantKinds" || field === "wantExts" || field === "wantFamilies") {
+          const envSpan = fieldSpan(lines, blk, "env");
+          if (!envSpan) { ERRORS.push(`${blk.id}：places.mjs 找不到 env 字段，没法插 ${field}`); continue; }
+          const linesToAdd = renderPlaceField(field, val, { start: 0, end: 0 });
+          lines.splice(envSpan.end + 1, 0, ...linesToAdd);
+          const againN = placeBlocks(lines).find((b) => b.id === blk.id);
+          if (againN) { blk.start = againN.start; blk.end = againN.end; }
+          continue;
+        }
         if (field === "level") {
           const tierSpan = fieldSpan(lines, blk, "tier");
           if (!tierSpan) {

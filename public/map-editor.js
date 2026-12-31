@@ -195,29 +195,68 @@
   /* 地形那排要画在 #taxFilters 里（用户 m04146「把地形移上去」），但它改的是
    * **当前选中点**的 terrain，所以这里记一份当前点；没选中点时那一排不画。 */
   var CURRENT_SPOT = null;
-
-  var TAX_FILTER = { elements: [], kinds: [], exts: [], families: [] };
+  var TERRAIN_DEFAULTS_CACHE = {};
 
   function taxData() {
     return (DATA && DATA.taxonomy) || null;
   }
 
-  function taxPill(group, value, on) {
+  /* 勾选数组与点字段的一一对应（直接存在点 s 上：跟点走、随草稿存服务器、写回 places.mjs） */
+  var GROUP_FIELD = { elements: "wantElements", kinds: "wantKinds", exts: "wantExts", families: "wantFamilies" };
+  function selArr(s, group) {
+    var key = GROUP_FIELD[group];
+    if (!s[key] || !Array.isArray(s[key])) s[key] = [];
+    return s[key];
+  }
+  function spotCustomOn(s) {
+    if (!s) return false;
+    return ["wantElements", "wantKinds", "wantExts", "wantFamilies"].some(function (k) { return Array.isArray(s[k]) && s[k].length > 0; });
+  }
+  function afterSelectionChange(s) {
+    mark(s, ["wantElements", "wantKinds", "wantExts", "wantFamilies"]);
+    touch();
+    renderTaxFilters();
+    renderPreview();
+    renderList();
+  }
+
+  function taxPill(group, value, on, s) {
     var b = el("button", on ? "on" : "");
     b.dataset.taxGroup = group;
     b.dataset.taxValue = value;
     b.append(document.createTextNode(value));
     b.onclick = function () {
-      var arr = TAX_FILTER[group];
+      var arr = selArr(s, group);
       var i = arr.indexOf(value);
       if (i >= 0) arr.splice(i, 1);
       else arr.push(value);
-      b.classList.toggle("on");
-      renderTaxFilters();
-      renderPreview();
-      renderList();
+      afterSelectionChange(s);
     };
     return b;
+  }
+
+  function applyTerrainDefaults(s, terrainKey, forceAll) {
+    var def = (TERRAIN_DEFAULTS_CACHE && TERRAIN_DEFAULTS_CACHE[terrainKey]) || (DATA.taxonomy && DATA.taxonomy.terrainDefaults && DATA.taxonomy.terrainDefaults[terrainKey]);
+    if (!def) return false;
+    s.terrain = terrainKey;
+    // 切换地形时：把该地形推荐的 元素/类型/扩展/怪物族 填进勾选（用户可接着增删细调）
+    // 若用户原本已有其它勾选：追加并集（不清掉他之前手加的，方便细调），并提供「按地形重置勾选」按钮一键覆盖
+    if (forceAll) {
+      s.wantElements = (def.elements || []).slice();
+      s.wantKinds = (def.kinds || []).slice();
+      s.wantExts = (def.exts || []).slice();
+      s.wantFamilies = (def.families || []).slice();
+    } else {
+      for (var g of ["elements", "kinds", "exts", "families"]) {
+        var arr = selArr(s, g);
+        (def[g] || []).forEach(function (v) { if (arr.indexOf(v) < 0) arr.push(v); });
+      }
+    }
+    // 同步建议 env 标签（点已改属性池，让 env 反映地形倾向）
+    if (forceAll && Array.isArray(def.env)) s.env = def.env.slice();
+    mark(s, ["terrain", "wantElements", "wantKinds", "wantExts", "wantFamilies"]);
+    if (forceAll) mark(s, ["env"]);
+    return true;
   }
 
   function renderTaxFilters() {
@@ -225,8 +264,6 @@
     if (!box) return;
     box.textContent = "";
 
-    /* 第一排：地形（单选，直接改这个点的 s.terrain）——用户 m04146「把地形移上去」。
-     * 原来它画在下面「掉落属性」那块里，那块已经整块删掉。 */
     var s = CURRENT_SPOT;
     if (s) {
       var terrRow = el("div", "tagGroup");
@@ -236,19 +273,47 @@
         var on = (s.terrain || "forest") === t.id;
         var b = el("button", on ? "on" : "");
         b.dataset.terrain = t.id;
+        b.title = "点一下切换地形，并自动并入该地形推荐的素材类型、元素与怪物族（可在下面继续增删）";
         b.append(document.createTextNode(t.label));
         b.onclick = function () {
-          s.terrain = t.id;
-          mark(s, ["terrain"]);
-          touch();
+          applyTerrainDefaults(s, t.id, false);
+          mark(s, ["own"]);
+          afterSelectionChange(s);
           renderForm();
-          renderPreview();
-          renderList();
         };
         terrPills.append(b);
       });
       terrRow.append(terrPills);
       box.append(terrRow);
+
+      // 操作按钮行：按地形一键重配 / 清空勾选恢复默认池
+      var actRow = el("div", "tagGroup");
+      actRow.append(el("b", "", "快捷"));
+      var actPills = el("div", "tagPills");
+      var resetBtn = el("button", "");
+      resetBtn.dataset.act = "applyTerrainReset";
+      resetBtn.textContent = "按「" + terrainLabel(s.terrain) + "」重置勾选";
+      resetBtn.title = "用该地形推荐的默认勾选覆盖当前勾选（覆盖后可继续增删）";
+      resetBtn.onclick = function () {
+        applyTerrainDefaults(s, s.terrain || "forest", true);
+        afterSelectionChange(s);
+        renderForm();
+      };
+      var clearBtn = el("button", "");
+      clearBtn.dataset.act = "clearCustom";
+      clearBtn.textContent = "清空勾选（恢复原怪池）";
+      clearBtn.title = "不勾任何属性时，该采集点恢复游戏里原本的默认怪物与素材（方案①不影响没勾过的点）";
+      clearBtn.onclick = function () {
+        s.wantElements = [];
+        s.wantKinds = [];
+        s.wantExts = [];
+        s.wantFamilies = [];
+        mark(s, ["wantElements", "wantKinds", "wantExts", "wantFamilies", "own"]);
+        afterSelectionChange(s);
+      };
+      actPills.append(resetBtn, clearBtn);
+      actRow.append(actPills);
+      box.append(actRow);
     }
 
     var t = taxData();
@@ -256,6 +321,7 @@
       box.append(el("div", "hint", "这份 map-editor-data.json 还没有分类词表，重跑一次 game/_p_editorData2.mjs。"));
       return;
     }
+    if (!s) return;
     var rows = [
       ["元素", "elements", t.elements || []],
       ["素材类型", "kinds", t.kinds || []],
@@ -266,78 +332,31 @@
       var row = el("div", "tagGroup");
       row.append(el("b", "", r[0]));
       var pills = el("div", "tagPills");
+      var arr = selArr(s, r[1]);
       if (r[1] === "kinds") {
-        /* 用户 m04146：同类的排在一起，组与组之间留一小段空白（.taxSep） */
         var last = -1;
         groupedKinds(r[2]).forEach(function (v) {
           var gi = kindGroupOf(v);
           if (last >= 0 && gi !== last) pills.append(el("span", "taxSep"));
           last = gi;
-          pills.append(taxPill(r[1], v, TAX_FILTER[r[1]].indexOf(v) >= 0));
+          pills.append(taxPill(r[1], v, arr.indexOf(v) >= 0, s));
         });
       } else {
         r[2].forEach(function (v) {
-          pills.append(taxPill(r[1], v, TAX_FILTER[r[1]].indexOf(v) >= 0));
+          pills.append(taxPill(r[1], v, arr.indexOf(v) >= 0, s));
         });
       }
       row.append(pills);
       box.append(row);
     });
-    var picked =
-      TAX_FILTER.elements.length + TAX_FILTER.kinds.length + TAX_FILTER.exts.length + TAX_FILTER.families.length;
-    if (picked) {
-      var sum = el("div", "hint");
-      sum.append(document.createTextNode("已筛 " + picked + " 项（只筛预览，不改采集点数据）"));
-      var clear = el("button", "", "清空筛选");
-      clear.style.marginLeft = "6px";
-      clear.onclick = function () {
-        TAX_FILTER.elements = [];
-        TAX_FILTER.kinds = [];
-        TAX_FILTER.exts = [];
-        TAX_FILTER.families = [];
-        renderTaxFilters();
-        renderPreview();
-        renderList();
-      };
-      sum.append(clear);
-      box.append(sum);
-    }
-  }
-
-  /* 一个素材是否命中当前的三层筛选。
-   *
-   * 2026-11-29 用户 m03944 原话：「这几种不是and类型，素材和扩展是并行的，扩展是高阶素材，
-   * 元素是额外，如果没有特定元素的就使用无元素属性的 / 如果有对应元素的就显示对应元素的素材，
-   * 没有就显示无属性的，多个元素也是或判断不是与判断 / 元素针对怪物的元素属性也是一样的」
-   * ⇒ 三条改法：
-   *   ① 素材类型 与 扩展 是**并行的两条轴**：两边都勾就取并集（命中任一边即可），不是交集；
-   *   ② 元素是**额外属性**：勾了元素只收这一族，但**没标元素的素材（通用料）照样留着**；
-   *   ③ 同一行里多个值一直是「或」（已是 some/indexOf 语义，这里保持）。
-   * 原来的写法是三个维度一律求交，勾「矿石 + 金属」会一个都不剩 —— 那就是用户说的 and 错。 */
-  function taxHit(m) {
-    var t = TAX_FILTER;
-    var wantEl = t.elements.length;
-    var wantKind = t.kinds.length;
-    var wantExt = t.exts.length;
-    if (!wantEl && !wantKind && !wantExt) return true;
-
-    // ② 元素：有元素就必须命中其中任意一个；完全没标的（无元素/通用）不排除
-    if (wantEl) {
-      var els = m.elements || [];
-      if (els.length && !els.some(function (x) { return t.elements.indexOf(x) >= 0; })) return false;
-    }
-
-    // ① 类型 ✕ 扩展：并集
-    if (wantKind && wantExt) {
-      var byKind = t.kinds.indexOf(m.matKind || "") >= 0;
-      var byExt = (m.exts || []).some(function (x) { return t.exts.indexOf(x) >= 0; });
-      if (!byKind && !byExt) return false;
-    } else if (wantKind) {
-      if (t.kinds.indexOf(m.matKind || "") < 0) return false;
-    } else if (wantExt) {
-      if (!(m.exts || []).some(function (x) { return t.exts.indexOf(x) >= 0; })) return false;
-    }
-    return true;
+    var sum = el("div", "hint");
+    var onCount = (s.wantElements || []).length + (s.wantKinds || []).length + (s.wantExts || []).length + (s.wantFamilies || []).length;
+    sum.append(document.createTextNode(
+      onCount
+        ? "当前点已勾 " + onCount + " 项（全 OR：命中任一即出，没有就放空；保存并让我「应用地图」后写回游戏）"
+        : "当前点未勾属性 → 沿用游戏原本的默认怪池与掉落（勾任意项即启用自定义属性池）"
+    ));
+    box.append(sum);
   }
 
   function terrainLabel(id) {
@@ -845,6 +864,10 @@
       tier: 1,
       env: [],
       own: [],
+      wantElements: [],
+      wantKinds: [],
+      wantExts: [],
+      wantFamilies: [],
       danger: 10,
       safe: false,
       minutes: [20, 35],
@@ -937,104 +960,117 @@
     });
   }
 
+  var PREVIEW_SEQ = 0;
+  var PREVIEW_CACHE = {};
+  var suggestedOwnCache = {};
+
   function renderPreview() {
     var s = curSpot();
     if (!s) return;
-    // 用户 m04420 第 2 条：分类筛选只筛预览里的素材/怪物，不改采集点数据。
-    var taxOn =
-      TAX_FILTER.elements.length + TAX_FILTER.kinds.length + TAX_FILTER.exts.length > 0;
-    var famOn = TAX_FILTER.families.length > 0;
-    var own = normOwn(s).filter(function (o) {
-      if (!taxOn) return true;
-      var m = matInfo(o.id);
-      return m ? taxHit(m) : true;
-    });
 
     var ul = $("pvOwn");
-    ul.textContent = "";
-    if (!own.length) {
-      var picked = (s.env || []).length;
-      ul.append(
-        el("li", "muted", picked ? "这一阶没有符合这些属性的素材，换个属性或升阶" : "还没选属性"),
-      );
+    var ul2 = $("pvLow");
+    var ul3 = $("pvFoe");
+    var pvAn = $("pvAnimal");
+    var pvGaps = $("pvGaps");
+
+    // 默认模式（该点未勾任何 want*）：保持原来的默认预览（完全不变）
+    if (!spotCustomOn(s)) {
+      ul.textContent = "";
+      normOwn(s).forEach(function (o) {
+        var li = el("li", "", o.label);
+        li.append(el("i", "", " ×" + o.weight));
+        ul.append(li);
+      });
+      ul2.textContent = "";
+      var lows = lowList(s, normOwn(s));
+      var tiers = Object.keys(lows).map(Number).sort(function (a, b) { return b - a; });
+      if (!tiers.length) ul2.append(el("li", "muted", "一阶图只掉本阶"));
+      tiers.forEach(function (t) {
+        lows[t].slice(0, 8).forEach(function (x) { ul2.append(el("li", "", x.label + "（" + t + "阶）")); });
+      });
+      ul3.textContent = "";
+      var f0 = foeList(s);
+      f0.forEach(function (e) {
+        var li = el("li", "", e.label + "（" + (e.tier || 1) + "阶" + (e.type ? "·" + e.type : "") + "）");
+        ul3.append(li);
+      });
+      if (pvAn) { pvAn.textContent = ""; pvAn.append(el("li", "muted", "未启用自定义属性池")) }
+      if (pvGaps) { pvGaps.textContent = ""; pvGaps.hidden = true; }
+      $("pvNote").textContent = "当前未勾选属性：沿用游戏原本默认池。在上方勾任意「元素/素材类型/扩展/怪物类型」（或点地形带出默认），这里立即按真实游戏规则显示并写入配置。";
+      return;
     }
-    own.forEach(function (o) {
-      var li = el("li", "", o.label);
-      li.append(el("i", "", " ×" + o.weight));
+
+    // 自定义模式：请求服务端真实求值（与 combat.mjs / alchemy.mjs 完全同一套代码）
+    var seq = ++PREVIEW_SEQ;
+    var key = s.id;
+    var reqBody = JSON.stringify({ place: s });
+    fetch("/api/map-preview", { method: "POST", headers: { "content-type": "application/json" }, body: reqBody })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (seq !== PREVIEW_SEQ || !res || !res.ok) return;
+        var cur = curSpot();
+        if (!cur || cur.id !== key) return;
+        var ev = res.preview;
+        // 把服务端算好的真实 own 和 env 写进草稿，确保保存后游戏就是预览里看到的
+        cur.own = res.suggestedOwn || [];
+        if (res.suggestedEnv && res.suggestedEnv.length) cur.env = res.suggestedEnv;
+        suggestedOwnCache[cur.id] = cur.own;
+        mark(cur, ["own", "env", "wantElements", "wantKinds", "wantExts", "wantFamilies"]);
+        PREVIEW_CACHE[key] = ev;
+        paintCustomPreview(ev);
+      })
+      .catch(function () {
+        $("pvNote").textContent = "预览接口未连通（请确认 3203 核心已重启支持 /api/map-preview）。";
+      });
+  }
+
+  function paintCustomPreview(ev) {
+    var ul = $("pvOwn"), ul2 = $("pvLow"), ul3 = $("pvFoe"), pvAn = $("pvAnimal"), pvGaps = $("pvGaps");
+    ul.textContent = "";
+    if (!ev.own.length) ul.append(el("li", "muted", "（空）没有符合勾选的本阶采集素材"));
+    ev.own.forEach(function (o) {
+      var li = el("li", "", o.label + "（" + o.tier + "阶" + (o.kind ? "·" + o.kind : "") + "）");
       ul.append(li);
     });
-
-    var ul2 = $("pvLow");
     ul2.textContent = "";
-    var lows = lowList(s, own);
-    var tiers = Object.keys(lows)
-      .map(Number)
-      .sort(function (a, b) {
-        return b - a;
-      });
-    if (!tiers.length) ul2.append(el("li", "muted", "一阶图只掉本阶"));
-    // 四阶图的低阶池能有三十多种，全铺出来会把右栏撑爆 —— 每阶只列前 8 个
-    tiers.forEach(function (t) {
-      var list = lows[t];
-      list.slice(0, 8).forEach(function (x) {
-        ul2.append(el("li", "", x.label + "（" + t + "阶）"));
-      });
-      if (list.length > 8) ul2.append(el("li", "muted", "…" + (list.length - 8) + " 种"));
+    var lks = Object.keys(ev.lows || {}).map(Number).sort(function (a, b) { return b - a; });
+    if (!lks.length) ul2.append(el("li", "muted", "无低阶补充"));
+    lks.forEach(function (t) {
+      var arr = ev.lows[t] || [];
+      arr.slice(0, 8).forEach(function (x) { ul2.append(el("li", "", x.label + "（" + t + "阶）")); });
+      if (arr.length > 8) ul2.append(el("li", "muted", "…另有 " + (arr.length - 8) + " 种"));
     });
-
-    var ul3 = $("pvFoe");
     ul3.textContent = "";
-    var foes = foeList(s);
-    // 用户 m04420 第 2 条：勾了「怪物类型」就只留这一族的怪。
-    var foesAll = foes;
-    if (famOn) {
-      foes = foes.filter(function (e) {
-        return TAX_FILTER.families.indexOf(e.type || "") >= 0;
-      });
-    }
-    /* 用户 m03944：元素对怪物同一条规则 —— 勾了就只留这一族，没标元素的照样留。 */
-    var elOn = TAX_FILTER.elements.length > 0;
-    if (elOn) {
-      foes = foes.filter(function (e) {
-        var els = foeElements(e);
-        if (!els.length) return true;
-        return els.some(function (x) {
-          return TAX_FILTER.elements.indexOf(x) >= 0;
-        });
-      });
-    }
-    if (!foes.length) {
-      ul3.append(
-        el("li", "muted", famOn ? "这一族在这块地形里不刷" : elOn ? "这块地形里没有这类元素的怪" : "按现有关联找不到怪"),
-      );
-    }
-    foes.forEach(function (e) {
-      /* 用户 m04886「还有怪物类型的补充」：把族类露出来 ——
-       * 一是让他按「这一带刷的是哪一族」判断合不合理，
-       * 二是以后要给「对魔族伤害提高」这类装备找落点时，这里能直接看到有哪些族。 */
-      var li = el("li", "", e.label + "（" + (e.tier || 1) + "阶" + (e.type ? "·" + e.type : "") + "）");
-      if (e.type) li.dataset.type = e.type;
+    if (!ev.foes.length) ul3.append(el("li", "muted", "（空）没有匹配怪物 → 这里将不遇敌"));
+    ev.foes.forEach(function (e) {
+      var elTxt = (e.elements && e.elements.length) ? "·" + e.elements.join("/") : "";
+      var li = el("li", "", e.label + "（" + e.tier + "阶·" + e.type + elTxt + "）");
+      li.dataset.type = e.type;
       ul3.append(li);
     });
-
-    var taxNote = "";
-    if (taxOn) {
-      var bits = [];
-      if (TAX_FILTER.elements.length) bits.push("元素 " + TAX_FILTER.elements.join("/"));
-      if (TAX_FILTER.kinds.length) bits.push("类型 " + TAX_FILTER.kinds.join("/"));
-      if (TAX_FILTER.exts.length) bits.push("扩展 " + TAX_FILTER.exts.join("/"));
-      taxNote =
-        " 已按 " +
-        bits.join("、") +
-        " 筛过" +
-        (elOn || famOn ? "素材（本阶 " + own.length + " 种）与怪物（" + foes.length + " 只）" : "素材（本阶 " + own.length + " 种）") +
-        "。";
+    if (pvAn) {
+      pvAn.textContent = "";
+      if (!ev.animalDrops.length) pvAn.append(el("li", "muted", "本点怪掉不出符合勾选的动物素材"));
+      ev.animalDrops.forEach(function (d) {
+        pvAn.append(el("li", "", d.label + "（" + d.tier + "阶·" + d.kind + " ← " + d.from.slice(0, 2).join("、") + "）"));
+      });
     }
-    $("pvNote").textContent =
-      "地形：" + terrainLabel(s.terrain) + "（决定会刷哪一族怪） · 本阶按选中的属性挑素材，低阶再按这批素材的属性找相似的。" +
-      (foesAll.length ? " 本点会遇到的族：" + uniqueJoin(foesAll.map(function (e) { return e.type; })) + "。" : "") +
-      taxNote +
-      (own.length ? "" : (taxOn ? " 换成别的分类试试。" : " 先勾几个属性看看。"));
+    if (pvGaps) {
+      pvGaps.textContent = "";
+      pvGaps.hidden = !ev.gaps.length && !ev.emptyWarning;
+      if (ev.emptyWarning) {
+        var w = el("div", "pvGapErr", "⚠ " + ev.emptyWarning);
+        pvGaps.append(w);
+      }
+      ev.gaps.forEach(function (g) {
+        var d = el("div", g.level === "error" ? "pvGapErr" : "pvGapWarn");
+        d.textContent = (g.level === "error" ? "✖ 缺口：" : "▲ 注意：") + g.reason + "。建议：" + g.suggestion;
+        pvGaps.append(d);
+      });
+    }
+    $("pvNote").textContent = "自定义属性池生效中（全 OR、有就放、没有就放空）：本阶采集料 " + ev.own.length +
+      " 种 · 怪池 " + ev.foes.length + " 只 · 动物料掉落 " + ev.animalDrops.length + " 种。保存草稿后跟我说「应用地图」即写入源码。";
   }
 
   function uniqueJoin(arr) {
@@ -1190,7 +1226,10 @@
       var local = draft[c.id];
       var list = local ? JSON.parse(JSON.stringify(local)) : JSON.parse(JSON.stringify(c.spots || []));
       list.forEach(function (s) {
-        s.own = packOwn(normOwn(s));
+        var t = touched[c.id + "/" + s.id] || [];
+        if (spotCustomOn(s) && (t.indexOf("own") >= 0 || t.indexOf("wantElements") >= 0 || t.indexOf("wantKinds") >= 0 || t.indexOf("wantExts") >= 0 || t.indexOf("env") >= 0)) {
+          s.own = packOwn(s.own && s.own.length ? s.own : suggestedOwnCache[s.id] || []);
+        }
       });
       out[c.id] = list;
     });
@@ -1525,6 +1564,15 @@
   window.__touchedForTest = function () {
     return touched;
   };
+  window.__spotForTest = function () { return curSpot(); };
+  window.__selectSpotForTest = function (cid, id) {
+    cityId = cid; selected = id;
+    var list = spots();
+    var found = list.filter(function (x) { return x.id === id; })[0];
+    if (found) { CURRENT_SPOT = found; renderForm(); }
+    return !!found;
+  };
+  window.__customOnForTest = spotCustomOn;
 
   function bindButtons() {
     $("btnSave").onclick = function () {

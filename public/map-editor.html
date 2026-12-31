@@ -281,6 +281,11 @@
       #adoptInfo li.v-unknown { border-left-color: #b5683f; }
       .hint { font-size: 12px; color: var(--muted); }
       .dirty { color: #b5651d; }
+
+      .pvGapErr { color: #b3382c; background: #fff1ef; border: 1px solid #f2c2bc; border-radius: 6px; padding: 4px 7px; margin-top: 4px; }
+      .pvGapWarn { color: #8a5a14; background: #fff7e8; border: 1px solid #eed8a8; border-radius: 6px; padding: 4px 7px; margin-top: 4px; }
+      #pvAnimal { max-height: 140px; overflow-y: auto; }
+      #pvFoe { max-height: 240px; overflow-y: auto; }
     </style>
   </head>
   <body>
@@ -332,7 +337,7 @@
                  元素属性，怪物类型，素材类型，扩展类型，地形那几个新改的」。
                  地形那排（下面 renderTags 里画的）已经是新的 13 种；这里补的是另外四个维度，
                  数据从 /map-editor-data.json 的 taxonomy 现读（源头 core/taxonomy.mjs）。 -->
-            <div class="row"><span class="hint">分类筛选（只影响下面的预览，不改采集点数据）</span></div>
+            <div class="row"><span class="hint" style="color:#5c7d49;font-weight:600">属性配置（直接决定本点刷什么怪、掉什么素材 · 全 OR · 有就放没有就放空）</span></div>
             <div id="taxFilters"></div>
             <!-- 2026-11-29 用户 m04146：「把地形移上去，旧版的属性都移除」——
                地形那排胶囊挪进 #taxFilters 的第一排（renderTaxFilters 里画，仍然是单选、
@@ -354,9 +359,12 @@
               <div class="pvCol">
                 <h3>会出现的怪物</h3>
                 <ul id="pvFoe" class="pvList"></ul>
+                <div class="pvSub">动物素材掉落（按本点怪掉）</div>
+                <ul id="pvAnimal" class="pvList"></ul>
               </div>
             </div>
             <div id="pvNote" class="hint" style="margin-top: 6px"></div>
+            <div id="pvGaps" style="margin-top: 6px; font-size: 12px; line-height: 1.45" hidden></div>
           </div>
           <div id="status"></div>
         </div>

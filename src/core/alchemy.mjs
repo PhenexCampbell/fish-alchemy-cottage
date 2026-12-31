@@ -18,6 +18,9 @@ import { costVitals } from "./vitals.mjs";
 import { layoutTierOf } from "./skilltree-runtime.mjs";
 // 2026-12-31 模型 A/B/C/E 批量生成内容（固定 id 静态表，必须在 REC / MAT 等 Map 建表前并入）
 import GENCONTENT from "./gencontent-data.mjs";
+import { EXTRA_FILTER_MATERIALS, EXTRA_FILTER_MATERIAL_DESC } from "./spot-elements-data.mjs";
+import { isAnimalMaterial, hasCustomPool, materialHitsSelection, isAnimalKind } from "./spot-elements.mjs";
+export { hasCustomPool, isAnimalMaterial };
 export { GENCONTENT };
 
 export const MATERIALS = [
@@ -220,6 +223,9 @@ export const MATERIALS = [
   ["feather4", "雷鸟羽", 3, 50, ["风", "羽"]],
 ];
 for (const row of GENCONTENT.materials || []) {
+  if (!MATERIALS.some((m) => m[0] === row[0])) MATERIALS.push(row);
+}
+for (const row of EXTRA_FILTER_MATERIALS) {
   if (!MATERIALS.some((m) => m[0] === row[0])) MATERIALS.push(row);
 }
 const MAT = new Map(MATERIALS.map((m) => [m[0], m]));
@@ -2310,9 +2316,48 @@ function ownListOf(place) {
   return withExtra((Array.isArray(place?.loot) ? place.loot : []).filter(([id]) => material(id)));
 }
 
+// ── 自定义属性采集池（2026-12-31，方案 ①：只对在编辑器里勾过并保存的点生效）──
+// 全 OR（元素 OR 类型 OR 扩展）、有就放、没有就放空（绝不回退到默认一阶草料凑数）；
+// 动物产出（骨/皮/肉/羽/角/蛋/爪/毛/鳞/丝）不放采集池里采，只从本点怪的掉落来（user m01131 铁律）。
+
+function customNonAnimalPool(place) {
+  const spotTier = Math.max(1, Math.min(MAX_TIER, place?.tier || 1));
+  const out = emptyPool();
+  const sel = place || {};
+  const cands = MATERIALS.filter((m) =>
+    !LIMITED_MATERIALS.includes(m[0]) &&
+    m[2] <= spotTier &&
+    !isAnimalMaterial(m[0], m) &&
+    materialHitsSelection(m[0], m, sel),
+  );
+  const own = cands.filter((m) => m[2] === spotTier);
+  if (own.length) {
+    out[spotTier] = own.map((m) => ({ id: m[0], w: 10 }));
+  }
+  for (const low of TIER_RANGE) {
+    if (low >= spotTier) continue;
+    const list = cands.filter((m) => m[2] === low);
+    if (list.length) out[low] = list.map((m) => ({ id: m[0], w: 10 }));
+  }
+  // 如果本阶 0 料、低阶有料，把低阶桶全部塞进本阶桶（有就放，保证至少能采到匹配料）
+  if (!out[spotTier].length) {
+    for (const low of TIER_RANGE) if (low < spotTier) out[spotTier].push(...out[low]);
+  }
+  return out;
+}
+
+/** 给编辑器/任务/预览用：该点自定义属性下筛出的本阶+低阶采集料（非动物料）。 */
+export function customPoolMaterials(place) {
+  const p = customNonAnimalPool(place);
+  const out = [];
+  for (const t of TIER_RANGE) for (const x of p[t] || []) if (!out.some((m) => m.id === x.id)) out.push({ id: x.id, tier: t });
+  return out;
+}
+
 /** 这一带能产什么：{ 1:[{id,w}], 2:[…], 3:[…], spec:[id…], tags:[{tier,tags}] } */
 export function placePool(place) {
   if (!place || typeof place !== "object") return emptyPool();
+  if (hasCustomPool(place)) return customNonAnimalPool(place);
   const hit = POOL_CACHE.get(place);
   if (hit) return hit;
   const tier = Math.max(1, Math.min(MAX_TIER, place.tier || 1));
@@ -2458,9 +2503,9 @@ export function rollLoot(place, { rare = 0, extra = 0, tier = 1, matBoost = {} }
     if (!hit?.list?.length) continue;
     out.push(pickFrom(hit.list));
   }
-  // 限定地点的特殊素材（用户 m03131）。
-  if (pool.spec.length && Math.random() < 0.18) out.push(pickFrom(pool.spec.map((id) => ({ id, w: 1 }))));
-  if (!out.length) {
+  // 限定地点的特殊素材（用户 m03131）。（自定义属性池不塞 special 默认料，守「没有就放空」）
+  if (!hasCustomPool(place) && pool.spec.length && Math.random() < 0.18) out.push(pickFrom(pool.spec.map((id) => ({ id, w: 1 }))));
+  if (!out.length && !hasCustomPool(place)) {
     const fallback = pool[spot].length ? pool[spot] : MATERIALS.filter((m) => m[2] === 1).map((m) => ({ id: m[0], w: 1 }));
     if (fallback.length) out.push(fallback[Math.floor(Math.random() * fallback.length)].id);
   }
@@ -2480,7 +2525,8 @@ export function rollJobBonus(place, { luck = 0, matBoost = {} } = {}) {
   const tags = JOB_TAGS[place.action] || [];
   const table = lootTableOf(place);
   const same = table.filter(([id]) => (material(id)?.[4] || []).some((t) => tags.includes(t)));
-  const pool = same.length ? same : table;
+  // 自定义属性池不拿「不符合勾选属性的 table 料」兜底（有就放没有就放空）
+  const pool = same.length ? same : hasCustomPool(place) ? [] : table;
   if (!pool.length) return [];
   if (Math.random() > 0.45 + luck) return [];
   const n = Math.random() < 0.55 ? 1 : 2;
@@ -3886,6 +3932,7 @@ export const RECIPE_DESC = {
 };
 
 Object.assign(MATERIAL_DESC, (GENCONTENT && GENCONTENT.materialDesc) || {});
+Object.assign(MATERIAL_DESC, EXTRA_FILTER_MATERIAL_DESC);
 export const materialDesc = (id) => MATERIAL_DESC[id] || "";
 // 用户 m00188 任务包 2：RECIPE_DESC 里有 26 条漏写（20 件装饰 curio + 6 件
 // 炼金装备 bomb/acid/cannon 各两阶），但**这些配方的说明其实都写在配方数组

@@ -502,10 +502,16 @@ export const ENEMY_TYPE = {
   frostdrake: "巨龙",
 };
 
+import POOL_FILLER from "./poolfiller-data.mjs";
 for (const row of GENCONTENT.foes || []) {
   if (!ENEMIES.some((e) => e[0] === row[0])) ENEMIES.push(row);
 }
 Object.assign(ENEMY_TYPE, GENCONTENT.foeType || {});
+// 模型 F：采集点低阶生态补位新怪（固定 id 静态表）
+for (const row of POOL_FILLER.extraFoes || []) {
+  if (!ENEMIES.some((e) => e[0] === row[0])) ENEMIES.push(row);
+}
+Object.assign(ENEMY_TYPE, POOL_FILLER.extraType || {});
 const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
 
 /**
@@ -539,52 +545,93 @@ function poolFor(place) {
   const terrain = place?.terrain || "";
   const famOf = (e) => ENEMY_TYPE[e[0]] || "野兽";
   const tOK = (e) => (terrainAllows(terrain, famOf(e)) ? 1 : 0);
-  const listed = ENEMIES.filter((e) => e[9].includes(id) && inWindow(e));
-  const nearAll = ENEMIES.filter(inWindow);
+  // 2026-12-31：海蟹/沙蟹/暗甲蟹/雷纹蟹带「石/海/盐」标签，以前只凭「石」1 个标签命中就会
+  // 自动补足到「阳光山坡/后山/废弃矿洞」这类无水内陆点。给带「海」标签的非鱼类水族加一条规则：
+  // 如果该点环境没有「水/海」标签，且它不是作者显式手写在 e[9] 里的，不自动补进内陆池。
+  const isSeaBeast = (e) => (e[10] || []).includes("海") && !(place?.env || []).includes("水") && !(place?.env || []).includes("海");
+  // 合并 e[9] 与模型 F 的补充挂点表（e[9] 原始作者手写优先，额外表去重追加）
+  const extraForSpot = (POOL_FILLER.extraSpotsMap || {})[id] || [];
+  const listed = ENEMIES.filter((e) => (e[9].includes(id) || extraForSpot.includes(e[0])) && inWindow(e)).sort((a, b) => {
+    const aExp = a[9].includes(id) ? 0 : 1;
+    const bExp = b[9].includes(id) ? 0 : 1;
+    return aExp - bExp;
+  });
+  const nearAll = ENEMIES.filter((e) => inWindow(e) && !isSeaBeast(e));
   const nearFit = nearAll.filter((e) => tOK(e) === 1);
   const near = nearFit.length >= 3 ? nearFit : nearAll;
 
   // 2026-11-13 收拢：原来「listed 不足 2 只就整体退化成 near」会让完全不搭的怪混进来
   // （月镜湖边蹦出海婆、风隼林只剩一种）。改成逐档补齐，永远优先「属性命中多」的。
+  // 2026-12-31 用户「补齐一下现有的采集点，丰富一些目前采集点的怪物类型」：
+  //   · 池子上限 4 → 6，补足不再卡在 3 只就停（原代码 `if (out.length < 3)` 让 MAX=4 形同虚设）；
+  //   · 同族限流 + 跨族轮选：同一族最多先占 2 席，剩下席位先给还没进池的族，尽量让每个采集点有 4+ 个不同族；
+  //   · 手写 e[9]（listed）依然优先于自动补足（near），但手写怪内部也按族错开，不再 6 只全是鬼火/蝙蝠。
   const out = [];
-  const MAX = 4;
-  const push = (e) => {
-    if (e && !out.includes(e) && out.length < MAX) out.push(e);
+  const MAX = 6;
+  const famCnt = {};
+  const famOfOut = (e) => ENEMY_TYPE[e[0]] || "野兽";
+  const push = (e, softCap = 2) => {
+    if (!e || out.includes(e) || out.length >= MAX) return false;
+    const f = famOfOut(e);
+    if ((famCnt[f] || 0) >= softCap) return false;
+    out.push(e);
+    famCnt[f] = (famCnt[f] || 0) + 1;
+    return true;
   };
-  // 排序键：先在「地形对得上」的那批里挑，再看属性命中数，最后看阶位接近程度。
   const byHits = (a, b) => tOK(b) - tOK(a) || hits(b) - hits(a) || Math.abs(etier(a) - tier) - Math.abs(etier(b) - tier);
+  // 跨族轮选：同一轮里每族只拿 1 只最对题的，下一轮再补该族第 2 只（先宽后严）
+  const pushDiverse = (list) => {
+    const sorted = [...list].sort(byHits);
+    for (const softCap of [1, 2, 99]) {
+      if (out.length >= MAX) break;
+      let added = true;
+      while (added && out.length < MAX) {
+        added = false;
+        const byFam = new Map();
+        for (const e of sorted) {
+          if (out.includes(e)) continue;
+          const f = famOfOut(e);
+          if ((famCnt[f] || 0) >= softCap) continue;
+          if (!byFam.has(f)) byFam.set(f, e);
+        }
+        // 按本族最优候选的 byHits 排，逐族各挑 1 只
+        const picks = [...byFam.values()].sort(byHits);
+        for (const e of picks) {
+          if (out.length >= MAX) break;
+          if (push(e, softCap)) added = true;
+        }
+      }
+    }
+  };
 
   // 2026-12-26：三阶及以下的「补足」只补同阶或更低（listed 手写进表的不受此限）。
   const nearCap = tier <= 3 ? nearAll.filter((e) => etier(e) <= tier) : near;
   const nearOk = nearCap.filter((e) => tOK(e) === 1);
-  const nearUse = nearOk.length >= 3 ? nearOk : nearCap;
-    // ① 出没地表里写了、属性命中 ≥2 —— 最搭
-  listed.filter((e) => hits(e) >= 2).sort(byHits).forEach(push);
-  // ② 出没地表里写了、属性命中 1 —— 可接受
-  listed.filter((e) => hits(e) === 1).sort(byHits).forEach(push);
+  const nearUse = nearOk.length >= 4 ? nearOk : nearCap;
+
+  // ① 出没地表里写了、属性命中 ≥2 —— 最搭（byHits 里 tOK 排前，手写作者偏爱保留）
+  pushDiverse(listed.filter((e) => hits(e) >= 2));
+  // ② 出没地表里写了、属性命中 1 —— 手写的对题怪依然排在自动补足前面
+  if (out.length < MAX) pushDiverse(listed.filter((e) => hits(e) === 1));
   // ③ 属性命中 ≥2 但没写进这张表的，补足（每张表最多补 2 只，别把整片大陆的怪搬来）
   let extra = 0;
-  if (out.length < 3) {
-    nearUse
-      .filter((e) => hits(e) >= 2 && !out.includes(e))
-      .sort(byHits)
-      .forEach((e) => {
-        // 用户 m05364 加了一大批地形变种怪：命中 ≥2 的往往有 3 只（苔藓团/藤蔓/森林哥布林），
-        // 上限 2 会把最对题的那只挤掉，改成 3。
-        if (out.length < MAX && extra < 3) { push(e); extra++; }
-      });
+  if (out.length < MAX) {
+    const cand = nearUse.filter((e) => hits(e) >= 2 && !out.includes(e)).sort(byHits);
+    for (const e of cand) {
+      if (out.length >= MAX || extra >= 2) break;
+      if (push(e, 2)) extra++;
+    }
   }
-  // ④ 还是不够，就用「命中 1 个标签」的补满 —— 到这一步为止，每一只都至少跟这一带有一处对得上。
-  if (out.length < 3) {
-    nearUse
-      .filter((e) => hits(e) === 1 && !out.includes(e))
-      .sort(byHits)
-      .forEach((e) => { if (out.length < 3) push(e); });
+  // ⑤ 属性命中 1 个标签的补足 —— 到这一步为止，每一只都至少跟这一带有一处对得上。
+  if (out.length < MAX) {
+    pushDiverse(nearUse.filter((e) => hits(e) === 1 && !out.includes(e)));
   }
-  // ⑤ 极端兜底（环境标签太冷门、配不出 3 只时）：窗口内按「地形对得上」优先补满，绝不留 1~2 只的残池。
-  //    2026-11-17 修：原来是 `if (!out.length)`，于是只有 1 只的地点（遗迹·古墙）会一直卡在 1 只。
+  // ⑥ 极端兜底（环境标签太冷门、配不出足量时）：窗口内按「地形对得上」优先补满，绝不留残池。
+  if (out.length < MAX) {
+    pushDiverse(nearUse.filter((e) => !out.includes(e)));
+  }
   if (out.length < 3) {
-    nearUse.filter((e) => !out.includes(e)).sort(byHits).forEach((e) => { if (out.length < 3) push(e); });
+    nearAll.filter((e) => !out.includes(e)).sort(byHits).forEach((e) => { if (out.length < 3) push(e, 99); });
   }
 
   return out.length ? out : ENEMIES.slice(0, 3);
@@ -729,6 +776,7 @@ export const ENEMY_TIER = {
 };
 
 Object.assign(ENEMY_TIER, GENCONTENT.foeTier || {});
+Object.assign(ENEMY_TIER, POOL_FILLER.extraTier || {});
 export function enemyTier(id) {
   return ENEMY_TIER[id] || 1;
 }
@@ -951,7 +999,21 @@ export function enemiesAt(placeId, place) {
  *    beaten   ：怪物 id → 打赢过几次
  * places（全量出没地）保留不动，前端把两者分开显示。
  */
+let _bookPlacesCache = null;
+function bookPlacesByFoe() {
+  if (_bookPlacesCache) return _bookPlacesCache;
+  const out = {};
+  for (const p of PLACES) {
+    if (!isLiveSpot(p.id)) continue;
+    const label = p.label || PLACE_LABELS[p.id] || p.id;
+    for (const item of poolFor(p)) (out[item[0]] ??= []).push(label);
+  }
+  _bookPlacesCache = out;
+  return out;
+}
+
 export function enemyBook(seen = {}, metPlaces = {}, beaten = {}) {
+  const byFoe = bookPlacesByFoe();
   return ENEMIES.map((e) => {
     const met = Array.isArray(metPlaces[e[0]]) ? metPlaces[e[0]] : [];
     return {
@@ -968,7 +1030,7 @@ export function enemyBook(seen = {}, metPlaces = {}, beaten = {}) {
       spd: e[7],
       worth: e[8],
       // 2026-12-09 用户 m110459：死点不再印（它已经不在任何一带的图上）。
-      places: e[9].filter((pid) => isLiveSpot(pid)).map((pid) => PLACE_LABELS[pid] || pid),
+      places: byFoe[e[0]] ? [...byFoe[e[0]]] : e[9].filter((pid) => isLiveSpot(pid)).map((pid) => PLACE_LABELS[pid] || PLACES.find((x) => x.id === pid)?.label || pid),
       // 实际遇见过的地方（按第一次撞上的先后）
       metPlaces: met,
       // 打赢过几次（以后做成就用）
@@ -2131,6 +2193,7 @@ export const ENEMY_DROPS = {
 };
 
 Object.assign(ENEMY_DROPS, GENCONTENT.foeDrops || {});
+Object.assign(ENEMY_DROPS, POOL_FILLER.extraDrops || {});
 export const enemyDrops = (id) => ENEMY_DROPS[id] || [];
 
 /** 怪的族类。找不到就按野兽算 —— 新增怪忘了登记类型时不会崩，只会掉进最常见那一族。 */
@@ -2149,17 +2212,19 @@ export const TERRAIN_FAMILY = {
   // （它带「羽」「兽」两个标签，与森林 env 命中 2 项，天然符合）。
   forest: ["植物", "野兽", "昆虫", "妖精", "地精", "元素生物", "飞鸟"],
   field: ["野兽", "昆虫", "飞鸟", "地精", "巨人", "元素生物", "植物"],
-  mountain: ["野兽", "巨龙", "飞龙", "巨人", "构造体", "幽灵"],
-  cliff: ["飞鸟", "野兽", "飞龙", "构造体", "元素生物", "地精"],
-  cave: ["昆虫", "构造体", "恶魔", "幽灵", "地精", "野兽"],
-  mine: ["构造体", "地精", "恶魔", "元素生物", "野兽"],
-  ruins: ["幽灵", "构造体", "妖精", "恶魔", "昆虫"],
+  // 2026-12-31 补齐采集点怪物类型：山地岩缝有山虫/岩虫（昆虫）、高山苔草与雪莲（植物）；
+  // 矿洞里有啃矿的甲虫/穴蛛（昆虫）；湖边也能有野兽（巨蛙、溪獭之类，原生已在多湖手写过 frog）。
+  mountain: ["野兽", "巨龙", "飞龙", "巨人", "构造体", "幽灵", "昆虫", "植物", "元素生物"],
+  cliff: ["飞鸟", "野兽", "飞龙", "构造体", "元素生物", "地精", "昆虫"],
+  cave: ["昆虫", "构造体", "恶魔", "幽灵", "地精", "野兽", "元素生物"],
+  mine: ["构造体", "地精", "恶魔", "元素生物", "野兽", "昆虫", "幽灵"],
+  ruins: ["幽灵", "构造体", "妖精", "恶魔", "昆虫", "植物"],
   dungeon: ["恶魔", "幽灵", "构造体", "地精", "巨龙", "昆虫"],
-  lake: ["鱼", "元素生物", "妖精", "植物", "飞鸟"],
-  river: ["鱼", "昆虫", "元素生物", "野兽", "飞鸟"],
-  spring: ["元素生物", "妖精", "鱼", "幽灵", "野兽", "昆虫", "构造体"],
-  marsh: ["植物", "幽灵", "昆虫", "恶魔", "鱼", "野兽", "妖精", "地精"],
-  sea: ["鱼", "飞鸟", "元素生物", "巨龙", "野兽"],
+  lake: ["鱼", "元素生物", "妖精", "植物", "飞鸟", "野兽", "昆虫"],
+  river: ["鱼", "昆虫", "元素生物", "野兽", "飞鸟", "植物"],
+  spring: ["元素生物", "妖精", "鱼", "幽灵", "野兽", "昆虫", "构造体", "植物"],
+  marsh: ["植物", "幽灵", "昆虫", "恶魔", "鱼", "野兽", "妖精", "地精", "元素生物"],
+  sea: ["鱼", "飞鸟", "元素生物", "巨龙", "野兽", "妖精"],
 };
 
 /** 这个地形能不能出这一族的怪。地形没登记（未来新增）就一律放行，不让新地形变成空池。 */

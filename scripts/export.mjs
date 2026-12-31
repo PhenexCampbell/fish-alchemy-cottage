@@ -48,6 +48,7 @@ const SCRIPTS_KEEP = new Set([
   "doctor.mjs",
   "ensure-running.ps1",
   "gen-content-models.mjs", // 模型 A/B/C/E 批量内容生成器（产出 src/core/gencontent-data.mjs）
+  "gen-pool-filler.mjs", // 模型 F：采集点怪池补齐生成器（产出 src/core/poolfiller-data.mjs）
   "export-home-actions.mjs",
   "export-reading-contribution.mjs",
   "export.mjs",
@@ -186,3 +187,4 @@ console.log(
     2,
   ),
 );
+

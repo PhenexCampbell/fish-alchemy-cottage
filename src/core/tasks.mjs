@@ -28,12 +28,14 @@ import { AREA_MAPS } from "./region.mjs";
 // 成就计数器（计数型恶搞任务读它）：achievements.mjs 只依赖 alchemy/region/places/city/combat，
 // 不回头 import tasks，没有环。
 import { syncCounters } from "./achievements.mjs";
+import { GENCONTENT } from "./alchemy.mjs";
 
 export const TASK_KINDS = {
   main: { label: "主线", desc: "一路走下来必然要过的坎，过了给技能点。" },
   guide: { label: "攻略", desc: "把一片地方的敌人清干净。按阶位一批一批放，不一起堆给你。" },
   random: { label: "随机", desc: "走到哪儿都可能撞上的事。每座城固定 10 件，做完就没了。" },
   prank: { label: "恶搞", desc: "两片新区域流传的怪事，办的都不是正经事，换回来的也是些邪门玩意儿。" },
+  local: { label: "地方", desc: "各城公会的地方请托，攒够本地物产或替城里出力，换本地厨子和小匠人的手抄方子。" },
 };
 
 // ── 需求类型的说明文本（前端只读这个，别自己拼） ──────────
@@ -380,6 +382,10 @@ const PRANK_COUNTER_LABEL = {
   brew: ["炼成", "次"],
   gather: ["带回素材", "份"],
   trip: ["出门远征", "趟"],
+  killBug: ["击败昆虫", "只"],
+  killBird: ["击败飞鸟", "只"],
+  killPlant: ["击败植物", "株"],
+  killElement: ["击败元素与精怪", "只"],
 };
 const PRANK_CITIES = [
   {
@@ -473,7 +479,9 @@ export const PRANK_TASKS = PRANK_CITIES.map((t) => ({
   reward: t.reward,
 }));
 
-export const ALL_TASKS = [...MAIN_TASKS, ...GUIDE_TASKS, ...RANDOM_TASKS, ...PRANK_TASKS];
+export const LOCAL_TASKS = (GENCONTENT.tasks || []).filter((t) => t.kind === "local");
+export const GEN_PRANK_TASKS = (GENCONTENT.tasks || []).filter((t) => t.kind === "prank");
+export const ALL_TASKS = [...MAIN_TASKS, ...GUIDE_TASKS, ...RANDOM_TASKS, ...PRANK_TASKS, ...LOCAL_TASKS, ...GEN_PRANK_TASKS];
 const BY_ID = new Map(ALL_TASKS.map((t) => [t.id, t]));
 
 export function taskById(id) {

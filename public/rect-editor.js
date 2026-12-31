@@ -115,7 +115,9 @@ function loadCity(c) {
   const base = Array.isArray(saved[c]) ? saved[c] : (DEFAULTS[c] || []);
   rects = JSON.parse(JSON.stringify(base));
   sel = -1;
-  art.src = "/assets/city-" + c + "-inside.webp?v=" + Date.now();
+  art.src = c === "__airship__"
+    ? "/assets/airship-cutaway.webp?v=" + Date.now()
+    : "/assets/city-" + c + "-inside.webp?v=" + Date.now();
   $("#cityName").textContent = (CITIES.find((x) => x[0] === c) || [c, c])[1];
   renderRegions(); renderCities(); render(); drawGrid(); applyZoom();
 }

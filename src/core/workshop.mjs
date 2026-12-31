@@ -3536,7 +3536,7 @@ export function publicWorkshop(w, now) {
         // 用户 m05744 第 4 条「配方（明细要显示获取方式）」：
         // 让配方卡直接说清「这张怎么来的」，不要让人翻技能树猜。
         source: RECIPE_SOURCE[id]?.source || "",
-        sourceLabel: RECIPE_SOURCE_LABEL[RECIPE_SOURCE[id]?.source] || "还不清楚怎么来的",
+        sourceLabel: effect?.localShop ? "本城公会小卖部买（地方特产）" : (RECIPE_SOURCE_LABEL[RECIPE_SOURCE[id]?.source] || "还不清楚怎么来的"),
         // 握法（用户 m07430）：前端在选装备时提前告诉人「这件是双手的」。
         grip: weaponGripOf(id) || "",
         owned: perRecipe.get(id) || 0,

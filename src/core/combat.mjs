@@ -3,7 +3,7 @@
 //   · 血量直接用 energy —— 不新增资源条，打累了就是「太累不能出门」那条循环。
 //   · 三结果：躲过 / 打退 / 被打退。被打退是「轻」代价：收获减半、扣精力、掉心情，不丢装备。
 //   · 技能只从两处来：穿着的装备自带，或者花卷轴学会。
-import { skill, skillAllowed, weaponKindOf, needSeriesOk, recipe } from "./alchemy.mjs";
+import { skill, skillAllowed, weaponKindOf, needSeriesOk, recipe, GENCONTENT } from "./alchemy.mjs";
 import { PLACES } from "./places.mjs";
 // 2026-12-09 用户 m110459「已经删除的采集点没删干净」：
 // 怪物图鉴的「出没地」原来直接印 e[9] 里的全部地点名，其中 45 处是底图上
@@ -502,6 +502,10 @@ export const ENEMY_TYPE = {
   frostdrake: "巨龙",
 };
 
+for (const row of GENCONTENT.foes || []) {
+  if (!ENEMIES.some((e) => e[0] === row[0])) ENEMIES.push(row);
+}
+Object.assign(ENEMY_TYPE, GENCONTENT.foeType || {});
 const ENEMY_BY_ID = new Map(ENEMIES.map((e) => [e[0], e]));
 
 /**
@@ -723,6 +727,8 @@ export const ENEMY_TIER = {
   grainmoth: 2,
   frostdrake: 2,
 };
+
+Object.assign(ENEMY_TIER, GENCONTENT.foeTier || {});
 export function enemyTier(id) {
   return ENEMY_TIER[id] || 1;
 }
@@ -2123,6 +2129,8 @@ export const ENEMY_DROPS = {
   grainmoth: ["honey2","flower1","wax1"],
   frostdrake: ["dragon2","dragon1","ice2","scale2"],
 };
+
+Object.assign(ENEMY_DROPS, GENCONTENT.foeDrops || {});
 export const enemyDrops = (id) => ENEMY_DROPS[id] || [];
 
 /** 怪的族类。找不到就按野兽算 —— 新增怪忘了登记类型时不会崩，只会掉进最常见那一族。 */

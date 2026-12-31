@@ -1808,6 +1808,11 @@ dialog header {
   border-color: #cbb2e0;
   background: #f7f0fb;
 }
+.task-kind-local {
+  color: #2f6b4f;
+  border-color: #a8d5ba;
+  background: #eef8f1;
+}
 .task-row.is-finished {
   opacity: 0.66;
 }

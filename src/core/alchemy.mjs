@@ -16,6 +16,9 @@ import { SKILL_BOOK } from "./skillbook.mjs";
 import { costVitals } from "./vitals.mjs";
 // 2026-12-12 用户 m12537 / m12923：配方阶位改成以编辑器里配的为准，所以这里要读技能树布局。
 import { layoutTierOf } from "./skilltree-runtime.mjs";
+// 2026-12-31 模型 A/B/C/E 批量生成内容（固定 id 静态表，必须在 REC / MAT 等 Map 建表前并入）
+import GENCONTENT from "./gencontent-data.mjs";
+export { GENCONTENT };
 
 export const MATERIALS = [
   ["wood1", "庭木枝", 1, 4, ["木"]],
@@ -216,6 +219,9 @@ export const MATERIALS = [
   ["ash4", "炽灰", 4, 135, ["土", "火"]],
   ["feather4", "雷鸟羽", 3, 50, ["风", "羽"]],
 ];
+for (const row of GENCONTENT.materials || []) {
+  if (!MATERIALS.some((m) => m[0] === row[0])) MATERIALS.push(row);
+}
 const MAT = new Map(MATERIALS.map((m) => [m[0], m]));
 export const material = (id) => MAT.get(id) || MATERIALS.find((m) => m[4]?.includes(id)) || null;
 export const materialSlotExists = (slot) => !!material(slot);
@@ -1363,6 +1369,10 @@ for (const row of EGG_RECIPES) {
 }
 for (const row of EGG_RECIPES) if (!RECIPES.some((r) => r[0] === row[0])) RECIPES.push(row);
 export const EGG_RECIPE_IDS = EGG_RECIPES.map((r) => r[0]);
+// 模型 A/B/C/E 生成配方（模型 A/B/C 带 shopOnly/randomShop/localShop/questOnly 标记，来源隔离见 progress.mjs）
+for (const row of GENCONTENT.recipes || []) {
+  if (!RECIPES.some((r) => r[0] === row[0])) RECIPES.push(row);
+}
 const REC = new Map(RECIPES.map((r) => [r[0], r]));
 // 赋色版不在 RECIPES 里，但 `recipe(id)` 必须仍然查得到它们 ——
 // 老存档里炼好的四叶草·玛瑙要能继续显示名字、算价、拼 `good-clover_staff_agate.webp` 那张图。
@@ -2143,6 +2153,7 @@ export const SCROLL_INK = {
   // 2026-12-30 恶搞卷轴（randomShop 池）
   scroll_prank_escape: "potion_ink_magic", scroll_prank_fog: "potion_ink_magic", scroll_prank_moth: "potion_ink_magic",
   scroll_prank_dust: "potion_ink_magic", scroll_prank_hiccup: "potion_ink_magic", scroll_prank_mirror: "potion_ink_magic",
+  ...(GENCONTENT.scrollInks || {}),
 };
 
 // ── 品质 ───────────────────────────────────────────────
@@ -3874,6 +3885,7 @@ export const RECIPE_DESC = {
   witch6_crown: "细得像柳条编的，压不塌，也摘不下来。",
 };
 
+Object.assign(MATERIAL_DESC, (GENCONTENT && GENCONTENT.materialDesc) || {});
 export const materialDesc = (id) => MATERIAL_DESC[id] || "";
 // 用户 m00188 任务包 2：RECIPE_DESC 里有 26 条漏写（20 件装饰 curio + 6 件
 // 炼金装备 bomb/acid/cannon 各两阶），但**这些配方的说明其实都写在配方数组
@@ -4854,8 +4866,10 @@ export function describeEffect(effect, score) {
     // 2026-11-09 用户 m12050：储物箱上限根本没边，+20 格毫无意义，
     // 改成「每趟有 X 概率多带回来一件」，肉眼可见。
     // 2026-11-25 用户 m16179：简写成「钓鱼额外素材 +17%」。
-    if (e.extra)
-      parts.push(`${jobPrefix}额外素材 +${Math.round(e.extra * 100)}%`);
+    if (e.extra) {
+      const ep = Math.round(e.extra * 100);
+      parts.push(`${jobPrefix}额外素材 ${ep > 0 ? "+" : ""}${ep}%`);
+    }
     if (e.bonus) parts.push("炼金品质 +" + e.bonus);
     if (e.night) parts.push("夜里也看得清路");
     // 2026-11-24 描述审计（docs/描述审计报告.md 第 11 行）：`spd` 这类字段可以是负数
@@ -4977,19 +4991,23 @@ export function describeEffect(effect, score) {
   if (e.hp) parts.push("回 " + e.hp + " 点生命");
   if (e.mp) parts.push("回 " + e.mp + " 点魔力");
   if (e.sp) parts.push("回 " + e.sp + " 点体力");
-  if (e.type === "gather") parts.push("下一趟能多带回一件");
-  if (e.type === "luck") parts.push("下一趟运气好一点");
+  // 2026-12-31：文案跟着真实效果走——有 buff 时由下面 buff 段自己说明加减（负数不再先说「能多带回」）；
+  //   只有不带 buff 的纯类型才用类型兜底句。arcane 兜底句改成「这张卷轴里封着一层增益」，不再误导成魔导攻击术。
+  if (e.type === "gather" && !e.buff) parts.push("下一趟能多带回一件");
+  if (e.type === "luck" && !e.buff) parts.push("下一趟运气好一点");
   if (e.type === "home") parts.push("撕开就能直接回家");
   // 2026-11-22 用户 m06337 拆出的五列里新增的两类：
   //   ① type:"ink"   —— 写卷轴用的材料，不能喝
   //   ② type:"magic"/"arcane" —— 封印类卷轴
   if (e.type === "ink") parts.push("写卷轴用的墨水，不能喝");
-  if (e.type === "magic") parts.push("封着一手魔法，撕开就能放出来");
-  if (e.type === "arcane") parts.push("封着一手魔导术，得有点底子才压得住");
+  if (e.type === "magic" && !e.spell) parts.push("封着一手魔法，撕开就能放出来");
+  if (e.type === "arcane" && !e.spell && !e.buff) parts.push("封着一层魔导增益");
   // 2026-11-23 用户 m11081：卷轴原来只到上面那行为止 —— type 写完就没了，
+  if (e.type === "magic" && e.spell) parts.push("封着一手魔法");
+  if (e.type === "arcane" && e.buff) parts.push("魔导纸面上的增益");
   // 面板上看不出「撕开到底会发生什么」。spell 是封着的战术（战斗里当一手用），
   // buff 是挂若干趟采集增益。
-  if (e.spell && typeof e.spell === "object") {
+  if (e.spell && typeof e.spell === "object" && (e.spell.damageMin || e.spell.damageMax || e.spell.heal || e.spell.guard)) {
     const sp = e.spell;
     const label =
       sp.use === "heal"
@@ -5497,6 +5515,7 @@ export function shopFor(
   const recipeSorted = [...recipePool].sort((a, b) =>
     shopRank(day, a[0], city).localeCompare(shopRank(day, b[0], city)),
   );
+  const shelfPushedIds = new Set(recipeSorted.slice(0, countOf("recipes", 2)).map((r) => r[0]));
   for (const [id, label, , , base, effect] of recipeSorted.slice(0, countOf("recipes", 2))) {
     items.push({
       id: "recipe:" + id,
@@ -5506,9 +5525,31 @@ export function shopFor(
       price: Math.round((base * RECIPE_LEARN_FACTOR) / 2),
       desc: recipeDesc(id),
       effect,
-      // 2026-11-13：技能卷轴那一类配方已经取消，取图不用再分叉，一律 good-<id>.webp。
       icon: `/assets/good-${id}.webp`,
     });
+  }
+  // 2026-12-31 模型 B「地方小物」独立柜台格：不占原货架 recipe 名额（保护 38 件特产轮换率），
+  // 每天从本城两件 localShop 小物里按日签挑一件没学会的摆在柜台上。
+  {
+    const localIds = (GENCONTENT.cityShelfExtra || {})[city] || [];
+    const localPool = RECIPES.filter(([id, , , , , eff]) =>
+      localIds.includes(id) && eff?.localShop && !known.includes(id) &&
+      withinTier(id, "curio", alchemyTier, battleTier),
+    ).sort((a, b) => shopRank(day, "local-curio:" + a[0], city).localeCompare(shopRank(day, "local-curio:" + b[0], city), "en"));
+    const lp = localPool[0];
+    if (lp && !shelfPushedIds.has(lp[0])) {
+      items.push({
+        id: "recipe:" + lp[0],
+        kind: "recipe",
+        recipeId: lp[0],
+        label: lp[1] + "·地方配方",
+        price: Math.round((lp[4] * RECIPE_LEARN_FACTOR) / 2),
+        desc: recipeDesc(lp[0]),
+        effect: lp[5],
+        localSpecialty: true,
+        icon: `/assets/good-${lp[0]}.webp`,
+      });
+    }
   }
 
   // 3) 素材：挑 2 种，3 个一包。

@@ -309,7 +309,8 @@ export const QUEST_RECIPES = (() => {
   // 而且虽然侥幸被 QUEST_RECIPES 之外的判断挡在树外，语义也是错的（它们就是任务专属）。
   for (const r of CLOVER_VARIANT_ROWS) if (isQuestOnlyRecipe(r[0])) out.push(r[0]);
   // 再从装饰里挑最贵的 8% 挂到任务上（原本就这么分）
-  const decor = DECOR_RECIPES.map((id) => ({
+  // 2026-12-31：模型 B 的 localShop 地方小物归本城公会小卖部售卖，不占「最贵 8% 任务专属装饰」名额
+  const decor = DECOR_RECIPES.filter((id) => !RECIPES.find((r) => r[0] === id)?.[5]?.localShop).map((id) => ({
     id,
     value: RECIPES.find((r) => r[0] === id)?.[4] || 0,
   }));

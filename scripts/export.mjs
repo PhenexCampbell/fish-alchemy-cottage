@@ -47,6 +47,7 @@ const SCRIPTS_KEEP = new Set([
   "devlog.mjs", // 写「给鱼鱼看的更新说明」（2026-12-01 用户 m03682）
   "doctor.mjs",
   "ensure-running.ps1",
+  "gen-content-models.mjs", // 模型 A/B/C/E 批量内容生成器（产出 src/core/gencontent-data.mjs）
   "export-home-actions.mjs",
   "export-reading-contribution.mjs",
   "export.mjs",

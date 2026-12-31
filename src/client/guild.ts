@@ -270,7 +270,7 @@ export function createGuildUI(deps: Deps) {
   // ⇒ 这一页只有「当前任务 / 已完成任务」两块，委托仍留在委托页，两边不混。
   // 数据全由服务端 tasks.mjs 的 taskPanel() 算好（进度、够不够交、在哪交都在里面），
   // 前端只负责摆，不自己数一遍 —— 否则又会出现「面板说能交、点下去说凑不齐」。
-  const KIND_CLASS: Record<string, string> = { 主线: "main", 攻略: "guide", 随机: "random", 恶搞: "prank" };
+  const KIND_CLASS: Record<string, string> = { 主线: "main", 攻略: "guide", 随机: "random", 恶搞: "prank", 地方: "local" };
 
   function taskRow(w: any, task: any, finished = false) {
     const row = el("div", "", "quest-line task-row" + (finished ? " is-finished" : ""));
@@ -340,7 +340,7 @@ export function createGuildUI(deps: Deps) {
     const finished: any[] = panel.finished || [];
 
     // 三类分开摆，比一条长列表好扫 —— 用户要「当前任务」看得见现在该做什么。
-    for (const kind of ["主线", "攻略", "随机", "恶搞"]) {
+    for (const kind of ["主线", "攻略", "地方", "随机", "恶搞"]) {
       const mine = current.filter((x: any) => x.kindLabel === kind);
       if (!mine.length) continue;
       body.append(section(`当前 · ${kind} · ${mine.length} 条`));

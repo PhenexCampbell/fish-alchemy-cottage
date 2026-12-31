@@ -343,7 +343,7 @@ function sourceHintOf(r: any): string {
   // 所以技能树里的药剂/卷轴/装备现在也能在店里花金币学到 —— 两条路都通，得说出来。
   if (src === "tree")
     return "怎么来的：炼金技能树里学（花炼金点）；城里的配方小铺也可能摆着同一张，花金币能直接学。";
-  if (src === "shop") return "怎么来的：配方小铺买。每座城卖的品类不一样，每天换着摆，同一张一天只卖一回。";
+  if (src === "shop") return r?.effect?.localShop ? "怎么来的：本城公会小卖部的地方小物柜台买。每座城两样本地特色，每天换着摆。" : "怎么来的：配方小铺买。每座城卖的品类不一样，每天换着摆，同一张一天只卖一回。";
   if (src === "quest") return "怎么来的：任务链给。这张学不了，也买不到。";
   if (src === "talent") return "怎么来的：炼金天赋「等价」点出来，洗点会跟着失效。";
   // 2026-11-23 用户 m11771：金属锭只走铁匠铺，六城的柜上不一样。
@@ -363,7 +363,7 @@ function sourceHintOf(r: any): string {
 function sourceActionText(r: any): string {
   const src = String(r?.source || "");
   if (src === "tree") return "去技能树点，或去配方小铺买";
-  if (src === "shop") return "去城里的配方小铺买";
+  if (src === "shop") return r?.effect?.localShop ? "去本城公会小卖部买" : "去城里的配方小铺买";
   if (src === "quest") return "任务链给，买不到";
   if (src === "talent") return "去天赋点「等价」";
   if (src === "smith") return "去铁匠铺买";

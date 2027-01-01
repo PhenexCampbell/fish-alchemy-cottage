@@ -10,6 +10,7 @@ export { PLACES };
 import { rollLoot, rollJobBonus, material, isLimitedMaterial, lootTableOf, lootRows, recipe, hasTeleportSkill, bagHasCamp, hasCustomPool, isAnimalMaterial } from "./alchemy.mjs";
 import { taxonomyOf } from "./taxonomy.mjs";
 import { cityPlaceOf, cityPlacesOf, cityInfo, CITY_IDS, cityEventsFor, eventItemsFor, CITY } from "./city.mjs";
+import { salinDistrictsSnapshot, talkToSalinNpc, claimSalinEvent, salinPlacesOf } from "./salin-districts.mjs";
 // 城里「看热闹」的小故事（用户 m02132）：领事件时掷一段带具体好处的见闻。
 import { rollTale } from "./tales.mjs";
 import { NATIONS, NATION_MAP, AIRSHIP, REGION, REGION_PLACES, AREA_MAPS, regionPlace, isLiveSpot, cityHasAirship, cityOf } from "./region.mjs";
@@ -1204,7 +1205,7 @@ function depart(w, d, now, events, strict = false) {
   if (d.wish.length > 80) return fail("打算做什么写太长了（wish 最多 80 字）");
   // 据点（用户 m03131）：「先要去城市才能去城市附近的采集点（就是换一个据点）」。
   // 所以出门只认当前据点这一带的点 —— 想去霜脊山，得先人到了霜脊关。
-  {
+  if (!w.sandbox?.allMaps) {
     const base = w.base || CITY.id;
     const home = regionPlace(place.id)?.city || null;
     if (home && home !== base) {
@@ -1223,7 +1224,7 @@ function depart(w, d, now, events, strict = false) {
       tierOfLevel(lv.battle.level),
     );
     const needTier = place.tier || 1;
-    if (needTier > myTier + 1) {
+    if (!w.sandbox?.allMaps && needTier > myTier + 1) {
       // 门槛是「阶位 ≥ needTier-1 才放行」（上面那句判据），所以差的那一阶是
       // needTier-1 —— 以前这里报的是 tierMinLevel(needTier)，凭空多要 20 级
       // （三阶图 Lv20 就能进，却写着「Lv40」）。2026-12-13 修。
@@ -1241,10 +1242,10 @@ function depart(w, d, now, events, strict = false) {
   // 夜市只在 19:00~23:00 开放；白天不能去夜市，晚上也不去白天的地方。
   // 戴着提灯（矿工灯 / 星辉提灯）的话，夜里也能去普通地方 —— 2026-11-09 用户 m12050
   // 指出提灯的「夜里也看得清路」原来是空效果，这里补上。
-  const nightNow = nightHour(now) >= 19 && nightHour(now) < 23;
+  const nightNow = !w.sandbox?.allMaps && nightHour(now) >= 19 && nightHour(now) < 23;
   const lamp = effects(w).night;
-  if (place.nightOk && !nightNow) return fail("星落滩要等天黑");
-  if (!place.nightOk && nightNow && !lamp)
+  if (!w.sandbox?.allMaps && place.nightOk && !nightNow) return fail("星落滩要等天黑");
+  if (!w.sandbox?.allMaps && !place.nightOk && nightNow && !lamp)
     return fail("太晚了，明天再去吧（戴着提灯倒是能走）");
   if (w.weather.available && w.weather.kind === "thunder" && place.min >= 45)
     return fail("打雷了，今天先别走远");
@@ -1353,6 +1354,23 @@ function depart(w, d, now, events, strict = false) {
 }
 
 export function apply(w, command, actor, now, events) {
+  if (w.sandbox?.allMaps && command.type === "gather_go") {
+    const pid = String(command.args?.destination || "");
+    const targetPlace = PLACES.find((p) => p.id === pid);
+    const ownerCity = targetPlace ? regionPlace(pid)?.city : null;
+    if (targetPlace && isLiveSpot(pid) && ownerCity && ownerCity !== (w.base || CITY.id)) {
+      w.base = ownerCity; w.location = "home"; w.travel.current = null; w.visitedCities[ownerCity] = true;
+    }
+  }
+  if (w.sandbox?.allMaps && command.type === "travel_city") {
+    const target = String(command.args?.cityId || command.args?.city || "");
+    if (CITY_IDS.includes(target)) {
+      w.base = target; w.location = "home"; w.travel.current = null;
+      w.visitedCities[target] = true;
+      event(events, "city_arrived", { city: target, label: cityInfo(target)?.name || target, sandbox: true }, now);
+      return;
+    }
+  }
   const { type, args = {} } = command;
   if (type === "pet_interact") {
     if (
@@ -1587,7 +1605,17 @@ export function apply(w, command, actor, now, events) {
     // 据点化（用户 m03131）：逛的是当前据点那座城，不是萨林。
     const base = w.base || CITY.id;
     const place = cityPlaceOf(base, args.place);
-    if (!place) throw Error(`${cityInfo(base)?.name || "这座城"}里没有这个地方`);
+    const salinExtra = base === "salin" ? salinDistrictsSnapshot("salin", w, now)?.zones?.flatMap((z) => z.places || []).find((x) => x.id === String(args.place || "")) : null;
+    if (!place && !salinExtra) throw Error(`${cityInfo(base)?.name || "这座城"}里没有这个地方`);
+    if (!place && salinExtra) {
+      const pid = salinExtra.id;
+      w.city = w.city && typeof w.city === "object" ? w.city : { visits: {}, claimed: {} };
+      w.city.visits[pid] = (w.city.visits[pid] || 0) + 1;
+      visitAchievement(w, "places", `${base}:${pid}`);
+      const { text } = { text: salinExtra.desc };
+      event(events, "city_visit", { place: pid, label: salinExtra.label, hit: true, text }, now);
+      return;
+    }
     const day = dayKey(now);
     if (!w.city || typeof w.city !== "object") w.city = { visits: {}, claimed: {} };
     if (!w.city.claimed || typeof w.city.claimed !== "object") w.city.claimed = {};
@@ -1678,6 +1706,33 @@ export function apply(w, command, actor, now, events) {
       event(events, "city_tale", { place: place.id, tale: tale.id, gain, gained }, now);
     }
     event(events, "city_visit", { place: place.id, label: place.label, hit, gained }, now);
+  } else if (type === "city_npc_talk") {
+    if ((w.base || CITY.id) !== "salin") throw Error("这些居民住在萨林");
+    const got = talkToSalinNpc(w, String(args.npcId || ""), now);
+    event(events, "city_npc_talk", { npcId: got.npc.id, name: got.npc.name, text: got.text }, now);
+    if (got.chainDone) {
+      w.mood = { value: clamp((w.mood?.value ?? 60) + 4), label: "松快" };
+      addMaterials(w, [["shell1", 2]], events, now);
+      event(events, "salin_chain_done", { mood: 4, materials: ["shell1"] }, now);
+    }
+    if (got.event) {
+      const tale = claimSalinEvent(w, got.event.id, now);
+      const gain = tale.effect || {};
+      if (gain.mood) w.mood = { value: clamp((w.mood?.value ?? 60) + gain.mood), label: gain.mood >= 3 ? "松快" : (w.mood?.label || "平常") };
+      if (gain.hunger) w.hunger = clamp(w.hunger + gain.hunger);
+      if (gain.material?.length) addMaterials(w, gain.material.map((x) => [x.id, x.count]), events, now);
+      event(events, "salin_resident_event", { id: tale.id, text: tale.text, effect: gain }, now);
+    }
+  } else if (type === "salin_event") {
+    if ((w.base || CITY.id) !== "salin") throw Error("这件小事发生在萨林");
+    const tale = claimSalinEvent(w, String(args.eventId || ""), now), gain = tale.effect || {};
+    if (gain.mood) w.mood = { value: clamp((w.mood?.value ?? 60) + gain.mood), label: gain.mood >= 3 ? "松快" : (w.mood?.label || "平常") };
+    if (gain.hunger) w.hunger = clamp(w.hunger + gain.hunger);
+    if (gain.energy) w.energy = clamp(w.energy + gain.energy);
+    if (gain.material?.length) addMaterials(w, gain.material.map((x) => [x.id, x.count]), events, now);
+    event(events, "salin_event", { id: tale.id, text: tale.text, effect: gain }, now);
+    bump(w, "cityTale", 1);
+    try { fireTitleEvent(w, "cityVisit", { placeId: tale.placeId, hit: true }, now, events); } catch {}
   } else if (type === "airship_act") {
     // 飞空艇船上动作（2026-12-30 拍板 1A~5A）
     const act = String(args.act || "");
@@ -2334,7 +2389,7 @@ export function publicWorld(w, now) {
     city: (() => {
       const base = w.base || CITY.id;
       const info = cityInfo(base) || CITY;
-      const places = cityPlacesOf(base);
+      const places = salinPlacesOf(base, cityPlacesOf(base));
       const day = dayKey(now);
       const todays = cityEventsFor(day, base);
       const claimedMap = w.city?.claimed || {};
@@ -2369,6 +2424,7 @@ export function publicWorld(w, now) {
         events,
         // 兼容字段：旧的单个 event 用第一桩（前端已改成读 events，保留给老代码）。
         event: events[0] || null,
+        districts: salinDistrictsSnapshot(base, { ...w, city: { ...(w.city || {}), places } }, now),
         places: places.map((p) => ({
           id: p.id,
           label: p.label,
@@ -2402,6 +2458,7 @@ export function publicWorld(w, now) {
             kingdom: info.kingdom,
             desc: info.desc,
             mine: cid === (w.base || CITY.id),
+            sandbox: !!w.sandbox?.allMaps,
             places: cityPlacesOf(cid).map((p) => ({
               id: p.id,
               label: p.label,
@@ -2852,10 +2909,10 @@ export function publicWorld(w, now) {
           // 所以这里把这两个判据原样吐出来，前端和适配层都别再自己猜。
           // 注意：老的 9 个点（meadow/forest/spring…）不在 REGION_PLACES 里，
           // regionPlace 返回 null —— depart() 对它们不做据点校验，这里也照办（算 here）。
-          here:
+          here: !!w.sandbox?.allMaps ||
             !regionPlace(p.id)?.city ||
             regionPlace(p.id)?.city === (w.base || CITY.id),
-          tierOk: (p.tier || 1) <= (() => {
+          tierOk: !!w.sandbox?.allMaps || (p.tier || 1) <= (() => {
             const lv = ensureLevels(w);
             return Math.max(
               tierOfLevel(lv.alchemy.level),

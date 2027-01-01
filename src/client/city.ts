@@ -80,6 +80,7 @@ function visitNotice(readWorld: () => any, placeId: string, fallback: any) {
 export function createCityUI(deps: Deps) {
   const { open, body, command, notice, world, enter, cookInn, openRegion } = deps;
   let picked: string | null = null;
+  let district = "central";
 
   // 当前正在看哪座城的街区图（用户 m08323）：不传就是据点那座城。
   // 传了就是城外图上点进来的那座城 —— 原来不管点哪座城都拿 world.city，
@@ -99,7 +100,7 @@ const resolve = (id?: string) => {
       // 「传了 id」就当成别城 —— 从城外图点进自家那座城也会带 id，
       // 那样连自己的工房和旅社都会变成灰按钮「得先搬到这儿」。
       const c = w.cities[id];
-      const mine = !!c.mine;
+      const mine = !!c.mine || !!c.sandbox;
       // 用户 m19856：一天 2~3 桩事，快照里是 events 数组（event 保留为第一桩）。
       const evs = (w.city?.events || (w.city?.event ? [w.city.event] : [])) as any[];
       return { city: mine ? { ...c, event: evs[0] || null, events: evs } : c, home: mine };
@@ -122,6 +123,20 @@ const resolve = (id?: string) => {
         "subtle",
       ),
     );
+    const districtData = home && city.id === "salin" ? (world()?.city?.districts || null) : null;
+    const zone = districtData?.zones?.find((z: any) => z.id === district) || districtData?.zones?.[0] || null;
+    if (zone) district = zone.id;
+    if (districtData && zone) {
+      const tabs = el("div", "", "district-tabs");
+      for (const z of districtData.zones) {
+        const b = el("button", z.name, "district-tab") as HTMLButtonElement;
+        b.type = "button";
+        b.classList.toggle("is-on", z.id === zone.id);
+        b.onclick = () => { district = z.id; open(`${city.name} · ${z.name}`); map(cityId); };
+        tabs.append(b);
+      }
+      body.append(tabs, el("p", zone.desc, "district-desc subtle"));
+    }
     // 不是自家据点：图能看，但在这儿办不了事（过夜/逛/进工房都得先搬过来）。
     if (!home)
       body.append(
@@ -134,15 +149,25 @@ const resolve = (id?: string) => {
     // 港口，集市工匠区，市政厅等等这些 2 是城镇和周围的地图作为设置采集点的」。
     // 这张就是「1」——五座城各画了一张 1600×900 的街景全图，热区坐标按各自那张量。
     // 原来写死 city-salin-small.webp（只有萨林一张竖图），别的城进来还看到萨林。
-    art.src = `/assets/city-${city.id}-inside-small.webp`;
-    art.alt = `${city.name}城的地图`;
+    art.src = (zone?.image || `/assets/city-${city.id}-inside-small.webp`) + "?v=232";
+    art.alt = zone ? `${city.name}${zone.name}的地图` : `${city.name}城的地图`;
+    art.style.position = "absolute";
+    art.style.inset = "0";
+    art.style.width = "100%";
+    art.style.height = "100%";
+    art.style.objectFit = "cover";
+    art.onerror = () => { art.onerror = null; art.src = `/assets/city-${city.id}-inside-small.webp`; };
     art.draggable = false;
     wrap.append(art);
 
     // 建筑热区（用户 m00476 第 12 条）：直接盖在建筑本体上，不是一个飘着的圆点。
     // 位置/大小都来自后端 city.mjs 的 x/y/w/h（百分比矩形）。
-    for (const p of city.places) {
+    for (const p of (zone?.places || city.places)) {
       const pin = el("button", "", "city-pin") as HTMLButtonElement;
+      pin.style.border = "1px solid rgba(255,255,255,0.45)";
+      pin.style.background = "rgba(50,35,20,0.10)";
+      pin.style.zIndex = "2";
+      pin.style.position = "absolute";
       pin.type = "button";
       pin.style.left = p.x + "%";
       pin.style.top = p.y + "%";
@@ -168,10 +193,45 @@ const resolve = (id?: string) => {
       pin.onclick = () => show(p.id);
       wrap.append(pin);
     }
+    if (zone) {
+      const slotCounts = new Map<string, number>();
+      for (const npc of zone.npcs || []) {
+        const k = slotCounts.get(npc.placeId) || 0;
+        slotCounts.set(npc.placeId, k + 1);
+        const anchor = zone.places.find((p: any) => p.id === npc.placeId) || zone.places[0] || { x: 40, y: 40 };
+        const b = el("button", `${npc.focus ? "✦ " : ""}${npc.name}`, "map-npc-pin") as HTMLButtonElement;
+        b.type = "button";
+        b.dataset.npc = npc.id;
+        b.title = `${npc.name} · ${npc.role}：${npc.desc}`;
+        b.style.left = Math.min(84, Math.max(1, Number(anchor.x || 20) + 2 + (k % 2) * 11)) + "%";
+        b.style.top = Math.min(90, Math.max(4, Number(anchor.y || 20) - 2 + Math.floor(k / 2) * 6)) + "%";
+        b.onclick = (e) => { e.stopPropagation(); showNpc(npc.id); };
+        wrap.append(b);
+      }
+    }
     body.append(wrap);
+    if (zone) {
+      const quick = el("div", "", "district-quick");
+      const random = el("button", "在这附近逛逛", "district-explore") as HTMLButtonElement;
+      random.type = "button";
+      random.onclick = async () => {
+        random.disabled = true;
+        const ok = await command("salin_event", { eventId: `zone:${zone.id}` });
+        if (ok) showDistrictEvent(zone.id);
+        random.disabled = false;
+      };
+      quick.append(random);
+      body.append(quick);
+      const activeChains = (districtDataOf()?.chainList || []).filter((c: any) => c.done > 0 && !c.done || c.done > 0);
+      if (activeChains.length) {
+        const box = el("div", "", "district-chains");
+        for (const c of activeChains) box.append(el("div", `${c.done >= c.total ? "✓" : "…"} ${c.name}（${c.done}/${c.total}）${c.done >= c.total ? " 已完成" : ""}`, c.done >= c.total ? "chain-done" : "subtle"));
+        body.append(box);
+      }
+    }
 
     // 今日事件：只提示“在哪一带”，不剧透内容（走过去才看见）。
-    const evs = ((city as any).events || []) as any[];
+    const evs = (zone ? (city as any).districts?.events || [] : ((city as any).events || [])) as any[];
     const openEvs = evs.filter((e) => !e.done);
     if (openEvs.length) {
       const names = openEvs.map((e) => e.placeLabel).join("、");
@@ -195,10 +255,38 @@ const resolve = (id?: string) => {
     body.append(foot);
   }
 
+  function districtDataOf() { return (world()?.city?.districts || null); }
+  async function showNpc(id: string) {
+    open("正在打招呼…");
+    body.append(el("p", "…", "subtle"));
+    const ok = await command("city_npc_talk", { npcId: id });
+    const zone = districtDataOf()?.zones?.flatMap((z: any) => z.npcs || []).find((n: any) => n.id === id);
+    const recent = Object.values(districtDataOf()?.npcTalks || {}).filter((t: any) => t.name === zone?.name).pop() as any;
+    open(`${zone?.name || "居民"} · ${zone?.role || "萨林居民"}`);
+    body.append(el("p", zone?.desc || "", "place-desc"), el("blockquote", recent?.text || (ok ? "她朝你点了点头。" : "她现在顾不上说话。"), "npc-line"));
+    const row = el("div", "", "confirm-row");
+    const again = el("button", "再聊聊") as HTMLButtonElement;
+    again.onclick = () => void showNpc(id);
+    const back = el("button", "回地图") as HTMLButtonElement;
+    back.onclick = () => { open(`${world()?.city?.name || "萨林"}`); map(); };
+    row.append(again, back);
+    body.append(row);
+  }
+  function showDistrictEvent(zoneId: string) {
+    const tales = Object.values(districtDataOf()?.tales || {}) as any[];
+    const latest = tales[tales.length - 1];
+    open("城里的一点小事");
+    body.append(el("p", latest?.text || "今天这一带安安静静，没有新的小事。", "tale-text"));
+    const back = el("button", "回这一带") as HTMLButtonElement;
+    back.onclick = () => { district = zoneId; open("萨林"); map(); };
+    body.append(back);
+  }
+
   // 单个地点：说明 + （工房/公会）进去 + （其他）逛一逛。
   function show(id: string) {
     const { city, home } = resolve(viewing || undefined);
-    const p = city?.places?.find((x: any) => x.id === id);
+    const zonePlaces = home && city?.id === "salin" ? (districtDataOf()?.zones || []).find((z: any) => z.id === district)?.places || [] : [];
+    const p = city?.places?.find((x: any) => x.id === id) || zonePlaces.find((x: any) => x.id === id);
     if (!p) {
       map(viewing || undefined);
       return;
@@ -224,7 +312,9 @@ const resolve = (id?: string) => {
     const generic = `/assets/city-${id}.webp`;
     const chain = p.img
       ? [`/assets/${p.img}`, generic]
-      : [`/assets/city-${city.id}-${id}.webp`, generic];
+      : zonePlaces.some((x: any) => x.id === id)
+        ? [`/assets/city-salin-${district}-inside-small.webp`, `/assets/city-${city.id}-${id}.webp`, generic]
+        : [`/assets/city-${city.id}-${id}.webp`, generic];
     let step = 0;
     scene.src = chain[0];
     scene.addEventListener("error", () => {

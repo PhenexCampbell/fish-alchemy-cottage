@@ -279,11 +279,13 @@ function render(w: World) {
   $("weather").textContent = w.weather.available
     ? w.weather.city + " " + w.weather.label + " " + w.weather.temperature + "℃"
     : "天气暂不可用";
-  $("identity").textContent = identity.verified
+  $("identity").textContent = identity.accountLabel
+    ? identity.accountLabel
+    : identity.verified
     ? "已验证QQ"
     : joined
       ? "访客 · 验证QQ"
-      : "做客";
+      : "选择账号";
   syncTitleName(w);
   syncTitleUnlocks(w);
   syncSceneBar();
@@ -758,7 +760,30 @@ async function copyVerification(text: string) {
   if (!copied) throw Error("请长按验证语句复制");
 }
 async function identityPanel() {
-  const g = open(identity.verified ? "已关联QQ" : "进屋坐坐");
+  const g = open(identity.accountLabel ? `当前：${identity.accountLabel}` : identity.verified ? "已关联QQ" : "选择玩家账号");
+  const accountBox = element("div", "", "account-choices");
+  for (const [id, label, desc] of [["host", "鱼鱼账号", "鱼鱼的真实存档与进度"], ["test", "测试账号", "独立存档 · 可浏览全部地图"], ["guest", "新的访客账号", "新建独立玩家存档"]]) {
+    const btn = element("button", label, id === identity.playerId ? "is-current" : "") as HTMLButtonElement;
+    btn.type = "button";
+    btn.title = desc;
+    btn.disabled = id === identity.playerId;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try {
+        const r = await api("select-account", { account: id });
+        identity = r.identity;
+        joined = true;
+        titleBaseline = null;
+        roomBooted = false;
+        panel.close();
+        await sync();
+        await history();
+        notice(`${identity.accountLabel}已切换。`);
+      } catch (e) { notice((e as Error).message); btn.disabled = false; }
+    };
+    accountBox.append(btn);
+  }
+  body.append(element("p", "每个账号都有独立世界与存档，切换不会覆盖其他人的进度。", "subtle"), accountBox, element("hr"));
   if (identity.verified) {
     body.append(element("p", "QQ记忆已关联。", "subtle"));
     const out = element("button", "退出当前身份");

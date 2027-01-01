@@ -6,6 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { WebSocketServer } from "ws";
 import { Store } from "./core/store.mjs";
+import { PlayerStores } from "./core/player-stores.mjs";
 import { dailyBulletinId } from "./core/bulletin-events.mjs";
 import { planHomeWork } from "./core/autopilot.mjs";
 import { commissionDayKey, QUIET_FROM, QUIET_TO } from "./core/clock.mjs";
@@ -36,6 +37,7 @@ import {
 } from "./core/talent-tree-data.mjs";
 import { CITY_IDS, CITY, cityInfo, cityPlacesOf } from "./core/city.mjs";
 import { liveAirshipPlaces } from "./core/airship.mjs";
+import { salinEditorZones } from "./core/salin-districts.mjs";
 // 2026-11-19 用户 m00448 第 3 条：places 要吐 here（这一带是不是当前据点），
 // 判据就是 regionPlace(id).city —— 与 world.mjs 的 depart() 据点门同一份数据。
 import { regionPlace, isLiveSpot } from "./core/region.mjs";
@@ -141,6 +143,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
   );
   // 鱼鱼的意见箱。和她自己的存档放在同一个 world.db 里（同一次备份、同一个文件），
   // 但**不参与 world 事务**：她写反馈失败绝不该回滚一次炼金。
+  const players = new PlayerStores({ root: ROOT, primary: store, database: c.players?.database || "state/players", now: () => store.clock() });
   ensureFeedbackTable(store.db);
   ensureDevLogTable(store.db);
   const challengeLimits = new Map();
@@ -174,6 +177,11 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
   };
   const originOK = (req) =>
     !req.headers.origin || allowed.has(req.headers.origin);
+  const isLocalRequest = (req) => {
+    const addr = String(req.socket?.remoteAddress || "");
+    const host = String(req.headers.host || "").split(":")[0].toLowerCase();
+    return ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(addr) && (host === "127.0.0.1" || host === "localhost");
+  };
   async function legacy(req, route, body) {
     const r = await fetcher("http://127.0.0.1:3102/api/room-" + route, {
       method: "POST",
@@ -219,26 +227,19 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
     )?.[1];
     const hash = id && guestHash(id);
     if (!hash) return null;
-    const session = store.db
-      .prepare(
-        "SELECT 1 FROM game_guest_sessions WHERE token_hash=? AND expires>?",
-      )
-      .get(hash, store.clock());
-    if (!session) return null;
-    // 验证状态跟访客会话分开存：会话过期就不认，但验证结果留在 identities 里，
-    // 换浏览器重新 enter 只要还填同一个 QQ，就不会丢掉已验证身份。
+    const found = players.actor(hash);
+    if (!found) return null;
     const row = identityRow(hash);
-    store.db
-      .prepare(
-        "UPDATE game_identities SET last_seen=? WHERE token_hash=?",
-      )
-      .run(store.clock(), hash);
-    const identity = identityOf(row);
-    return {
-      id: hash,
-      verifiedQQ: identity.verified ? identity.qq : "",
-      identity,
-    };
+    if (row) {
+      const verified = String(row.verified_qq || "");
+      const isOwner = found.playerId === "host" && !!ownerQQ && verified === ownerQQ;
+      return {
+        ...found,
+        verifiedQQ: verified,
+        identity: { ...found.identity, verified: !!verified && isOwner, qq: isOwner ? verified : "", canReadDiary: isOwner },
+      };
+    }
+    return found;
   }
   // connect-src 只放本机的话，局域网（192.168.x.x:3203）打开时 WebSocket 会被
   // CSP 拦掉，页面看着正常但永远不同步。把局域网来源也放进来（用户 m00476 第 1 条）。
@@ -830,7 +831,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               kingdom: "飞空艇",
               places: liveAirshipPlaces().map((p) => ({ id: p.id, label: p.label, x: p.x, y: p.y, w: p.w, h: p.h })),
             },
-          ]),
+          ]).concat(salinEditorZones(cityPlacesOf("salin"))),
         });
         return;
       }
@@ -1159,6 +1160,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
         if (
           [
             "enter",
+            "accounts",
+            "select-account",
             "identity",
             "challenge",
             "history",
@@ -1181,6 +1184,31 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             }
             const r = await legacy(req, route, body);
             json(r.body, r.status, r.cookie ? { "set-cookie": r.cookie } : {});
+            return;
+          }
+          if (route === "accounts") {
+            json({ ok: true, accounts: [
+              { id: "host", label: "鱼鱼账号", desc: "鱼鱼自己的真实存档与进度" },
+              { id: "test", label: "测试账号", desc: "独立存档 · 可浏览全部地图与城区" },
+              { id: "guest", label: "新的访客账号", desc: "新建独立存档，不影响其他玩家" },
+            ] });
+            return;
+          }
+          if (route === "select-account") {
+            const account = String(body.account || "");
+            if (!["host", "test", "guest"].includes(account)) throw Error("请选择有效账号");
+            if (account === "host" && !isLocalRequest(req)) {
+              const verified = identityRow(guestHash(String(req.headers.cookie || "").match(/game_guest=([a-f0-9]{64})/)?.[1] || ""))?.verified_qq || "";
+              if (!ownerQQ || verified !== ownerQQ) {
+                json({ ok: false, error: "鱼鱼账号只在本机或验证过主人 QQ 后开放" }, 403);
+                return;
+              }
+            }
+            const opened = account === "guest" ? players.openGuest() : players.open(account);
+            const id = crypto.randomBytes(32).toString("hex");
+            const hash = guestHash(id);
+            players.remember(opened.playerId, hash, store.clock() + 30 * 86400000);
+            json({ ok: true, identity: players.identity(opened.playerId) }, 200, { "set-cookie": `game_guest=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000` });
             return;
           }
           if (route === "enter") {
@@ -1209,7 +1237,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
                   )
                   .run(claimed, store.clock(), existing.id);
               }
-              json({ ok: true, identity: identityOf(identityRow(existing.id)) });
+              json({ ok: true, identity: identityOf(identityRow(existing.id)), account: existing.identity });
               return;
             }
             const id = crypto.randomBytes(32).toString("hex");
@@ -1222,6 +1250,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             store.db
               .prepare("INSERT INTO game_guest_sessions VALUES(?,?)")
               .run(hash, store.clock() + 30 * 86400000);
+            players.remember("host", hash, store.clock() + 30 * 86400000);
             store.db
               .prepare(
                 "INSERT OR REPLACE INTO game_identities(token_hash,claimed_qq,created,last_seen) VALUES(?,?,?,?)",
@@ -1237,11 +1266,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             return;
           }
           if (route === "logout") {
-            const a = await actor(req);
-            if (a)
-              store.db
-                .prepare("DELETE FROM game_guest_sessions WHERE token_hash=?")
-                .run(a.id);
+            const m = String(req.headers.cookie || "").match(/game_guest=([a-f0-9]{64})/);
+            if (m) players.revoke(guestHash(m[1]));
             json({ ok: true }, 200, {
               "set-cookie":
                 "game_guest=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
@@ -1254,6 +1280,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               ok: true,
               entered: !!a,
               identity: a?.identity || { verified: false },
+              account: a?.identity || null,
             });
             return;
           }
@@ -1331,10 +1358,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             json({ ok: false, error: "先进入小屋" }, 401);
             return;
           }
-          const row = identityRow(a.id);
-          const verifiedQQ = String(row?.verified_qq || "");
-          const canRead = !!verifiedQQ && !!ownerQQ && verifiedQQ === ownerQQ;
-          const events = readEvents(store.db);
+          const canRead = a.playerId === "host";
+          const events = readEvents((a.store || store).db);
           const days = journalDays(events);
           if (route === "journal-days") {
             json({ ok: true, canRead, days });
@@ -1360,7 +1385,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
         if (route === "state") {
           const a = await actor(req);
           json({
-            ...store.snapshot(),
+            ...(a?.store || store).snapshot(),
             build: buildId(),
             // 用户 m08490 第 1A 条：右上角显示的这个时间，就是他判断「是不是旧页面」的依据。
             buildAt: buildAt(),
@@ -1373,9 +1398,11 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
           return;
         }
         if (route === "bulletin") {
-          // 改播报目标（用户 m14499 第 6 条 A）：写回 config.local.json，
-          // 适配层每次发送前都重读这个文件，所以立即生效、不必重启。
           const a = await actor(req);
+          if (!a || a.playerId !== "host") {
+            json({ ok: false, error: "只有鱼鱼账号能改播报设置" }, 403);
+            return;
+          }
           if (!a) {
             json({ ok: false, error: "先进入小屋" }, 401);
             return;
@@ -1401,10 +1428,11 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
           return;
         }
         if (route === "showcase") {
-          // 用户 m2841：「加个在群里面发装备，地区图的功能比如采集点技能说明等等」
-          // 网页上点一下就排进 outbox，由 bridge-adapter 渲染成卡片/取原图再发。
-          // 这里不直接发消息：发送要走 bridge，主进程不该碰。
           const a = await actor(req);
+          if (!a || a.playerId !== "host") {
+            json({ ok: false, error: "测试和其他玩家存档不能向群里发图" }, 403);
+            return;
+          }
           if (!a) {
             json({ ok: false, error: "先进入小屋" }, 401);
             return;
@@ -1487,6 +1515,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               // 扎营（用户 m02471）：两轮之间歇着 / 吃干粮 / 提前收帐篷。
               "camp",
               "city_visit",
+              "city_npc_talk",
+              "salin_event",
               // 旅社（用户 m03131）：过夜 / 歇会儿 / 吃饭 / 借锅。
               "inn",
               // 换据点（用户 m03131）：先到过那座城，才能去它周边的采集点。
@@ -1557,7 +1587,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             ].includes(command.type)
           )
             throw Error("操作无效");
-          json(store.transact(command, a));
+          json((a.store || store).transact(command, a));
           return;
         }
         json({ ok: false, error: "未知接口" }, 404);
@@ -1683,6 +1713,10 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
       return;
     }
     ws.handleUpgrade(req, socket, head, (s) => {
+      const m = String(req.headers.cookie || "").match(/game_guest=([a-f0-9]{64})/);
+      const found = m ? players.actor(guestHash(m[1])) : null;
+      s._playerStore = found?.store || store;
+      if (s._playerStore !== store) watchPlayerStore(s._playerStore);
       ws.emit("connection", s, req);
       s.send(
         JSON.stringify({
@@ -1694,10 +1728,19 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
   });
   const changed = (e) => {
     for (const client of ws.clients)
-      if (client.readyState === 1)
+      if (client.readyState === 1 && (client._playerStore || store) === store)
         client.send(JSON.stringify({ type: "revision", ...e }));
   };
   store.on("change", changed);
+  const offPlayerChanges = new Map();
+  const watchPlayerStore = (st) => {
+    if (!st || st === store || offPlayerChanges.has(st)) return;
+    const h = (e) => {
+      for (const client of ws.clients) if (client.readyState === 1 && client._playerStore === st) client.send(JSON.stringify({ type: "revision", ...e }));
+    };
+    st.on("change", h);
+    offPlayerChanges.set(st, () => st.off("change", h));
+  };
   const tick = setInterval(() => {
     store.snapshot();
     const w = store.raw(),
@@ -1833,6 +1876,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
     clearInterval(photoTimer);
     weather.stop();
     store.off("change", changed);
+    players.close();
     ws.close();
   });
   return { server, store };

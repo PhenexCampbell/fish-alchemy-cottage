@@ -9,10 +9,11 @@ import { PLACES, terrainLabel } from "./places.mjs";
 export { PLACES };
 import { rollLoot, rollJobBonus, material, isLimitedMaterial, lootTableOf, lootRows, recipe, hasTeleportSkill, bagHasCamp, hasCustomPool, isAnimalMaterial } from "./alchemy.mjs";
 import { taxonomyOf } from "./taxonomy.mjs";
-import { cityPlaceOf, cityPlacesOf, cityInfo, CITY_IDS, cityEventFor, cityEventsFor, eventItemsFor, CITY_PLACES, CITY } from "./city.mjs";
+import { cityPlaceOf, cityPlacesOf, cityInfo, CITY_IDS, cityEventsFor, eventItemsFor, CITY } from "./city.mjs";
 // 城里「看热闹」的小故事（用户 m02132）：领事件时掷一段带具体好处的见闻。
 import { rollTale } from "./tales.mjs";
 import { NATIONS, NATION_MAP, AIRSHIP, REGION, REGION_PLACES, AREA_MAPS, regionPlace, isLiveSpot, cityHasAirship, cityOf } from "./region.mjs";
+import { wearTitle, fireTitleEvent, syncTitles, titlePanel } from "./titles.mjs";
 // 采集点有没有画插画（用户 m04420 第 3 条）：没画的那 17 个高阶点先别在区域图上露出来。
 import { hasPlaceArt } from "./art.mjs";
 import {
@@ -28,7 +29,6 @@ import {
 } from "./garden.mjs";
 import {
   pondInitial,
-  ensurePond,
   stock as pondStock,
   stockAll as pondStockAll,
   harvest as pondHarvest,
@@ -68,7 +68,7 @@ import {
   maxVitalsOf,
   enemyTypeOf,
 } from "./combat.mjs";
-import { vitalsMax, pickVital } from "./vitals.mjs";
+import { pickVital } from "./vitals.mjs";
 import {
   BATTLE_EXP,
   TIER_GATHER_EXTRA,
@@ -113,7 +113,6 @@ import {
   upgradeTalent,
   respecTalents,
   respecSkills,
-  talentPanel,
   // 具名任务链（任务包 9）：接取 / 交付两件事。
   questAccept,
   questTurnIn,
@@ -128,7 +127,7 @@ import { airshipSpotOf, airshipSnapshot, onOwnAirship, bindOwnAirship, AIRSHIP_P
 bindOwnAirship(hasOwnAirship);
 // 2026-11-23 用户 m11081：临时增益按「趟」结算（出门一趟结束扣一次）。
 import { consumeTrip, consumeBattle } from "./buffs.mjs";
-import { claimAchievement, claimAllAchievements, achievementPanel, achievementSummary, bump, visitAchievement, familyCounterOf } from "./achievements.mjs";
+import { claimAchievement, claimAllAchievements, bump, visitAchievement, familyCounterOf } from "./achievements.mjs";
 // 日常委托（2026-12-21 用户 m02333）：接单 / 交付 / 送包裹 / 拆卷。
 import { errandAccept, errandDeliver, errandParcel, settleParcel, errandOpenScroll } from "./errands.mjs";
 // 任务系统（2026-11-24 用户排队消息 #e0b58f88）：任务 ≠ 委托。
@@ -137,8 +136,6 @@ import { errandAccept, errandDeliver, errandParcel, settleParcel, errandOpenScro
 import {
   taskItemLabel,
   taskById,
-  taskPanel,
-  ensureTasks,
   noteHere,
   hereNow,
   triggerTasksAt,
@@ -146,9 +143,6 @@ import {
   markSpotCleared,
   canClaimAt,
   claimCheck,
-  taskProgressMax,
-  taskProgress,
-  TASK_KINDS,
   grantTask,
   rollTaskDrop,
 } from "./tasks.mjs";
@@ -444,7 +438,23 @@ function arrive(w, events, at) {
       if (!enc) { missed = true; continue; }
       if (isBoss) trip.bossFought = true;
       const startHp = maxHpOf(stats);
+      const hpBefore = stats.hpNow ?? startHp;
       const result = fight(enc, stats);
+      trip._totalFights = (trip._totalFights || 0) + 1;
+      if (result.outcome === "won") trip._wonCount = (trip._wonCount || 0) + 1;
+      else trip._lostCount = (trip._lostCount || 0) + 1;
+      trip.lastFight = {
+        won: result.outcome === "won",
+        rounds: result.rounds || 1,
+        hpRatioLeft: (result.hpLeft || 0) / Math.max(1, startHp),
+        noDamage: (result.hpLeft || 0) >= Math.min(startHp, hpBefore) - 0.5,
+        enemyTier: ENEMY_TIER[enc.enemy] || trip.place?.tier || 1,
+        enemyFamily: enemyTypeOf(enc.enemy),
+        enemyId: enc.enemy,
+        isBoss,
+        weaponless: !w.workshop?.equipment?.hand,
+        gold: result.gold || 0,
+      };
       // 怪物图鉴（用户 m04313）：撞上就算见过，不论输赢。
       if (!w.enemiesSeen || typeof w.enemiesSeen !== "object") w.enemiesSeen = {};
       if (!w.enemiesSeen[enc.enemy]) w.enemiesSeen[enc.enemy] = at;
@@ -600,6 +610,7 @@ function arrive(w, events, at) {
           { tripId: trip.id, enemy: enc.enemy, label: enc.label, rounds: result.rounds },
           at,
         );
+        try { fireTitleEvent(w, "battle", trip.lastFight || {}, at, events); } catch {}
         break; // 被打退就收场，不会再接着遇第二场
       }
       event(
@@ -608,6 +619,7 @@ function arrive(w, events, at) {
         { tripId: trip.id, enemy: enc.enemy, label: enc.label, rounds: result.rounds },
         at,
       );
+      try { fireTitleEvent(w, "battle", trip.lastFight || {}, at, events); } catch {}
     }
     // 用过的炼金装备要跟着「这一趟」留下来：帐篷续轮会重新建 stats，
     // 但它还是同一次出门，不能靠续轮把装备再刷一遍。
@@ -619,6 +631,9 @@ function arrive(w, events, at) {
       trip.scrollUsed = true;
       if (w.scrollSpell) delete w.scrollSpell;
     }
+    // 旅途中撕的卷轴存在 trip.scrollSpell，还没用掉时同步回 w.scrollSpell（避免下次出门丢或跨趟残留）
+    if (!trip.scrollUsed && trip.scrollSpell) w.scrollSpell = { ...trip.scrollSpell };
+    else if (trip.scrollUsed && w.scrollSpell) delete w.scrollSpell;
     delete stats.__usedAlchemy;
     delete stats.__scrollUsed;
     delete stats.scrollSpell;
@@ -785,6 +800,23 @@ function arrive(w, events, at) {
       const keep = Math.max(1, Math.ceil(dropped.length * keepRatio));
       dropped = dropped.slice(0, keep);
     }
+    // 2027-01-01 称号系统：「空军」「矿山绝缘手」等纯恶搞称号 —— 降低对应活计成功率，
+    // 触发空军时清空当趟收获并写 `job_whiff` 事件让玩家肉眼看见自己空军了！
+    {
+      const actKey = trip.place.action;
+      const rate = actKey === "fishing" ? Number(eff.fishRate) || 0
+        : actKey === "mining" ? Number(eff.mineRate) || 0
+        : Number(eff.herbRate) || 0;
+      trip._roundFights = battles.length;
+      if (rate < 0 && Math.random() < Math.min(0.9, Math.abs(rate))) {
+        dropped = [];
+        trip._roundWhiff = true;
+        event(events, "job_whiff", { tripId: trip.id, action: actKey, label: actKey === "fishing" ? "钓了半天全是水草，一条鱼都没有" : actKey === "mining" ? "这一趟尽砸到碎石头了" : "手笨，采的全散了" }, at);
+      } else {
+        trip._roundWhiff = false;
+        if (rate > 0 && Math.random() < Math.min(0.5, rate) && dropped.length) dropped.push(dropped[0]);
+      }
+    }
     // 帐篷续轮（用户 m02471）：每一轮各摇一次，收获累加在同一趟里，
     // 界面「这一趟带回了什么」才看得全。
     trip.roundGathered = true;
@@ -838,6 +870,21 @@ function arrive(w, events, at) {
   }
   w.travel.pending.push(trip);
   w.travel.current = null;
+  try {
+    const lootIds = Array.isArray(trip.totalLoot) ? trip.totalLoot : [];
+    const matTag = (id) => material(id)?.[4] || [];
+    fireTitleEvent(w, "tripEnd", {
+      placeId: trip.place?.id,
+      action: trip.place?.action,
+      lootIds,
+      lootCount: lootIds.length,
+      fishCount: lootIds.filter((id) => matTag(id).includes("鱼")).length,
+      enemyFights: trip._totalFights || 0,
+      allLost: (trip._lostCount || 0) > 0 && (trip._wonCount || 0) === 0,
+      weatherKind: w.weather?.kind,
+      camped: false,
+    }, at, events);
+  } catch {}
   // 2026-11-23 用户 m11081：一趟结束 —— 按「趟」算的增益扣一次，封着没用掉的卷轴也清掉
   //（撕开时已经从成品库里扣了，留在这儿只会带到下一趟去，变成白送的一手）。
   const expired = consumeTrip(w);
@@ -1057,6 +1104,8 @@ export function settle(w, now, events) {
       until: now + (sleep ? 30 : stretch && !wet ? 0.5 : 5) * 60000,
     };
   }
+  // 2027-01-01 称号：每次 settle 兜底同步一次派生型/摸鱼天数称号（幂等，只给新解锁的推事件）
+  try { syncTitles(w, now, events); } catch {}
 }
 // ── 出门采集 ─────────────────────────────────────────────
 // 原来只有内部适配器能决定出游（travel_decision）。网页端也要能送她出去，
@@ -1206,6 +1255,21 @@ function depart(w, d, now, events, strict = false) {
   if (place.min >= 45 && !packed) return fail("走这么远得给她带份饭");
   // 长路线（最久能走到 90 分钟以上）当天回不来歇脚，得带露营套装与干粮。
   const longTrip = place.max >= 90;
+  // 2027-01-01 sim-life：travel_decision 走这段时模型不会先手动背包，若背包里恰好缺帐篷/干粮
+  // 会被连续拒 47 次。家里柜子里有帐篷/干粮且背包有空位时自动塞进去。
+  if (longTrip && (!bagHasCamp(w, "tent") || !bagHasCamp(w, "ration"))) {
+    const autoBag = Array.isArray(w.backpack) ? w.backpack.slice() : [];
+    if (!bagHasCamp(w, "tent") && autoBag.length < 12 && !autoBag.includes("tent")) autoBag.push("tent");
+    if (!bagHasCamp(w, "ration") && autoBag.length < 12 && !autoBag.includes("ration")) autoBag.push("ration");
+    const saved = w.backpack;
+    w.backpack = autoBag;
+    const okTent = bagHasCamp(w, "tent"), okRation = bagHasCamp(w, "ration");
+    if (okTent && okRation) {
+      // 校验通过则保留新背包（下面 depart 会拷贝 w.backpack）
+    } else {
+      w.backpack = saved;
+    }
+  }
   if (longTrip && !bagHasCamp(w, "tent"))
     return fail("这条路得带上露营套装");
   if (longTrip && !bagHasCamp(w, "ration"))
@@ -1284,6 +1348,7 @@ function depart(w, d, now, events, strict = false) {
   delete w.travel.lastRefusal;
   w.location = place.label;
   event(events, "departed", { tripId: id, intent: trip.intent }, now);
+  try { fireTitleEvent(w, "tripStart", { placeId: place.id, action: place.action, weatherKind: w.weather?.kind }, now, events); } catch {}
   return trip;
 }
 
@@ -1399,6 +1464,7 @@ export function apply(w, command, actor, now, events) {
     if (w.travel.current) throw Error("出门后不能修改随身背包");
     w.backpack = [...args.items];
     event(events, "backpack_changed", {}, now);
+    try { fireTitleEvent(w, "sleepOrRest", { dayKey: dayKey(now) }, now, events); } catch {}
   } else if (type === "furniture") {
     // 2026-11-16 用户 m14267：去掉「关灯」，只留窗帘。
     // 老存档里 furnishings.lightOn 还留着，但不让动 —— 房间按「一直亮着」渲染。
@@ -1406,6 +1472,10 @@ export function apply(w, command, actor, now, events) {
       throw Error("家具设置无效");
     w.furnishings[args.key] = args.value;
     event(events, "furniture_changed", args, now);
+  } else if (type === "title_wear") {
+    const r = wearTitle(w, args.id == null ? "" : String(args.id), now, { ignoreCooldown: !!args.ignoreCooldown });
+    event(events, "title_worn", { id: w.titles?.worn || "", prefix: "" }, now);
+    return r;
   } else if (type === "activity") {
     const aboard = onOwnAirship(w);
     if (w.travel.current && !aboard) throw Error("她还在外面");
@@ -1535,6 +1605,7 @@ export function apply(w, command, actor, now, events) {
       const where = { kind: "place", city: base, place: place.id };
       noteHere(w, where, now);
       triggerTasksAt(w, where, now);
+      try { fireTitleEvent(w, "cityVisit", { placeId: place.id, hit: false }, now, events); } catch {}
     }
 
     // 事件按城算：每座城每天 2~3 桩事，各在各自的地点（用户 m19856）。
@@ -2127,6 +2198,7 @@ export function apply(w, command, actor, now, events) {
     const ids = list.flatMap((x) => x.items || []);
     if (ids.length) addMaterials(w, ids, events, now, "garden");
     if (ids.length) bump(w, "gardenHarvest", ids.length);
+    try { fireTitleEvent(w, "garden", { harvestCount: list.length }, now, events); } catch {}
   } else if (type === "pond_stock") {
     // 后院鱼池（用户 m00703 第 11 条）：放鱼苗 / 捞一池 / 一次全捞。
     requireHomeYard(w);
@@ -2821,6 +2893,13 @@ export function publicWorld(w, now) {
         })),
         nightNow: nightHour(now) >= 19 && nightHour(now) < 23,
       };
+    })(),
+    // 称号（洛奇式头衔）：面板数据直接来自 titles.mjs 的 titlePanel（隐藏且未解锁的
+    // 不泄露 title/prefix/desc/previewName/quote）。baseName 是角色本名，前端拿它
+    // 和 displayPrefix / wornPrefix 拼主界面名字展示。
+    titles: (() => {
+      const p = titlePanel(w, now);
+      return { ...p, baseName: "鱼鱼" };
     })(),
   };
 }

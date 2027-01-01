@@ -457,13 +457,14 @@ async function tick() {
         // 走远路得先把背包备好，否则核心会以「这条路得带上露营套装」拒掉，
         // 白白浪费一次决策。这里提前按目的地补齐（不改用户的包，只补缺的）。
         const pickFar = shown.filter((p) => (p.max || 0) >= 90);
-        if (pickFar.length && !w.backpack?.includes("tent")) {
+        if (pickFar.length && !(w.backpack || []).includes("tent")) {
           const need = ["tent", "ration"].filter((x) => !(w.backpack || []).includes(x));
           try {
             await call("command", {
               type: "backpack_set",
               requestId: "prep-" + job.id,
-              args: { items: [...(w.backpack || []), ...need].slice(0, 6), menuDay: w.packing?.day },
+              // 2027-01-01：不传 menuDay（否则帐篷不在今日特供菜单里会被 menuDay 校验拒掉），槽位上限 12
+              args: { items: [...(w.backpack || []), ...need].slice(0, 12) },
             });
           } catch (e) {
             log("出门前备包失败：" + e.message);

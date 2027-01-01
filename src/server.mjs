@@ -13,6 +13,8 @@ import { config, ROOT } from "./config.mjs";
 import { Weather } from "./weather.mjs";
 import { PLACES } from "./core/world.mjs";
 import { mapBaseline } from "./core/editor-baseline.mjs";
+// 2027-01-01 方案④：地图编辑器「校验 → 应用」闭环（scripts/apply-map.mjs 子进程）
+import { checkMapDraft, applyMapDraft } from "./map-apply.mjs";
 import { evaluateSpot, TERRAIN_DEFAULTS } from "./core/spot-filter-eval.mjs";
 import * as A from "./core/alchemy.mjs";
 import { contentDefaults } from "./core/content-editor-data.mjs";
@@ -762,6 +764,34 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
         fs.writeFileSync(file, JSON.stringify(drafts, null, 1), "utf8");
         const spots = Object.values(drafts.cities).reduce((n, a) => n + (a || []).length, 0);
         json({ ok: true, saved: { cities: Object.keys(drafts.cities).length, spots }, file: "state/map-drafts.json" });
+        return;
+      }
+      // 2027-01-01 方案④：地图编辑器「校验 → 应用」闭环。
+      // 鉴权沿用上面这一组（originOK：本机 + allowedOrigins，不校验登录），不动存档。
+      //   POST /api/map-apply-check  只校验（子进程干跑 apply-map.mjs，写 state/apply-map-report.json）
+      //   POST /api/map-apply        校验 0 error/0 conflict → 备份 → --write → --verify
+      // 写回的是源码（places/region/combat），不是 world.db；不自动重启 3203。
+      if (
+        (url.pathname === "/api/map-apply-check" && req.method === "POST") ||
+        (url.pathname === "/api/map-apply" && req.method === "POST")
+      ) {
+        if (!originOK(req)) {
+          json({ ok: false, error: "来源无效" }, 403);
+          return;
+        }
+        // 这两个接口不带请求体；有 body 也只是忽略（和现状其它 POST 一致），但限一下大小。
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > 65536) throw Error("请求过大");
+        }
+        if (url.pathname === "/api/map-apply-check") {
+          const res = await checkMapDraft();
+          json(res, res.ok ? 200 : 400);
+          return;
+        }
+        const res = await applyMapDraft();
+        json(res, res.ok || res.applied ? 200 : 409);
         return;
       }
       // 城区热区（设施方框）编辑器的草稿（用户 m03196：「城区也加个保存到服务器，

@@ -2841,7 +2841,7 @@ export default {
       "kind": "local",
       "city": "salin",
       "title": "萨林的潮汐盐",
-      "desc": "萨林的公会贴着一张请托：最近镇上做海港盐焗果缺这一味本地料，谁手里攒够了潮汐盐（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "萨林的公会贴着一张请托：最近镇上做海港盐焗果缺这一味本地料，谁手里攒够 50 份「潮汐盐」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "salin",
@@ -2894,7 +2894,7 @@ export default {
       "kind": "local",
       "city": "frostgate",
       "title": "霜脊关的霜苔",
-      "desc": "霜脊关的公会贴着一张请托：最近镇上做守关热麦糊缺这一味本地料，谁手里攒够了霜苔（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "霜脊关的公会贴着一张请托：最近镇上做守关热麦糊缺这一味本地料，谁手里攒够 30 份「霜苔」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "frostgate",
@@ -2947,7 +2947,7 @@ export default {
       "kind": "local",
       "city": "mirror",
       "title": "月镜镇的月光苔",
-      "desc": "月镜镇的公会贴着一张请托：最近镇上做月湖银露茶缺这一味本地料，谁手里攒够了月光苔（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "月镜镇的公会贴着一张请托：最近镇上做月湖银露茶缺这一味本地料，谁手里攒够 30 份「月光苔」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "mirror",
@@ -3000,7 +3000,7 @@ export default {
       "kind": "local",
       "city": "hollow",
       "title": "翠谷村的麦穗",
-      "desc": "翠谷村的公会贴着一张请托：最近镇上做翠谷蜜麦饼缺这一味本地料，谁手里攒够了麦穗（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "翠谷村的公会贴着一张请托：最近镇上做翠谷蜜麦饼缺这一味本地料，谁手里攒够 50 份「麦穗」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "hollow",
@@ -3053,7 +3053,7 @@ export default {
       "kind": "local",
       "city": "redcliff",
       "title": "赤崖港的铁矿石",
-      "desc": "赤崖港的公会贴着一张请托：最近镇上做赤崖盐烤鱼干缺这一味本地料，谁手里攒够了铁矿石（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "赤崖港的公会贴着一张请托：最近镇上做赤崖盐烤鱼干缺这一味本地料，谁手里攒够 30 份「铁矿石」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "redcliff",
@@ -3106,7 +3106,7 @@ export default {
       "kind": "local",
       "city": "mosstone",
       "title": "苔石镇的芦苇",
-      "desc": "苔石镇的公会贴着一张请托：最近镇上做苔泉清润饮缺这一味本地料，谁手里攒够了芦苇（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "苔石镇的公会贴着一张请托：最近镇上做苔泉清润饮缺这一味本地料，谁手里攒够 50 份「芦苇」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "mosstone",
@@ -3159,7 +3159,7 @@ export default {
       "kind": "local",
       "city": "amberhold2",
       "title": "铁石城的铁矿石",
-      "desc": "铁石城的公会贴着一张请托：最近镇上做炉边暖姜汤缺这一味本地料，谁手里攒够了铁矿石（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "铁石城的公会贴着一张请托：最近镇上做炉边暖姜汤缺这一味本地料，谁手里攒够 30 份「铁矿石」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "amberhold2",
@@ -3212,7 +3212,7 @@ export default {
       "kind": "local",
       "city": "deercreek",
       "title": "巨木城的树皮",
-      "desc": "巨木城的公会贴着一张请托：最近镇上做巨木菌菇浓汤缺这一味本地料，谁手里攒够了树皮（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "巨木城的公会贴着一张请托：最近镇上做巨木菌菇浓汤缺这一味本地料，谁手里攒够 30 份「树皮」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "deercreek",
@@ -3265,7 +3265,7 @@ export default {
       "kind": "local",
       "city": "pinewind",
       "title": "玛卡镇的药草",
-      "desc": "玛卡镇的公会贴着一张请托：最近镇上做玛卡林露煎茶缺这一味本地料，谁手里攒够了药草（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "玛卡镇的公会贴着一张请托：最近镇上做玛卡林露煎茶缺这一味本地料，谁手里攒够 30 份「药草」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "pinewind",
@@ -3318,7 +3318,7 @@ export default {
       "kind": "local",
       "city": "manaliaacad",
       "title": "马纳利亚学园城的幽暗粉",
-      "desc": "马纳利亚学园城的公会贴着一张请托：最近镇上做夜读醒神糖饮缺这一味本地料，谁手里攒够了幽暗粉（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "马纳利亚学园城的公会贴着一张请托：最近镇上做夜读醒神糖饮缺这一味本地料，谁手里攒够 30 份「幽暗粉」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "manaliaacad",
@@ -3371,7 +3371,7 @@ export default {
       "kind": "local",
       "city": "stonestep",
       "title": "法拉镇的白铃兰",
-      "desc": "法拉镇的公会贴着一张请托：最近镇上做法拉花露蜜饮缺这一味本地料，谁手里攒够了白铃兰（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "法拉镇的公会贴着一张请托：最近镇上做法拉花露蜜饮缺这一味本地料，谁手里攒够 30 份「白铃兰」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "stonestep",
@@ -3424,7 +3424,7 @@ export default {
       "kind": "local",
       "city": "bluebay",
       "title": "卡米希尔平原的金穗麦",
-      "desc": "卡米希尔平原的公会贴着一张请托：最近镇上做金穗蜂蜜热饮缺这一味本地料，谁手里攒够了金穗麦（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "卡米希尔平原的公会贴着一张请托：最近镇上做金穗蜂蜜热饮缺这一味本地料，谁手里攒够 30 份「金穗麦」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "bluebay",
@@ -3477,7 +3477,7 @@ export default {
       "kind": "local",
       "city": "saltlake",
       "title": "卡伦西亚山谷的晶簇",
-      "desc": "卡伦西亚山谷的公会贴着一张请托：最近镇上做晶谷清泉冷萃缺这一味本地料，谁手里攒够了晶簇（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "卡伦西亚山谷的公会贴着一张请托：最近镇上做晶谷清泉冷萃缺这一味本地料，谁手里攒够 15 份「晶簇」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "saltlake",
@@ -3530,7 +3530,7 @@ export default {
       "kind": "local",
       "city": "greenstone",
       "title": "霜脊山谷的冰棱",
-      "desc": "霜脊山谷的公会贴着一张请托：最近镇上做雪谷热莓饮缺这一味本地料，谁手里攒够了冰棱（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "霜脊山谷的公会贴着一张请托：最近镇上做雪谷热莓饮缺这一味本地料，谁手里攒够 30 份「冰棱」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "greenstone",
@@ -3583,7 +3583,7 @@ export default {
       "kind": "local",
       "city": "goldwheat",
       "title": "艾尔米西亚湖的银露",
-      "desc": "艾尔米西亚湖的公会贴着一张请托：最近镇上做湖光月露茶缺这一味本地料，谁手里攒够了银露（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "艾尔米西亚湖的公会贴着一张请托：最近镇上做湖光月露茶缺这一味本地料，谁手里攒够 30 份「银露」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "goldwheat",
@@ -3636,7 +3636,7 @@ export default {
       "kind": "local",
       "city": "skyport",
       "title": "卡拉米尔云港的古代齿轮",
-      "desc": "卡拉米尔云港的公会贴着一张请托：最近镇上做空港云汽特饮缺这一味本地料，谁手里攒够了古代齿轮（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "卡拉米尔云港的公会贴着一张请托：最近镇上做空港云汽特饮缺这一味本地料，谁手里攒够 30 份「古代齿轮」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "skyport",
@@ -3689,7 +3689,7 @@ export default {
       "kind": "local",
       "city": "anvil",
       "title": "夜空遗迹的星砂",
-      "desc": "夜空遗迹的公会贴着一张请托：最近镇上做遗迹星辉露缺这一味本地料，谁手里攒够了星砂（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "夜空遗迹的公会贴着一张请托：最近镇上做遗迹星辉露缺这一味本地料，谁手里攒够 15 份「星砂」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "anvil",
@@ -3742,7 +3742,7 @@ export default {
       "kind": "local",
       "city": "lampwick",
       "title": "夜星湾的珍珠贝",
-      "desc": "夜星湾的公会贴着一张请托：最近镇上做星湾海味浓汤缺这一味本地料，谁手里攒够了珍珠贝（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "夜星湾的公会贴着一张请托：最近镇上做星湾海味浓汤缺这一味本地料，谁手里攒够 30 份「珍珠贝」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "lampwick",
@@ -3795,7 +3795,7 @@ export default {
       "kind": "local",
       "city": "cloudtop",
       "title": "云顶湖的冰棱",
-      "desc": "云顶湖的公会贴着一张请托：最近镇上做云顶暖身甜汤缺这一味本地料，谁手里攒够了冰棱（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "云顶湖的公会贴着一张请托：最近镇上做云顶暖身甜汤缺这一味本地料，谁手里攒够 30 份「冰棱」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "cloudtop",
@@ -3848,7 +3848,7 @@ export default {
       "kind": "local",
       "city": "gullport",
       "title": "卡拉米特浮岛的香柏木",
-      "desc": "卡拉米特浮岛的公会贴着一张请托：最近镇上做匠人坚果麦包缺这一味本地料，谁手里攒够了香柏木（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "卡拉米特浮岛的公会贴着一张请托：最近镇上做匠人坚果麦包缺这一味本地料，谁手里攒够 30 份「香柏木」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "gullport",
@@ -3901,7 +3901,7 @@ export default {
       "kind": "local",
       "city": "duneport",
       "title": "希米尔德浮岛的红罂粟",
-      "desc": "希米尔德浮岛的公会贴着一张请托：最近镇上做花海花露蜜露缺这一味本地料，谁手里攒够了红罂粟（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
+      "desc": "希米尔德浮岛的公会贴着一张请托：最近镇上做花海花露蜜露缺这一味本地料，谁手里攒够 30 份「红罂粟」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。",
       "trigger": {
         "kind": "place",
         "city": "duneport",
@@ -4276,7 +4276,7 @@ export default {
       [
         "mysticmine",
         "stonestepmine",
-        "acadcourt"
+        "stonesteprail"
       ],
       [
         "火",
@@ -4294,9 +4294,9 @@ export default {
       75,
       3,
       [
-        "acadcourt",
-        "mosstonelake",
-        "mirrorlake"
+        "deercreektrail",
+        "gullportruin",
+        "acadstone"
       ],
       [
         "火",
@@ -4314,9 +4314,9 @@ export default {
       75,
       3,
       [
-        "stonestepmine",
-        "pinewindspring",
-        "greenstonesnow"
+        "goldwheatlake",
+        "lampwickbay",
+        "stonestepmine"
       ],
       [
         "火",
@@ -4336,7 +4336,7 @@ export default {
       [
         "stonestepflowerplain",
         "pinewindgrove",
-        "pinewindgate"
+        "stonestepgrove"
       ],
       [
         "火",
@@ -4356,7 +4356,7 @@ export default {
       [
         "stonesteprail",
         "ambermine",
-        "mosstonestone"
+        "dungeon"
       ],
       [
         "火",
@@ -4374,9 +4374,9 @@ export default {
       75,
       3,
       [
-        "greenstoneice",
         "saltlakepool",
-        "greenstonetor"
+        "greenstoneice",
+        "lampwicknightlake"
       ],
       [
         "冰",
@@ -4396,7 +4396,7 @@ export default {
       [
         "amberlumber",
         "greenstonesnow",
-        "greenstonetor"
+        "bluebaygarden"
       ],
       [
         "冰",
@@ -4415,8 +4415,8 @@ export default {
       3,
       [
         "skyportdock",
-        "pinewindbowl",
-        "duneportgarden"
+        "duneportviolet",
+        "duneportglen"
       ],
       [
         "光",
@@ -4435,8 +4435,8 @@ export default {
       3,
       [
         "skyportyard",
-        "greenstonesummit",
-        "duneportcrystal"
+        "saltlakevein",
+        "greenstonesummit"
       ],
       [
         "光",
@@ -4454,9 +4454,9 @@ export default {
       75,
       3,
       [
-        "pinewindgrove",
         "pinewindspring",
-        "pinewindbowl"
+        "pinewindgrove",
+        "acadlake"
       ],
       [
         "光",
@@ -4474,9 +4474,9 @@ export default {
       75,
       3,
       [
-        "acadstone",
         "bluebayruins",
-        "anvilsteps"
+        "acadstone",
+        "anvilgate"
       ],
       [
         "光",
@@ -4496,7 +4496,7 @@ export default {
       [
         "lampwickreef",
         "saltlakepool",
-        "lampwicklight"
+        "lampwickbay"
       ],
       [
         "魔",
@@ -4516,7 +4516,7 @@ export default {
       [
         "pinewinddarkforest",
         "saltlakegrotto",
-        "moundmirror"
+        "acadlawn"
       ],
       [
         "魔",
@@ -4535,8 +4535,8 @@ export default {
       3,
       [
         "moundmirror",
-        "pinewindgate",
-        "goldwheatfield"
+        "stonestepgrove",
+        "bluebaygarden"
       ],
       [
         "魔",
@@ -4555,8 +4555,8 @@ export default {
       3,
       [
         "pinewinddarkforest",
-        "anvilnightforest",
-        "pinewindbowl"
+        "gullportruin",
+        "anvilnightforest"
       ],
       [
         "魔",
@@ -4574,9 +4574,9 @@ export default {
       75,
       3,
       [
+        "pinewinddarkforest",
         "dragonsleep",
-        "mosstoneswamp",
-        "deercreekferry"
+        "mosstoneswamp"
       ],
       [
         "魔",
@@ -4594,9 +4594,9 @@ export default {
       75,
       3,
       [
-        "duneportgarden",
-        "amberpeak",
-        "anvilbridge"
+        "lampwicknightlake",
+        "bluebaypond",
+        "goldwheatlake"
       ],
       [
         "星",
@@ -4614,9 +4614,9 @@ export default {
       75,
       3,
       [
-        "goldwheatfield",
         "acadlawn",
-        "moonforest"
+        "goldwheatfield",
+        "skyportdock"
       ],
       [
         "风",
@@ -4636,7 +4636,7 @@ export default {
       [
         "lampwicklight",
         "lampwickreef",
-        "acadhighland"
+        "goldwheatfall"
       ],
       [
         "海",
@@ -4655,8 +4655,8 @@ export default {
       3,
       [
         "goldwheatfall",
-        "saltlakeferry",
-        "deercreekferry"
+        "lampwicknightlake",
+        "gullportdock"
       ],
       [
         "风",
@@ -4676,7 +4676,7 @@ export default {
       [
         "skyportyard",
         "bluebaymill",
-        "acadcourt"
+        "gullportdock"
       ],
       [
         "风",
@@ -4696,7 +4696,7 @@ export default {
       [
         "cloudtopcave",
         "saltlakegrotto",
-        "duneportcrystal"
+        "saltlakevein"
       ],
       [
         "魔",
@@ -4714,9 +4714,9 @@ export default {
       85,
       4,
       [
+        "duneportcrystal",
         "acadmanalialake",
-        "goldwheatemiria",
-        "anvilnightforest"
+        "goldwheatemiria"
       ],
       [
         "魔",
@@ -4736,7 +4736,7 @@ export default {
       [
         "barn",
         "greenhollow",
-        "mosstonepier"
+        "mosstonelake"
       ],
       [
         "谷",
@@ -4754,9 +4754,9 @@ export default {
       70,
       2,
       [
+        "mosstonelake",
         "deercreekbridge",
-        "spring",
-        "island"
+        "mosstonepier"
       ],
       [
         "水",
@@ -4794,9 +4794,9 @@ export default {
       70,
       2,
       [
+        "deercreekmush",
         "lampwicknightforest",
-        "pinewindgate",
-        "shallowbank"
+        "deercreeklog"
       ],
       [
         "菌",
@@ -4815,8 +4815,8 @@ export default {
       2,
       [
         "deercreekcreek",
-        "greenstoneice",
-        "lighthouse"
+        "lighthouse",
+        "shallowbank"
       ],
       [
         "水",
@@ -4834,9 +4834,9 @@ export default {
       70,
       2,
       [
-        "greenstonetor",
-        "lakeshore",
-        "oldwall"
+        "amberlumber",
+        "deercreekmush",
+        "meadow"
       ],
       [
         "木",
@@ -4876,7 +4876,7 @@ export default {
       [
         "bluebayfield",
         "bluebaymill",
-        "stonestepflowerplain"
+        "duneportviolet"
       ],
       [
         "风",
@@ -4894,9 +4894,9 @@ export default {
       75,
       3,
       [
-        "anvilsteps",
-        "stonestepkiln",
-        "greenstonealtar"
+        "acadhighland",
+        "skyportvault",
+        "anvilpillars"
       ],
       [
         "光",
@@ -4936,7 +4936,7 @@ export default {
       [
         "gullportfall",
         "anvilbridge",
-        "cloudtopridge"
+        "skyportvault"
       ],
       [
         "石",
@@ -4955,8 +4955,8 @@ export default {
       3,
       [
         "acadlake",
-        "lampwicknightlake",
-        "duneportflowerfall"
+        "goldwheatlake",
+        "lampwickbay"
       ],
       [
         "花",
@@ -4974,7 +4974,7 @@ export default {
       75,
       3,
       [
-        "bluebaypond",
+        "duneportglen",
         "mirrorlake",
         "pinefoot"
       ],
@@ -5158,7 +5158,7 @@ export default {
       "grass2"
     ],
     "thunderspider": [
-      "ore2",
+      "silkspider2",
       "grass2",
       "scrap1"
     ],

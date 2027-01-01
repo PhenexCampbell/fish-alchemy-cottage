@@ -27,6 +27,7 @@
 // 2026-12-03：任务链的条件判定接进 tasks.mjs 的 taskProgress（它零 import，不会成环），
 // 这样「搜集素材 / 通关副本 / 打倒怪物 / 累计完成委托」四种口径都能直接复用。
 import { taskProgress } from "./tasks.mjs";
+import { CITY_STORY_CHAINS } from "./citystory-data.mjs";
 
 
 // 交东西的判据：每条 need 是一个 { test(good) → bool, count, distinct }
@@ -472,6 +473,11 @@ export const QUEST_CHAINS = [
   },
 ];
 
+// 2027-01-01 方案②：21 城专属小剧情链（id 以 citystory_ 开头，走普通公会面板）
+for (const c of CITY_STORY_CHAINS) {
+  if (!QUEST_CHAINS.some((x) => x.id === c.id)) QUEST_CHAINS.push(c);
+}
+
 const CHAIN_BY_ID = new Map(QUEST_CHAINS.map((c) => [c.id, c]));
 
 
@@ -537,9 +543,9 @@ const OFFICE_BY_CITY = {
   skyport: { cityName: "卡拉米尔云港", officeName: "空港船坞" },
 };
 /** 这条线是不是「校长室线」（只能在学园城的校长办公室接/交）。 */
-export const isPrincipalChain = (chain) => !!chain && (chain.id === "clover" || chain.id === "acad" || chain.needCity === "manaliaacad");
+export const isPrincipalChain = (chain) => !!chain && (chain.id === "clover" || chain.id === "acad" || (chain.needCity === "manaliaacad" && !String(chain.id || "").startsWith("citystory_")));
 /** 这条线是不是「船坞线」（只能在云港的空港船坞接/交）。 */
-export const isShipyardChain = (chain) => !!chain && (chain.id === "airship" || chain.needCity === "skyport");
+export const isShipyardChain = (chain) => !!chain && (chain.id === "airship" || (chain.needCity === "skyport" && !String(chain.id || "").startsWith("citystory_")));
 /** 校长室线的接取/交付额外要求：人就在学园城（在校长办公室逛过一次会 noteHere，这里只认据点城）。 */
 export function atPrincipalOffice(w, chain) {
   if (isShipyardChain(chain)) {

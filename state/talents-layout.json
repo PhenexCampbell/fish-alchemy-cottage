@@ -82,9 +82,9 @@
      "row": 0,
      "icon": "talent-combat_slot7",
      "note": "",
-     "desc": "每场战斗开始时回复5%体力",
-     "placeholder": true,
-     "reqText": "空槽位（还没接效果，可以在编辑器里改名写说明）"
+     "desc": "战斗一开始就热血上头。开场回 8% 体力上限，每回合再回 4%。",
+     "placeholder": false,
+     "reqText": "点数够了就能点"
     },
     {
      "id": "combat_slot8",

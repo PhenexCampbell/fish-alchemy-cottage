@@ -4,10 +4,11 @@
 // 这样事件、播报、存档全和手动操作完全一致。
 import { MATERIALS, recipe, lootTableOf, recipeComponents, SCROLL_INK, mainTagSlot, recipeTier } from "./alchemy.mjs";
 import { MENU, dailySupply } from "./catalog.mjs";
-import { commissionList, noSellReason, shop, stall } from "./workshop.mjs";
+import { commissionList, noSellReason, shop, stall, questPanel } from "./workshop.mjs";
+import { claimCheck, taskById, taskPanel, hereNow } from "./tasks.mjs";
 import { SEEDS } from "./garden.mjs";
 import { PLACES } from "./places.mjs";
-import { ensureLevels, tierOfLevel, tierMinLevel } from "./levels.mjs";
+import { ensureLevels, tierOfLevel } from "./levels.mjs";
 import { CITY } from "./city.mjs";
 import { regionPlace, isLiveSpot } from "./region.mjs";
 
@@ -168,6 +169,11 @@ export function planHomeWork(w, now) {
   if (w.travel.current) return null; // 还在路上
   if (w.energy != null && Number(w.energy) < 20) return null; // 太累了先歇着
 
+  // ⓪-a 低心情先休息恢复，避免后续任何动作在低心情下空转（与 work 心情门槛一致）。
+  if ((w.mood?.value ?? 60) < 20) {
+    return { type: "activity", args: { name: "rest" } };
+  }
+
   // ⓪ 冰箱里没有主食了：先补一份。跳过这条的话，凡是单程 ≥45 分钟的远路
   //    都会被核心以「走这么远得给她带份饭」拒掉，远行概率永远上不去
   //    （2026-11-09 实测：冰箱只剩汤和饮料，模型连续 4 次选对岸小岛全被拒）。
@@ -281,6 +287,31 @@ export function planHomeWork(w, now) {
     }
   }
 
+  // ②-b 推进已接的任务（taskPanel current 里 ready 的）与具名任务链（2027-01-01 sim-life 修复：
+  // 原 autopilot 完全不管 tasks/questLines，导致 30 天只交 0~2 个任务）。
+  try {
+    const tp = taskPanel(w, w.base || "salin");
+    for (const t of tp.current) {
+      if (t.status !== "ready") continue;
+      const full = taskById(t.id);
+      if (!full) continue;
+      const here = hereNow(w, now);
+      const chk = claimCheck(w, full, here);
+      if (chk.ok) return { type: "task_claim", args: { id: t.id } };
+      if (t.turnIn?.kind === "place" && t.turnIn.city === (w.base || "salin") && t.turnIn.place && here?.place !== t.turnIn.place) {
+        return { type: "city_visit", args: { place: t.turnIn.place } };
+      }
+    }
+    for (const q of questPanel(w)) {
+      if (!q.accepted || q.sealed) continue;
+      const cur = (q.stages || []).find((st) => st.current);
+      if (!cur || !cur.ready) continue;
+      if (q.principal && w.base !== "manaliaacad") continue;
+      if (q.shipyard && w.base !== "skyport") continue;
+      return { type: "quest_turnin", args: { chainId: q.id } };
+    }
+  } catch {}
+
   // ③ 存货太多了：卖一两件换钱（装备中的、已上架的不动）
   const equipped = new Set(Object.values(s.equipment).filter(Boolean));
   // 2026-12-24 鱼鱼反馈 fb:my0vudk9：工具栏里装着的采集工具被这一条当「存货」卖掉了，
@@ -297,6 +328,7 @@ export function planHomeWork(w, now) {
       g.price == null &&
       !inBar.has(g.uid) &&
       !isToolGood(g) &&
+      !String(g.uid || "").startsWith("test-") &&
       !noSell(g),
   );
   if (spare.length > 3) {
@@ -310,6 +342,12 @@ export function planHomeWork(w, now) {
   // 门槛 80 金币：够买一包素材/一两种种子，说明还没到要打工的地步。
   const gold = Number(s.gold) || 0;
   const hasOrder = list.length > 0;
+  const moodVal = w.mood?.value ?? 60;
+  // 2027-01-01 sim-life 修复：低心情（<25）去打工必被「提不起劲」拒绝（仿真 30 天撞了 405 次），
+  // 心情低时改去休息/睡觉回血回心情，不要反复空转 work。
+  if (moodVal < 25) {
+    return { type: "activity", args: { name: (w.energy || 0) < 60 ? "sleep" : "rest" } };
+  }
   if (gold < 80 && !hasOrder && (w.energy || 0) >= 30) {
     return { type: "work", args: {} };
   }

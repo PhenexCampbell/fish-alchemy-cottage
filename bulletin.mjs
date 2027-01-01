@@ -275,5 +275,13 @@ export async function buildBulletin(stage, data = {}, snap = {}) {
     };
   }
 
+  if (stage === "title") {
+    return {
+      text: data.quote ? `✨ 获得新称号「${data.titleName}」——${data.quote}` : `✨ 意外之喜：我解锁了新称号「${data.titleName}」！`,
+      image: null,
+      key: "title",
+    };
+  }
+
   return { text: "", key: stage };
 }

@@ -52,17 +52,16 @@ import {
   tierOfLevel,
   tierMinLevel,
   TIER_LABEL,
-  TIER_KEY,
   MAX_LEVEL,
 } from "./levels.mjs";
 // 技能树的「位置 / 阶位 / 前置」是编辑器摆的（2026-11-19 用户 m01884），
 // 这里只读不移，布局文件不存在就一切照老规则走。
 import { layoutNodeOf, layoutRaw, layoutTierOf } from "./skilltree-runtime.mjs";
-// 2026-11-20 用户 m09721：布局文件里存的 reqText 是「上次保存时」算的，而且当时
-// describeReq 会把作者备注（node.note）也拼进去 —— 前端「前置」那行就变成了
-// 「等级 20 级 · 本轮物理伤害+10%防御-10%」，把说明当成了条件。
-// withReqText() 每次都按当前节点现算，所以这里改用 layoutOf() 拿重算过的 reqText。
-import { layoutOf } from "./skilltree-data.mjs";
+// 布局的分组常量 / describeReq 下沉到 skilltree-layout-base.mjs（无环基础模块），
+// 这样 progress ↔ skilltree-data 之间不再互相 import。
+// 2026-11-20 用户 m09721：布局里的 reqText 用 describeReq 现算，别读上次保存的旧句。
+import { TREE_GROUPS, GROUP_LABEL, describeReq } from "./skilltree-layout-base.mjs";
+export { TREE_GROUPS, GROUP_LABEL, describeReq };
 // 2026-11-24 用户 m04487：累计成就点里程碑额外发战斗点/炼金点，点池要把它算进去。
 import { achievementBonusPoints } from "./achievements.mjs";
 // 2026-11-24 用户 #e0b58f88：任务奖励也发战斗点/炼金点，记在 w.tasks.points 里，一并加进点池。
@@ -123,16 +122,6 @@ export function seriesAliasesOf(id) {
 //    ② 炼金加成（炼金精通 / 锻造）
 //    ③ 采集加成（矿工直觉 / 钓鱼老手 / 辨草）
 //   加成类技能也在炼金列里，但花的是**炼金点**（不是战斗点）。
-export const TREE_GROUPS = ["combat", "element", "life", "star", "alchemy"];
-
-export const GROUP_LABEL = {
-  combat: "战斗",
-  element: "元素",
-  life: "生命",
-  star: "星空",
-  alchemy: "炼金",
-};
-
 // 战斗点能点的四组（炼金单算，花炼金点）
 const BATTLE_GROUPS = new Set(["combat", "element", "life", "star"]);
 
@@ -277,7 +266,7 @@ export const ALCHEMY_TREE = (() => {
     if (isAchievementRecipe(id)) continue;
     // 2026-12-03 用户 m05725「技能树外的各种小配方，还有独立的配方」：
     // shopOnly（配方小铺才卖）/ smithOnly（铁匠铺才卖）一律不进树，否则它们会占炼金点。
-    if (r[5]?.shopOnly || r[5]?.smithOnly) continue;
+    if (r[5]?.shopOnly || r[5]?.smithOnly || r[5]?.shopShelfOnly) continue;
     // creditOnly（学园学分兑换专属）同样不进树。
     if (r[5]?.creditOnly) continue;
     if (r[5]?.ingot || r[5]?.component) continue;
@@ -310,7 +299,7 @@ export const QUEST_RECIPES = (() => {
   for (const r of CLOVER_VARIANT_ROWS) if (isQuestOnlyRecipe(r[0])) out.push(r[0]);
   // 再从装饰里挑最贵的 8% 挂到任务上（原本就这么分）
   // 2026-12-31：模型 B 的 localShop 地方小物归本城公会小卖部售卖，不占「最贵 8% 任务专属装饰」名额
-  const decor = DECOR_RECIPES.filter((id) => !RECIPES.find((r) => r[0] === id)?.[5]?.localShop).map((id) => ({
+  const decor = DECOR_RECIPES.filter((id) => !RECIPES.find((r) => r[0] === id)?.[5]?.localShop && !/^curio_exp[34]_/.test(id)).map((id) => ({
     id,
     value: RECIPES.find((r) => r[0] === id)?.[4] || 0,
   }));
@@ -342,7 +331,7 @@ export const RECIPE_SOURCE = (() => {
   // 2026-12-03（用户 m05725）：不进技能树的两种「独立配方」——
   // shopOnly 只上配方小铺、smithOnly 只上铁匠铺。放在 achievement 之前，让成就仍可覆盖。
   for (const r of RECIPES) {
-    if (r[5]?.shopOnly) m[r[0]] = { source: "shop", node: "shop" };
+    if (r[5]?.shopOnly || r[5]?.shopShelfOnly) m[r[0]] = { source: "shop", node: "shop" };
     else if (r[5]?.smithOnly) m[r[0]] = { source: "smith", node: "smith" };
   }
   // 学园学分兑换（2026-12-26 用户 m02307）：creditOnly 的 8 件只走校长室学分兑换，
@@ -646,7 +635,34 @@ function layoutRecipeReqCheck(w, key) {
 }
 
 // ── 七、对外快照（给 UI 用） ─────────────────────────────
+// 2027-01-01 性能：treeSnapshot 单次 ~950ms（600+ 节点逐个 canLearn/canUnlock，
+// 内部反复重算 pointsOf → achievementBonusPoints / taskBonusPoints），导致 publicWorkshop
+// 每次 1.2s+。按影响结果的输入字段做缓存（布局 mtime + 已学/已解锁/已知配方 + 等级 + 点数），
+// 返回深拷贝防止调用方改坏缓存。
+let _treeSnapCache = { key: "", val: null };
+function _treeSnapKey(w) {
+  const s = w?.workshop || {};
+  const p = pointsOf(w);
+  return JSON.stringify([
+    layoutRaw()?.layoutAt || 0,
+    p.battle.total, p.battle.spent, p.alchemy.total, p.alchemy.spent,
+    w?.levels?.battle?.level || 1, w?.levels?.alchemy?.level || 1,
+    s.skills || [], s.alchemyNodes || [], s.known || [],
+    s.talents || {}, s.attrs || {}, s.quests || [],
+  ]);
+}
+
 export function treeSnapshot(w) {
+  const key = _treeSnapKey(w);
+  if (_treeSnapCache.val && _treeSnapCache.key === key) {
+    return structuredClone(_treeSnapCache.val);
+  }
+  const out = _treeSnapshotUncached(w);
+  _treeSnapCache = { key, val: out };
+  return structuredClone(out);
+}
+
+function _treeSnapshotUncached(w) {
   const s = w?.workshop || {};
   const learned = new Set(s.skills || []);
   const unlocked = new Set(s.alchemyNodes || []);
@@ -655,21 +671,22 @@ export function treeSnapshot(w) {
   // 前端按它排版；没布局时这几个字段是 undefined，前端照老路子按阶位排。
   const lay = layoutRaw();
   // 与 lay 同源、但 reqText 是按当前 req 现算的那一份（见文件头 import 的说明）。
-  const fresh = (() => {
-    try {
-      return layoutOf();
-    } catch {
-      return null;
-    }
-  })();
+  // 前置说明直接按当前 req 现算（describeReq 来自无环基础模块
+  // skilltree-layout-base.mjs），等价于 skilltree-data.mjs 的 layoutOf() 里
+  // withReqText() 的重算结果，且不依赖 skilltree-data 的缓存与迁移逻辑。
+  const freshNodes = lay?.nodes || null;
+  const reqTextOf = (id) => {
+    const n = freshNodes?.[id];
+    if (!n) return "";
+    return describeReq(n, freshNodes);
+  };
   const place = (id) => {
     const l = lay && lay.nodes && lay.nodes[id];
     if (!l) return {};
-    const freshNode = fresh && fresh.nodes ? fresh.nodes[id] : null;
     return {
       col: l.col,
       row: l.row,
-      reqText: (freshNode && freshNode.reqText) || l.reqText || "",
+      reqText: reqTextOf(id) || l.reqText || "",
       // 2026-11-20 用户 m07616「前置连接线不清晰，查考编辑器的UI」：
       // 前端要照编辑器那样画折线+箭头，就得知道「谁接在谁后面」。
       // 布局文件里每个节点都带 req（prev / prevFrom / skills），原来这里只吐 reqText

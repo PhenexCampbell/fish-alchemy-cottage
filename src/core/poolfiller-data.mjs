@@ -502,12 +502,15 @@ export default {
     ],
     "lampwicknightlake": [
       "foec_frostbud",
-      "foec_snowshrimp"
+      "foec_snowshrimp",
+      "holyslime"
     ],
     "fishspot": [
       "foec_rivershrimp",
       "foec_silverfish",
-      "foec_dewfairy"
+      "foec_dewfairy",
+      "bee",
+      "mudslime"
     ],
     "deercreekcreek": [
       "foec_rivershrimp",
@@ -515,7 +518,8 @@ export default {
     ],
     "deercreekbridge": [
       "foec_rivershrimp",
-      "foec_crayfish"
+      "foec_crayfish",
+      "mudslime"
     ],
     "deercreekferry": [
       "foec_rivershrimp"
@@ -537,11 +541,13 @@ export default {
       "foec_silverfish"
     ],
     "shallowbank": [
-      "foec_crayfish"
+      "foec_crayfish",
+      "mushroomgnat"
     ],
     "saltlakepool": [
       "foec_crayfish",
-      "foec_snowshrimp"
+      "foec_snowshrimp",
+      "iceslime"
     ],
     "lighthouse": [
       "foec_crayfish",
@@ -598,7 +604,8 @@ export default {
     ],
     "stonesteprail": [
       "foec_scrapimp",
-      "foec_bronzebug"
+      "foec_bronzebug",
+      "foec_cliffbug"
     ],
     "goblin": [
       "foec_scrapimp",
@@ -635,7 +642,8 @@ export default {
       "foec_mossotter"
     ],
     "reedmarsh": [
-      "foec_mossotter"
+      "foec_mossotter",
+      "eel"
     ],
     "redridge": [],
     "dragonsleep": [],
@@ -727,6 +735,7 @@ export default {
   "foeReach": {
     "foec_sporeling": [
       "meadow",
+      "oldwall",
       "deercreekmush",
       "mosstonebackwoods",
       "pinewindbowl",
@@ -734,7 +743,7 @@ export default {
     ],
     "foec_sproutbud": [
       "greenhollow",
-      "oldwall",
+      "deercreekmush",
       "stonestepgrove",
       "bluebaygarden",
       "goldwheatfield",
@@ -807,8 +816,8 @@ export default {
       "cliffbeach",
       "oldwall",
       "mosstonestone",
-      "amberlumber",
       "deercreektrail",
+      "gullportruin",
       "bluebayruins"
     ],
     "foec_scrapimp": [
@@ -829,9 +838,7 @@ export default {
       "acadstone",
       "greenstonesnow",
       "greenstoneice",
-      "goldwheatfall",
       "anvilsteps",
-      "gullportruin",
       "acadhighland"
     ],
     "foec_bronzebug": [
@@ -853,7 +860,8 @@ export default {
       "redcliff",
       "cliffbeach",
       "foothill",
-      "deercreektrail"
+      "deercreektrail",
+      "stonesteprail"
     ],
     "foec_dewfairy": [
       "spring",
@@ -862,10 +870,12 @@ export default {
       "oldwall",
       "fishspot",
       "mosstonelake",
-      "lampwickbay"
+      "lampwicklight"
     ],
     "foec_mossotter": [
+      "spring",
       "mirrorlake",
+      "lakeshore",
       "mosstonepier",
       "mosstoneswamp"
     ]

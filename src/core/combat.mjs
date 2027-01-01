@@ -9,7 +9,7 @@ import { PLACES } from "./places.mjs";
 // 怪物图鉴的「出没地」原来直接印 e[9] 里的全部地点名，其中 45 处是底图上
 // 早撤掉的死点（沉塔遗迹之类）。判据统一走 region.isLiveSpot()。
 import { isLiveSpot } from "./region.mjs";
-import { vitalsMax, pickVital, costVital, costVitals } from "./vitals.mjs";
+import { vitalsMax, pickVital, costVitals } from "./vitals.mjs";
 import { MAX_TIER } from "./levels.mjs";
 
 // 攻防与怪物同比例缩小至 1/10 时，减伤常数必须同步缩放；否则防御收益会被放大十倍。
@@ -247,7 +247,7 @@ export const ENEMIES = [
   ["beast", "霜原巨兽", 7440, 530, 60, 220, 80, 60, 6, ["frostridge", "kassnow"], ["兽", "冰", "毛"]],
   ["yeti", "雪线雪怪", 8410, 580, 160, 200, 120, 50, 6, ["frostridge", "kassnow"], ["冰", "兽", "毛"]],
   ["warden", "湖心守望者", 8020, 380, 450, 180, 180, 70, 6, ["mirrorlake", "lakeshore"], ["水", "鱼", "魔"]],
-  ["tower", "塔灵·奥瑞", 8890, 480, 420, 200, 200, 90, 7, ["sunkentower"], ["灵", "魔", "星辉"]],
+  ["tower", "塔灵·奥瑞", 8890, 480, 420, 200, 200, 90, 7, ["sunkentower", "greenstonealtar"], ["灵", "魔", "星辉"]],
   ["wyvern", "霜翼飞龙", 8800, 610, 320, 160, 140, 120, 7, ["dragonsleep", "frostridge"], ["龙", "冰", "羽"]],
   ["dragonlord", "龙眠守望", 23630, 550, 410, 300, 240, 100, 10, ["dragonsleep"], ["龙", "魔", "星辉"]],
   // ── 变种怪（用户 m05364）────────────────────────────────────────────
@@ -882,13 +882,21 @@ export const TIER_NORM = {
 
 // 各阶「怪自己」的中位数（用来保留同阶内部的强弱差异：血厚的那只还是厚，只是整阶被归一到目标档）
 export const TIER_MEDIAN = {
-  1: { hp: 1330, atk: 170, mag: 70 },
-  2: { hp: 6050, atk: 220, mag: 80 },
-  3: { hp: 5800, atk: 420, mag: 160 },
-  4: { hp: 21750, atk: 530, mag: 370 },
-  5: { hp: 30500, atk: 700, mag: 480 },
-  6: { hp: 35400, atk: 860, mag: 660 },
+  1: { hp: 1300, atk: 170, mag: 80, def: 30, mdef: 20 },
+  2: { hp: 6000, atk: 240, mag: 80, def: 60, mdef: 40 },
+  3: { hp: 5850, atk: 420, mag: 160, def: 140, mdef: 120 },
+  4: { hp: 21800, atk: 530, mag: 420, def: 280, mdef: 260 },
+  5: { hp: 30500, atk: 700, mag: 520, def: 340, mdef: 300 },
+  6: { hp: 35400, atk: 860, mag: 660, def: 560, mdef: 480 },
 };
+
+// 2027-01-01 斩杀线血量基准（替代旧 norm.hp=205 导致高血怪跨过 T1「7 刀重击线」）：
+// T1 玩家 HP≈104、每刀重击≈25，7 刀斩杀线约 166；旧公式把 foec_/T2 怪归一到 193~264，
+// 多打一刀的 1 回合里玩家先被打死（后山胜率 1%、meadow 内 foec 胜率 2%）。
+// 把地点阶归一目标血降到 7 刀线以内（T1=156、T2=570），并把 def/mdef 也按地点阶归一，
+// 跨阶混池（如 T2 山羊混进 T1 后山）额外乘 0.95 收敛。
+const PLACE_HP_TARGET = { 1: 156, 2: 570, 3: 1240, 4: 3200, 5: 5500, 6: 9200 };
+const PLACE_DEF_NORM = { 1: 2.2, 2: 6.5, 3: 12.5, 4: 24, 5: 32, 6: 44 };
 
 // 头目倍率（按阶）：1.8 会让高阶头目直接顶到 12 回合上限判负（t3 实测只剩 6% 胜率），
 // 1.2 又太软（全程 100% 胜率，头目没有存在感）。
@@ -1001,24 +1009,26 @@ export function rollEncounter(place, stats, rand = Math.random, factor = 1, forc
   // 下限 0.05 → 0.005（2026-11-24）：一阶点允许抽到二阶怪，`TIER_NORM[1].hp/TIER_MEDIAN[2].hp`
   // 只有 150/6050=0.0248，被 0.05 兜住 ⇒ 那只怪拿到 418 血（一阶标定 150 的 2.8 倍），
   // 真实存档里就出现了「附近森林 1~3 回合秒杀、低语森林 418 血打不动」的同阶断层。
-  const hpK = clampK(norm.hp / Math.max(1, ownBase.hp), 0.005, 40);
-  // 攻/魔：**不拿怪的原值当基数**（原值是按另一套尺度写死的，直接比会被夹死）。
-  // 改成「相对同阶中位偏强/偏弱」，只给 ±30% 的个体差异，绝对值完全由 TIER_NORM 说了算。
-  const atkFit = clampK((picked[3] || 1) / Math.max(1, ownBase.atk), 0.7, 1.3);
-  const magFit = clampK((picked[4] || 1) / Math.max(1, ownBase.mag), 0.7, 1.3);
-  const hp = Math.round(picked[2] * hpK * (boss ? bK.hp : 1));
+  const hpTarget = PLACE_HP_TARGET[placeTier] || norm.hp;
+  const hpFit = clampK((picked[2] || ownBase.hp) / Math.max(1, ownBase.hp), 0.85, 1.12);
+  const crossMul = ownTier > placeTier ? 0.95 : 1;
+  const atkFit = clampK((picked[3] || 1) / Math.max(1, ownBase.atk), 0.85, 1.15);
+  // 物理型怪（原 mag≈0）不蹭 0.7 魔攻保底；法攻怪保持相对中位的差异
+  const rawMagRatio = (picked[4] || 0) / Math.max(1, ownBase.mag);
+  const magFit = rawMagRatio < 0.35 ? 0.55 : clampK(rawMagRatio, 0.8, 1.15);
+  const hp = Math.round(hpTarget * hpFit * crossMul * (boss ? bK.hp : 1));
+  const defBase = PLACE_DEF_NORM[placeTier] || 2.2;
+  const defFit = clampK((picked[5] || 10) / Math.max(1, ownBase.def || 30), 0.8, 1.25);
+  const mdefFit = clampK((picked[6] || 10) / Math.max(1, ownBase.mdef || 20), 0.8, 1.25);
   return {
     enemy: picked[0],
     label: boss ? `${picked[1]} · 头目` : picked[1],
-    // 2026-11-24：hp/atk/mag 在上一行已经按 TIER_NORM 归一（已是缩过 1/10 的新量纲），
-    // 不能再过 scaledNumber —— 那会把怪血再除 10，一阶怪只剩 8 血，全程一回合秒杀。
     hp,
     maxHp: hp,
-    // 攻/魔绝对值直接取标定值 × 个体差异（不再乘 picked[3]，那个是旧尺度写死的数）
     atk: Math.max(1, Math.round(norm.atk * atkFit * (boss ? bK.atk : 1))),
     mag: Math.max(1, Math.round(norm.mag * magFit * (boss ? bK.atk : 1))),
-    def: scaledNumber(picked[5] * (1 + 0.15 * k)),
-    mdef: scaledNumber(picked[6] * (1 + 0.15 * k)),
+    def: Math.max(1, Math.round(defBase * defFit * (boss ? 1.15 : 1))),
+    mdef: Math.max(1, Math.round(defBase * mdefFit * (boss ? 1.15 : 1))),
     spd: picked[7],
     worth: Math.round(picked[8] * (1 + 2 * k)),
     isBoss: !!boss,
@@ -1785,7 +1795,8 @@ export function fight(enemy, stats, rand = Math.random) {
     // 这个加成」：`战技·X` 拆成物理 + 魔法两段，各打各的防御。
     // 不是这类技能的走原来那条单段（含 `烈焰·风暴` 这种纯法术复合 —— 两段都是魔法，
     // 打在同一个 mdef 上，拆了只是把同一个数加两遍，没意义）。
-    const crit = use?.crit && rand() < use.crit;
+    // 2027-01-01 接上装备暴击（crit）：普攻（use 为 null）与技能都叠加人物总暴击 stats.crit
+    const crit = rand() < ((use?.crit || 0) + (stats.crit || 0));
     let dmg;
     let dmgNote = "";
     // 2026-12-06 用户 m00603：这一手兵器能砍多少，物理技/战技整份叠在技能本体上。
@@ -2249,6 +2260,14 @@ Object.assign(ENEMY_DROPS, GENCONTENT.foeDrops || {});
 Object.assign(ENEMY_DROPS, POOL_FILLER.extraDrops || {});
 // 蛛怪掉新补的非限量「蛛丝」（silkspider2）；低阶野兽补掉小兽角/小兽爪；幽蓝小魂火掉灵魂料
 ENEMY_DROPS.foee_soulwisp = ["soulcrys2", "soulherb1", "pow2"];
+// 2027-01-01 text-audit：低阶出没怪掉超高阶限量丝不合适 → 换成非限量蛛丝 + 原阶常见料
+if (ENEMY_DROPS.silkworm) ENEMY_DROPS.silkworm = ENEMY_DROPS.silkworm.filter((id) => id !== "silk3" && id !== "silk2");
+if (!ENEMY_DROPS.silkworm) ENEMY_DROPS.silkworm = [];
+for (const x of ["silkspider2", "herb1", "leaf1"]) if (!ENEMY_DROPS.silkworm.includes(x)) ENEMY_DROPS.silkworm.push(x);
+if (ENEMY_DROPS.lifespider) {
+  ENEMY_DROPS.lifespider = ENEMY_DROPS.lifespider.filter((id) => id !== "silk5" && id !== "acid4" && id !== "silk4");
+  for (const x of ["silkspider2", "stardust1", "pow2"]) if (!ENEMY_DROPS.lifespider.includes(x)) ENEMY_DROPS.lifespider.push(x);
+}
 for (const sid of ["minespider", "cavespider", "frostspider", "ruinspider", "lifespider", "voidspider", "thunderspider"]) {
   if (ENEMY_DROPS[sid] && !ENEMY_DROPS[sid].includes("silkspider2")) ENEMY_DROPS[sid].unshift("silkspider2");
 }

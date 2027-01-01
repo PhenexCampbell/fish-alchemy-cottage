@@ -460,6 +460,12 @@ export function createGuildUI(deps: Deps) {
   //   ② 分类详情：每条阶梯线一行 Lv.1~Lv.7 的小格子，当前档位高亮、后面几档显示门槛与奖励预览。
   // 每条线「下一档」单独一行写清楚「还差 N 份 / 下一档给什么」，这样玩家不用点开也知道值不值。
   let achTab = "overview";
+  // 成就页的顶层页签：成就（原有总览/分类/区域） | 称号（titlePanel 数据，w.titles）
+  let achPageTab: "ach" | "titles" = "ach";
+  // 称号页的分类筛选（"" = 全部）
+  let titleCatFilter = "";
+  // 被顶部「意外之喜」横幅点进来时要高亮的称号 id
+  let titleHighlight = "";
   // 区域先选后进（用户 m02676 第 2 条）：目前只有南方海角是开放的，
   // 其余地区只能显示「未开放」，不点进空页面。
   let achRegion = "cape";
@@ -803,6 +809,272 @@ export function createGuildUI(deps: Deps) {
     else achCategoryDetail(w, list, achSummary, achTab);
   }
 
+  // ── 成就 / 称号 页签条（成就页顶部）──
+  function achPageTabs() {
+    const bar = el("div", "", "tab-bar ach-page-tabs");
+    for (const [key, label] of [
+      ["ach", "成就"],
+      ["titles", "称号"],
+    ] as ["ach" | "titles", string][]) {
+      const b = el("button", label, "tab-chip") as HTMLButtonElement;
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(achPageTab === key));
+      b.onclick = () => {
+        achPageTab = key;
+        if (key !== "titles") titleHighlight = "";
+        refresh();
+      };
+      bar.append(b);
+    }
+    return bar;
+  }
+
+  // 称号属性增减：把后端 effect 数值拆成一个个带正负颜色的 span。
+  // 口径与 titles.mjs 的 describeTitleEffect 一致；「越大越坏」的 key
+  // （duration / energy / brewFailAdd）要翻符号再判收益，不能只看文字里的 +/−。
+  function titleEffectPieces(item: any) {
+    const eff: any = item?.effect && typeof item.effect === "object" ? item.effect : {};
+    const box = el("span", "", "title-effect");
+    const n = (v: any) => Number(v);
+    const has = (k: string) => Number.isFinite(n(eff[k])) && n(eff[k]) !== 0;
+    const pct = (v: any) => `${Math.round(Math.abs(n(v)) * 100)}%`;
+    const signed = (v: any) => (n(v) < 0 ? `-${Math.abs(n(v))}` : `+${Math.abs(n(v))}`);
+    const signedPct = (v: any) => `${n(v) < 0 ? "-" : "+"}${pct(v)}`;
+    const rows: [string, () => string, () => boolean][] = [
+      ["atk", () => `物攻 ${signed(eff.atk)}`, () => n(eff.atk) > 0],
+      ["mag", () => `魔攻 ${signed(eff.mag)}`, () => n(eff.mag) > 0],
+      ["def", () => `物防 ${signed(eff.def)}`, () => n(eff.def) > 0],
+      ["mdef", () => `魔防 ${signed(eff.mdef)}`, () => n(eff.mdef) > 0],
+      ["spd", () => `速度 ${signed(eff.spd)}`, () => n(eff.spd) > 0],
+      ["hp", () => `血量 ${signed(eff.hp)}`, () => n(eff.hp) > 0],
+      ["mp", () => `魔力 ${signed(eff.mp)}`, () => n(eff.mp) > 0],
+      ["sp", () => `体力 ${signed(eff.sp)}`, () => n(eff.sp) > 0],
+      ["bonus", () => `炼金品质 ${signed(eff.bonus)}`, () => n(eff.bonus) > 0],
+      ["brewFailAdd", () => `炼金炸锅率 ${signedPct(eff.brewFailAdd)}`, () => n(eff.brewFailAdd) < 0],
+      ["rare", () => `稀有素材 ${signedPct(eff.rare)}`, () => n(eff.rare) > 0],
+      ["extra", () => `额外素材 ${signedPct(eff.extra)}`, () => n(eff.extra) > 0],
+      ["duration", () => `出门时长 ${signedPct(eff.duration)}`, () => n(eff.duration) < 0],
+      ["energy", () => `精力消耗 ${n(eff.energy) > 0 ? "+" : "-"}${pct(eff.energy)}`, () => n(eff.energy) < 0],
+      ["buyRate", () => `买价 ${n(eff.buyRate) > 0 ? "-" : "+"}${pct(eff.buyRate)}`, () => n(eff.buyRate) > 0],
+      ["sellBonus", () => `卖价 ${signedPct(eff.sellBonus)}`, () => n(eff.sellBonus) > 0],
+      ["guard", () => `减伤 ${signedPct(eff.guard)}`, () => n(eff.guard) > 0],
+      ["first", () => `首回合伤害 ${signedPct(eff.first)}`, () => n(eff.first) > 0],
+      ["pierce", () => `无视防御 ${signedPct(eff.pierce)}`, () => n(eff.pierce) > 0],
+      ["weaken", () => `削弱敌人 ${signedPct(eff.weaken)}`, () => n(eff.weaken) > 0],
+      ["flee", () => `遇敌率 ${n(eff.flee) > 0 ? "-" : "+"}${pct(eff.flee)}`, () => n(eff.flee) > 0],
+      ["materialSave", () => `炼金省料 ${signedPct(eff.materialSave)}`, () => n(eff.materialSave) > 0],
+      ["mealMood", () => `旅社吃饭心情 ${signed(eff.mealMood)}`, () => n(eff.mealMood) > 0],
+      ["restMood", () => `旅社歇脚心情 ${signed(eff.restMood)}`, () => n(eff.restMood) > 0],
+      ["mood", () => `战斗胜利心情 ${signed(eff.mood)}`, () => n(eff.mood) > 0],
+      ["mpRegen", () => `每回合回魔 ${signedPct(eff.mpRegen)}`, () => n(eff.mpRegen) > 0],
+      ["spRegen", () => `每回合回体 ${signedPct(eff.spRegen)}`, () => n(eff.spRegen) > 0],
+      ["fishRate", () => `钓鱼成功率 ${signedPct(eff.fishRate)}`, () => n(eff.fishRate) > 0],
+      ["mineRate", () => `采矿成功率 ${signedPct(eff.mineRate)}`, () => n(eff.mineRate) > 0],
+      ["herbRate", () => `采药成功率 ${signedPct(eff.herbRate)}`, () => n(eff.herbRate) > 0],
+    ];
+    const known = new Set(rows.map(([k]) => k));
+    const pieces: [string, boolean][] = [];
+    for (const [k, make, good] of rows) {
+      if (!has(k)) continue;
+      pieces.push([make(), good()]);
+    }
+    for (const k of Object.keys(eff)) {
+      if (known.has(k)) continue;
+      if (!Number.isFinite(n(eff[k])) || n(eff[k]) === 0) continue;
+      pieces.push([`${k} ${signed(eff[k])}`, n(eff[k]) > 0]);
+    }
+    if (!pieces.length) {
+      box.append(el("span", "无属性变化", "subtle"));
+      return box;
+    }
+    pieces.forEach(([text, good], i) => {
+      if (i) box.append(el("span", " · ", "title-effect-sep"));
+      box.append(el("span", text, good ? "title-eff-pos" : "title-eff-neg"));
+    });
+    return box;
+  }
+
+  // 已佩戴称号的卡片 + 冷却提示 + 卸下按钮
+  function titleWornCard(w: any) {
+    const T = w.titles || {};
+    const list: any[] = Array.isArray(T.list) ? T.list : [];
+    const worn = list.find((x: any) => x && x.worn) || null;
+    const card = el("div", "", "title-worn-card");
+    const baseName = String(T.baseName || "鱼鱼");
+    const preview = el("div", "", "title-preview");
+    if (worn) {
+      preview.textContent = worn.previewName || baseName;
+    } else {
+      preview.textContent = `${baseName}（未佩戴称号）`;
+    }
+    card.append(preview);
+    if (worn) {
+      card.append(
+        el("div", `当前佩戴：「${worn.title}」`, "title-worn-name"),
+      );
+      card.append(titleEffectPieces(worn));
+    } else {
+      card.append(el("div", "去下面挑一个喜欢的戴起来吧。", "subtle"));
+    }
+    const cd = Number(T.cooldownLeftMs) || 0;
+    const row = el("div", "", "title-worn-row");
+    if (worn) {
+      const un = el("button", "卸下称号", "title-unwear") as HTMLButtonElement;
+      un.type = "button";
+      un.disabled = cd > 0;
+      un.onclick = async () => {
+        un.disabled = true;
+        if (await command("title_wear", { id: "" }, un)) {
+          notice("称号已卸下。");
+          refresh();
+        } else un.disabled = false;
+      };
+      row.append(un);
+    }
+    if (cd > 0) {
+      const sec = Math.ceil(cd / 1000);
+      row.append(
+        el(
+          "span",
+          `换称号冷却中（还需 ${Math.floor(sec / 60)} 分 ${sec % 60} 秒）`,
+          "title-cooldown",
+        ),
+      );
+    }
+    card.append(row);
+    return card;
+  }
+
+  // 一条称号卡片
+  function titleCard(item: any, cd: number) {
+    const card = el(
+      "div",
+      "",
+      "title-card" + (item.worn ? " worn" : "") + (item.unlocked ? "" : " locked") +
+        (item.cat === "黑历史与自嘲" ? " title-card-evil" : "") +
+        (titleHighlight && titleHighlight === item.id ? " title-highlight" : ""),
+    );
+    card.dataset.id = item.id;
+    const top = el("div", "", "title-card-top");
+    if (item.icon && item.unlocked) {
+      const img = document.createElement("img");
+      img.src = item.icon;
+      img.alt = "";
+      img.loading = "lazy";
+      img.style.cssText = "width:34px;height:34px;border-radius:8px;vertical-align:middle;margin-right:8px;object-fit:cover";
+      top.append(img);
+    }
+    const name = el("strong", item.unlocked ? item.title : "？？？", "title-card-name");
+    top.append(name);
+    if (item.worn) top.append(el("span", "已佩戴", "title-badge worn-badge"));
+    else if (item.unlocked) top.append(el("span", "已获得 ✓", "title-badge ok-badge"));
+    else top.append(el("span", "未解锁", "title-badge lock-badge"));
+    card.append(top);
+    if (item.unlocked) {
+      card.append(
+        el("div", `佩戴后：${item.previewName || ""}`, "title-preview-line"),
+      );
+    }
+    card.append(titleEffectPieces(item));
+    if (item.unlocked) {
+      card.append(el("div", String(item.desc || ""), "title-desc"));
+    } else {
+      card.append(el("div", `提示：${item.hint || "达成条件后自动解锁。"}`, "title-desc title-hint"));
+    }
+    // 进度
+    const target = Math.max(1, Number(item.target) || 1);
+    const prog = Math.max(0, Math.min(target, Number(item.progress) || 0));
+    const progLine = el("div", "", "title-progress-line");
+    progLine.append(el("span", `${prog}/${target}`, "title-progress-num"));
+    const bar = el("div", "", "ach-track ach-track-thin");
+    const fill = el("span", "", "ach-fill");
+    fill.style.width = `${Math.round((prog / target) * 100)}%`;
+    bar.append(fill);
+    progLine.append(bar);
+    card.append(progLine);
+    // 操作按钮
+    const btn = el("button", "", "title-wear-btn") as HTMLButtonElement;
+    btn.type = "button";
+    if (item.worn) {
+      btn.textContent = "卸下";
+      btn.disabled = true;
+    } else if (!item.unlocked) {
+      btn.textContent = "佩戴";
+      btn.disabled = true;
+    } else if (cd > 0) {
+      btn.textContent = "冷却中";
+      btn.disabled = true;
+    } else {
+      btn.textContent = "佩戴";
+      btn.disabled = false;
+    }
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      const ok = await command(
+        "title_wear",
+        { id: item.worn ? "" : item.id },
+        btn,
+      );
+      if (ok) {
+        notice(item.worn ? "称号已卸下。" : `已佩戴「${item.title}」。`);
+        refresh();
+      } else btn.disabled = false;
+    };
+    card.append(btn);
+    return card;
+  }
+
+  // 称号页（成就页的「称号」页签）
+  function titlesPage(w: any) {
+    const T = w.titles || {};
+    const list: any[] = Array.isArray(T.list) ? T.list : [];
+    const cd = Number(T.cooldownLeftMs) || 0;
+    body.append(titleWornCard(w));
+    // 进度总览
+    body.append(
+      el(
+        "p",
+        `已解锁 ${Number(T.unlockedCount) || 0}/${Number(T.totalCount) || list.length} 个称号 —— 达成条件会自动解锁，戴上会改变名字和属性。`,
+        "subtle title-total-line",
+      ),
+    );
+    // 分类筛选
+    const cats: string[] = [];
+    for (const it of list) {
+      const c = String(it.cat || "其他");
+      if (!cats.includes(c)) cats.push(c);
+    }
+    const filter = el("div", "", "tab-bar title-filter");
+    const chip = (label: string, value: string) => {
+      const b = el("button", label, "tab-chip") as HTMLButtonElement;
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(titleCatFilter === value));
+      b.onclick = () => {
+        titleCatFilter = value;
+        refresh();
+      };
+      return b;
+    };
+    filter.append(chip("全部", ""));
+    for (const c of cats) filter.append(chip(c, c));
+    body.append(filter);
+    // 分组展示
+    const shown = titleCatFilter ? list.filter((x: any) => x.cat === titleCatFilter) : list;
+    if (!shown.length) {
+      body.append(el("p", "这个分类下还没有称号。", "subtle"));
+      return;
+    }
+    let lastCat = "";
+    for (const it of shown) {
+      if (it.cat !== lastCat) {
+        lastCat = it.cat;
+        body.append(section(it.cat || "其他"));
+      }
+      body.append(titleCard(it, cd));
+    }
+  }
+
   // ── 成就单独一页（用户 m05554：常驻菜单的「成就」颗）──
   function achievementPage(w: any) {
     const head = el("div", "", "quest-head");
@@ -811,9 +1083,20 @@ export function createGuildUI(deps: Deps) {
       el("p", "做成一件算一件。达成之后回到这儿领，奖励直接进包。", "subtle"),
     );
     body.append(head);
-    body.append(section("成就 · 达成后领取"));
-    achievementsSection(w);
-    splitPanelScroll(body, ".quest-head");
+    body.append(achPageTabs());
+    if (achPageTab === "titles") {
+      titlesPage(w);
+    } else {
+      body.append(section("成就 · 达成后领取"));
+      achievementsSection(w);
+    }
+    splitPanelScroll(body, ".quest-head, .ach-page-tabs");
+    // 被横幅点进来时，滚到那张新卡并高亮（高亮只亮这一次，之后滚动刷新不再重复滚）
+    if (titleHighlight) {
+      const target = body.querySelector(`.title-card[data-id="${titleHighlight}"]`) as HTMLElement | null;
+      if (target) target.scrollIntoView({ block: "center", behavior: "smooth" });
+      titleHighlight = "";
+    }
   }
 
   // ── 委托：每日 + 每周 + 库里的成品 + 历史（合成一页）────────
@@ -1591,7 +1874,24 @@ export function createGuildUI(deps: Deps) {
         pendingBuy = null; // 换面板就取消没确认的购买
         lastBought = null;
       }
+      // 从菜单重新打开「成就」时回到「成就」页签（横幅跳转走 showTitles）
+      if (next === "ach") {
+        achPageTab = "ach";
+        titleHighlight = "";
+      }
       spot = next;
+      refresh();
+    },
+    /** 外部（顶部称号横幅）跳转：打开成就页的「称号」页签并高亮某张卡 */
+    showTitles(id = "") {
+      if (spot !== "ach") {
+        pendingBuy = null;
+        lastBought = null;
+      }
+      spot = "ach";
+      achPageTab = "titles";
+      titleHighlight = id || "";
+      titleCatFilter = "";
       refresh();
     },
     refresh,

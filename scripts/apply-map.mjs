@@ -44,9 +44,11 @@ const DRAFT_FILE = process.env.MAP_DRAFT_FILE || path.join(ROOT, "state", "map-d
 const REPORT_FILE = process.env.MAP_REPORT_FILE || path.join(ROOT, "state", "apply-map-report.json");
 const SOURCES = {
   places: process.env.MAP_PLACES_FILE || path.join(ROOT, "src", "core", "places.mjs"),
-  region: path.join(ROOT, "src", "core", "region.mjs"),
+  region: process.env.MAP_REGION_FILE || path.join(ROOT, "src", "core", "region.mjs"),
   combat: process.env.MAP_COMBAT_FILE || path.join(ROOT, "src", "core", "combat.mjs"),
 };
+// 备份目录默认仍是 ROOT/_backup；测试用 MAP_BACKUP_DIR 指到临时目录。
+const BACKUP_ROOT = process.env.MAP_BACKUP_DIR || path.join(ROOT, "_backup");
 const REPORT_MAX_AGE_MS = 30 * 60 * 1000;
 
 const argv = process.argv.slice(2);
@@ -421,7 +423,7 @@ if (!total) {
 
 /* 1. 备份 */
 const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
-const bakDir = path.join(ROOT, "_backup", "apply-map-" + stamp);
+const bakDir = path.join(BACKUP_ROOT, "apply-map-" + stamp);
 fs.mkdirSync(bakDir, { recursive: true });
 for (const f of Object.values(SOURCES)) fs.copyFileSync(f, path.join(bakDir, path.basename(f)));
 console.log(`\n已备份到 ${rel(bakDir)}`);

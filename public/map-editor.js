@@ -20,6 +20,11 @@
   var draft = {}; // cityId -> [spot]（本轮内存里的改动）
   var drag = null;
   var dirty = false;
+  /* 点位列表筛选：all / custom（自定义池）/ default（默认池）。
+   * 用户 2027-01-01 方案④「城市切换时保留当前筛选标签」：切城市不重置它。 */
+  var poolFilter = "all";
+  /* 上次校验时的草稿指纹：草稿一动（touch）就作废，点「应用到游戏」会重新校验。 */
+  var lastCheck = null;
 
   /* ---------- 「你动过哪些字段」的记录 ----------
    * 用户 m00305：「我保存后，你要校验再应用」；m00340：「顺便地图编辑器也改成这样」。
@@ -295,6 +300,7 @@
       resetBtn.textContent = "按「" + terrainLabel(s.terrain) + "」重置勾选";
       resetBtn.title = "用该地形推荐的默认勾选覆盖当前勾选（覆盖后可继续增删）";
       resetBtn.onclick = function () {
+        if (!confirm("用「" + terrainLabel(s.terrain) + "」地形的推荐勾选覆盖当前已勾的选项？")) return;
         applyTerrainDefaults(s, s.terrain || "forest", true);
         afterSelectionChange(s);
         renderForm();
@@ -304,6 +310,7 @@
       clearBtn.textContent = "清空勾选（恢复原怪池）";
       clearBtn.title = "不勾任何属性时，该采集点恢复游戏里原本的默认怪物与素材（方案①不影响没勾过的点）";
       clearBtn.onclick = function () {
+        if (!confirm("清空这个点的全部勾选，恢复游戏原本的默认怪池？")) return;
         s.wantElements = [];
         s.wantKinds = [];
         s.wantExts = [];
@@ -704,6 +711,7 @@
         selected = null;
         renderRegions();
         renderCities();
+        renderPoolFilter();
         renderList();
         renderMap();
         renderForm();
@@ -732,6 +740,7 @@
   }
   function touch() {
     dirty = true;
+    lastCheck = null;
     renderStatus();
   }
 
@@ -746,6 +755,7 @@
         selected = null;
         renderRegions();
         renderCities();
+        renderPoolFilter();
         renderList();
         renderMap();
         renderForm();
@@ -755,14 +765,22 @@
   }
 
   function renderList() {
+    renderPoolFilter();
     var box = $("spotList");
     box.textContent = "";
     spots().forEach(function (s) {
+      var custom = spotCustomOn(s) || s.customPool === true;
+      if (poolFilter === "custom" && !custom) return;
+      if (poolFilter === "default" && custom) return;
       var row = el("div", "spot-row" + (s.id === selected ? " on" : ""));
       row.dataset.spot = s.id;
       /* 列表里显示「Lv.N」而不是「TN」：等级是现在唯一的手填值，阶位由它算出来（m03259） */
       var lvShown = s.level != null ? clampLevel(s.level) : levelOfTier(s.tier || 1);
-      row.append(el("span", "nm", s.label || s.id), el("span", "tier", "Lv." + lvShown));
+      row.append(
+        el("span", "nm", s.label || s.id),
+        el("span", "poolTag " + (custom ? "custom" : "def"), custom ? "自定义池" : "默认池"),
+        el("span", "tier", "Lv." + lvShown),
+      );
       row.onclick = function () {
         selected = s.id;
         renderList();
@@ -770,6 +788,32 @@
         renderForm();
       };
       box.append(row);
+    });
+  }
+
+  function renderPoolFilter() {
+    var box = $("poolFilter");
+    if (!box) return;
+    box.textContent = "";
+    var list = spots();
+    var nCustom = list.filter(function (s) {
+      return spotCustomOn(s) || s.customPool === true;
+    }).length;
+    [
+      ["all", "全部", list.length],
+      ["custom", "自定义池", nCustom],
+      ["default", "默认池", list.length - nCustom],
+    ].forEach(function (t) {
+      var b = el("button", poolFilter === t[0] ? "on" : "");
+      b.type = "button";
+      b.dataset.poolFilter = t[0];
+      b.append(document.createTextNode(t[1]), el("span", "n", String(t[2])));
+      b.title = t[0] === "all" ? "显示全部点位" : t[0] === "custom" ? "只看开了自定义属性池（勾了 want*）的点" : "只看沿用游戏原本怪池的点";
+      b.onclick = function () {
+        poolFilter = t[0];
+        renderList();
+      };
+      box.append(b);
     });
   }
 
@@ -1533,6 +1577,206 @@
     return n;
   }
 
+  /* ================= 方案④：校验 → 应用（2027-01-01） =================
+   * 用户「我保存后，你要校验再应用，不直接保存」——
+   *   ①「校验改动（不写入）」跳过写入，只跑 /api/map-apply-check 看改前→改后表；
+   *   ②「应用到游戏」先自动校验（0 error / 0 conflict），二次确认后才 /api/map-apply。
+   * 校验/应用针对的是**服务器上已保存的草稿**（state/map-drafts.json），所以有未保存改动时先提示保存。 */
+  function closeApplyModal() {
+    var m = $("applyModal");
+    if (m) m.hidden = true;
+  }
+  function openApplyModal(title) {
+    var m = $("applyModal");
+    if (!m) return;
+    $("amTitle").textContent = title || "校验结果";
+    $("amBody").textContent = "";
+    $("amFoot").textContent = "";
+    m.hidden = false;
+  }
+  function amBanner(kind, text) {
+    var d = el("div", "amBanner " + kind, text);
+    $("amBody").append(d);
+    return d;
+  }
+  function amLine(cls, text) {
+    var d = el("div", cls || "");
+    d.textContent = text;
+    $("amBody").append(d);
+    return d;
+  }
+  function amButton(text, primary, onclick, disabled) {
+    var b = el("button", primary ? "primary" : "", text);
+    b.type = "button";
+    if (disabled) b.disabled = true;
+    b.onclick = onclick;
+    $("amFoot").append(b);
+    return b;
+  }
+  function renderCheckResult(res) {
+    openApplyModal("校验改动（不写入）");
+    var c = (res && res.counts) || {};
+    var plan = (res && res.plan) || [];
+    var errors = (res && res.errors) || [];
+    var conflicts = (res && res.conflicts) || [];
+    var warnings = (res && res.warnings) || [];
+    if (!res || !res.ok) {
+      amBanner("bad", "校验失败：" + ((res && res.error) || "未知错误"));
+      if (res && res.stderr) amLine("amNote", String(res.stderr).slice(0, 2000));
+      amButton("关闭", false, closeApplyModal);
+      return;
+    }
+    if (errors.length || conflicts.length) {
+      amBanner("bad", "不能应用：有 " + errors.length + " 条错误、" + conflicts.length + " 处冲突");
+    } else {
+      amBanner("ok", "✓ 可安全应用 —— 0 错误、0 冲突");
+    }
+    amLine("amCounts", "要写回 " + (c.plan || 0) + " 处（涉及 " + (c.spots || 0) + " 个点） ｜ 错误 " + (c.errors || 0) +
+      " ｜ 冲突 " + (c.conflicts || 0) + " ｜ 提示 " + (c.warnings || 0) + " ｜ 你动过 " + (res.touchedCount || 0) + " 个字段" +
+      (res.generatedAt ? " ｜ 校验于 " + new Date(res.generatedAt).toLocaleString("zh-CN") : ""));
+
+    if (plan.length) {
+      amLine("amH", "一、要写回的改动（改前 → 改后）");
+      plan.forEach(function (sp) {
+        amLine("amH", sp.key);
+        var table = el("table", "amTable");
+        table.innerHTML = "<thead><tr><th>字段</th><th>改前</th><th></th><th>改后</th></tr></thead><tbody>" +
+          sp.fields.map(function (f) {
+            return "<tr><td class='f'>" + esc(f.fieldLabel) + "</td><td class='v'>" + esc(f.from == null ? "—" : String(f.from)) +
+              "</td><td class='arrow'>→</td><td class='v'>" + esc(f.to == null ? "—" : String(f.to)) + "</td></tr>";
+          }).join("") + "</tbody>";
+        $("amBody").append(table);
+      });
+    } else {
+      amLine("amNote", "（没有要写回的改动 —— 你动过的字段都已经和源码一致）");
+    }
+
+    if (errors.length) {
+      amLine("amH", "二、错误（有错不许写）");
+      var ul = el("ul", "amList");
+      errors.forEach(function (e) { ul.append(el("li", "err", "✗ " + e)); });
+      $("amBody").append(ul);
+    }
+    if (conflicts.length) {
+      amLine("amH", "三、冲突（保存草稿之后源码也动过同一字段，不写）");
+      var ul2 = el("ul", "amList");
+      conflicts.forEach(function (x) { ul2.append(el("li", "conf", "! " + (x.reason || x))); });
+      $("amBody").append(ul2);
+    }
+    if (warnings.length) {
+      amLine("amH", "四、提示（不算错误，不影响写回）");
+      var ul3 = el("ul", "amList");
+      warnings.forEach(function (w) {
+        var text = String(w);
+        if (text.length > 500) text = text.slice(0, 500) + " …（共 " + w.length + " 字，完整内容见 state/apply-map-report.json）";
+        ul3.append(el("li", "warn", "· " + text));
+      });
+      $("amBody").append(ul3);
+    }
+    if (c.ignoredNonUi) {
+      amLine("amNote", "编辑器里改不了的字段（kind / actionLabel / desc）有 " + c.ignoredNonUi + " 处与源码不同，已忽略，不会写回。");
+    }
+
+    var ready = errors.length === 0 && conflicts.length === 0;
+    amButton("关闭", false, closeApplyModal);
+    if (ready && plan.length) {
+      amButton("应用到游戏 →", true, function () { doApply(res); });
+    }
+  }
+  function renderApplyResult(res) {
+    openApplyModal("应用到游戏");
+    if (!res || (!res.ok && !res.applied)) {
+      amBanner("bad", "应用失败：" + ((res && res.error) || "未知错误"));
+      if (res && res.check && (res.check.errors || []).length) {
+        var ul = el("ul", "amList");
+        res.check.errors.forEach(function (e) { ul.append(el("li", "err", "✗ " + e)); });
+        $("amBody").append(ul);
+      }
+      amButton("关闭", false, closeApplyModal);
+      return;
+    }
+    if (res.noop) {
+      amBanner("info", res.message || "没有要写回的改动");
+      amButton("关闭", false, closeApplyModal);
+      return;
+    }
+    amBanner("ok", "✓ 已写回源码 —— 共 " + ((res.counts && res.counts.plan) || 0) + " 处 / " + ((res.counts && res.counts.spots) || 0) + " 个点");
+    amLine("amCounts", "verify 复查差异：" + ((res.verify && res.verify.diff) != null ? res.verify.diff : "?") + " 处（应为 0）");
+    if (res.backups && res.backups.length) {
+      var bl = el("ul", "amList");
+      res.backups.forEach(function (b) { bl.append(el("li", "", "备份 " + b.role + "：" + b.to)); });
+      $("amBody").append(bl);
+    }
+    amBanner("warn", "⚠ 源码已写回，重启核心（3203）后生效。本页面不会自动重启服务，请手动重启核心。");
+    if (res.restartHint) amLine("amNote", res.restartHint);
+    amButton("关闭", true, closeApplyModal);
+  }
+  function runFetchJson(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "服务器返回的不是 JSON（HTTP " + r.status + "）" }; });
+    });
+  }
+  function ensureSavedForApply() {
+    if (!dirty) return Promise.resolve(true);
+    if (!confirm("有未保存的改动。校验/应用针对的是服务器上已保存的草稿，先保存到服务器再继续？")) return Promise.resolve(false);
+    return saveToServer().then(function () { return !dirty; });
+  }
+  function runCheck(auto) {
+    return ensureSavedForApply().then(function (go) {
+      if (!go) return null;
+      openApplyModal("校验改动（不写入）");
+      amBanner("info", "正在校验（后台跑 apply-map.mjs，只读不写源码）…");
+      return runFetchJson("/api/map-apply-check", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).then(function (res) {
+        lastCheck = res;
+        if (!auto) renderCheckResult(res);
+        return res;
+      }).catch(function (e) {
+        var bad = { ok: false, error: String((e && e.message) || e) };
+        if (!auto) renderCheckResult(bad);
+        return bad;
+      });
+    });
+  }
+  function doApply(checkRes) {
+    var c = (checkRes && checkRes.counts) || {};
+    var msg = "确认把草稿写回游戏源码？\n\n将写入 " + (c.plan || 0) + " 处改动（" + (c.spots || 0) + " 个点）。\n" +
+      "会先备份 places.mjs 到 state/places.bak-<时间戳>.mjs，再执行 --write 和 --verify。\n" +
+      "源码写回后，需要重启核心（3203）才会生效。";
+    if (!confirm(msg)) {
+      closeApplyModal();
+      return;
+    }
+    openApplyModal("应用到游戏");
+    amBanner("info", "正在写回源码并复查…");
+    runFetchJson("/api/map-apply", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+      .then(function (res) {
+        renderApplyResult(res);
+        if (res && res.ok && res.applied) {
+          lastCheck = null;
+          $("status").textContent = "源码已写回（" + ((res.counts && res.counts.plan) || 0) + " 处），重启核心 3203 后生效";
+          $("status").className = "";
+        }
+      })
+      .catch(function (e) {
+        renderApplyResult({ ok: false, error: String((e && e.message) || e) });
+      });
+  }
+  function startApply() {
+    // 总是先自动跑一次 check（不信任旧校验）；有错/冲突时展示结果并拦下。
+    runCheck(true).then(function (res) {
+      if (!res) return;
+      if (!res.ok || !res.ready) {
+        renderCheckResult(res);
+        return;
+      }
+      if (!res.counts || !res.counts.plan) {
+        renderCheckResult(res);
+        return;
+      }
+      doApply(res);
+    });
+  }
+
   /* 基线只当提示用（校验器会说「你保存之后源码也动过这个字段」）。
    * 正常走 /api/map-baseline；拿不到就退回用载入时的编辑器数据凑一份，
    * 免得因为基线缺席把保存整个卡住。 */
@@ -1556,7 +1800,7 @@
     return dump();
   };
   window.__stateForTest = function () {
-    return { cityId: cityId, region: curRegion(), selected: selected, dirty: dirty, cities: cities().length, regions: regions() };
+    return { cityId: cityId, region: curRegion(), selected: selected, dirty: dirty, cities: cities().length, regions: regions(), poolFilter: poolFilter };
   };
   window.__legacyForTest = function () {
     return LEGACY;
@@ -1578,6 +1822,20 @@
     $("btnSave").onclick = function () {
       saveToServer();
     };
+    $("btnCheck").onclick = function () {
+      runCheck(false);
+    };
+    $("btnApply").onclick = function () {
+      startApply();
+    };
+    if ($("amClose")) $("amClose").onclick = closeApplyModal;
+    var am = $("applyModal");
+    if (am) am.addEventListener("click", function (e) {
+      if (e.target && e.target.dataset && e.target.dataset.close) closeApplyModal();
+    });
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && am && !am.hidden) closeApplyModal();
+    });
     $("btnReload").onclick = function () {
       if (dirty && !confirm("有未保存的改动，重新加载会丢掉，继续？")) return;
       loadFromServer().then(function (n) {
@@ -1703,4 +1961,11 @@
   } else {
     boot();
   }
+  /* 未保存改动离开页面时提醒（方案④）。浏览器只在用户交互后才允许弹确认框，这是浏览器行为。 */
+  window.addEventListener("beforeunload", function (e) {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = "";
+    return "";
+  });
 })();

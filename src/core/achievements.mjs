@@ -207,14 +207,16 @@ export function syncCounters(w) {
     if (!(Number(c[k]) >= n)) c[k] = n;
   };
   put("hunt", Object.values(w.enemiesBeaten || {}).reduce((a, b) => a + Number(b || 0), 0));
-  put("brew", ws.crafts || 0);
+  put("brew", Math.max(0, (Number(ws.crafts) || 0) - (Array.isArray(ws.fails) ? ws.fails.length : 0)));
   put("brewFail", Array.isArray(ws.fails) ? ws.fails.length : 0);
   put("sell", Array.isArray(ws.sales) ? ws.sales.length : 0);
   put("quest", Array.isArray(ws.claimHistory) ? ws.claimHistory.filter((h) => !h.weekly).length : 0);
   put("weekQuest", Array.isArray(ws.claimHistory) ? ws.claimHistory.filter((h) => h.weekly).length : 0);
   put("gather", Object.values(ws.gained || {}).reduce((a, b) => a + Number(b || 0), 0));
   put("craftPart", Object.entries(ws.crafted || {}).filter(([id]) => id.startsWith("part_")).reduce((a, [, n]) => a + Number(n || 0), 0));
-  put("craftClover", Object.entries(ws.crafted || {}).filter(([id]) => id.startsWith("clover_") && !/_base$/.test(id)).reduce((a, [, n]) => a + Number(n || 0), 0));
+  // 只按「赋色成品本身」回填：s.crafted 会同时记 rid(赋色id) 和 outRid(素坯id)，
+  // 如果把素坯键也加进来，一件成品会被回填成 2 件。
+  put("craftClover", Object.entries(ws.crafted || {}).filter(([id]) => /^clover_.+_(agate|amber|jade|aqua|fluor|obsidian|diamond)$/.test(id)).reduce((a, [, n]) => a + Number(n || 0), 0));
   put("craftWitch", Object.entries(ws.crafted || {}).filter(([id]) => /^witch[456]_/.test(id)).reduce((a, [, n]) => a + Number(n || 0), 0));
   put("cityVisit", Object.values(w.city?.visits || {}).reduce((a, b) => a + Number(b || 0), 0));
   put("cityTale", Object.keys(w.city?.tales || {}).length);
@@ -295,13 +297,31 @@ export function bump(w, key, n = 1) {
 //    `LADDER_LEVELS` 只是「当前标准档数」，用于新线默认档数与文档口径，**不是硬终点**。
 const TIERS_10 = [10, 100, 500, 1000, 2000, 5000, 10000, 20000, 40000, 80000];
 const scaled = (k) => TIERS_10.map((n) => Math.max(1, Math.round(n * k)));
-export const LADDER_LEVELS = 10;
+// 2027-01-01 用户拍板（方案⑦ m05881「按照规律继续向上加，11 12 13」）：
+// 全部阶梯线在保留原 Lv.1～10 不变的前提下，统一外推到 Lv.15（id 仍为 <key>_lv11..15，老进度自动继承）。
+export const extendLadder = (arr) => {
+  const out = arr.slice();
+  // 后三档的等比增幅系数外推
+  const n = out.length;
+  let ratio = n >= 4 && out[n - 4] > 0 ? Math.pow(out[n - 1] / out[n - 4], 1 / 3) : 1.5;
+  ratio = Math.max(1.15, Math.min(1.8, ratio));
+  for (let i = 0; i < 5; i++) {
+    const prev = out[out.length - 1];
+    let next = Math.ceil(prev * ratio);
+    // 取整到好看整十/整百，并保证严格递增
+    const unit = next >= 10000 ? 1000 : next >= 1000 ? 50 : next >= 100 ? 10 : 1;
+    next = Math.max(prev + unit, Math.round(next / unit) * unit);
+    out.push(next);
+  }
+  return out;
+};
+export const LADDER_LEVELS = 15;
 // 每档金币按 10 级重排（档数变多，末档不再给 12000 那种跳变）。
 // 2026-12-24 鱼鱼 fb:mxiumsn7：「我 567 条里达成的有 110 个，已领 16 个才换到
 // 不到千把金，击杀阶梯一整串 Lv.1~10 全领完估计也就够买半根法杖」⇒ 前几档
 // 40/100/200 太像打发人。改成 120 起、逐档平滑上升（十档合计 15530，比原来
 // 11640 厚三成，头一档直接翻三倍），大后期的 4000 封顶不动，免得金币通胀。
-const GOLD_BY_LEVEL = [120, 260, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000];
+const GOLD_BY_LEVEL = [120, 260, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 4800, 5600, 6500, 7600, 9000];
 // ⚠️ 每档 **1 点**（不是 2）—— 用户 m03669 的账是按「每条线 10 级 = 10 分」算的：
 // 52 条数量线 × 10 = 520，加区域 214 得 734，正好全清到总成就 Lv.40。
 // 沿用旧的 2 点/档会把总分翻倍，50 级阶梯 Lv.50=1130 就会被轻易点满，
@@ -409,7 +429,21 @@ const LADDERS = [
 // `maxLevel` 取**这条线自己的档数**（用户 m03121：以后单条线可以从 10 级扩到 15/20），
 // 不再写死全局 LADDER_LEVELS，否则某条线扩到 15 档时前端进度条分母还是 10。
 // 金币档位同样按索引兜底（`GOLD_BY_LEVEL[i] ?? GOLD_BY_LEVEL.at(-1)`），扩档不会变 undefined。
-export const ACHIEVEMENTS = LADDERS.flatMap((line) =>
+// 统一把 10 档阶梯扩到 15 档（不重复扩已 >10 档的特殊线）；炼金类 Lv.12/15 额外发炼金点（方案⑨）。
+export const LADDERS_EXPANDED = LADDERS.map((line) => ({
+  ...line,
+  tiers: line.tiers.length === 10 ? extendLadder(line.tiers) : line.tiers,
+  extra: {
+    ...(line.extra || {}),
+    ...(line.group === "炼金" && line.tiers.length === 10
+      ? { 12: { alchemyPoints: 1 }, 15: { alchemyPoints: 2 } }
+      : line.group === "战斗" && line.tiers.length === 10
+        ? { 15: { battlePoints: 1 } }
+        : {}),
+  },
+}));
+
+export const ACHIEVEMENTS = LADDERS_EXPANDED.flatMap((line) =>
   line.tiers.map((need, i) => {
     const lv = i + 1;
     return {
@@ -521,7 +555,7 @@ export const ACHIEVEMENT_POINTS = {
 // 2026-12-30 审计重算：后面又加了几条线（四叶草/魔女/达菲鱼套/空投/……），
 // 实测 allAchievements 合计 1392（global 610 + 地区/海角 782），条目 670。
 // 这里用实测值更新；另脚本 scripts/_probe_ach_cap.mjs 可再核。
-export const ACHIEVEMENT_POINT_CAP = 1392;
+export const ACHIEVEMENT_POINT_CAP = 1677;
 // ── 累计成就 50 级（2026-11-26 用户 m00426）────────────────
 //
 // 用户原话：「累计奖励直接放上面，如果完成的多，LV1 领完 再刷LV2领取一个一个领，
@@ -617,17 +651,16 @@ const MILESTONE_POTION_ITEM = [
  *   89 点只到 Lv.2；全部开放内容 918 点做到 Lv.11，
  *   剩下 39 级留给还没开放的区域（比原来 Lv.27 封顶更不容易早早封顶）。
  */
+// 2027-01-01 用户拍板扩到 300 级（m05897「总成就积分200 300级都可以」）：
+// Lv.1～50 原门槛与奖励 100% 保留不动（老玩家已领记录零影响）；51～300 按分段累加。
 const MILESTONE_STEPS = [
-  [10, 40],  // Lv.1~10  每级 40
-  [20, 100], // Lv.11~20 每级 100
-  [30, 200], // Lv.21~30 每级 200
-  [40, 350], // Lv.31~40 每级 350
-  [50, 600], // Lv.41~50 每级 600
+  [10, 40], [20, 100], [30, 200], [40, 350], [50, 600],
+  [100, 900], [150, 1300], [200, 1800], [250, 2500], [300, 3500],
 ];
 const MILESTONE_NEEDS = (() => {
   const out = [];
   let acc = 0;
-  for (let lv = 1; lv <= 50; lv += 1) {
+  for (let lv = 1; lv <= 300; lv += 1) {
     const step = MILESTONE_STEPS.find(([until]) => lv <= until)[1];
     acc += step;
     out.push(acc);
@@ -635,27 +668,86 @@ const MILESTONE_NEEDS = (() => {
   return out;
 })();
 
+// 第 51 级起的高阶素材池与纪念摆件池（全部是 source="shop" 非树摆件 + 现有高阶限量料，绝不发树内配方！）
+const MILESTONE_HIGH_MATS_A = [
+  ["core3", 3], ["dragon2", 4], ["magic3", 4], ["bloodink3", 3], ["star3", 4], ["ice4", 3], ["silkspider2", 12], ["gear4", 3],
+];
+const MILESTONE_HIGH_MATS_B = [
+  ["moontear5", 2], ["aether5", 2], ["dragon4", 3], ["voidbloom5", 2], ["frostcore5", 2], ["thunderore5", 2], ["stariron5", 3], ["phoenixfeather5", 2],
+];
+const MILESTONE_EXTRA_WEAPONS = ["ach_sword1", "ach_staff2", "ach_bow3", "ach_axe4", "ach_spear5"];
+
 function milestoneReward(lv) {
-  const r = Math.floor((lv - 1) / 10); // 第几轮：0..4
-  const p = lv % 10 === 0 ? 10 : lv % 10; // 本轮第几格：1..10
-  if (p === 1) return { gold: MILESTONE_GOLD_A[r] };
-  if (p === 2) return { materialId: MILESTONE_MAT_A[r][0], count: MILESTONE_MAT_A[r][1] };
-  // 第3格：药水**成品**（用户 m03140「药水可以一次给 x5 下次给 x10」）。
-  // 注意与 m02005 不冲突：那条禁的是「发配方/图纸」（跳过炼金点），成品消耗品喝完就没，不占进度。
-  if (p === 3) return { itemRecipeId: MILESTONE_POTION_ITEM[r].id, count: MILESTONE_POTION_ITEM[r].count };
-  // 技能点：战斗 / 炼金交替，一轮一点，五轮共 5 点。
-  if (p === 4) return r % 2 === 0 ? { battlePoints: 1 } : { alchemyPoints: 1 };
-  // 第5格：打造材料（原「武器」—— 手主武器里非树的都是四叶草/魔女，属任务奖励，不能再发）。
-  if (p === 5) return { itemRecipeId: MILESTONE_WEAPON[r] };
-  if (p === 6) return { gold: MILESTONE_GOLD_B[r] };
-  if (p === 7) return { materialId: MILESTONE_MAT_B[r][0], count: MILESTONE_MAT_B[r][1] };
-  if (p === 8) return { talentPoints: 1 };
-  if (p === 9) return { itemRecipeId: MILESTONE_TREASURE[r] };
-  // 大礼：金币 + 技能点（50 级给双点，收个尾）。
-  const big = { gold: MILESTONE_GOLD_C[r] };
-  if (lv === 50) return { ...big, battlePoints: 1, alchemyPoints: 1 };
-  return r % 2 === 0 ? { ...big, battlePoints: 1 } : { ...big, alchemyPoints: 1 };
+  // Lv.1～50 原样保留
+  if (lv <= 50) {
+    const r = Math.floor((lv - 1) / 10);
+    const p = lv % 10 === 0 ? 10 : lv % 10;
+    if (p === 1) return { gold: MILESTONE_GOLD_A[r] };
+    if (p === 2) return { materialId: MILESTONE_MAT_A[r][0], count: MILESTONE_MAT_A[r][1] };
+    if (p === 3) return { itemRecipeId: MILESTONE_POTION_ITEM[r].id, count: MILESTONE_POTION_ITEM[r].count };
+    if (p === 4) return r % 2 === 0 ? { battlePoints: 1 } : { alchemyPoints: 1 };
+    if (p === 5) return { itemRecipeId: MILESTONE_WEAPON[r] };
+    if (p === 6) return { gold: MILESTONE_GOLD_B[r] };
+    if (p === 7) return { materialId: MILESTONE_MAT_B[r][0], count: MILESTONE_MAT_B[r][1] };
+    if (p === 8) return { talentPoints: 1 };
+    if (p === 9) return { itemRecipeId: MILESTONE_TREASURE[r] };
+    const big = { gold: MILESTONE_GOLD_C[r] };
+    if (lv === 50) return { ...big, battlePoints: 1, alchemyPoints: 1 };
+    return r % 2 === 0 ? { ...big, battlePoints: 1 } : { ...big, alchemyPoints: 1 };
+  }
+  // ── Lv.51～300：奖励池循环升档，不发树内配方/成品 ──
+  const r = Math.floor((lv - 51) / 10); // 0..24 轮
+  const p = lv % 10 === 0 ? 10 : lv % 10;
+  const goldMul = Math.pow(1.28, r);
+  const scaleG = (base) => Math.round((base * goldMul) / 50) * 50;
+  if (p === 1) return { gold: scaleG(9000) };
+  if (p === 2) {
+    const [mid, cnt] = MILESTONE_HIGH_MATS_A[r % MILESTONE_HIGH_MATS_A.length];
+    return { materialId: mid, count: cnt + Math.floor(r / 8) };
+  }
+  if (p === 3) {
+    // 药水改发非树地方风味饮/小铺药水成品（里程碑节点自带价格与价值，从商店源配方里挑一批非树 curio/potion 池）
+    const pool = ["potion_acad_focus", "potion_sky_soda", "potion_acad_night", "potion_sky_clear", "potion_acad_tea", "potion_sky_warm"];
+    const id = pool[r % pool.length];
+    return { itemRecipeId: id, count: 4 + (r % 4) * 2 };
+  }
+  // 方案⑨：第 4 格固定「炼金点 +1、战斗点 +1」双给，给足炼金点让玩家点更多分支！
+  if (p === 4) return { alchemyPoints: 1, battlePoints: 1 };
+  if (p === 5) {
+    // 纪念摆件：轮换 38 件 shop 源非树 curio（循环但不同编号，玩家收藏用）
+    const pool = MILESTONE_CURIO_POOL;
+    const pick = pool[(r * 3 + (p === 5 ? 0 : 1)) % pool.length];
+    return { itemRecipeId: pick, count: 1 };
+  }
+  if (p === 6) return { gold: scaleG(12000) };
+  if (p === 7) {
+    const [mid, cnt] = MILESTONE_HIGH_MATS_B[r % MILESTONE_HIGH_MATS_B.length];
+    return { materialId: mid, count: cnt };
+  }
+  if (p === 8) {
+    // 天赋点克制发放：每 5 轮（约 50 级）发 1 次天赋点，其余给炼金点
+    return r % 5 === 0 ? { talentPoints: 1 } : { alchemyPoints: 1 };
+  }
+  if (p === 9) {
+    const pool = MILESTONE_CURIO_POOL;
+    const pick = pool[(r * 3 + 1) % pool.length];
+    return { itemRecipeId: pick, count: 1 };
+  }
+  // 第 10 格大礼（逢 100/150/200/250/300 额外纪念武器成品）
+  const big = { gold: scaleG(20000), battlePoints: 1, alchemyPoints: lv % 50 === 0 ? 3 : 2 };
+  if (lv % 50 === 0) return { ...big, itemRecipeId: MILESTONE_EXTRA_WEAPONS[(Math.floor(lv / 50) - 1) % MILESTONE_EXTRA_WEAPONS.length], count: 1 };
+  return big;
 }
+
+// 商店源（source=shop）摆件池 —— 全部不在炼金技能树上（静态列表写死 42 件，防 import 环）
+const MILESTONE_CURIO_POOL = [
+  "curio_lens", "curio_bell", "curio_candle", "curio_ink", "curio_toy", "curio_orb", "curio_mobile", "curio_box",
+  "curio_orb2", "curio_drum", "curio_bonepipe", "curio_mobile2", "curio_egg", "curio_wing", "curio_eggcup", "curio_coral",
+  "curio_gembox", "curio_inkstone", "curio_woolbag", "curio_glass", "curio_seashell", "curio_driftwood", "curio_featherpen",
+  "curio_pressedflower", "curio_teacup", "curio_winchime", "curio_lantern_mini", "curio_gomoku", "curio_birdnest", "curio_sandglass",
+  "curio_starmap_mini", "curio_coralknife", "curio_soiljar", "curio_ribbon", "curio_teapot", "curio_puppet",
+  "curio_clockwork_fish", "curio_glassflower",
+];
 
 export const ACHIEVEMENT_MILESTONES = MILESTONE_NEEDS.map((need, i) => {
   const lv = i + 1;

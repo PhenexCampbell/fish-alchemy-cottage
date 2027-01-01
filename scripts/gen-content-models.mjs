@@ -330,7 +330,7 @@ for (const spec of CITY_SPECS) {
   tasks.push({
     id: taskAId, kind: "local", city: spec.city,
     title: `${spec.name}的${anchorMat[1]}`,
-    desc: `${spec.name}的公会贴着一张请托：最近镇上做${spec.craft}缺这一味本地料，谁手里攒够了${anchorMat[1]}（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。`,
+    desc: `${spec.name}的公会贴着一张请托：最近镇上做${spec.craft}缺这一味本地料，谁手里攒够 ${gainNeed} 份「${anchorMat[1]}」（累计采到过就算，不用交），就去工会柜台领这张老厨子手抄的配方吧。`,
     trigger: { kind: "place", city: spec.city, place: guildId },
     turnIn: { kind: "place", city: spec.city, place: guildId },
     need: { type: "gained", material: spec.anchor, count: gainNeed },

@@ -39,6 +39,12 @@ let world: World = null,
   // 上次看到的构建号（用户 m00790 第 6 条 A）：服务端在 /state 里带 build，
   // 重新 vite build 后它会变，页面自己刷新，不用每次手动 F5。
   seenBuild: string | null = null;
+// ── 称号解锁横幅基线：首次拿到快照只记基线，不把历史已解锁的一次性全弹 ──
+let titleBaseline: Set<string> | null = null;
+const titleBannerQueue: string[] = [];
+let titleBannerCurrent = "";
+let titleBannerEl: HTMLElement | null = null;
+let titleBannerTimer: ReturnType<typeof setTimeout> | undefined;
 const panel = $<HTMLDialogElement>("panel"),
   body = $("panelBody"),
   // 弹窗右侧的详情栏（用户 m00476 第 9 条 B）—— 没详情时整列隐藏
@@ -140,6 +146,94 @@ async function api(route: string, args: any = {}) {
   if (!r.ok || !v.ok) throw Error(v.error || "连接暂时断开");
   return v;
 }
+// ── 称号：主界面名牌前缀 + 解锁金边横幅 ──
+// 名牌：在左上角「鱼鱼的炼金工房」标题下面那行（#place 的同一行）插一颗 #titleName。
+// 有佩戴前缀时显示「称号前缀·鱼鱼」，没戴时清空不占地方。
+function syncTitleName(w: World) {
+  const T = (w as any).titles || {};
+  const list: any[] = Array.isArray(T.list) ? T.list : [];
+  const worn = list.find((x: any) => x && x.worn) || null;
+  const baseName = String(T.baseName || "鱼鱼");
+  const displayPrefix = String(T.displayPrefix || "");
+  const el = document.getElementById("titleName") as HTMLElement | null;
+  const fullName = worn ? String(worn.previewName || (displayPrefix + baseName)) : "";
+  if (el) {
+    el.textContent = fullName;
+    el.title = worn ? `当前称号：${worn.title}` : "";
+    el.hidden = !worn;
+  }
+  document.title = worn ? `${fullName} · 鱼鱼的炼金工房` : "鱼鱼的炼金工房";
+}
+function titleBannerHide() {
+  titleBannerEl?.classList.remove("show");
+  if (titleBannerTimer) clearTimeout(titleBannerTimer);
+  titleBannerTimer = setTimeout(() => {
+    titleBannerCurrent = "";
+    if (titleBannerQueue.length) titleBannerShow(titleBannerQueue.shift()!);
+  }, 320);
+}
+function titleBannerShow(id: string) {
+  const w = world as any;
+  const T = w?.titles || {};
+  const list: any[] = Array.isArray(T.list) ? T.list : [];
+  const item = list.find((x: any) => x && x.id === id);
+  if (!item) return;
+  if (!titleBannerEl) {
+    titleBannerEl = document.createElement("div");
+    titleBannerEl.id = "titleBanner";
+    titleBannerEl.setAttribute("role", "button");
+    titleBannerEl.tabIndex = 0;
+    document.body.append(titleBannerEl);
+  }
+  titleBannerCurrent = id;
+  titleBannerEl.replaceChildren();
+  const close = document.createElement("button");
+  close.className = "title-banner-close";
+  close.type = "button";
+  close.setAttribute("aria-label", "关闭");
+  close.textContent = "×";
+  close.onclick = (e) => {
+    e.stopPropagation();
+    titleBannerHide();
+  };
+  const main = document.createElement("div");
+  main.textContent = `✨ 意外之喜：获得头衔「${item.title}」—— 点击佩戴`;
+  const sub = document.createElement("span");
+  sub.className = "title-banner-sub";
+  sub.textContent = item.previewName ? `佩戴后：${item.previewName}` : "";
+  titleBannerEl.append(close, main, sub);
+  titleBannerEl.onclick = () => {
+    const id = titleBannerCurrent;
+    titleBannerHide();
+    guildUI.showTitles(id);
+  };
+  titleBannerEl.onkeydown = (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") titleBannerEl?.click();
+  };
+  requestAnimationFrame(() => titleBannerEl?.classList.add("show"));
+  if (titleBannerTimer) clearTimeout(titleBannerTimer);
+  titleBannerTimer = setTimeout(() => {
+    if (titleBannerCurrent === id) titleBannerHide();
+  }, 9000);
+}
+function syncTitleUnlocks(w: World) {
+  const T = (w as any).titles;
+  if (!T || !Array.isArray(T.list)) return; // 快照里还没有称号字段时不记基线
+  const list: any[] = T.list;
+  const now = new Set<string>();
+  for (const it of list) if (it && it.unlocked) now.add(String(it.id));
+  if (titleBaseline === null) {
+    // 首次加载：只记基线，不弹历史已解锁的一堆
+    titleBaseline = now;
+    return;
+  }
+  const fresh: string[] = [];
+  for (const id of now) if (!titleBaseline.has(id)) fresh.push(id);
+  titleBaseline = now;
+  if (!fresh.length) return;
+  for (const id of fresh) titleBannerQueue.push(id);
+  if (!titleBannerCurrent) titleBannerShow(titleBannerQueue.shift()!);
+}
 function render(w: World) {
   if (world && w.revision < world.revision) return;
   world = w;
@@ -190,6 +284,8 @@ function render(w: World) {
     : joined
       ? "访客 · 验证QQ"
       : "做客";
+  syncTitleName(w);
+  syncTitleUnlocks(w);
   syncSceneBar();
   syncLevels(w);
   syncRoomPets(w);

@@ -18,8 +18,11 @@ import { costVitals } from "./vitals.mjs";
 import { layoutTierOf } from "./skilltree-runtime.mjs";
 // 2026-12-31 模型 A/B/C/E 批量生成内容（固定 id 静态表，必须在 REC / MAT 等 Map 建表前并入）
 import GENCONTENT from "./gencontent-data.mjs";
+import { CITY_STORY_RECIPES, CITY_STORY_DESC } from "./citystory-data.mjs";
+import { RECIPES_T34GC, RECIPE_T34GC_FLAGS, RECIPE_T34GC_DESC, RECIPE_T34GC_SOURCE } from "./recipes-t34gc-data.mjs";
+import { RECIPES_T3PS, RECIPE_T3PS_SOURCE, RECIPE_T3PS_DESC, RECIPE_T3PS_INK } from "./recipes-t3ps-data.mjs";
 import { EXTRA_FILTER_MATERIALS, EXTRA_FILTER_MATERIAL_DESC } from "./spot-elements-data.mjs";
-import { isAnimalMaterial, hasCustomPool, materialHitsSelection, isAnimalKind } from "./spot-elements.mjs";
+import { isAnimalMaterial, hasCustomPool, materialHitsSelection } from "./spot-elements.mjs";
 export { hasCustomPool, isAnimalMaterial };
 export { GENCONTENT };
 
@@ -1368,6 +1371,15 @@ const EGG_RECIPES = [
 // 由 `shopRecipes()` 自动摆进配方小铺（8 倍价），也就符合用户「商店售卖，配方放 DIY」。
 const EGG_TREE_IDS = new Set(EGG_RECIPES.slice(0, 8).map((r) => r[0]));
 for (const row of EGG_RECIPES) {
+  // 2027-01-01 text-audit P0：鲈鱼垂钓者（gear_joke_bass_rod）是恶搞任务奖励，
+  // 若保留 shopOnly/randomShop 会同时能在商店买到（违背任务专属不发商店配方铁律），
+  // 改为 questOnly（和其它恶搞任务奖励饰品一致）。
+  if (row[0] === "gear_joke_bass_rod") {
+    row[5] = { ...row[5], questOnly: true };
+    delete row[5].shopOnly;
+    delete row[5].randomShop;
+    continue;
+  }
   // 2026-12-23 用户：「新的配方可以做成随机的商店售卖，鱼鱼想要惊喜」
   // ⇒ shopOnly = 只能花钱在配方小铺学；randomShop = 不进任何城的固定货架，
   //   而是每天从这一池里随机摸一件摆出来（见 recipeShopFor）。
@@ -1378,6 +1390,32 @@ export const EGG_RECIPE_IDS = EGG_RECIPES.map((r) => r[0]);
 // 模型 A/B/C/E 生成配方（模型 A/B/C 带 shopOnly/randomShop/localShop/questOnly 标记，来源隔离见 progress.mjs）
 for (const row of GENCONTENT.recipes || []) {
   if (!RECIPES.some((r) => r[0] === row[0])) RECIPES.push(row);
+}
+// 2027-01-01 方案②：21 城专属剧情纪念 curio（questOnly，不进树、不上货架）
+for (const row of CITY_STORY_RECIPES) {
+  if (!RECIPES.some((r) => r[0] === row[0])) RECIPES.push(row);
+}
+// 2027-01-01 方案③-B：T3 探索装备 + T4 储备装备/摆件 + T3 摆件
+// shop 源的非 curio 用 shopShelfOnly（进配方小铺每日池、不进技能树、不走小卖部盲盒）；
+// shop 源的 curio 用 localShop 之外的常规装饰走 shopRecipes 池（source=shop）。
+for (const row of RECIPES_T34GC) {
+  const id = row[0];
+  const flags = { ...(RECIPE_T34GC_FLAGS?.[id] || {}) };
+  if (RECIPE_T34GC_SOURCE?.[id] === "shop" && row[2] === "gear") {
+    delete flags.shopOnly;
+    flags.shopShelfOnly = true;
+  }
+  row[5] = { ...row[5], ...flags };
+  if (!RECIPES.some((r) => r[0] === id)) RECIPES.push(row);
+}
+// 2027-01-01 方案③-A：25 个 T3 便携冒险药剂 + 15 张功能卷轴
+for (const row of RECIPES_T3PS) {
+  const id = row[0];
+  const src = RECIPE_T3PS_SOURCE?.[id];
+  row[5] = { ...row[5] };
+  if (src === "shop") { row[5].shopShelfOnly = true; delete row[5].shopOnly; delete row[5].randomShop; }
+  else if (src === "randomShop") { row[5].shopOnly = true; row[5].randomShop = true; }
+  if (!RECIPES.some((r) => r[0] === id)) RECIPES.push(row);
 }
 const REC = new Map(RECIPES.map((r) => [r[0], r]));
 // 赋色版不在 RECIPES 里，但 `recipe(id)` 必须仍然查得到它们 ——
@@ -2160,6 +2198,7 @@ export const SCROLL_INK = {
   scroll_prank_escape: "potion_ink_magic", scroll_prank_fog: "potion_ink_magic", scroll_prank_moth: "potion_ink_magic",
   scroll_prank_dust: "potion_ink_magic", scroll_prank_hiccup: "potion_ink_magic", scroll_prank_mirror: "potion_ink_magic",
   ...(GENCONTENT.scrollInks || {}),
+  ...(RECIPE_T3PS_INK || {}),
 };
 
 // ── 品质 ───────────────────────────────────────────────
@@ -2592,7 +2631,7 @@ export function pickTierProblem(recipeId, picked, materials) {
   return `材料阶不够：这是 ${needTier} 阶配方，主料「${main.want}×${main.n}」里至少要投一件 ${needTier} 阶的料${hint}`;
 }
 
-export function brew(recipeId, picked, { bonus = 0, slipMul = 1, componentGoods = [], forceSlip = null } = {}) {
+export function brew(recipeId, picked, { bonus = 0, slipMul = 1, componentGoods = [], forceSlip = null, slipAdd = 0 } = {}) {
   const r = recipe(recipeId);
   if (!r) return null;
   const slots = r[3];
@@ -2626,7 +2665,7 @@ export function brew(recipeId, picked, { bonus = 0, slipMul = 1, componentGoods 
   // 「不明产物」那档永远碰不到，失败品就成了摆设。
   // 2026-11-20 用户 m03848：炼金天赋「稳手」点了要真降炸锅率（slipMul < 1）。
   const slipped = forceSlip === null
-    ? Math.random() < BREW_SLIP_CHANCE * (1 - bonus / 24) * slipMul
+    ? Math.random() < Math.max(0, BREW_SLIP_CHANCE * (1 - bonus / 24) * slipMul + (Number(slipAdd) || 0))
     : !!forceSlip;
   // 2026-11-09 用户 m03085 指出「基础给太高，等级加成后都 100 以上」：
   // 原来 40 + (avg-1)*30，从一阶料跨到二阶料就 +30 分，三阶料直接常驻完美，
@@ -3047,6 +3086,7 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
     energy: 1,
     extra: 0,
     night: false,
+    crit: 0,
     bonus: 0,
     atk: 0,
     mag: 0,
@@ -3180,6 +3220,7 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
     if (se.duration) out.duration += se.duration;
     if (se.energy) out.energy -= se.energy;
     if (se.extra) out.extra += se.extra;
+    if (se.crit) out.crit += Number(se.crit);
     if (se.bonus) out.bonus += se.bonus;
     if (e.night) out.night = true;
     if (se.atk) out.atk += se.atk;
@@ -3196,6 +3237,13 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
         if (Number(v)) out.vsFamily[fam] = (out.vsFamily[fam] || 0) + Number(v);
       }
     }
+    // 2027-01-01 审计补漏：装备的 guard/pierce/first/flee/weaken/heal 之前在技能循环才累加，装备身上写了却不生效！
+    if (se.guard) out.guard += Number(se.guard);
+    if (se.pierce) out.pierce += Number(se.pierce);
+    if (se.first) out.first += Number(se.first);
+    if (se.flee) out.flee += Number(se.flee);
+    if (se.weaken) out.weaken += Number(se.weaken);
+    if (se.heal) out.heal += Number(se.heal);
     if (e.matBoost && typeof e.matBoost === "object") {
       for (const [mid, v] of Object.entries(e.matBoost)) {
         if (Number(v)) out.matBoost[mid] = (out.matBoost[mid] || 0) + Number(v);
@@ -3365,6 +3413,7 @@ export function effectsOf(equipped, goodsById, learned, carried = []) {
   out.weaken = Math.min(0.6, out.weaken);
   out.flee = Math.min(0.5, out.flee);
   out.pierce = Math.min(0.6, out.pierce);
+  out.crit = Math.min(0.6, Math.max(0, out.crit || 0));
   // 资源侧天赋上下限（用户 m03586/m03595）：
   //   每回合回蓝最多 20%（再高就等于无限蓝，天赋就没意义了）；
   //   消耗最多打 5 折（再多会让高阶完全不怕烧蓝）。
@@ -3434,10 +3483,14 @@ export function marketFor(day) {
 
 // 按行情折算实际能卖多少（上架标价不动，卖出时按当天行情结算）。
 export function marketPrice(base, category, market) {
-  if (!market) return Math.max(1, Math.round(base));
+  // 2027-01-01 修：无 value 的异常/测试成品会让 base 为 undefined → NaN，
+  // s.gold += NaN 后 JSON.stringify 把 gold 存成 null（鱼鱼 11.1 万金币瞬间变 null）。
+  const safeBase = Number.isFinite(Number(base)) ? Number(base) : 0;
+  if (!market) return Math.max(1, Math.round(safeBase));
   const row = (market.rows || []).find((r) => r.category === category);
   const rate = row ? row.rate : 0;
-  return Math.max(1, Math.round(base * (1 + rate)));
+  const out = Math.round(safeBase * (1 + rate));
+  return Number.isFinite(out) ? Math.max(1, out) : 1;
 }
 
 // ── 简介 ───────────────────────────────────────────────
@@ -3933,6 +3986,9 @@ export const RECIPE_DESC = {
 
 Object.assign(MATERIAL_DESC, (GENCONTENT && GENCONTENT.materialDesc) || {});
 Object.assign(MATERIAL_DESC, EXTRA_FILTER_MATERIAL_DESC);
+Object.assign(RECIPE_DESC, CITY_STORY_DESC || {});
+Object.assign(RECIPE_DESC, RECIPE_T34GC_DESC || {});
+Object.assign(RECIPE_DESC, RECIPE_T3PS_DESC || {});
 export const materialDesc = (id) => MATERIAL_DESC[id] || "";
 // 用户 m00188 任务包 2：RECIPE_DESC 里有 26 条漏写（20 件装饰 curio + 6 件
 // 炼金装备 bomb/acid/cannon 各两阶），但**这些配方的说明其实都写在配方数组
@@ -4917,6 +4973,7 @@ export function describeEffect(effect, score) {
       const ep = Math.round(e.extra * 100);
       parts.push(`${jobPrefix}额外素材 ${ep > 0 ? "+" : ""}${ep}%`);
     }
+    if (e.crit) parts.push("暴击 +" + Math.round(e.crit * 100) + "%");
     if (e.bonus) parts.push("炼金品质 +" + e.bonus);
     if (e.night) parts.push("夜里也看得清路");
     // 2026-11-24 描述审计（docs/描述审计报告.md 第 11 行）：`spd` 这类字段可以是负数
@@ -5739,7 +5796,7 @@ export function recipeShopFor(
     return src === "shop";
   };
   const pool = RECIPES.filter(
-    ([id, , , , , effect]) => !effect?.randomShop && !effect?.shopOnly || only?.has(id),
+    ([id, , , , , effect]) => (!effect?.randomShop && !effect?.shopOnly) || effect?.shopShelfOnly || only?.has(id),
   ).filter(
     ([id, , category]) =>
       withinTier(id, category, alchemyTier) &&

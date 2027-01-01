@@ -59,6 +59,14 @@ const STAGE = {
     label: e.data.label,
     pay: e.data.pay,
   }),
+  // 2027-01-01 称号解锁播报
+  title_unlocked: (e) => ({
+    stage: "title",
+    titleId: e.data.id,
+    titleName: e.data.name,
+    prefix: e.data.prefix,
+    quote: e.data.quote || "",
+  }),
   // 喝药（用户 m14499 第 4 条 A）：不必播报，但留着方便以后加。
 };
 

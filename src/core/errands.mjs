@@ -19,15 +19,16 @@
 //   ③ 送包裹的奖励链里没有「经验→材料→经验」的闭环，卷子只出小物配方；
 //   ④ 日常**不进 autopilot**（4A）：自动打工只认公会那三单，这里一律不碰。
 import { randomUUID } from "node:crypto";
-import { MAX_TIER, TIER_LABEL, addExp, levelsOf, tierOfLevel } from "./levels.mjs";
+import { TIER_LABEL, addExp, levelsOf, tierOfLevel } from "./levels.mjs";
 import { MATERIALS, RECIPES, material, priceOf, recipe } from "./alchemy.mjs";
 import { bump, achievementState } from "./achievements.mjs";
 import { counterOf } from "./tasks.mjs";
 import { AREA_MAPS, cityOf } from "./region.mjs";
 import { PLACES } from "./places.mjs";
-import { ensure as ensureWorkshop } from "./workshop.mjs";
+import { ensure as ensureWorkshop } from "./workshop-store.mjs";
 import { ensureGarden, seedForDay, seedLabel } from "./garden.mjs";
 import { ensurePond, FRIES, fryLabel } from "./fishpond.mjs";
+import { fireTitleEvent } from "./titles.mjs";
 import { cityInfo } from "./city.mjs";
 
 const STACK_MAX = 99;
@@ -541,10 +542,12 @@ export function errandOpenScroll(w, args, now, events) {
   if ((s.known || []).includes(item.recipeId)) {
     const gold = Math.max(1, priceOf(r[4], 30));
     s.gold += gold;
+    try { fireTitleEvent(w, "openBox", { gotNew: false }, now, events); } catch {}
     events.push({ id: randomUUID(), type: "scroll_melted", at: now, data: { recipeId: item.recipeId, gold } });
     return { kind: "gold", gold, label: r[1] };
   }
   s.known.push(item.recipeId);
+  try { fireTitleEvent(w, "openBox", { gotNew: true }, now, events); } catch {}
   s.learnedAt[item.recipeId] = now;
   bump(w, "learnRecipe", 1);
   events.push({ id: randomUUID(), type: "scroll_opened", at: now, data: { recipeId: item.recipeId } });

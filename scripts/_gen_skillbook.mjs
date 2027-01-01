@@ -913,9 +913,34 @@ function boostMagic() {
     if (x.desc) x.desc = x.desc.replace(/基础伤害 \d+～\d+/, `基础伤害 ${x.damageMin}～${x.damageMax}`);
   }
 }
+// 2026-12-31 技术债修复：重跑脚本绝不能把已校准的 desc 洗回归一化前的旧值。
+// 原来 row.desc 在 normalizeMagic() 之前用归一化前的 damageMin/Max 拼好，
+// 归一化只替换了「基础伤害 N～M」里魔法技的那段数字，T4~T6 另有 59 条
+// 在后续单招微调/归一化轮次中改过区间却没同步 desc（如 sb203 世界终结：
+// 真实区间 1256~2094，旧 desc 却写 1327～2212），一重跑就会把校准洗回去。
+// 统一口径：归一化/微调全部跑完之后，按**最终** row 字段重算每一条 desc，
+// 与 alchemy.mjs 的 describeSkill(id) 使用的 damageMin/damageMax/atkScale/magScale 同源。
+// 同时把用户 2026-12-02 拍板的三处重名技能改名（见 _rename_dupes.mjs / CHANGELOG.md）
+// 固化进生成口径，免得重跑把 sb070/sb072/sb103 洗回原名。
+const FINAL_LABEL = {
+  sb070: "奥术崩解", // 原「奥术爆破」（低阶 sb032 保留原名）
+  sb072: "圣光壁垒", // 原「神圣屏障」（低阶 sb035 保留原名）
+  sb103: "深渊漩涡", // 原「水龙卷」（低阶 sb060 保留原名）
+};
+function describeRow(row) {
+  if (row.kind === "life") return `${row.srcCat}系的辅助招式（秘传 · ${row.tierKey} 阶）。`;
+  const scale = row.atkScale ? ` + 物攻×${row.atkScale}` : "";
+  const mscale = row.magScale ? ` + 魔攻×${row.magScale}` : "";
+  return `${row.srcCat}系${row.element === "physical" ? "战技" : "魔法"}，基础伤害 ${row.damageMin}～${row.damageMax}${scale}${mscale}。`;
+}
+
 normalizeMagic();
 // ⚠️ 必须放在 normalizeMagic 之后：归一化会把每阶均值拉回 1，顺序错了会被洗掉。
 boostMagic();
+for (const row of out) {
+  if (FINAL_LABEL[row.id]) row.label = FINAL_LABEL[row.id];
+  row.desc = describeRow(row);
+}
 
 // ── 统计 ──────────────────────────────────────────────────
 const byGroup = {};

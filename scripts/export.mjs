@@ -49,6 +49,10 @@ const SCRIPTS_KEEP = new Set([
   "ensure-running.ps1",
   "gen-content-models.mjs", // 模型 A/B/C/E 批量内容生成器（产出 src/core/gencontent-data.mjs）
   "gen-pool-filler.mjs", // 模型 F：采集点怪池补齐生成器（产出 src/core/poolfiller-data.mjs）
+  "gen-city-stories.mjs", // v2.3.0：21 城专属剧情链与纪念摆件生成器
+  "gen-recipes-t3ps.mjs", // v2.3.0：T3 药剂与卷轴生成器
+  "gen-recipes-t34gc.mjs", // v2.3.0：T3/T4 装备与摆件生成器
+  "slice-icon-batch.mjs", // v2.3.0：2x2 拼版切 128 图标工具
   "export-home-actions.mjs",
   "export-reading-contribution.mjs",
   "export.mjs",

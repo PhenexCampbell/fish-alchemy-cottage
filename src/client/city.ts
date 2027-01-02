@@ -273,6 +273,50 @@ const resolve = (id?: string) => {
     row.append(footBtn);
     foot.append(row);
     mapWrap.append(foot);
+    avoidOverlappingPins(mapWrap);
+  }
+
+  // 自动避让：热区底部标签若互相叠字、或撞上左下角浮动的「回主城总览/回大地图」按钮，
+  // 自动把该标签抬到所在热区的上半部/顶部或避开按钮，确保没有任何标签被挡住。
+  function avoidOverlappingPins(mapWrap: HTMLElement) {
+    const run = () => {
+      const pins = [...mapWrap.querySelectorAll<HTMLElement>(".city-pin")];
+      const footBtn = mapWrap.querySelector<HTMLElement>(".city-foot .map-back-ghost");
+      const placed: DOMRect[] = [];
+      for (const pin of pins) {
+        const label = pin.querySelector<HTMLElement>(".city-pin-label");
+        if (!label) continue;
+        const styles = [["bottom", "2px"], ["top", "auto"]] as const;
+        label.style.top = "";
+        label.style.bottom = "";
+        let r = label.getBoundingClientRect();
+        // 先检查与浮动按钮重叠：重叠则把标签改放到热区顶部居中
+        if (footBtn) {
+          const b = footBtn.getBoundingClientRect();
+          if (r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4) {
+            label.style.bottom = "auto";
+            label.style.top = "2px";
+            r = label.getBoundingClientRect();
+            // 若放到顶部仍压按钮，就往右错开
+            if (r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4) {
+              label.style.transform = `translateX(calc(-50% + ${Math.ceil(b.right - r.left + 6)}px))`;
+            }
+          }
+        }
+        // 再检查与其它已放置标签重叠：重叠则上移一层（最多上移 4 层，步长 18px）
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const clash = placed.some((pr) => r.left < pr.right + 3 && r.right > pr.left - 3 && r.top < pr.bottom + 2 && r.bottom > pr.top - 2);
+          if (!clash) break;
+          const curTop = parseFloat(label.style.top);
+          label.style.bottom = "auto";
+          label.style.top = (Number.isFinite(curTop) ? curTop - 18 : Math.max(0, (r.top - pin.getBoundingClientRect().top) - 18)) + "px";
+          r = label.getBoundingClientRect();
+        }
+        placed.push(r);
+      }
+    };
+    requestAnimationFrame(run);
+    setTimeout(run, 120);
   }
 
   // 全地图统一的热区渲染：都用 .city-pin（矩形热区 x/y/w/h + 底部 .city-pin-label），各城/总览/分区不再有不同风格

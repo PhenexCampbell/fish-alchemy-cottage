@@ -1194,7 +1194,7 @@ dialog header {
 }
 .scene-bar {
   display: flex;
-  gap: 8px;
+  gap: 5px;
   flex-wrap: wrap;
   /* 2026-11-09 用户 m04005：房间和工房/后院的按钮高度不一样（53.8 vs 68.1）。
      根因：.scene-bar 是 grid item，默认 align-self:stretch 会撑满所在 grid 行；
@@ -1208,21 +1208,17 @@ dialog header {
   display: none;
 }
 .scene-bar button {
-  /* 2026-11-09 用户 m07575：站在工会时场景条只剩「工房」一颗，而 flex:1 1 0 会把它
-     拉成整条 434px 宽，跟房间那几颗 103px 的完全不是一个样子。
-     钉死宽度，露出几颗就几颗一样大，不再被剩余空间撑开。 */
+  /* 2027-01-02 用户 m02833：场景条按钮偏高太占 UI 纵向空间，46 → 34px（三态仍完全一致）；
+     宽 90 + gap 5 保证 4 颗在一行不折行（右栏宽约 394px，4*90+3*5=375 放得下）。 */
   flex: 0 0 auto;
-  width: 100px;
-  /* 钉住高度：房间态原本被 grid 行撑到 53.8，工房/后院态 68.1。
-     统一成 54，三态像素级一致（用户 m04005「改成和房间一样的样式」）。
-     2026-11-16 用户 m00617「城区 出城这边按钮高度小心一些」：两行文字就够的东西
-     撑到 54 太占地方，压到 46 —— 仍然三态一致（这颗高度只由这里决定，
-     场景条里露几颗都不影响）。 */
-  min-height: 46px;
-  padding: 8px 6px;
+  width: 90px;
+  min-height: 0;
+  height: 34px;
+  line-height: 1.2;
+  padding: 0 4px;
   font-size: 13px;
   border: 1px solid #e0d2ba;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fffaf0;
   color: #55697a;
   cursor: pointer;
@@ -3455,8 +3451,8 @@ dialog header {
    双重收窄，实测只吃到 807×454，而弹窗正文能用 942 宽 —— 放到 96%/940
    后图是 904×508，整块（说明 + 地图 + 一行按钮）仍然一屏装得下。 */
 /* 萨林分区：静态城区图 + 分区居民与日常事件 */
-.district-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 8px; }
-.district-tab { padding: 7px 11px; border: 1px solid #cbbda4; border-radius: 9px; background: #fffaf0; color: #675a48; font-size: 13px; }
+.district-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.district-tab { min-height: 0; height: 28px; line-height: 1; padding: 0 11px; border: 1px solid #cbbda4; border-radius: 8px; background: #fffaf0; color: #675a48; font-size: 12px; }
 .district-tab.is-on { background: #6b7b63; color: #fffdf4; border-color: #6b7b63; }
 .district-desc { margin: 4px 0 10px; line-height: 1.65; }
 .district-people-label { margin: 14px 0 7px; }

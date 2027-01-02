@@ -278,6 +278,7 @@ export function syncCounters(w) {
 // 累加一个计数器（各处写入点调这个）。
 export function bump(w, key, n = 1) {
   if (!COUNTER_KEYS[key]) throw Error(`没有这个计数项：${key}`);
+  __syncedBatch.delete(w);
   const s = achievementState(w);
   s.counters[key] = (Number(s.counters[key]) || 0) + (Number(n) || 0);
   return s.counters[key];
@@ -1077,8 +1078,21 @@ function computeCollectSet(w, ws) {
   return out;
 }
 
-export const progressOf = (w, a) => {
+// 2027-01-02 性能修复：achievementPanel / achievementSummary / achievementPoints 在一轮里
+// 会对每个成就（含组合成就的递归 progressOf）调几千上万次 progressOf；
+// 原来 progressOf 第一行就调 syncCounters(w)，每次都重建 23 项指纹字符串并跑 Object.values
+// 求和，导致单次 publicWorld 光成就计数就花 50~80ms。
+// 现在同一轮「非 bump 写入」期间用 __inBatch 跳过重复 syncCounters；真正写入属性值（bump）前会清标记。
+const __syncedBatch = new WeakSet();
+const ensureCountersSynced = (w) => {
+  if (__syncedBatch.has(w)) return;
   syncCounters(w);
+  __syncedBatch.add(w);
+};
+const clearCountersBatch = (w) => { __syncedBatch.delete(w); };
+
+export const progressOf = (w, a) => {
+  ensureCountersSynced(w);
   const s = achievementState(w);
   if (a.kind === "cityComplete") {
     // 2026-12-26：按「这条成就自己所在组的城市四条」取，别再写死 cape_ 前缀 ——

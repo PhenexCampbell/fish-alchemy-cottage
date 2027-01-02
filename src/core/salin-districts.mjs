@@ -30,6 +30,8 @@ const PLACE_POSITIONS = {
 function readDrafts() {
   const file = path.join(ROOT, "state", "rect-drafts.json");
   try {
+    // 2027-01-02 性能修复：先查内存 TTL 再 statSync，别每次先 stat 一遍磁盘
+    if (Date.now() - draftCache.at < 1500 && draftCache.cities) return draftCache.cities;
     const mtime = fs.statSync(file).mtimeMs;
     if (Date.now() - draftCache.at < 1500 && draftCache.mtime === mtime) return draftCache.cities;
     const json = JSON.parse(fs.readFileSync(file, "utf8"));

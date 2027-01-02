@@ -492,7 +492,12 @@ function connect() {
       location.host +
       "/api/room-events",
   );
-  ws.onmessage = () => {
+  ws.onmessage = (ev) => {
+    // 只在本账号状态 revision 真变大时才全量拉取，服务端心跳/其它广播不重复拉
+    try {
+      const msg = JSON.parse(String(ev?.data || ""));
+      if (msg?.type === "revision" && typeof msg.revision === "number" && world && msg.revision <= world.revision) return;
+    } catch {}
     void sync();
     arcadeUI.changed();
   };
@@ -512,8 +517,12 @@ void sync().then(() => {
   }
 });
 setInterval(() => {
-  if (!document.hidden) void sync();
+  // 有 WebSocket 在线时把兜底轮询放宽到 20 秒一次；WS 断开时才用 5 秒轮询兜底
+  if (!document.hidden && ws?.readyState !== 1) void sync();
 }, 5000);
+setInterval(() => {
+  if (!document.hidden && ws?.readyState === 1) void sync();
+}, 20000);
 const clockTick = () => {
   $("clock").textContent =
     new Intl.DateTimeFormat("zh-CN", {

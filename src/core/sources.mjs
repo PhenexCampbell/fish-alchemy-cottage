@@ -68,19 +68,39 @@ const LIMITED_HOW = "小卖部偶尔上架、委托奖励、城里随机事件";
 // 这样「第一个」就是当下真能去的地方。
 const placeByLabel = new Map(PLACES.map((p) => [p.label, p]));
 
+// 2027-01-02 性能修复：原来 rankPlaces 每次比较都调 String.localeCompare(b, "zh")，
+// 一次快照里配方槽位要排几千次（每次 30~60 个中文地名），单次 publicWorld 因此多花 300ms+，
+// 把整个 Node 事件循环堵死（所有图片请求排队 2~4 秒）。
+// 这里把所有地名的拼音序一次性排好存成整数序号，比较时只做整数减法（快几百倍）。
+const zhCollator = new Intl.Collator("zh");
+const zhOrder = new Map(
+  [...placeByLabel.keys()]
+    .concat("小卖部偶尔上架、委托奖励、城里随机事件")
+    .sort((a, b) => zhCollator.compare(a, b))
+    .map((name, i) => [name, i]),
+);
+const zhIdx = (s) => zhOrder.get(s) ?? 9999;
+
+const localLabelsCache = new Map();
 /** 某座城这一带能去的采集点标签集合（用来给清单加权）。 */
 function localLabelsOf(cityId) {
+  if (localLabelsCache.has(cityId)) return localLabelsCache.get(cityId);
   const area = cityId ? AREA_MAPS[cityId] : null;
   const out = new Set();
-  if (!area) return out;
-  for (const s of area.spots || []) {
-    const place = PLACES.find((p) => p.id === s.id);
-    if (place) out.add(place.label);
+  if (area) {
+    const byId = new Map(PLACES.map((p) => [p.id, p]));
+    for (const s of area.spots || []) {
+      const place = byId.get(s.id);
+      if (place) out.add(place.label);
+    }
   }
+  localLabelsCache.set(cityId, out);
   return out;
 }
 
-function rankPlaces(list, cityId) {
+// rankPlaces 缓存：用 WeakMap 按静态数组引用 + 城市 id 缓存（不拼接字符串、不重复 slice）。
+const rankCache = new WeakMap();
+function computeRank(list, cityId) {
   const near = localLabelsOf(cityId);
   return [...list].sort((a, b) => {
     const pa = placeByLabel.get(a);
@@ -94,8 +114,17 @@ function rankPlaces(list, cityId) {
     const ta = pa && pa.tier ? pa.tier : 9;
     const tb = pb && pb.tier ? pb.tier : 9;
     if (ta !== tb) return ta - tb;
-    return String(a).localeCompare(String(b), "zh");
+    return zhIdx(a) - zhIdx(b);
   });
+}
+function rankPlaces(list, cityId) {
+  let byCity = rankCache.get(list);
+  if (!byCity) { byCity = new Map(); rankCache.set(list, byCity); }
+  const cid = cityId || "";
+  if (byCity.has(cid)) return byCity.get(cid);
+  const sorted = computeRank(list, cid);
+  byCity.set(cid, sorted);
+  return sorted;
 }
 
 export const MATERIAL_SOURCES = Object.fromEntries(
@@ -145,10 +174,13 @@ for (const p of PLACES) {
   cityOfLabel.set(p.label, c);
 }
 
+const reachCache = new Map();
 /** 某个标签在一座城里能不能采到 → { near:[地名], far:[地名] }。 */
 export function tagReach(tag, city = "") {
+  const key = "t:" + tag + ":" + city;
+  if (reachCache.has(key)) return reachCache.get(key);
   const all = placesForTag(tag, city);
-  if (!city) return { near: all, far: [] };
+  if (!city) { const r = { near: all, far: [] }; reachCache.set(key, r); return r; }
   const near = [];
   const far = [];
   for (const label of all) {
@@ -156,13 +188,17 @@ export function tagReach(tag, city = "") {
     if (!owner || owner === city) near.push(label);
     else far.push(label);
   }
-  return { near, far };
+  const out = { near, far };
+  reachCache.set(key, out);
+  return out;
 }
 
 /** 素材 id 同理（图鉴/素材详情用）。 */
 export function matReach(materialId, city = "") {
+  const key = "m:" + materialId + ":" + city;
+  if (reachCache.has(key)) return reachCache.get(key);
   const all = sourcesOf(materialId, city);
-  if (!city) return { near: all, far: [] };
+  if (!city) { const r = { near: all, far: [] }; reachCache.set(key, r); return r; }
   const near = [];
   const far = [];
   for (const label of all) {
@@ -170,7 +206,9 @@ export function matReach(materialId, city = "") {
     if (!owner || owner === city) near.push(label);
     else far.push(label);
   }
-  return { near, far };
+  const out = { near, far };
+  reachCache.set(key, out);
+  return out;
 }
 
 export const ALL_TAGS = [...byTag.keys()];
@@ -231,7 +269,10 @@ for (const place of PLACES) {
 }
 
 /** 按点统计的「某标签主产地」—— city 非空时只留这一带的点；同名地点取产量高的那一处。 */
+const tagRowsCache = new Map();
 function tagRowsByPlace(tag, city = "") {
+  const key = `${city || ""}::${tag}`;
+  if (tagRowsCache.has(key)) return tagRowsCache.get(key);
   const rows = [];
   for (const p of tagShareByPlace) {
     const share = p.hit.get(tag) || 0;
@@ -244,9 +285,11 @@ function tagRowsByPlace(tag, city = "") {
     const old = byLabel.get(r.label);
     if (!old || r.share > old.share) byLabel.set(r.label, r);
   }
-  return [...byLabel.values()].sort((a, b) =>
-    b.share !== a.share ? b.share - a.share : String(a.label).localeCompare(String(b.label), "zh"),
+  const out = [...byLabel.values()].sort((a, b) =>
+    b.share !== a.share ? b.share - a.share : zhIdx(a.label) - zhIdx(b.label),
   );
+  tagRowsCache.set(key, out);
+  return out;
 }
 
 /** 某标签在（本城这一带的）点里产量最高的那几处 → [{label, share, city, local}]。

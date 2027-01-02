@@ -19,25 +19,31 @@ export const TALENT_DRAFT_FILE = path.join(ROOT, "state", "talents-drafts.json")
 
 export const TALENT_LAYOUT_SCHEMA = 1;
 
-let cache = { at: -1, data: null };
+let cache = { at: -1, data: null, checkedAt: 0 };
+const STAT_TTL_MS = 2000;
 
 export function resetTalentLayoutCache() {
-  cache = { at: -1, data: null };
+  cache = { at: -1, data: null, checkedAt: 0 };
 }
 
-/** 读生效布局；文件不在或读坏了就返回 null（调用方退回代码里的默认值）。 */
+/** 读生效布局；文件不在或读坏了就返回 null（调用方退回代码里的默认值）。
+ *  2027-01-02 性能修复：2 秒内复用上次结果不重复 statSync，避免快照循环里成千上万次磁盘 stat 阻塞事件循环。 */
 export function talentLayoutRaw() {
+  const nowMs = Date.now();
+  if (cache.data && nowMs - cache.checkedAt < STAT_TTL_MS) return cache.data;
   let st;
   try {
     st = fs.statSync(TALENT_LAYOUT_FILE);
   } catch {
+    cache.checkedAt = nowMs;
     return null;
   }
+  cache.checkedAt = nowMs;
   if (cache.at === st.mtimeMs) return cache.data;
   try {
     const data = JSON.parse(fs.readFileSync(TALENT_LAYOUT_FILE, "utf8"));
     data.layoutAt = st.mtimeMs;
-    cache = { at: st.mtimeMs, data };
+    cache = { at: st.mtimeMs, data, checkedAt: nowMs };
     return data;
   } catch {
     return null;

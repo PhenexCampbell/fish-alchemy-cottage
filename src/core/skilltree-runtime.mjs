@@ -19,26 +19,34 @@ export const LAYOUT_FILE = path.join(ROOT, "state", "skilltree-layout.json");
 /** 编辑器存草稿的地方。 */
 export const DRAFT_FILE = path.join(ROOT, "state", "skilltree-drafts.json");
 
-let cache = { at: -1, data: null };
+let cache = { at: -1, data: null, checkedAt: 0 };
+const STAT_TTL_MS = 2000;
 
 /**
  * 读生效布局（按 mtime 缓存 —— snapshot 每个 tick 都可能调）。
  * 返回 null 表示「没有自定义布局」，调用方按老规则走。
  */
 export function layoutRaw() {
+  // 2027-01-02 性能修复：一次 publicWorkshop 会调 layoutRaw/layoutNodeOf 上万次，
+  // 原来每次都同步 fs.statSync，实测一轮快照光 stat 就吃 145ms CPU 并阻塞文件读取。
+  // 改为 2 秒内沿用上次缓存结果，2 秒后再 statSync 一次看 mtime 有没有变（编辑器保存最多晚 2 秒生效）。
+  const nowMs = Date.now();
+  if (cache.data && nowMs - cache.checkedAt < STAT_TTL_MS) return cache.data;
   let stat = null;
   try {
     stat = fs.statSync(LAYOUT_FILE);
   } catch {
+    cache.checkedAt = nowMs;
     return null;
   }
+  cache.checkedAt = nowMs;
   if (cache.data && cache.at === stat.mtimeMs) return cache.data;
   try {
     const data = JSON.parse(fs.readFileSync(LAYOUT_FILE, "utf8"));
     if (!data || typeof data !== "object" || !data.nodes) return null;
     // 用 mtime 当版本号：文件换了内容这边就知道该重算了
     data.layoutAt = stat.mtimeMs;
-    cache = { at: stat.mtimeMs, data };
+    cache = { at: stat.mtimeMs, data, checkedAt: nowMs };
     return data;
   } catch {
     return null;

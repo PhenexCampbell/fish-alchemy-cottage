@@ -984,6 +984,8 @@ export function cityInfo(id) {
 //   · 草稿里没有的新设施（如 shipyard 空港船坞、amberhold2 新大锻炉）保留源码位置，不让草稿把它抹掉。
 let rectDraftCache = { at: 0, mtime: 0, cities: {} };
 function readCityRectDrafts() {
+  // 2027-01-02 性能修复：先查 1500ms 内存 TTL，不要每次先 statSync 阻塞事件循环
+  if (rectDraftCache.cities && Date.now() - rectDraftCache.at < 1500) return rectDraftCache.cities;
   try {
     const file = new URL("../../state/rect-drafts.json", import.meta.url);
     const st = (awaitStat(file));

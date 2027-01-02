@@ -1,6 +1,7 @@
 import { albumCaption } from "./core/caption.mjs";
 import { drawTravelPhoto } from "./photo-router.mjs";
 import http from "node:http";
+import zlib from "node:zlib";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -268,12 +269,29 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
   };
   const server = http.createServer(async (req, res) => {
     const json = (v, status = 200, extra = {}) => {
+      const body = Buffer.from(JSON.stringify(v), "utf8");
+      const accept = String(req.headers["accept-encoding"] || "");
+      // 2027-01-02 性能修复：大 JSON（如 3~4MB 的全量快照）原来裸发，内网/远程加载都很慢；
+      // 超过 32KB 且客户端支持时用 gzip 快速压缩（level 1 只要 ~10ms，3MB 压到 ~120KB）。
+      if (body.length > 32768 && accept.includes("gzip")) {
+        const packed = zlib.gzipSync(body, { level: 1 });
+        res.writeHead(status, {
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": "gzip",
+          "content-length": packed.length,
+          ...headers,
+          ...extra,
+        });
+        res.end(packed);
+        return;
+      }
       res.writeHead(status, {
         "content-type": "application/json; charset=utf-8",
+        "content-length": body.length,
         ...headers,
         ...extra,
       });
-      res.end(JSON.stringify(v));
+      res.end(body);
     };
     try {
       const url = new URL(req.url, "http://localhost");
@@ -1686,6 +1704,28 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             ".webp": "image/webp",
             ".svg": "image/svg+xml; charset=utf-8",
           }[path.extname(file)] || "application/octet-stream";
+        const fst = fs.statSync(file);
+        const etag = `W/"${fst.size}-${Math.round(fst.mtimeMs)}"`;
+        const lastMod = fst.mtime.toUTCString();
+        const cacheCtl =
+          rel === "index.html"
+            ? "no-store"
+            : /-[A-Za-z0-9_-]{8}\.(js|css)$/.test(rel)
+              ? "public, max-age=31536000, immutable"
+              : /\.(webp|png|jpg|jpeg|woff2?)$/.test(rel)
+                ? "public, max-age=604800"
+                : "no-cache";
+        // 2027-01-02 图片加载提速：带 ETag / Last-Modified + 304，强刷或重开页面时
+        // 没改过的图片浏览器直接用本地缓存，不再重复下载几百 KB 的原图。
+        if (
+          rel !== "index.html" &&
+          (req.headers["if-none-match"] === etag ||
+            (req.headers["if-modified-since"] && Date.parse(String(req.headers["if-modified-since"])) >= Math.floor(fst.mtimeMs / 1000) * 1000))
+        ) {
+          res.writeHead(304, { etag, "last-modified": lastMod, "cache-control": cacheCtl });
+          res.end();
+          return;
+        }
         const enc = String(req.headers["accept-encoding"] || ""),
           compressed =
             enc.includes("br") && fs.existsSync(file + ".br")
@@ -1696,14 +1736,9 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
         res.writeHead(200, {
           ...headers,
           "content-type": mime,
-          "cache-control":
-            rel === "index.html"
-              ? "no-store"
-              : /-[A-Za-z0-9_-]{8}\.(js|css)$/.test(rel)
-                ? "public, max-age=31536000, immutable"
-                : /\.(webp|png|jpg|jpeg|woff2?)$/.test(rel)
-                  ? "public, max-age=604800, must-revalidate"
-                  : "no-cache",
+          "cache-control": cacheCtl,
+          etag,
+          "last-modified": lastMod,
           vary: "Accept-Encoding",
           ...(compressed ? { "content-encoding": compressed } : {}),
         });

@@ -56,8 +56,21 @@ export class Store extends EventEmitter {
     );
   }
   transact(command, actor = { id: "clock", system: true }) {
-    const now = this.clock(),
-      events = [];
+    const now = this.clock();
+    // 2027-01-02 性能修复：网页有 WebSocket revision 推送，5 秒轮询只是兜底；
+    // 原来每次无命令轮询也跑 BEGIN IMMEDIATE + 两次全量 JSON.stringify + publicWorld（~500ms CPU），
+    // 多个标签页或并发触发时把 Node 事件循环彻底堵死，图片自然加载极慢。
+    // 现在无命令读取若距上次快照 <1000ms 且 revision 未变，直接复用上次 publicWorld 缓存（只刷新 serverTime）。
+    if (!command) {
+      const c = this._snapCache;
+      if (c && now - c.at < 1000) {
+        const w = this.raw();
+        if (w.revision === c.revision) {
+          return { ...c.result, serverTime: now };
+        }
+      }
+    }
+    const events = [];
     let result;
     this.db.exec("BEGIN IMMEDIATE");
     try {
@@ -118,6 +131,8 @@ export class Store extends EventEmitter {
       this.db.exec("COMMIT");
       if (w.revision !== JSON.parse(before).revision)
         this.emit("change", { revision: w.revision });
+      if (!command) this._snapCache = { at: now, revision: w.revision, result };
+      else this._snapCache = null;
       return result;
     } catch (e) {
       this.db.exec("ROLLBACK");

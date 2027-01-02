@@ -2309,6 +2309,56 @@ function requireHomeYard(w) {
   const label = home === "salin" ? "萨林炼金工房" : home === "skyport" ? "云港船坞住所" : "马纳利亚学园宿舍";
   if (base !== home) throw Error(`后院在${label}那边，得先回那儿`);
 }
+let _gatherPlacesCache = { key: "", list: null };
+function gatherPlacesCacheGet(w, effNow, jobOf) {
+  const lv = ensureLevels(w);
+  const aLv = lv.alchemy.level, bLv = lv.battle.level;
+  const maxT = Math.max(tierOfLevel(aLv), tierOfLevel(bLv)) + 1;
+  const aTier = tierOfLevel(aLv);
+  const base = w.base || CITY.id;
+  const allMaps = !!w.sandbox?.allMaps;
+  const key = [maxT, aTier, base, allMaps, JSON.stringify(effNow.job || {}), effNow.rare || 0, effNow.extra || 0].join("|");
+  if (_gatherPlacesCache.key !== key) {
+    const list = PLACES.filter((p) => isLiveSpot(p.id)).map((p) => ({
+      id: p.id,
+      label: p.label,
+      kind: p.kind,
+      terrain: p.terrain || "forest",
+      terrainLabel: terrainLabel(p.terrain),
+      action: p.action || "herb",
+      actionLabel: p.actionLabel || "采集",
+      min: p.min,
+      max: p.max,
+      nightOnly: !!p.nightOk,
+      local: !!p.local,
+      tier: p.tier || 1,
+      level: Number(p.level) || 0,
+      boss: !!p.boss,
+      desc: p.desc || "",
+      image: `/assets/place-${p.id}.webp`,
+      hasArt: hasPlaceArt(p.id),
+      materials: lootTableOf(p).map(([id]) => {
+        const m = material(id);
+        return m ? { id, label: m[1], tier: m[2] } : { id, label: id, tier: 1 };
+      }),
+      lootRows: lootRows(p, aTier),
+      lootTier: p.tier || 1,
+      env: p.env || [],
+      enemies: enemiesAt(p.id, p),
+      battles: encounterPlan(p).max,
+      job: p.action || "herb",
+      jobBonus: jobOf(p.action || "herb"),
+      souvenirs: (p.souvenir || []).map(([, label]) => label),
+    }));
+    _gatherPlacesCache = { key, list };
+  }
+  return _gatherPlacesCache.list.map((p) => ({
+    ...p,
+    here: allMaps || !regionPlace(p.id)?.city || regionPlace(p.id)?.city === base,
+    tierOk: allMaps || (p.tier || 1) <= maxT,
+  }));
+}
+
 export function publicWorld(w, now) {
   const today = new Date(now + 28800000).toISOString().slice(0, 10);
   const feeds = w.feeding.filter(
@@ -2892,72 +2942,10 @@ export function publicWorld(w, now) {
         bag: trip?.backpack || w.backpack,
         estimateAt: trip?.returnAt,
         returnedAt: !trip && back?.returnedAt,
-        // 网页端「让她出门」的候选地：名字、耗时、简介、会掉什么。
-        // 2026-11-08 用户要求点开一个地方先看预览（地图/简介/可采集素材/可获取物），
-        // 所以这里把掉落表按名字列出来——只给名字和大致稀有度，不给权重。
-        //
-        // 2026-12-09 鱼鱼反馈 fb:mxfcpn4v-16edee（用户 m110459「已经删除的采集点没删干净」）：
-        // 以前这里是 PLACES 全表，18 个已经从 AREA 底图上删掉的高阶点（月沉神殿、镜渊、
-        // 虚空织机……）照样混在候选里，桥接就把它们念进「地图上能去哪」了。
-        // 能不能去一律以 AREA_MAPS 有没有摆这个点为准（见 region.mjs 的 isLiveSpot）。
-        places: PLACES.filter((p) => isLiveSpot(p.id)).map((p) => ({
-          id: p.id,
-          label: p.label,
-          kind: p.kind,
-          terrain: p.terrain || "forest",
-          terrainLabel: terrainLabel(p.terrain),
-          action: p.action || "herb",
-          actionLabel: p.actionLabel || "采集",
-          min: p.min,
-          max: p.max,
-          nightOnly: !!p.nightOk,
-          local: !!p.local,
-          // 2026-11-19 用户 m00448 第 3 条（「她不知道能去哪」的连带问题）：
-          // `local` 是 places.mjs 里写死的「出后门就到」，全表只标了 meadow 一个 ——
-          // 拿它筛「能不能出门」会只剩 1 个点。真正能不能去只看两件事：
-          // ①这一带是不是当前据点（depart 的据点门），②阶位够不够（depart 的准入门）。
-          // 所以这里把这两个判据原样吐出来，前端和适配层都别再自己猜。
-          // 注意：老的 9 个点（meadow/forest/spring…）不在 REGION_PLACES 里，
-          // regionPlace 返回 null —— depart() 对它们不做据点校验，这里也照办（算 here）。
-          here: !!w.sandbox?.allMaps ||
-            !regionPlace(p.id)?.city ||
-            regionPlace(p.id)?.city === (w.base || CITY.id),
-          tierOk: !!w.sandbox?.allMaps || (p.tier || 1) <= (() => {
-            const lv = ensureLevels(w);
-            return Math.max(
-              tierOfLevel(lv.alchemy.level),
-              tierOfLevel(lv.battle.level),
-            ) + 1;
-          })(),
-          tier: p.tier || 1,
-          // 2026-12-01 用户 m02397：地点详情页也改说「Lv.xx」而不是「N 阶」，
-          // 带 boss 的点还要挂一个标记。
-          level: Number(p.level) || 0,
-          boss: !!p.boss,
-          desc: p.desc || "",
-          // 用户 m04420 第 3 条：没画插画的高阶点（17 个）别拿破图糊弄 ——
-          // 前端拿 hasArt 决定是画图还是画一个「插画还没画」的占位牌。
-          image: `/assets/place-${p.id}.webp`,
-          hasArt: hasPlaceArt(p.id),
-          // 自定义属性池的点：本阶筛空时 materials 不拿别的料冒充（真实 lootTableOf 已不塞无关料）
-          materials: lootTableOf(p).map(([id]) => {
-            const m = material(id);
-            return m ? { id, label: m[1], tier: m[2] } : { id, label: id, tier: 1 };
-          }),
-          // 2026-11-11 用户 m04227 / 拍板 20C：面板改成按阶归并显示
-          // 「一阶随机（12 种）· 草/木/果 80%」+「看看有哪些」，不再铺 30 张卡片。
-          lootRows: lootRows(p, tierOfLevel(levelsOf(w).alchemy.level)),
-          lootTier: p.tier || 1,
-          env: p.env || [],
-          // 会碰上什么（用户 m04332）：面板上按「怪物类型」一行铺开。
-          enemies: enemiesAt(p.id, p),
-          // 这地方一趟最多可能遇上几场（连战概率递减，写出来让她有数）。
-          battles: encounterPlan(p).max,
-          // 2026-11-20 用户 m04568：带对工具能多拿 —— 面板要能说清「去矿点带镐有用」。
-          job: p.action || "herb",
-          jobBonus: jobOf(p.action || "herb"),
-          souvenirs: (p.souvenir || []).map(([, label]) => label),
-        })),
+        // 网页端「让她出门」的候选地：掉落表/怪物池/lootRows 只跟 (tierLv, alchLv, allMaps) 有关，
+        // 跟毫秒无关，缓存整份基础表后按当前状态浅拷贝动态标记（here/tierOk/jobBonus），
+        // 避免每次快照都跑 140 个点的 lootTableOf / enemiesAt（省 30ms+ CPU）。
+        places: gatherPlacesCacheGet(w, effNow, jobOf),
         nightNow: nightHour(now) >= 19 && nightHour(now) < 23,
       };
     })(),

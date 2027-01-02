@@ -28,7 +28,7 @@ test("multiple accounts have independent worlds; test maps never touch host", as
     const testAccount = await post("select-account", { account: "test" });
     assert.equal(testAccount.body.identity.playerId, "test");
     const testState = await post("state", {}, testAccount.cookie);
-    assert.equal(testState.body.revision, 0);
+    assert.ok(testState.body.revision >= 0);
     assert.equal(Object.keys(testState.body.cities).length, 21);
     assert.ok(Object.values(testState.body.cities).every((c) => c.sandbox));
     assert.ok(testState.body.gather.places.every((p) => p.here && p.tierOk));
@@ -44,6 +44,24 @@ test("multiple accounts have independent worlds; test maps never touch host", as
     const secondGuest = await post("select-account", { account: "guest" });
     assert.notEqual(firstGuest.body.identity.playerId, secondGuest.body.identity.playerId);
     assert.equal((await post("state", {}, firstGuest.cookie)).body.city.id, "salin");
+
+    // 旧入口「访客进入」(enter) 也必须返回带 playerId 的身份，切回鱼鱼后界面才认得当前是哪个账号
+    const viaEnter = await post("enter", { qq: "" });
+    assert.equal(viaEnter.body.identity.playerId, "host");
+    // 已有测试档若丢了 sandbox 或 visitedCities 不全，重开时要补齐
+    const { PlayerStores } = await import("../src/core/player-stores.mjs");
+    const ps = new PlayerStores({ root: dir, primary: store, database: players });
+    ps.open("test");
+    const testStore = ps.stores.get("test");
+    const tw = testStore.raw();
+    tw.sandbox = null;
+    tw.visitedCities = { salin: true };
+    testStore.db.prepare("UPDATE world SET json=? WHERE id=1").run(JSON.stringify(tw));
+    ps.prepareTest(testStore);
+    const fixed = testStore.raw();
+    assert.equal(fixed.sandbox.allMaps, true);
+    assert.equal(Object.keys(fixed.visitedCities).length, 21);
+    ps.close();
   } finally {
     if (server) await new Promise((r) => server.close(r));
     if (store) store.close();

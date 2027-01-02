@@ -90,19 +90,29 @@ export class PlayerStores {
   prepareTest(store) {
     const w = store.raw();
     let changed = false;
-    if (!w.testAccount) {
+    if (!w.testAccount || !w.sandbox?.allMaps) {
       w.testAccount = true;
-      w.visitedCities = Object.fromEntries(CITY_IDS.map((id) => [id, true]));
-      w.sandbox = { allMaps: true, createdAt: this.now() };
-      w.stock = Object.fromEntries(Object.keys(w.stock || {}).map((k) => [k, 6]));
+      w.sandbox = { allMaps: true, createdAt: w.sandbox?.createdAt || this.now() };
       changed = true;
     }
     for (const id of CITY_IDS) {
-      if (!w.visitedCities?.[id]) { w.visitedCities[id] = true; changed = true; }
+      if (!w.visitedCities?.[id]) {
+        w.visitedCities = { ...(w.visitedCities || {}), [id]: true };
+        changed = true;
+      }
+    }
+    // 测试账号瞬移换城时可能残留旧的出门/扎营行程，导致切回来一直显示「在帐篷里」出不了城；
+    // 每次打开测试账号都把卡在外面的行程收掉，回到当前据点。
+    if (w.travel?.current) {
+      w.travel = { ...w.travel, current: null };
+      w.location = "home";
+      changed = true;
     }
     if (changed) {
-      w.revision = 0;
+      w.revision = (w.revision || 0) + 1;
+      w.updatedAt = this.now();
       store.db.prepare("UPDATE world SET json=? WHERE id=1").run(JSON.stringify(w));
+      store.emit("change", { revision: w.revision });
     }
   }
 

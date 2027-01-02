@@ -283,7 +283,9 @@ export class Room extends Phaser.Scene {
     );
   }
   sync(w: World) {
-    if (this.world && w.revision < this.world.revision) return;
+    const samePlayer = this.world && (w as any).identity?.playerId && (this.world as any).identity?.playerId &&
+      (w as any).identity.playerId === (this.world as any).identity.playerId;
+    if (samePlayer && w.revision < this.world.revision) return;
     this.curtainTarget = w.furnishings.curtainClosed ? 1 : 0;
     if (!this.furnishingsInitialized) {
       this.curtainProgress = this.curtainTarget;

@@ -235,6 +235,16 @@ function syncTitleUnlocks(w: World) {
   if (!titleBannerCurrent) titleBannerShow(titleBannerQueue.shift()!);
 }
 function render(w: World) {
+  // 切换玩家账号后，新账号独立存档的 revision 可能小于旧账号，不能按主档 revision 过滤掉。
+  const switchedPlayer =
+    world && (w as any).identity?.playerId && (world as any).identity?.playerId &&
+    (w as any).identity.playerId !== (world as any).identity.playerId;
+  if (switchedPlayer) {
+    world = null;
+    try { if (ws) { ws.onclose = null; ws.close(); } ws = null; } catch {}
+    if (reconnect) { clearTimeout(reconnect); reconnect = undefined as any; }
+    connect();
+  }
   if (world && w.revision < world.revision) return;
   world = w;
   room.sync(w);
@@ -330,11 +340,14 @@ function showBuildTag(at?: number) {
   tag.title = `页面构建于 ${d.toLocaleString("zh-CN")}（北京时间）。Ctrl+F5 强刷后这个时间应该跟着变。`;
 }
 
+let accountEpoch = 0;
 async function sync() {
   if (syncing) return;
   syncing = true;
+  const epoch = accountEpoch;
   try {
     const next = await api("state");
+    if (epoch !== accountEpoch) return; // 切账号之前发出的旧 state，回来直接丢弃
     // 用户 m08490 第 1A 条：先把构建时间写进右上角角标 —— 放在「判断要不要 reload」之前，
     // 这样即使这一版还没触发现有自动 reload（比如改的是 index.html 以外的东西），
     // 用户也能自己一眼看出页面上跑的是哪一版。
@@ -765,12 +778,15 @@ async function identityPanel() {
   for (const [id, label, desc] of [["host", "鱼鱼账号", "鱼鱼的真实存档与进度"], ["test", "测试账号", "独立存档 · 可浏览全部地图"], ["guest", "新的访客账号", "新建独立玩家存档"]]) {
     const btn = element("button", label, id === identity.playerId ? "is-current" : "") as HTMLButtonElement;
     btn.type = "button";
+    btn.dataset.account = id;
     btn.title = desc;
     btn.disabled = id === identity.playerId;
     btn.onclick = async () => {
       btn.disabled = true;
       try {
         const r = await api("select-account", { account: id });
+        accountEpoch++;
+        syncing = false;
         identity = r.identity;
         joined = true;
         titleBaseline = null;
@@ -790,6 +806,8 @@ async function identityPanel() {
     out.onclick = async () => {
       try {
         await api("logout");
+        accountEpoch++;
+        syncing = false;
         identity = {};
         joined = false;
         $("chatLog").replaceChildren();
@@ -837,6 +855,8 @@ async function identityPanel() {
     try {
       const r = await api("enter", { qq: "" });
       if (g !== generation) return;
+      accountEpoch++;
+      syncing = false;
       identity = r.identity;
       joined = true;
       panel.close();
@@ -924,7 +944,10 @@ function bubble(role: string, text: string) {
 async function history() {
   try {
     const r = await api("history");
-    identity = r.identity;
+    // 只有明确带回了当前有效玩家身份才覆盖；旧桥接空壳 {verified:false} 不许把已切换的账号身份冲掉。
+    if (r.identity && (r.identity.playerId || (!identity.playerId && r.identity.accountLabel))) {
+      identity = r.identity;
+    }
     joined = r.entered !== false;
     $("chatLog").replaceChildren();
     for (const m of r.messages) bubble(m.role, m.text);
@@ -1409,7 +1432,7 @@ $("sceneWorkshop")?.addEventListener("click", () => showRoom(homeScene()));
 $("sceneYard")?.addEventListener("click", () => showRoom("yard"));
 $("sceneCity")?.addEventListener("click", () => cityUI.open());
 // 出城 = 区域大地图，从那儿挑地方；不再有「出门采集」那颗单独的工具按钮。
-$("sceneOut")?.addEventListener("click", () => regionUI.open());
+$("sceneOut")?.addEventListener("click", () => regionUI.openArea());
 // 2026-12-26：把当前这座工房/宿舍设为唯一激活的家（带后院的那个）。
 $("setHomeBtn")?.addEventListener("click", (e) => {
   const btn = e.currentTarget as HTMLButtonElement;

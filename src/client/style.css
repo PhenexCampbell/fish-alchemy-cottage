@@ -3974,12 +3974,13 @@ dialog header {
 }
 .region-tab {
   min-height: 0;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border: 1px solid #e0d2ba;
   border-radius: 999px;
   background: #fffaf0;
   color: #6a7c8a;
-  font-size: 12.5px;
+  font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
 }
 .region-tab[aria-pressed="true"] {
@@ -5263,6 +5264,16 @@ dialog header {
   max-width: 880px;
   margin-inline: auto;
   aspect-ratio: 1600 / 900;
+}
+/* 底图绝对铺满 16:9 容器：图片尚未加载完/解码慢时不会露出下半截蓝底，
+   且点位 left/top 百分比与图片像素严格对齐（2027-01-02 用户截图蓝底修复）。 */
+.region-map.is-area > .region-art,
+.region-map.nation-map > .region-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .region-zoom {
   position: absolute;

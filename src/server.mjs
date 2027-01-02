@@ -148,16 +148,17 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
   ensureDevLogTable(store.db);
   const challengeLimits = new Map();
   const ownerQQ = String(c.ownerQQ || "");
-  const identityOf = (row) => {
+  const identityOf = (row, extra = {}) => {
     const verifiedQQ = String(row?.verified_qq || "");
     return {
+      ...extra,
       claimedQQ: String(row?.claimed_qq || ""),
       verified: !!verifiedQQ,
       qq: verifiedQQ,
-      canReadDiary: !!verifiedQQ && !!ownerQQ && verifiedQQ === ownerQQ,
+      canReadDiary: extra.playerId ? extra.playerId === "host" && !!verifiedQQ && verifiedQQ === ownerQQ : !!verifiedQQ && !!ownerQQ && verifiedQQ === ownerQQ,
       hint: verifiedQQ
         ? "QQ身份已验证，私人对话关联本人记忆"
-        : "访客模式；输入号码不等于身份验证",
+        : extra.hint || "访客模式；输入号码不等于身份验证",
     };
   };
   const maskQQ = (qq) =>
@@ -203,7 +204,29 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
     store.db
       .prepare("SELECT * FROM game_identities WHERE token_hash=?")
       .get(hash) || null;
+  const localSessionId = (req) =>
+    String(req.headers.cookie || "").match(/game_guest=([a-f0-9]{64})/)?.[1] || "";
   async function actor(req) {
+    const sid = localSessionId(req);
+    const hash = sid && guestHash(sid);
+    const localFound = hash ? players.actor(hash) : null;
+    // 2027-01-02：以前只要 c.bridge.enabled 就直接问旧桥接(3102)要身份，
+    // 导致「鱼鱼/测试/新访客」账号切换选完后又被旧桥接 cookie 覆盖回主存档。
+    // 现在只要本服务有自己的有效会话（player_sessions），一律以本服务会话为准。
+    if (localFound) {
+      const row = identityRow(hash);
+      if (row) {
+        const verified = String(row.verified_qq || "");
+        const isOwner = localFound.playerId === "host" && !!ownerQQ && verified === ownerQQ;
+        return {
+          ...localFound,
+          id: hash,
+          verifiedQQ: verified,
+          identity: { ...localFound.identity, verified: !!verified && isOwner, qq: isOwner ? verified : "", canReadDiary: isOwner },
+        };
+      }
+      return localFound;
+    }
     if (c.bridge?.enabled) {
       let r;
       try {
@@ -218,28 +241,13 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
           .createHash("sha256")
           .update(req.headers.cookie || "")
           .digest("hex"),
+        playerId: "host",
+        store,
         verifiedQQ: identity.verified ? identity.qq : "",
         identity,
       };
     }
-    const id = String(req.headers.cookie || "").match(
-      /game_guest=([a-f0-9]{64})/,
-    )?.[1];
-    const hash = id && guestHash(id);
-    if (!hash) return null;
-    const found = players.actor(hash);
-    if (!found) return null;
-    const row = identityRow(hash);
-    if (row) {
-      const verified = String(row.verified_qq || "");
-      const isOwner = found.playerId === "host" && !!ownerQQ && verified === ownerQQ;
-      return {
-        ...found,
-        verifiedQQ: verified,
-        identity: { ...found.identity, verified: !!verified && isOwner, qq: isOwner ? verified : "", canReadDiary: isOwner },
-      };
-    }
-    return found;
+    return null;
   }
   // connect-src 只放本机的话，局域网（192.168.x.x:3203）打开时 WebSocket 会被
   // CSP 拦掉，页面看着正常但永远不同步。把局域网来源也放进来（用户 m00476 第 1 条）。
@@ -1169,7 +1177,10 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             "logout",
           ].includes(route)
         ) {
-          if (c.bridge?.enabled) {
+          // 账号列表与切换永远是本服务的多玩家路由，绝不转发给旧桥接。
+          // 其余路由只有在「本服务无会话且开了旧桥接」时才走 3102。
+          const hasLocalSession = !!localSessionId(req) || route === "select-account" || route === "accounts";
+          if (c.bridge?.enabled && !hasLocalSession) {
             if (
               ["history", "identity"].includes(route) &&
               !(await actor(req))
@@ -1215,8 +1226,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             const existing = await actor(req);
             if (existing) {
               // 已进过：只更新自己填的 QQ 号（已验证过的不动，避免一次手滑把验证抹掉）。
-              // 老会话（game_identities 建表之前就存在的）没有对应行，要先补一行，
-              // 否则填了 QQ 也没地方存，challenge 会一直报「请先填写自己的 QQ 号」。
+              // 老会话没有 game_identities 行时补一行（走主库记录 QQ 验证信息）。
               const claimed = String(body.qq ?? "").trim();
               const row = identityRow(existing.id);
               if (!row) {
@@ -1237,7 +1247,8 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
                   )
                   .run(claimed, store.clock(), existing.id);
               }
-              json({ ok: true, identity: identityOf(identityRow(existing.id)), account: existing.identity });
+              const merged = await actor(req);
+              json({ ok: true, identity: merged.identity, account: merged.identity });
               return;
             }
             const id = crypto.randomBytes(32).toString("hex");
@@ -1257,7 +1268,10 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               )
               .run(hash, claimed, store.clock(), store.clock());
             json(
-              { ok: true, identity: identityOf(identityRow(hash)) },
+              {
+                ok: true,
+                identity: identityOf(identityRow(hash), players.identity("host")),
+              },
               200,
               {
                 "set-cookie": `game_guest=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000`,
@@ -1289,7 +1303,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             json({
               ok: true,
               entered: !!a,
-              identity: a?.identity || { verified: false },
+              identity: a?.identity || null,
               messages: [],
             });
             return;
@@ -1302,7 +1316,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             }
             const row = identityRow(a.id);
             if (row?.verified_qq) {
-              json({ ok: true, identity: identityOf(row) });
+              json({ ok: true, identity: identityOf(row, a.identity || {}) });
               return;
             }
             const claimed = String(row?.claimed_qq || "");
@@ -1587,7 +1601,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
             ].includes(command.type)
           )
             throw Error("操作无效");
-          json((a.store || store).transact(command, a));
+          json({ ...(a.store || store).transact(command, a), identity: a.identity || null });
           return;
         }
         json({ ok: false, error: "未知接口" }, 404);
@@ -1721,7 +1735,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
       s.send(
         JSON.stringify({
           type: "revision",
-          revision: store.snapshot().revision,
+          revision: s._playerStore.raw().revision,
         }),
       );
     });

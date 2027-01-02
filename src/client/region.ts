@@ -100,16 +100,22 @@ export function createRegionUI(deps: Deps) {
   // ⇒ 页签要回来，但只留一排 —— 就是「本地区域」那一排城，点谁看谁的城外图。
   // 国家那一排仍然不要（全境图还是走飞空艇码头的「看全境」）。
   function areaTabs(activeId: string) {
+    // 2027-01-02 用户反馈（截图圈出 21 城三排页签）：「采集点选择这边当前在哪个大地图，
+    // 就显示对应地图的，在萨林就不要显示玛拉利亚和浮空群岛的地图」。
+    // ⇒ 只列当前这座城外图所属国家/大地图的城；要去别的大地图走码头/飞空艇。
+    const nations: any[] = world()?.region?.nations || [];
+    const ownerNation = (cid: string) =>
+      nations.find((n: any) => (n.cities || []).some((c: any) => c.id === cid)) || null;
+    const base = world()?.region?.base || world()?.region?.current || "";
+    const curNation = ownerNation(activeId) || ownerNation(base) || homeNation();
+    const nationId = curNation?.id || "";
     const cities: any[] = [];
-    for (const n of world()?.region?.nations || []) {
-      for (const c of n.cities || []) {
-        if (!c.area) continue; // 没画城外底图的城不占位（马纳利亚 / 浮空群岛那两座新城）
-        cities.push({ ...c, nationLabel: n.label });
-      }
+    for (const c of curNation?.cities || []) {
+      if (!c.area) continue; // 没画城外底图的城不占位
+      cities.push({ ...c, nationLabel: curNation.label });
     }
     if (cities.length <= 1) return; // 只有一座城有图就别摆一排单按钮
-    // 当前据点排最前，其余的按国家顺序跟在后面
-    const base = world()?.region?.base || world()?.region?.current || "";
+    // 当前看的那座城排最前，其次当前据点，其余保持本国顺序
     cities.sort((a, b) => {
       const am = a.id === activeId ? 0 : a.id === base ? 1 : 2;
       const bm = b.id === activeId ? 0 : b.id === base ? 1 : 2;
@@ -117,6 +123,7 @@ export function createRegionUI(deps: Deps) {
     });
     const bar = el("div", "", "region-tabs") as HTMLDivElement;
     bar.dataset.tabs = "area";
+    bar.dataset.nation = nationId;
     for (const c of cities) {
       const btn = el("button", c.label + "周边", "region-tab") as HTMLButtonElement;
       btn.type = "button";
@@ -136,12 +143,20 @@ export function createRegionUI(deps: Deps) {
   // ── 面板入口：出城 / 关闭详情后回地图都走这里 ──
   // 用户 m04420 第 3 条：「区域页只显示当前区域」——默认永远落在自己这一带，
   // 只有从飞空艇码头点「看全境」才进全境图（sheet = "cape"）。
-  function map() {
+  function map(opts: { followBase?: boolean } = {}) {
     const r = world()?.region;
     if (!r) {
       open("地图");
       body.append(el("p", "还没有地图数据。", "subtle"));
       return;
+    }
+    // 外部入口（出城按钮、再想想）不带 city 时，若当前看的图不属于当前据点所在国，
+    // 自动落回据点所在国的第一张图——保证「在萨林就只看萨林一带」；从页签内点别国城则不跳。
+    if (!city || opts.followBase) {
+      const ns: any[] = r.nations || [];
+      const nationOf = (cid: string) => ns.find((n: any) => (n.cities || []).some((x: any) => x.id === cid))?.id;
+      const baseId = r.base || r.current || "salin";
+      if (!city || nationOf(city) !== nationOf(baseId)) city = baseId;
     }
     const here = activeCity();
     // 全境那张没有「当前区域」的概念，标题就写国家名；其余一律是「XX周边」。
@@ -443,8 +458,12 @@ export function createRegionUI(deps: Deps) {
   // 而用户要的是「回到城市附近那个图」）。id 不传就停当前城。
   function openArea(id?: string) {
     sheet = "area";
-    if (id) city = id;
-    map();
+    if (id) {
+      city = id;
+      map();
+    } else {
+      map({ followBase: true });
+    }
   }
 
   // 用户 m04420 第 3 条：全境图（南方海角那张）改从飞空艇码头的「看全境」进 ——
@@ -510,5 +529,12 @@ export function createRegionUI(deps: Deps) {
     void world;
   }
 
-  return { open: map, openArea, openCape, detail, gotoCity };
+  // 直接点「出城 / 再想想 / 飞空艇地图」进来时，回到当前据点所在的城市周边；
+  // 页签再只列这座城所属国家/大地图的城，不会把玛纳利亚、浮空群岛混进来。
+  function openDefault() {
+    sheet = "area";
+    map({ followBase: true });
+  }
+
+  return { open: openDefault, openArea, openCape, detail, gotoCity };
 }

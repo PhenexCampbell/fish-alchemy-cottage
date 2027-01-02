@@ -975,19 +975,62 @@ export const CITY_IDS = Object.keys(CITIES);
 export function cityInfo(id) {
   return CITIES[id] || null;
 }
-export function cityPlacesOf(id) {
-  return (CITIES[id] || CITIES.salin).places;
+// 2027-01-02 用户 m03495「还有部分的编辑器和实际的地图热区不同步」：
+// 以前城内对点器（rect-editor）只写 state/rect-drafts.json，而游戏 cityPlacesOf() 只读 CITIES 常量，
+// 导致编辑器里调好的框从来没进游戏（7 座城不一致、萨林旧草稿还多个已删除的 inn）。
+// 现在运行时叠加 rect-drafts.json：
+//   · 以 CITIES 里真实存在的设施 id 为准（草稿里多出的 inn 等孤儿 id 不硬塞回游戏）；
+//   · 同 id 的 x/y/w/h 若草稿里有合法数值，则优先用草稿坐标（对点器保存即刻生效）；
+//   · 草稿里没有的新设施（如 shipyard 空港船坞、amberhold2 新大锻炉）保留源码位置，不让草稿把它抹掉。
+let rectDraftCache = { at: 0, mtime: 0, cities: {} };
+function readCityRectDrafts() {
+  try {
+    const file = new URL("../../state/rect-drafts.json", import.meta.url);
+    const st = (awaitStat(file));
+    if (!st) return rectDraftCache.cities;
+    if (Date.now() - rectDraftCache.at < 1500 && rectDraftCache.mtime === st.mtimeMs) return rectDraftCache.cities;
+    const json = JSON.parse(fsSync().readFileSync(file, "utf8"));
+    rectDraftCache = { at: Date.now(), mtime: st.mtimeMs, cities: json.cities || {} };
+  } catch {}
+  return rectDraftCache.cities;
 }
+function awaitStat(u) { try { return fsSync().statSync(u); } catch { return null; } }
+import fs from "node:fs";
+function fsSync() { return fs; }
 
-const PLACE_MAPS = new Map(Object.entries(CITIES).map(([id, c]) => [id, new Map(c.places.map((p) => [p.id, p]))]));
+
+export function cityPlacesOf(id) {
+  const base = (CITIES[id] || CITIES.salin).places;
+  if (id === "salin") return base; // 萨林走分区快照 salinDistrictsSnapshot
+  const dr = readCityRectDrafts()[id];
+  if (!Array.isArray(dr) || !dr.length) return base;
+  const dm = new Map(dr.map((p) => [p.id, p]));
+  // 位置相同的「改名 id」（如 mossstone 的 spot9 -> quarry 同坐标同宽同高）映射到正式 id
+  const remapped = new Map();
+  for (const p of base) {
+    if (dm.has(p.id)) continue;
+    const alias = dr.find((d) => !base.some((b) => b.id === d.id) && d.label && Math.abs(d.x - p.x) < 0.2 && Math.abs(d.y - p.y) < 0.2);
+    if (alias) remapped.set(alias.id, p.id);
+  }
+  const out = base.map((p) => {
+    const d = dm.get(p.id);
+    if (!d) return p;
+    const nums = ["x", "y", "w", "h"].filter((k) => Number.isFinite(d[k]));
+    return nums.length ? { ...p, ...Object.fromEntries(nums.map((k) => [k, d[k]])) } : p;
+  });
+  // 草稿里额外画的新点（如 deercreek 的 spot10 中央树桥）：带上默认说明加入城内，坐标完全听编辑器
+  for (const d of dr) {
+    if (!d?.id || base.some((b) => b.id === d.id) || remapped.has(d.id)) continue;
+    out.push({ id: d.id, label: d.label || d.id, kind: "square", x: Number(d.x) || 0, y: Number(d.y) || 0, w: Number(d.w) || 16, h: Number(d.h) || 16, desc: `${d.label || "街角"}，城里的一处街景。` });
+  }
+  return out;
+}
 
 export function cityPlaceOf(cityId, placeId) {
-  const m = PLACE_MAPS.get(cityId) || PLACE_MAPS.get("salin");
-  return m.get(placeId) || null;
+  return cityPlacesOf(cityId).find((p) => p.id === placeId) || null;
 }
 export function isCityPlaceOf(cityId, placeId) {
-  const m = PLACE_MAPS.get(cityId);
-  return !!m && m.has(placeId);
+  return cityPlacesOf(cityId).some((p) => p.id === placeId);
 }
 
 /**

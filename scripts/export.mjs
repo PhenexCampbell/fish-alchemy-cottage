@@ -67,6 +67,7 @@ const SCRIPTS_KEEP = new Set([
   "setup.mjs",
   "sprite-sheet.mjs",
   "stage-bridge.mjs",
+  "check-map-sync.mjs", // 只读核对各编辑器草稿 vs 游戏运行时热区是否一致
 ]);
 
 // 历史备份（*.bak / *.bak5 / *-bak-20261110-1545 / *.broken-* / *.orig）一律不带。

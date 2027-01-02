@@ -55,18 +55,30 @@ export function salinPlacesOf(cityId, staticPlaces) {
 export function salinDistrictsSnapshot(cityId, w, now = Date.now()) {
   if (cityId !== "salin") return null;
   const original = new Map((w.city?.places || []).map((p) => [p.id, p]));
-  const zones = SALIN_DISTRICTS.map((z) => ({
-    id: z.id, name: z.name, desc: z.desc,
-    image: `/assets/city-salin-${z.id}-inside-small.webp`,
-    places: z.places.map((p) => {
+  const groups = readDrafts();
+  const zones = SALIN_DISTRICTS.map((z) => {
+    const draftList = Array.isArray(groups[`__salin_${z.id}__`]) ? groups[`__salin_${z.id}__`] : [];
+    const knownIds = new Set(z.places.map((p) => p.id));
+    // 基础点 + 草稿里新增的热区（比如编辑器里手画的 spot4 街角），drafts 坐标优先生效
+    const basePlaces = z.places.map((p) => {
       const pos = PLACE_POSITIONS[p.id] || [];
       const box = p.x !== undefined
         ? { x: p.x, y: p.y, w: p.w, h: p.h }
         : { x: pos[0] ?? original.get(p.id)?.x, y: pos[1] ?? original.get(p.id)?.y, w: pos[2] ?? original.get(p.id)?.w, h: pos[3] ?? original.get(p.id)?.h };
       return { ...original.get(p.id), ...p, ...box, ...positionOverride(p.id, z.id, p), enter: p.enter !== undefined ? p.enter : original.get(p.id)?.enter ?? null };
-    }),
+    });
+    const extraPlaces = draftList.filter((d) => d && d.id && !knownIds.has(d.id)).map((d) => ({
+      id: d.id, label: d.label || d.id, kind: "point", desc: "萨林街区一角。",
+      x: Number(d.x) || 0, y: Number(d.y) || 0, w: Number(d.w) || 18, h: Number(d.h) || 18,
+      enter: null, placeId: d.id,
+    }));
+    return {
+    id: z.id, name: z.name, desc: z.desc,
+    image: `/assets/city-salin-${z.id}-inside-small.webp`,
+    places: [...basePlaces, ...extraPlaces],
     npcs: SALIN_NPCS.map((n) => ({ n, spot: npcTodaySpot(n, w, now) })).filter((x) => x.spot && x.spot.zoneId === z.id).map(({ n, spot }) => ({ id: n.id, name: n.name, alias: n.alias || "", role: n.role, zoneId: spot.zoneId, homeZoneId: n.zoneId, placeId: spot.placeId, focus: !!n.focus, desc: n.desc, portrait: npcPortrait(n.id) })),
-  }));
+    };
+  });
   const chainList = SALIN_EVENT_CHAINS.map((c) => {
     const done = Math.min(c.steps.length, Number(w.salinEvents?.chains?.[c.id] || 0));
     const step = c.steps[done];
@@ -184,9 +196,17 @@ export function talkToSalinNpc(w, id, now = Date.now()) {
 }
 export function salinEditorZones(staticPlaces) {
   const base = new Map(staticPlaces.map((p) => [p.id, p]));
-  return SALIN_DISTRICTS.map((z) => ({ id: `__salin_${z.id}__`, name: z.name, kingdom: "萨林 · 各街区", places: z.places.map((p) => {
-    const old = base.get(p.id) || {};
-    const pos = PLACE_POSITIONS[p.id] || [old.x || 20, old.y || 20, old.w || 17, old.h || 20];
-    return { id: p.id, label: p.label, x: p.x ?? pos[0], y: p.y ?? pos[1], w: p.w ?? pos[2], h: p.h ?? pos[3] };
-  }) }));
+  const groups = readDrafts();
+  return SALIN_DISTRICTS.map((z) => {
+    const draftList = groups[`__salin_${z.id}__`] || [];
+    const items = z.places.map((p) => {
+      const old = base.get(p.id) || {};
+      const pos = PLACE_POSITIONS[p.id] || [old.x || 20, old.y || 20, old.w || 17, old.h || 20];
+      return { id: p.id, label: p.label, x: p.x ?? pos[0], y: p.y ?? pos[1], w: p.w ?? pos[2], h: p.h ?? pos[3], ...positionOverride(p.id, z.id, p) };
+    });
+    for (const d of draftList) {
+      if (d?.id && !items.some((x) => x.id === d.id)) items.push({ id: d.id, label: d.label || d.id, x: Number(d.x) || 0, y: Number(d.y) || 0, w: Number(d.w) || 16, h: Number(d.h) || 16 });
+    }
+    return { id: `__salin_${z.id}__`, name: z.name, kingdom: "萨林 · 各街区", places: items };
+  });
 }

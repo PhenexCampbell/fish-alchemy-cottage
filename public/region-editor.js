@@ -547,6 +547,17 @@
   async function boot() {
     const r = await fetch("/region-editor-data.json");
     state.data = await r.json();
+    // 用线上 /api/rect-defaults 无关；国家全境图城市坐标直接拉一份当前 NATIONS 现值（通过新增的只读端点）
+    try {
+      const nr = await fetch("/api/nation-live", { credentials: "same-origin" });
+      const nj = await nr.json();
+      if (nj?.ok && Array.isArray(nj.nations)) {
+        for (const ln of nj.nations) {
+          const local = (state.data.nations || []).find((n) => n.id === ln.id);
+          if (local) local.cities = ln.cities;
+        }
+      }
+    } catch {}
     // 默认停在托里斯汀（老用户的据点就在这儿）；其余国家点上面那颗按钮切
     const all = state.data.nations || [];
     state.nation = (all.find((n) => n.id === "tristain") || all[0] || {}).id || "tristain";

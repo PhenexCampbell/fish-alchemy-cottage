@@ -38,6 +38,7 @@ import {
 import { CITY_IDS, CITY, cityInfo, cityPlacesOf } from "./core/city.mjs";
 import { liveAirshipPlaces } from "./core/airship.mjs";
 import { salinEditorZones, salinOverviewRects } from "./core/salin-districts.mjs";
+import { NATIONS } from "./core/region.mjs";
 // 2026-11-19 用户 m00448 第 3 条：places 要吐 here（这一带是不是当前据点），
 // 判据就是 regionPlace(id).city —— 与 world.mjs 的 depart() 据点门同一份数据。
 import { regionPlace, isLiveSpot } from "./core/region.mjs";
@@ -622,6 +623,11 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
       // 之前的 map-editor / rect-editor 只把结果放 localStorage，用户得自己找文件发我，
       // 换浏览器就全丢 —— 这里直接落到 state/region-drafts.json，刷新/换机都还在。
       // 只允许本机与 allowedOrigins 访问（originOK），不校验登录；纯本地草稿，不动存档。
+      if (url.pathname === "/api/nation-live" && req.method === "GET") {
+        if (!originOK(req)) { json({ ok: false, error: "来源无效" }, 403); return; }
+        json({ ok: true, nations: NATIONS.filter((n) => Array.isArray(n.cities)).map((n) => ({ id: n.id, label: n.label, map: n.map, cities: n.cities.map((c) => ({ id: c.id, label: c.label, nx: c.nx, ny: c.ny, x: c.nx, y: c.ny, desc: c.desc, airship: !!c.airship })) })) });
+        return;
+      }
       if (
         (url.pathname === "/api/editor-load" && req.method === "GET") ||
         (url.pathname === "/api/editor-save" && req.method === "POST")
@@ -638,6 +644,13 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
           } catch {
             /* 第一次打开没有文件，返回空草稿 */
           }
+          // 已存在于游戏 NATIONS（有 nx/ny）的城镇以游戏当前 nx/ny 为准，草稿里未回写的旧坐标不再覆盖游戏点
+          const liveById = new Map();
+          for (const n of NATIONS) for (const c of (n.cities || [])) if (Number.isFinite(c.nx) && Number.isFinite(c.ny)) liveById.set(c.id, { x: c.nx, y: c.ny });
+          drafts.places = (drafts.places || []).map((p) => {
+            const live = liveById.get(p.id);
+            return live ? { ...p, x: live.x, y: live.y } : p;
+          });
           json({ ok: true, drafts });
           return;
         }
@@ -827,6 +840,7 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               id: cid,
               name: info.name,
               kingdom: info.kingdom || "",
+              // 编辑器列表 = 正式游戏的 cityPlacesOf(cid)（同一份坐标与设施 id）合并草稿新增点，确保编辑器与游戏完全对齐
               places: cityPlacesOf(cid).map((p) => ({
                 id: p.id,
                 label: p.label,

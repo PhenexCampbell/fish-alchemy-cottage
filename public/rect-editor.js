@@ -117,7 +117,9 @@ function loadCity(c) {
   if (city && rects.length && c !== city) saved[storageKey(city)] = rects.map(clean);
   city = c;
   const key = storageKey(c);
-  const base = Array.isArray(saved[key]) ? saved[key] : (DEFAULTS[c] || []);
+  // 服务端 DEFAULTS 与 saved 均已来自 rect-drafts 草稿叠加（游戏运行时同样读这份），两者一致；
+  // 优先用服务端刚下发的 DEFAULTS（含新加的设施点），保存草稿或本地未保存改动在 persist 后写回 saved。
+  const base = (dirty && Array.isArray(saved[key])) ? saved[key] : (DEFAULTS[c] || saved[key] || []);
   rects = JSON.parse(JSON.stringify(base));
   sel = -1;
   const salinZone = c.match(/^__salin_(royal|central|market|harbor|island)__$/)?.[1];

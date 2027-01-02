@@ -2225,6 +2225,7 @@
   "scripts/apply-talents.mjs",
   "scripts/backup.mjs",
   "scripts/build-pages.mjs",
+  "scripts/check-map-sync.mjs",
   "scripts/compress.mjs",
   "scripts/devlog.mjs",
   "scripts/doctor.mjs",

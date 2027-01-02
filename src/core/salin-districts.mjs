@@ -51,9 +51,20 @@ export function salinDistrictsSnapshot(cityId, w, now = Date.now()) {
         : { x: pos[0] ?? original.get(p.id)?.x, y: pos[1] ?? original.get(p.id)?.y, w: pos[2] ?? original.get(p.id)?.w, h: pos[3] ?? original.get(p.id)?.h };
       return { ...original.get(p.id), ...p, ...box, ...positionOverride(p.id, z.id, p), enter: p.enter !== undefined ? p.enter : original.get(p.id)?.enter ?? null };
     }),
-    npcs: SALIN_NPCS.filter((n) => n.zoneId === z.id && npcAvailable(n, w, now)).map((n) => ({ id: n.id, name: n.name, role: n.role, placeId: n.placeId, focus: !!n.focus, desc: n.desc })),
+    npcs: SALIN_NPCS.filter((n) => n.zoneId === z.id && npcAvailable(n, w, now)).map((n) => ({ id: n.id, name: n.name, alias: n.alias || "", role: n.role, placeId: n.placeId, focus: !!n.focus, desc: n.desc, portrait: npcPortrait(n.id) })),
   }));
-  return { zones, events: salinAvailableEvents(w, now), claimed: { ...(w.salinEvents?.claimed || {}) }, chains: w.salinEvents?.chains || {}, chainList: SALIN_EVENT_CHAINS.map((c) => ({ id: c.id, name: c.name, desc: c.desc, total: c.steps.length, done: Math.min(c.steps.length, Number(w.salinEvents?.chains?.[c.id] || 0)), next: c.steps[Number(w.salinEvents?.chains?.[c.id] || 0)] ? { npcName: SALIN_NPCS.find((n) => n.id === c.steps[Number(w.salinEvents?.chains?.[c.id] || 0)].npcId)?.name || "居民", text: c.steps[Number(w.salinEvents?.chains?.[c.id] || 0)].text } : null })), tales: w.salinEvents?.tales || {}, npcTalks: w.salinEvents?.npcs || {} };
+  const chainList = SALIN_EVENT_CHAINS.map((c) => {
+    const done = Math.min(c.steps.length, Number(w.salinEvents?.chains?.[c.id] || 0));
+    const step = c.steps[done];
+    const targetNpc = step ? SALIN_NPCS.find((n) => n.id === step.npcId) : null;
+    const zoneOfNpc = targetNpc ? SALIN_DISTRICTS.find((z) => z.id === targetNpc.zoneId) : null;
+    const placeLabel = step ? (SALIN_DISTRICTS.flatMap((z) => z.places).find((p) => p.id === (targetNpc?.placeId || step.placeId))?.label || "") : "";
+    return {
+      id: c.id, name: c.name, desc: c.desc, total: c.steps.length, done,
+      next: step ? { npcId: targetNpc?.id || step.npcId, npcName: targetNpc?.name || "居民", npcAlias: targetNpc?.alias || "", zoneId: zoneOfNpc?.id || "", zoneName: zoneOfNpc?.name || "", placeId: targetNpc?.placeId || step.placeId, placeLabel, whereText: `${zoneOfNpc?.name || "萨林"} · ${placeLabel}`, text: step.text } : null,
+    };
+  });
+  return { zones, events: salinAvailableEvents(w, now), claimed: { ...(w.salinEvents?.claimed || {}) }, chains: w.salinEvents?.chains || {}, chainList, tales: w.salinEvents?.tales || {}, npcTalks: w.salinEvents?.npcs || {} };
 }
 
 function hourOf(now) { return new Date(now + 28800000).getUTCHours(); }
@@ -68,6 +79,7 @@ function conditionOK(condition, w, now) {
   return true;
 }
 export function npcAvailable(npc, w, now) { return conditionOK(npc.condition, w, now); }
+export function npcPortrait(id) { return `/assets/npc-${String(id).replace(/^npc_/, "")}.webp`; }
 export function salinNpcOf(id) { return SALIN_NPCS.find((n) => n.id === id) || null; }
 export function salinNpcLine(npc, w, now) {
   const choices = (npc.dialogues || []).filter((d) => conditionOK(typeof d === "string" ? null : d.condition, w, now));
@@ -114,7 +126,7 @@ export function talkToSalinNpc(w, id, now = Date.now()) {
   const s = eventState(w), key = `${dayKey(now)}:${id}`;
   s.npcTalks[key] = (s.npcTalks[key] || 0) + 1;
   const text = salinNpcLine(npc, w, now);
-  s.npcs[key] = { name: npc.name, text, at: now };
+  s.npcs[key] = { npcId: npc.id, name: npc.name, alias: npc.alias || "", text, at: now };
   let chainStep = null, chainDone = false;
   for (const chain of SALIN_EVENT_CHAINS) {
     const cur = Number(s.chains[chain.id] || 0);
@@ -126,7 +138,9 @@ export function talkToSalinNpc(w, id, now = Date.now()) {
       break;
     }
   }
-  return { npc, text: chainStep ? `${chainStep}` : text, chainDone, event: s.npcTalks[key] === 3 || chainDone ? SALIN_RESIDENT_EVENTS.find((e) => e.npcId === id) || null : null };
+  // 若正在做某条连锁且当前 NPC 是该链当前步骤的目标（比如刚在别处误聊过，仍希望推进），保持 step 逻辑不变。
+  // 另：chainList 的 next 提示若当前步骤目标 NPC 在别的设施，提示里带上设施名方便玩家找过去。
+  return { npc: { ...npc, portrait: npcPortrait(npc.id) }, text: chainStep ? `${chainStep}` : text, chainDone, talkCount: s.npcTalks[key], residentEvent: s.npcTalks[key] === 3 || chainDone ? SALIN_RESIDENT_EVENTS.find((e) => e.npcId === id) || null : null, event: s.npcTalks[key] === 3 || chainDone ? SALIN_RESIDENT_EVENTS.find((e) => e.npcId === id) || null : null };
 }
 export function salinEditorZones(staticPlaces) {
   const base = new Map(staticPlaces.map((p) => [p.id, p]));

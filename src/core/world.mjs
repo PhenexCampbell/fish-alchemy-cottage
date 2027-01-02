@@ -1709,7 +1709,7 @@ export function apply(w, command, actor, now, events) {
   } else if (type === "city_npc_talk") {
     if ((w.base || CITY.id) !== "salin") throw Error("这些居民住在萨林");
     const got = talkToSalinNpc(w, String(args.npcId || ""), now);
-    event(events, "city_npc_talk", { npcId: got.npc.id, name: got.npc.name, text: got.text }, now);
+    event(events, "city_npc_talk", { npcId: got.npc.id, name: got.npc.name, role: got.npc.role, portrait: got.npc.portrait, text: got.text, talkCount: got.talkCount, residentEvent: got.residentEvent ? { id: got.residentEvent.id, text: got.residentEvent.text } : null }, now);
     if (got.chainDone) {
       w.mood = { value: clamp((w.mood?.value ?? 60) + 4), label: "松快" };
       addMaterials(w, [["shell1", 2]], events, now);

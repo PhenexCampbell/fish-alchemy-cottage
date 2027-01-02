@@ -4,6 +4,7 @@
 import { splitPanelScroll } from "./panel-layout";
 // 用户 m01163：卡片按阶位 C/B/A/M/S/EX 描边（绿/蓝/紫/金/橙/红）。
 import { paintTier } from "./tier-paint";
+import { mountNpcStrip } from "./npc-cards";
 
 type Deps = {
   open: (title: string) => number;
@@ -188,6 +189,14 @@ export function createGuildUI(deps: Deps) {
     // 全在一个面板里），跟据点城无关，挂城名会让人以为「成就是月镜镇专属的」。
     // 委托 / 小卖部 / 集市这些确实是按据点城换货的，城名照留。
     open(spot === "ach" ? base : city ? `${base} · ${city}` : base);
+    // 2027-01-02 用户 m02180：街坊放进对应设施内部并带立绘。公会接待员/集市摊主/铁匠在各自室内面板顶部也能直接聊。
+    if (spot === "quest" || spot === "shop") {
+      mountNpcStrip(body, { npcIds: spot === "quest" ? ["npc_guild_clerk"] : ["npc_fruit_peddler", "npc_cloth_aunt", "npc_baker_boy"], title: spot === "quest" ? "柜台旁的居民" : "集市里的居民" }, { open, body, command, notice, world });
+    } else if (spot === "market") {
+      mountNpcStrip(body, { npcIds: ["npc_fruit_peddler", "npc_cloth_aunt"], title: "集市里的居民" }, { open, body, command, notice, world });
+    } else if (spot === "smith") {
+      mountNpcStrip(body, { npcIds: ["npc_smith", "npc_potter"], title: "铺子里的手艺人" }, { open, body, command, notice, world });
+    }
     if (spot === "quest") quest(w);
     // 用户 m05554：常驻菜单的「任务」「成就」两颗各开一段。
     else if (spot === "task") taskPage(w);

@@ -70,7 +70,8 @@ export const SALIN_NPCS = [
   // ── 6 位重点 ──
   {
     id: "npc_gull_aunt",
-    name: "海雀婶",
+    name: "玛尔塔",
+    alias: "海雀婶",
     role: "补网渔妇",
     zoneId: "harbor",
     placeId: "harbor",
@@ -86,7 +87,8 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_ajia",
-    name: "阿岬",
+    name: "埃德温",
+    alias: "老灯塔人·阿岬",
     role: "对岸守灯人",
     zoneId: "island",
     placeId: "island",
@@ -102,7 +104,8 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_guild_clerk",
-    name: "公会接待员",
+    name: "莉安",
+    alias: "公会接待员",
     role: "委托柜台姑娘",
     zoneId: "central",
     placeId: "guild",
@@ -117,7 +120,8 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_eatery_cook",
-    name: "饭馆厨子",
+    name: "巴罗",
+    alias: "饭馆厨子",
     role: "炖锅厨子",
     zoneId: "central",
     placeId: "eatery",
@@ -132,7 +136,8 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_neighbor_aunt",
-    name: "邻居大婶",
+    name: "罗莎",
+    alias: "邻居大婶",
     role: "工房隔壁街坊",
     zoneId: "central",
     placeId: "square_bench",
@@ -147,7 +152,8 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_librarian",
-    name: "图书管理员",
+    name: "伊莲娜",
+    alias: "图书管理员",
     role: "旧书与航海志保管人",
     zoneId: "royal",
     placeId: "library",
@@ -164,7 +170,7 @@ export const SALIN_NPCS = [
   // ── 14 位轻量居民 ──
   {
     id: "npc_guard_young",
-    name: "小卫兵",
+    name: "加文", alias: "小卫兵",
     role: "王城门岗",
     zoneId: "royal",
     placeId: "royal_gate_steps",
@@ -176,7 +182,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_apprentice_mira",
-    name: "米拉",
+    name: "米拉", alias: "学校学徒",
     role: "魔法学校学徒",
     zoneId: "royal",
     placeId: "school",
@@ -188,7 +194,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_scholar_old",
-    name: "灰袍老学士",
+    name: "塞德里克", alias: "灰袍老学士",
     role: "校订旧稿的学者",
     zoneId: "royal",
     placeId: "tower_overlook",
@@ -200,7 +206,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_guard_captain",
-    name: "值夜队长",
+    name: "雷恩", alias: "值夜队长",
     role: "王城巡查",
     zoneId: "royal",
     placeId: "castle",
@@ -213,7 +219,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_scribe",
-    name: "抄写生",
+    name: "提奥", alias: "王城抄写员",
     role: "王城文书",
     zoneId: "royal",
     placeId: "royal_gate_steps",
@@ -225,7 +231,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_smith",
-    name: "铁匠老赫",
+    name: "老赫·格罗姆", alias: "铁匠老赫",
     role: "工匠街打铁人",
     zoneId: "central",
     placeId: "craft",
@@ -237,7 +243,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_potter",
-    name: "陶匠阿婆",
+    name: "艾达婆婆", alias: "陶匠",
     role: "陶罐作坊主",
     zoneId: "central",
     placeId: "craft",
@@ -249,7 +255,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_fountain_kid",
-    name: "小圆",
+    name: "托比", alias: "喷泉边的小孩",
     role: "喷泉边玩水的孩子",
     zoneId: "central",
     placeId: "fountain",
@@ -261,7 +267,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_coffee_girl",
-    name: "咖啡屋姑娘",
+    name: "露西", alias: "咖啡屋烘焙师",
     role: "烘焙帮工",
     zoneId: "central",
     placeId: "eatery",
@@ -273,7 +279,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_fruit_peddler",
-    name: "果摊老伯",
+    name: "奥托", alias: "果摊老伯",
     role: "集市果贩",
     zoneId: "market",
     placeId: "market",
@@ -285,7 +291,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_cloth_aunt",
-    name: "布摊婶子",
+    name: "芙兰", alias: "布摊婶子",
     role: "布匹摊主",
     zoneId: "market",
     placeId: "market_arcade",
@@ -297,7 +303,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_baker_boy",
-    name: "面包铺小徒",
+    name: "小尼诺", alias: "面包铺学徒",
     role: "炉前学徒",
     zoneId: "market",
     placeId: "baker_corner",
@@ -309,7 +315,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_dock_hand",
-    name: "搬运工大柱",
+    name: "布鲁诺", alias: "搬运工·大柱",
     role: "码头扛货人",
     zoneId: "harbor",
     placeId: "harbor",
@@ -321,7 +327,7 @@ export const SALIN_NPCS = [
   },
   {
     id: "npc_pier_fisherman",
-    name: "老渔翁",
+    name: "奥兰多", alias: "老渔翁",
     role: "栈桥垂钓人",
     zoneId: "harbor",
     placeId: "pier_end",
@@ -480,7 +486,7 @@ export const SALIN_EVENTS = [
   // ── harbor（8）──
   {
     id: "sal_harbor_01", zoneId: "harbor", placeId: "net_shed", kind: "flavor",
-    text: "海雀婶把补好的网抖开晾上木架，网眼里挂着一片亮晶晶的碎贝壳，她随手摘下给她。",
+    text: "玛尔塔把补好的网抖开晾上木架，网眼里挂着一片亮晶晶的碎贝壳，她随手摘下给她。",
     effect: { material: [{ id: "shell1", count: 1 }], mood: 1 },
   },
   {
@@ -540,13 +546,13 @@ export const SALIN_EVENTS = [
   },
   {
     id: "sal_island_04", zoneId: "island", placeId: "tide_flats", kind: "material",
-    text: "礁石缝里卡着几枚被浪磨圆的白石子，阿岬说垫锅底比什么都稳。",
+    text: "礁石缝里卡着几枚被浪磨圆的白石子，埃德温说垫锅底比什么都稳。",
     condition: { hour: [6, 11] },
     effect: { material: [{ id: "stone1", count: 2 }] },
   },
   {
     id: "sal_island_05", zoneId: "island", placeId: "lamp_window", kind: "meal",
-    text: "阿岬煮了一壶带海苔味的热茶，分她一杯，说喝完再走，涨潮还早。",
+    text: "埃德温煮了一壶带海苔味的热茶，分她一杯，说喝完再走，涨潮还早。",
     condition: { weather: "rain" },
     effect: { hunger: 4, mood: 2 },
   },
@@ -581,7 +587,7 @@ export const SALIN_RESIDENT_EVENTS = [
     placeId: "net_shed",
     npcId: "npc_gull_aunt",
     kind: "material",
-    text: "海雀婶教她认哪种绳结经得住潮，顺手把一小截麻线和一枚空壳搁在她手心。",
+    text: "玛尔塔教她认哪种绳结经得住潮，顺手把一小截麻线和一枚空壳搁在她手心。",
     effect: { material: [{ id: "shell1", count: 1 }], mood: 1 },
   },
   {
@@ -608,7 +614,7 @@ export const SALIN_RESIDENT_EVENTS = [
     placeId: "lamp_window",
     npcId: "npc_ajia",
     kind: "mood",
-    text: "阿岬把灯芯剪递给她看：这把用了十来年，剪出来的灯花最圆。",
+    text: "埃德温把灯芯剪递给她看：这把用了十来年，剪出来的灯花最圆。",
     effect: { mood: 2 },
   },
 ];
@@ -618,12 +624,12 @@ export const SALIN_EVENT_CHAINS = [
   {
     id: "sal_chain_bottle",
     name: "封蜡的瓶子",
-    desc: "港口捞起一只泡软的瓶子，从海雀婶到图书馆，最后指向对岸那盏灯。",
+    desc: "港口捞起一只泡软的瓶子，从海雀婶玛尔塔到图书馆，最后指向对岸那盏灯。",
     zoneIds: ["harbor", "royal", "island"],
     steps: [
-      { step: 1, eventId: "sal_harbor_01", placeId: "net_shed", npcId: "npc_gull_aunt", text: "海雀婶从网底挑出一只封蜡的瓶子，说这蜡不是自家船上的，让他先别急着扔。" },
-      { step: 2, eventId: "sal_royal_03", placeId: "library", npcId: "npc_librarian", text: "管理员对着蜡印翻了半宿旧航海志，认出是对岸老灯塔的记号，落款是阿岬。" },
-      { step: 3, eventId: "sal_island_02", placeId: "lamp_window", npcId: "npc_ajia", text: "阿岬看了眼瓶里的半张纸，只说：信是给会点灯的人的，你来得正好。" },
+      { step: 1, eventId: "sal_harbor_01", placeId: "net_shed", npcId: "npc_gull_aunt", text: "海雀婶玛尔塔从网底挑出一只封蜡的瓶子，说这蜡不是自家船上的，让他先别急着扔。" },
+      { step: 2, eventId: "sal_royal_03", placeId: "library", npcId: "npc_librarian", text: "管理员对着蜡印翻了半宿旧航海志，认出是对岸老灯塔的记号，落款是埃德温。" },
+      { step: 3, eventId: "sal_island_02", placeId: "lamp_window", npcId: "npc_ajia", text: "埃德温看了眼瓶里的半张纸，只说：信是给会点灯的人的，你来得正好。" },
     ],
   },
   {
@@ -644,7 +650,7 @@ export const SALIN_EVENT_CHAINS = [
     zoneIds: ["harbor", "island"],
     steps: [
       { step: 1, eventId: "sal_harbor_03", placeId: "pier_end", npcId: "npc_pier_fisherman", condition: { hour: [17, 20] }, text: "老渔翁收竿时朝对岸抬了抬下巴：天要暗了，今晚该轮到那边先亮。" },
-      { step: 2, eventId: "sal_island_05", placeId: "lamp_window", npcId: "npc_ajia", condition: { weather: "rain" }, text: "阿岬添了半罐灯油，说风一起，灯芯得压低一点才不呛烟。" },
+      { step: 2, eventId: "sal_island_05", placeId: "lamp_window", npcId: "npc_ajia", condition: { weather: "rain" }, text: "埃德温添了半罐灯油，说风一起，灯芯得压低一点才不呛烟。" },
       { step: 3, eventId: "sal_island_06", placeId: "island", npcId: "npc_ajia", condition: { hour: [18, 22] }, text: "那束光终于扫过海面，港口的窗也一盏一盏应了上去。" },
     ],
   },

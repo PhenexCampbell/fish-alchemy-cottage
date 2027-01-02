@@ -1,5 +1,8 @@
 // 萨林城：点城池 → 弹说明 → 炼金工房/冒险者公会可直接进，其他地点触发当天随机事件。
 import { sendShowcase } from "./showcase";
+import { npcPortraitImg, showNpcDialog, type NpcDeps } from "./npc-cards";
+// 本次指令结果（防 WS 更高 revision 包抢先后界面拿不到刚执行的对话）
+let lastTalkText = "";
 type Deps = {
   open: (title: string) => number;
   body: HTMLElement;
@@ -193,22 +196,8 @@ const resolve = (id?: string) => {
       pin.onclick = () => show(p.id);
       wrap.append(pin);
     }
-    if (zone) {
-      const slotCounts = new Map<string, number>();
-      for (const npc of zone.npcs || []) {
-        const k = slotCounts.get(npc.placeId) || 0;
-        slotCounts.set(npc.placeId, k + 1);
-        const anchor = zone.places.find((p: any) => p.id === npc.placeId) || zone.places[0] || { x: 40, y: 40 };
-        const b = el("button", `${npc.focus ? "✦ " : ""}${npc.name}`, "map-npc-pin") as HTMLButtonElement;
-        b.type = "button";
-        b.dataset.npc = npc.id;
-        b.title = `${npc.name} · ${npc.role}：${npc.desc}`;
-        b.style.left = Math.min(84, Math.max(1, Number(anchor.x || 20) + 2 + (k % 2) * 11)) + "%";
-        b.style.top = Math.min(90, Math.max(4, Number(anchor.y || 20) - 2 + Math.floor(k / 2) * 6)) + "%";
-        b.onclick = (e) => { e.stopPropagation(); showNpc(npc.id); };
-        wrap.append(b);
-      }
-    }
+    // 2027-01-02 用户 m02180：「街坊邻居这种可以放到对应的设施内部加上人像」
+    // 街区地图上完全不放居民名签和头像，画面干干净净只有建筑本身；想找人点进建筑，里面坐着谁就直接立绘聊谁。
     body.append(wrap);
     if (zone) {
       const quick = el("div", "", "district-quick");
@@ -222,10 +211,22 @@ const resolve = (id?: string) => {
       };
       quick.append(random);
       body.append(quick);
-      const activeChains = (districtDataOf()?.chainList || []).filter((c: any) => c.done > 0 && !c.done || c.done > 0);
+      const activeChains = (districtDataOf()?.chainList || []).filter((c: any) => c.done > 0);
       if (activeChains.length) {
         const box = el("div", "", "district-chains");
-        for (const c of activeChains) box.append(el("div", `${c.done >= c.total ? "✓" : "…"} ${c.name}（${c.done}/${c.total}）${c.done >= c.total ? " 已完成" : ""}`, c.done >= c.total ? "chain-done" : "subtle"));
+        for (const c of activeChains) {
+          const line = el("div", `${c.done >= c.total ? "✓" : "…"} ${c.name}（${c.done}/${c.total}）${c.done >= c.total ? " 已完成" : c.next ? `  下一步：去【${c.next.whereText}】找 ${c.next.npcName}` : ""}`, c.done >= c.total ? "chain-done" : "subtle");
+          if (c.done < c.total && c.next) {
+            const goBtn = el("button", "带我过去", "chain-go-btn") as HTMLButtonElement;
+            goBtn.type = "button";
+            goBtn.onclick = () => {
+              district = c.next.zoneId || district;
+              show(c.next.placeId);
+            };
+            line.append(" ", goBtn);
+          }
+          box.append(line);
+        }
         body.append(box);
       }
     }
@@ -256,21 +257,75 @@ const resolve = (id?: string) => {
   }
 
   function districtDataOf() { return (world()?.city?.districts || null); }
-  async function showNpc(id: string) {
-    open("正在打招呼…");
-    body.append(el("p", "…", "subtle"));
-    const ok = await command("city_npc_talk", { npcId: id });
-    const zone = districtDataOf()?.zones?.flatMap((z: any) => z.npcs || []).find((n: any) => n.id === id);
-    const recent = Object.values(districtDataOf()?.npcTalks || {}).filter((t: any) => t.name === zone?.name).pop() as any;
-    open(`${zone?.name || "居民"} · ${zone?.role || "萨林居民"}`);
-    body.append(el("p", zone?.desc || "", "place-desc"), el("blockquote", recent?.text || (ok ? "她朝你点了点头。" : "她现在顾不上说话。"), "npc-line"));
-    const row = el("div", "", "confirm-row");
-    const again = el("button", "再聊聊") as HTMLButtonElement;
-    again.onclick = () => void showNpc(id);
-    const back = el("button", "回地图") as HTMLButtonElement;
-    back.onclick = () => { open(`${world()?.city?.name || "萨林"}`); map(); };
-    row.append(again, back);
-    body.append(row);
+  async function talkAndGetText(npcId: string, fallbackText: string): Promise<string> {
+    try {
+      const r = await (await fetch("/api/room-action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ command: { type: "city_npc_talk", args: { npcId }, requestId: "npc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) } }),
+      })).json();
+      if (r.ok) {
+        const evs = Array.isArray(r.appliedEvents) ? r.appliedEvents : [];
+        const talkEv = [...evs].reverse().find((e: any) => e.type === "city_npc_talk" && e.data?.npcId === npcId);
+        if (talkEv?.data?.text) return String(talkEv.data.text);
+      }
+    } catch {}
+    // 兜底退回 command()（走主 store 同步），再从 npcTalks 拿
+    await command("city_npc_talk", { npcId });
+    const dd = districtDataOf();
+    const talks = Object.values(dd?.npcTalks || {}).filter((t: any) => t?.npcId === npcId) as any[];
+    return talks.sort((a, b) => (b.at || 0) - (a.at || 0))[0]?.text || fallbackText;
+  }
+  void lastTalkText;
+  const npcDeps = (): NpcDeps => ({ open, body, command, notice, world });
+
+  const latestByNpc = (npc: any) => {
+    const talks = Object.values(districtDataOf()?.npcTalks || {}).filter((t: any) => t?.npcId ? t.npcId === npc.id : t?.name === npc.name) as any[];
+    return talks.sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+  };
+
+  async function talkInline(npc: any, card: HTMLElement, btn: HTMLButtonElement) {
+    btn.disabled = true;
+    const bubble = card.querySelector(".npc-bubble") as HTMLElement | null;
+    if (bubble) bubble.textContent = "「（正在说话…）」";
+    const text = await talkAndGetText(npc.id, "她朝你点了点头。");
+    btn.disabled = false;
+    if (bubble) bubble.textContent = "「" + text + "」";
+  }
+
+  function renderPlaceNpcs(placeId: string, container: HTMLElement) {
+    const zone = (districtDataOf()?.zones || []).find((z: any) => z.id === district);
+    const npcs = (zone?.npcs || []).filter((n: any) => n.placeId === placeId);
+    if (!npcs.length) return;
+    const sec = el("section", "", "place-residents");
+    sec.append(el("h3", `在这里能碰到的人（${npcs.length}）`, "place-residents-title"));
+    const grid = el("div", "", "place-residents-grid");
+    for (const npc of npcs) {
+      const card = el("div", "", "npc-card");
+      card.dataset.npc = npc.id;
+      const avatarWrap = el("div", "", "npc-avatar-wrap");
+      avatarWrap.append(npcPortraitImg(npc, "npc-avatar-lg"));
+      const meta = el("div", "", "npc-card-main");
+      const head = el("div", "", "npc-card-head");
+      head.append(el("strong", `${npc.focus ? "✦ " : ""}${npc.name}`), el("small", npc.alias ? `${npc.alias} · ${npc.role || ""}` : (npc.role || ""), "npc-role"));
+      const bubble = el("p", "「想找谁聊聊就点TA」", "npc-bubble");
+      const foot = el("div", "", "npc-card-foot");
+      const chat = el("button", "和TA聊聊", "npc-chat-btn") as HTMLButtonElement;
+      chat.type = "button";
+      chat.onclick = () => void talkInline(npc, card, chat);
+      const detail = el("button", "细看", "npc-detail-btn") as HTMLButtonElement;
+      detail.type = "button";
+      detail.onclick = () => {
+        const plLabel = (world()?.city?.places || []).find((x: any) => x.id === placeId)?.label || (districtDataOf()?.zones || []).flatMap((z: any) => z.places || []).find((x: any) => x.id === placeId)?.label || "设施";
+        showNpcDialog(npc.id, npcDeps(), () => { open(plLabel); show(placeId); });
+      };
+      foot.append(chat, detail);
+      meta.append(head, bubble, foot);
+      card.append(avatarWrap, meta);
+      grid.append(card);
+    }
+    sec.append(grid);
+    container.append(sec);
   }
   function showDistrictEvent(zoneId: string) {
     const tales = Object.values(districtDataOf()?.tales || {}) as any[];
@@ -280,6 +335,10 @@ const resolve = (id?: string) => {
     const back = el("button", "回这一带") as HTMLButtonElement;
     back.onclick = () => { district = zoneId; open("萨林"); map(); };
     body.append(back);
+  }
+
+  function panelDetailMode() {
+    (body.closest("dialog") as HTMLDialogElement | null)?.classList.add("place-detail-mode");
   }
 
   // 单个地点：说明 + （工房/公会）进去 + （其他）逛一逛。
@@ -293,39 +352,37 @@ const resolve = (id?: string) => {
     }
     picked = id;
     open(p.label);
+    panelDetailMode();
 
-    // 左图右文（用户 m04164 + m04466）：
-    // 左边一张单独的插画（不是从城区底图上裁的），右边一列从上到下是
-    // 「城市名 → 地点名/来过 → 说明 → 今日随机事件 → 两个按钮」，
-    // 按钮落在右下角。所有内容都在右列里，弹窗不用再挂单独一行按钮，
-    // 这样整块高度只取图和信息里较高的那个，不会顶出滚动条。
-    const split = el("div", "", "place-split");
-    const scene = el("img", "", "place-photo") as HTMLImageElement;
-    // 插画取值顺序（用户 m14398：翠谷村的「石桥」显示了港口大帆船，就是因为
-    // 旧的兜底直接拼 city-<设施id>.webp，那是按「设施种类」画的通用图，跨城复用必错）：
-    //   1. city.mjs 里显式给的 p.img（改过名/换过建筑的格子）
-    //   2. city-<城id>-<设施id>.webp —— 按城定制的图
-    //   3. city-<设施id>.webp —— 通用图，只在上面都没有时兜底
-    //   4. 都没有 → 显示「图暂时取不到」，不破图
-    scene.alt = p.label;
-    scene.draggable = false;
+    // 左图右文（用户 m04164 + m04466）：左图右文固定等高，下面接着本设施的居民立绘卡。
+    // 插画优先级（修 2027-01-02 炼金工房显示整张街区图）：
+    //   1. city-<城id>-<设施id>.webp —— 该城该设施的专属插画（萨林 13 个主设施都有）
+    //   2. p.img 显式指定的图
+    //   3. 新增街角/景点（无专属插画）：从当前街区大图里按热区坐标精确裁出那一块建筑，不用整张街区图
+    //   4. 非 point 类通用图 city-<id>.webp 兜底
+    const isPoint = zonePlaces.some((x: any) => x.id === id) && p.kind === "point";
     const generic = `/assets/city-${id}.webp`;
-    const chain = p.img
-      ? [`/assets/${p.img}`, generic]
-      : zonePlaces.some((x: any) => x.id === id)
-        ? [`/assets/city-salin-${district}-inside-small.webp`, `/assets/city-${city.id}-${id}.webp`, generic]
-        : [`/assets/city-${city.id}-${id}.webp`, generic];
-    let step = 0;
-    scene.src = chain[0];
-    scene.addEventListener("error", () => {
-      step += 1;
-      if (step < chain.length) {
-        scene.src = chain[step];
-        return;
-      }
-      scene.classList.add("is-broken");
-      scene.alt = `${p.label}的图暂时取不到`;
-    });
+    const split = el("div", "", "place-split");
+    let scene: HTMLImageElement;
+    {
+      const img = el("img", "", "place-photo") as HTMLImageElement;
+      img.alt = p.label;
+      img.loading = "eager";
+      img.draggable = false;
+      const chain = [
+        `/assets/city-${city.id}-${id}.webp`,
+        ...(p.img ? [`/assets/${p.img}`] : []),
+        generic,
+        `/assets/city-${city.id}-inside-small.webp`,
+      ].filter((v, i, a) => a.indexOf(v) === i);
+      let step = 0;
+      img.onerror = () => {
+        step += 1;
+        if (step < chain.length) img.src = chain[step];
+      };
+      img.src = chain[0];
+      scene = img;
+    }
     split.append(scene);
 
     const info = el("div", "", "place-info");
@@ -515,6 +572,9 @@ const resolve = (id?: string) => {
 
     split.append(info);
     body.append(split);
+    // 2027-01-02 用户 m02180：「街坊邻居这种可以放到对应的设施内部加上人像」
+    // 详情页下半部放「在这里能碰到的人」立绘卡，直接在这里聊，不用跑回地图找人。
+    if (home && city?.id === "salin") renderPlaceNpcs(id, body);
   }
 
   return {

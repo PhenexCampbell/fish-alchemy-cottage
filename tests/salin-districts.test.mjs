@@ -16,6 +16,11 @@ test("Salin districts keep legacy places, NPC talk and events work", () => {
   const events = [];
   apply(w, { type: "city_npc_talk", args: { npcId: "npc_gull_aunt" } }, { id: "test" }, Date.now(), events);
   assert.ok(w.salinEvents.npcs[`${new Date(Date.now() + 28800000).toISOString().slice(0, 10)}:npc_gull_aunt`] || Object.keys(w.salinEvents.npcs).length === 1);
+  // 2027-01-02 立绘与设施内居民：快照每位居民带 portrait，talk 事件也带 portrait 与 npcId（修复以前错存成 zone 名导致找不回对话）
+  for (const z of snap.city.districts.zones) for (const n of z.npcs) assert.ok(n.portrait.startsWith("/assets/npc-"), `missing portrait for ${n.id}`);
+  const talkEv = events.find((e) => e.type === "city_npc_talk");
+  assert.equal(talkEv?.data?.npcId, "npc_gull_aunt");
+  assert.equal(talkEv?.data?.portrait, "/assets/npc-gull_aunt.webp");
   apply(w, { type: "salin_event", args: { eventId: "zone:central" } }, { id: "test" }, Date.now(), events);
   assert.ok(Object.keys(w.salinEvents.tales).length >= 1);
 

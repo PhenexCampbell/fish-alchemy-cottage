@@ -70,7 +70,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 function open(title: string) {
-  panel.classList.remove("diary-mode", "arcade-mode");
+  panel.classList.remove("diary-mode", "arcade-mode", "place-detail-mode");
   generation++;
   $("panelTitle").textContent = title;
   body.replaceChildren();
@@ -392,7 +392,8 @@ async function command(type: string, args: any, button?: HTMLButtonElement) {
     button.setAttribute("aria-busy", "true");
   }
   try {
-    render(await api("action", { command: { type, args, requestId: id } }));
+    const res = await api("action", { command: { type, args, requestId: id } });
+    render(res);
     if (button) pending.delete(button);
     clearWarn();
     return true;

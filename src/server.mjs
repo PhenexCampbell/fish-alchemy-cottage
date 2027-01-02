@@ -1683,7 +1683,9 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
               ? "no-store"
               : /-[A-Za-z0-9_-]{8}\.(js|css)$/.test(rel)
                 ? "public, max-age=31536000, immutable"
-                : "no-cache",
+                : /\.(webp|png|jpg|jpeg|woff2?)$/.test(rel)
+                  ? "public, max-age=604800, must-revalidate"
+                  : "no-cache",
           vary: "Accept-Encoding",
           ...(compressed ? { "content-encoding": compressed } : {}),
         });

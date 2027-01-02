@@ -3451,6 +3451,55 @@ dialog header {
 .district-explore { padding: 6px 13px; border-radius: 9px; border: 1px solid #a68e68; background: #f4ead3; color: #6b5334; }
 .map-npc-pin { position: absolute; z-index: 4; padding: 2px 7px; border-radius: 999px; border: 1px solid #b79764; background: rgba(255,247,222,0.95); color: #6b4b21; font-size: 11px; font-weight: 600; box-shadow: 0 2px 6px rgba(40,25,10,0.22); cursor: pointer; }
 .map-npc-pin:hover { background: #ffe8ad; transform: translateY(-1px); }
+/* 建筑上的居民小头像角标：挂在建筑标签旁，不占大块空间、不互相叠字 */
+.city-npc-cluster { position: absolute; top: -12px; right: -8px; display: flex; gap: 2px; align-items: center; z-index: 5; pointer-events: none; }
+.city-npc-mini.npc-portrait { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid #fff8e6; background: #f3ead8; box-shadow: 0 2px 5px rgba(50,30,10,0.25); }
+.city-npc-more { font-size: 10px; font-style: normal; background: #fff5dc; border: 1px solid #c5ab7d; border-radius: 999px; padding: 0 4px; color: #6b4b21; }
+
+/* 设施详情页：内容紧凑，下面放居民卡不再出现下半屏大白空 */
+dialog:where(.place-detail-mode) { height: auto; max-height: 90dvh; }
+.place-crop { background-repeat: no-repeat; background-color: #efe3cd; }
+.place-residents { margin-top: 4px; padding-top: 12px; border-top: 1px dashed #dfcfb4; }
+.place-residents-title { margin: 0 0 10px; font-size: 15px; color: #5c4a33; font-weight: 700; }
+.place-residents-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .place-residents-grid { grid-template-columns: 1fr; } }
+.npc-card { display: flex; gap: 12px; align-items: center; padding: 11px 12px; border: 1px solid #e0cfb5; border-radius: 14px; background: #fffaf0; box-shadow: 0 2px 8px rgba(70,48,20,0.05); }
+.npc-avatar-wrap { flex: 0 0 auto; width: 76px; height: 88px; border-radius: 10px; overflow: hidden; background: #f3ead8; border: 1px solid #dec9a7; display: flex; align-items: flex-end; justify-content: center; }
+.npc-avatar-lg.npc-portrait { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.npc-portrait-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; color: #7c5c35; background: #f3e6ce; }
+.city-npc-mini.npc-portrait-fallback { font-size: 12px; border-radius: 50%; border: 2px solid #fff8e6; }
+.npc-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.npc-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.npc-card-head strong { color: #4d3a24; font-size: 14px; }
+.npc-role { color: #8c7758; font-size: 11px; }
+.npc-bubble { margin: 0; font-size: 12px; line-height: 1.5; color: #66523b; min-height: 18px; }
+.npc-card-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.npc-card-foot button { min-height: 0; padding: 4px 11px; font-size: 12px; border-radius: 8px; border: 1px solid #cbb58f; background: #f6ecd8; color: #5c4529; cursor: pointer; }
+.npc-card-foot button.primary, .npc-card-foot .npc-chat-btn { background: #7c6846; border-color: #7c6846; color: #fffaf0; }
+.npc-card-foot button:disabled { opacity: 0.6; cursor: wait; }
+
+.npc-dialog { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; padding: 12px 6px; }
+.npc-dialog-left { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.npc-portrait-xl { width: 200px; height: 230px; object-fit: cover; object-position: center top; border-radius: 16px; border: 1px solid #d8c3a0; background: #f3ead8; box-shadow: 0 6px 18px rgba(60,40,15,0.12); }
+.npc-dialog-name { font-size: 18px; color: #4d3a24; }
+.npc-dialog-right .npc-line { font-size: 16px; line-height: 1.9; }
+@media (max-width: 720px) { .npc-dialog { grid-template-columns: 1fr; } }
+
+/* 室内面板顶部的紧凑居民立绘条 */
+.npc-strip { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #e2d3ba; border-radius: 12px; background: #fbf5e8; }
+.npc-strip-title { margin: 0 0 7px; font-size: 12px; color: #7a6345; font-weight: 600; }
+.npc-strip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.npc-strip-card { flex: 1 1 270px; max-width: 100%; display: flex; gap: 10px; align-items: center; background: #fffdf8; border: 1px solid #eadcc4; border-radius: 10px; padding: 7px 9px; }
+.npc-strip-avatar { flex: 0 0 56px; width: 56px; height: 64px; border-radius: 8px; overflow: hidden; background: #f3ead8; }
+.npc-strip-img.npc-portrait { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.npc-strip-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.npc-strip-info strong { font-size: 13px; color: #4d3a24; }
+.npc-strip-info .npc-bubble { font-size: 11px; min-height: 0; }
+.npc-strip-btns { display: flex; gap: 6px; margin-top: 3px; }
+.npc-strip-btns button { min-height: 0; padding: 2px 10px; font-size: 11px; border-radius: 7px; border: 1px solid #cbb58f; background: #f6ecd8; color: #5c4529; cursor: pointer; }
+.npc-strip-btns button:first-child { background: #7c6846; border-color: #7c6846; color: #fffaf0; }
+.district-chains { font-size: 12px; margin: 2px 0 4px; display: flex; flex-direction: column; gap: 4px; }
+.chain-go-btn { min-height: 0 !important; padding: 1px 8px !important; font-size: 11px !important; border-radius: 6px; border: 1px solid #c8b08a; background: #f7eedc; color: #634b2c; cursor: pointer; }
 .account-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 10px 0; }
 .account-choices button { min-height: 48px; border: 1px solid #bba787; border-radius: 10px; background: #fffaf0; color: #5c4c38; }
 .account-choices button.is-current { border-color: #71836a; background: #e8efdf; }

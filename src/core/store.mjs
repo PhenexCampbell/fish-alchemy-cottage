@@ -104,6 +104,9 @@ export class Store extends EventEmitter {
         ...publicWorld(w, now),
         drawing: this.drawingState(),
         arcade: this.arcade.summary(),
+        // 本次指令实际产生的事件列表（2027-01-02）：前端可能先收到 WS 更高 revision 的广播，
+        // 导致 action 响应被 revision 过滤丢弃；带上本次事件数据后，界面直接从它读本次结果，不受时序影响。
+        appliedEvents: command ? events : [],
       };
       if (command) {
         // 2026-12-30：pressure 压缩存（老行是明文，读时两种都认）

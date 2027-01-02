@@ -1,4 +1,4 @@
-﻿// 区域大地图（用户 m10638 第 8 条提出，2026-11-09 m03197 第 7 条改成三层）：
+// 区域大地图（用户 m10638 第 8 条提出，2026-11-09 m03197 第 7 条改成三层）：
 // 「多分几个国家，原来是一个色块一个国家的，不要定死，图上有写国家名称和首都或重要城市名称」。
 //
 // 三层结构：
@@ -129,6 +129,8 @@ const OPENED = new Set([
   "skyportyard",
   "skyportcloudfall",
   "skyportvault",
+  "skyportbellgrass",
+  "skyportspring",
   "anvilsteps",
   "anvilgate",
   "anvilbridge",
@@ -1709,7 +1711,25 @@ const FAR = [
     y: 40.3,
     nation: "skyisle",
     city: "skyport",
-    desc: "云港西边一座孤零零的小浮岛，上面还留着旧时候的哨所残垣。风把石柱吹得磨圆了棱角，石缝里夹着些发亮的碎晶。",
+    desc: "云港东北云海外一座孤零零的小浮岛，上面还留着旧时候的哨所残垣。石拱门上爬满青藤，石缝里夹着些发亮的碎晶。",
+  },
+  {
+    id: "skyportbellgrass",
+    label: "风铃草坡",
+    x: 62.2,
+    y: 50.6,
+    nation: "skyisle",
+    city: "skyport",
+    desc: "云港西边一座平缓的小浮岛，整面山坡都开着蓝紫色的风铃草，坡顶一棵老树对着云海。",
+  },
+  {
+    id: "skyportspring",
+    label: "云泉浅潭",
+    x: 71.4,
+    y: 53.4,
+    nation: "skyisle",
+    city: "skyport",
+    desc: "云港右下方岩裂里涌出的清泉浅潭，潭边绒苔厚软，溪水顺着岛缘跌进云海。",
   },
   {
     id: "anvilnightforest",
@@ -1906,6 +1926,8 @@ const PLACE_TIER = {
   goldwheatisland: 3,
   goldwheatemiria: 3,
   skyportisland: 3,
+  skyportbellgrass: 2,
+  skyportspring: 2,
   anvilnightforest: 3,
   lampwicknightlake: 2,
   lampwicknightforest: 1,
@@ -2205,13 +2227,15 @@ export const AREA_MAPS = {
   skyport: {
     image: "/assets/city-skyport-area.webp",
     small: "/assets/city-skyport-area-small.webp",
-    city: { x: 50, y: 52 },
+    city: { x: 70, y: 42 },
     spots: [
-      { id: "skyportdock", x: 19.5, y: 81.8 },
-      { id: "skyportyard", x: 35.7, y: 60.1 },
-      { id: "skyportcloudfall", x: 59, y: 42.2 },
-      { id: "skyportvault", x: 50.4, y: 64.1 },
-      { id: "skyportisland", x: 13.7, y: 40.3 },
+      { id: "skyportdock", x: 13.5, y: 78 },
+      { id: "skyportyard", x: 36, y: 85 },
+      { id: "skyportcloudfall", x: 28.5, y: 23 },
+      { id: "skyportvault", x: 58, y: 12 },
+      { id: "skyportisland", x: 92, y: 21 },
+      { id: "skyportbellgrass", x: 10.8, y: 42.2 },
+      { id: "skyportspring", x: 91.5, y: 83.5 },
     ],
   },
   anvil: {

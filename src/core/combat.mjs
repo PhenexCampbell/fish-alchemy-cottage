@@ -159,6 +159,8 @@ export const DANGER = {
   skyportyard: 35,
   skyportcloudfall: 39,
   skyportvault: 42,
+  skyportbellgrass: 28,
+  skyportspring: 31,
   anvilsteps: 36,
   anvilgate: 45,
   anvilbridge: 42,

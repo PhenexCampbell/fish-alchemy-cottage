@@ -1522,18 +1522,29 @@
     ((c && c.spots) || []).forEach(function (s) {
       fresh[s.id] = s;
     });
-    return list.map(function (s) {
+    var out = list.map(function (s) {
       var f = fresh[s.id];
       if (!f) return s;
-      var out = {};
+      var o = {};
       Object.keys(f).forEach(function (k) {
-        out[k] = s[k] !== undefined ? s[k] : f[k];
+        o[k] = s[k] !== undefined ? s[k] : f[k];
       });
       Object.keys(s).forEach(function (k) {
-        if (out[k] === undefined) out[k] = s[k];
+        if (o[k] === undefined) o[k] = s[k];
       });
-      return out;
+      return o;
     });
+    /* 源码后来新加的采集点（草稿里还没有）自动补进列表末尾：
+     * 这样每次我新加一批点，不用清草稿也能在编辑器里直接看到并摆位置。 */
+    var have = {};
+    out.forEach(function (s) { if (s && s.id) have[s.id] = true; });
+    ((c && c.spots) || []).forEach(function (s) {
+      if (s && s.id && !have[s.id]) {
+        out.push(JSON.parse(JSON.stringify(s)));
+        have[s.id] = true;
+      }
+    });
+    return out;
   }
 
   function saveToServer() {

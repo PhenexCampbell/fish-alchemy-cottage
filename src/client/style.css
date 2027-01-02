@@ -3458,7 +3458,24 @@ dialog header {
 .city-unified { display: flex; gap: 12px; align-items: stretch; margin-top: 4px; height: min(63vh, 500px); }
 .city-map.is-unified { flex: 1 1 auto; width: auto; max-width: none; height: 100%; aspect-ratio: auto; margin: 0; position: relative; }
 .city-foot.is-floating { position: absolute; left: 10px; bottom: 8px; z-index: 8; margin: 0; }
-.city-foot.is-floating button { min-height: 0; height: 26px; padding: 0 11px; font-size: 11px; border-radius: 8px; background: rgba(255,250,238,0.92); }
+.city-foot.is-floating button.map-back-ghost,
+.city-foot.is-floating button.map-back-ghost:hover,
+.city-foot.is-floating button.map-back-ghost:active,
+.city-foot.is-floating button.map-back-ghost:focus {
+  min-height: 0; height: 26px; padding: 0 8px; font-size: 12px; font-weight: 600;
+  border-radius: 8px; border: 1px solid transparent; box-shadow: none;
+  background: transparent !important; color: #fffdf5 !important;
+  text-shadow: 0 1px 3px rgba(30, 22, 12, 0.85), 0 0 6px rgba(30, 22, 12, 0.55);
+}
+.city-foot.is-floating button.map-back-ghost:hover { text-decoration: underline; }
+.city-foot:not(.is-floating) button.map-back-ghost,
+.city-foot:not(.is-floating) button.map-back-ghost:hover,
+.city-foot:not(.is-floating) button.map-back-ghost:focus {
+  min-height: 0; height: 28px; padding: 0 10px; font-size: 12px;
+  border: 1px solid transparent !important; background: transparent !important;
+  box-shadow: none !important; color: #5d4b36 !important;
+}
+.city-foot:not(.is-floating) button.map-back-ghost:hover { text-decoration: underline; }
 /* 2027-01-02 用户 m03917：主地图点击进入区域地图界面，不要框套一堆小框。
    总览大图只放 5 枚居中的胶囊区名签（无边框大方块）；点进分区后切到该区专属区域图，只放小名签。 */
 .overview-zone-tag {
@@ -3481,8 +3498,8 @@ dialog header {
 .side-zone-overview-note { margin-top: 2px; padding: 10px 11px; border: 1px dashed #d8c6a8; border-radius: 10px; background: #fdf8ec; font-size: 11.5px; color: #6a573d; line-height: 1.6; }
 .side-zone-overview-note strong { display: block; font-size: 12px; color: #4f3f2b; margin-bottom: 3px; }
 .side-zone-overview-note p { margin: 0; }
-.map-subpin { padding: 0 !important; min-height: 0 !important; min-width: 0 !important; border: 1px solid rgba(255,255,255,0.85) !important; border-radius: 8px !important; background: rgba(90, 140, 200, 0.22) !important; z-index: 4; cursor: pointer; }
-.map-subpin:hover { background: rgba(255, 245, 205, 0.45) !important; box-shadow: 0 0 0 2px #fff8dc !important; }
+.map-subpin { padding: 0 !important; min-height: 0 !important; min-width: 0 !important; border: 1px solid transparent !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; z-index: 4; cursor: pointer; }
+.map-subpin:hover, .map-subpin.is-selected { background: rgba(255, 245, 205, 0.22) !important; border-color: rgba(255, 255, 255, 0.85) !important; box-shadow: 0 0 0 1px rgba(255, 248, 220, 0.7) !important; }
 .map-subpin-dot { position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; background: rgba(60,90,70,0.85); color: #fff; font-size: 9px; line-height: 12px; text-align: center; pointer-events: none; }
 .map-subpin-dot.has-ev { width: 14px; height: 14px; line-height: 14px; background: #e0a21a; font-weight: 700; }
 .city-side { flex: 0 0 212px; width: 212px; display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100%; min-height: 0; overflow: hidden; }
@@ -3511,7 +3528,7 @@ dialog header {
 .overview-zone-card small { font-size: 10px; line-height: 1.35; color: #8b7a62; }
 .overview-zone-card:hover { background: #f3e7cf; border-color: #b9a078; }
 @media (max-width: 860px) { .overview-zone-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.city-pin.is-zone { background: rgba(255,250,232,0.12) !important; border: 1.5px solid rgba(255,250,232,0.75) !important; transition: background 0.15s; }
+.city-pin.is-zone { background: transparent !important; border: 1.5px solid transparent !important; box-shadow: none !important; transition: background 0.15s, border-color 0.15s; }
 .city-pin.is-zone:hover { background: rgba(255,236,180,0.28) !important; border-color: #fff8e6 !important; }
 .zone-pin-label { font-weight: 700; font-size: 13px; background: rgba(255,249,232,0.96); color: #523b20; border: 1px solid #c8aa7a; padding: 3px 10px; border-radius: 999px; box-shadow: 0 3px 10px rgba(40,25,10,0.32); }
 .zone-npc-count { font-size: 10px; font-weight: 400; color: #7a6344; margin-left: 3px; }
@@ -3604,30 +3621,29 @@ dialog:where(.place-detail-mode) { height: auto; max-height: 90dvh; }
 .city-pin {
   position: absolute;
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 10px;
-  /* 默认几乎透明，只留一点点轮廓提示「这儿能点」 */
-  background: #8a5a3400;
+  /* 用户 2027-01-02：点击区域默认不显示白色边框，只在悬停/选中时显示 */
+  background: transparent;
   box-shadow: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background 0.16s ease,
-    box-shadow 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .city-pin:hover,
-.city-pin:focus-visible {
-  background: #fffaf033;
+.city-pin:focus-visible,
+.city-pin.is-selected {
+  border-color: rgba(255, 252, 240, 0.92);
+  background: rgba(255, 250, 240, 0.16);
   box-shadow:
-    inset 0 0 0 2px #ffffffcc,
-    0 2px 10px #4a3a2a33;
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 2px 10px rgba(74, 58, 42, 0.2);
 }
 .city-pin.is-enter:hover,
-.city-pin.is-enter:focus-visible {
-  background: #cfe2ee33;
-  box-shadow:
-    inset 0 0 0 2px #7fa8c2dd,
-    0 2px 10px #4a3a2a33;
+.city-pin.is-enter:focus-visible,
+.city-pin.is-enter.is-selected {
+  border-color: rgba(127, 168, 194, 0.9);
+  background: rgba(207, 226, 238, 0.2);
 }
 .city-pin-label {
   position: absolute;
@@ -5888,7 +5904,12 @@ dialog:where(.place-detail-mode) { height: auto; max-height: 90dvh; }
 .region-foot.city-foot {
   justify-content: center;
   margin-top: 10px;
+  background: transparent !important;
+  backdrop-filter: none;
+  padding: 0;
+  position: relative;
 }
+.city-foot.is-floating { position: absolute !important; }
 .region-foot.city-foot .confirm-row.region-row {
   margin: 0 auto;
 }

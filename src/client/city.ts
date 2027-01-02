@@ -86,6 +86,8 @@ export function createCityUI(deps: Deps) {
   const { open, body, command, notice, world, enter, cookInn, openRegion } = deps;
   let picked: string | null = null;
   let district = "central";
+  // 当前选中的建筑（仅选中/悬停时显示热区边框，默认完全透明）
+  let selectedPlaceId: string | null = null;
   // 2027-01-02 用户 m03298：总览页与分区页合并为一个页面——左图右栏，分区卡放右侧不占高度。
   // 当前总览图上 5 个分区的热区（百分比 x/y/w/h，对着 overview 底图量过）
   const OVERVIEW_ZONES: Record<string, { x: number; y: number; w: number; h: number }> = {
@@ -149,11 +151,12 @@ const resolve = (id?: string) => {
       for (const p of city.places || []) {
         const pin = el("button", "", "city-pin") as HTMLButtonElement;
         pin.type = "button";
-        Object.assign(pin.style, { border: "1px solid rgba(255,255,255,0.45)", background: "rgba(50,35,20,0.10)", zIndex: "2", position: "absolute", left: p.x + "%", top: p.y + "%", width: (p.w ?? 16) + "%", height: (p.h ?? 14) + "%" });
+        Object.assign(pin.style, { zIndex: "2", position: "absolute", left: p.x + "%", top: p.y + "%", width: (p.w ?? 16) + "%", height: (p.h ?? 14) + "%" });
+        if (p.id === selectedPlaceId) pin.classList.add("is-selected");
         pin.dataset.place = p.id;
         pin.title = p.label;
         pin.append(el("span", p.label, "city-pin-label"));
-        pin.onclick = () => show(p.id);
+        pin.onclick = () => { selectedPlaceId = p.id; show(p.id); };
         wrap.append(pin);
       }
       body.append(wrap);
@@ -210,6 +213,21 @@ const resolve = (id?: string) => {
         mapWrap.append(pin);
       }
     }
+    // 顶部分区标签栏（用户 2027-01-02：「原来的区域选择是标签了，改回去」）：
+    // 主城总览图与 5 个分区区域图都常驻这排紧凑标签，一键切换；点图上分区名签同样可进分区图。
+    const tabs = el("div", "", "district-tabs");
+    const overviewTab = el("button", "全城总览", "district-tab district-tab-overview" + (!zoneView ? " is-on" : "")) as HTMLButtonElement;
+    overviewTab.type = "button";
+    overviewTab.onclick = () => { zoneView = false; renderDistrictPage(cityId); };
+    tabs.append(overviewTab);
+    for (const z of districtData.zones) {
+      const t = el("button", z.name, "district-tab" + (zoneView && z.id === zone.id ? " is-on" : "")) as HTMLButtonElement;
+      t.type = "button";
+      t.dataset.zone = z.id;
+      t.onclick = () => { district = z.id; zoneView = true; renderDistrictPage(cityId); };
+      tabs.append(t);
+    }
+    body.append(tabs);
     layout.append(mapWrap);
 
     // ── 右侧：5 个分区导航卡（总览态只导航；区域态可切区）──
@@ -290,7 +308,7 @@ const resolve = (id?: string) => {
     // 总览页左下角「回大地图」（回城外）；区域页该位置放「回主城总览」
     const foot = el("div", "", "region-foot city-foot is-floating");
     const row = el("div", "", "confirm-row region-row");
-    const footBtn = el("button", zoneView ? "回主城总览" : "回大地图") as HTMLButtonElement;
+    const footBtn = el("button", zoneView ? "回主城总览" : "回大地图", "map-back-ghost") as HTMLButtonElement;
     footBtn.type = "button";
     footBtn.onclick = () => {
       if (zoneView) { zoneView = false; open(cityTitle(city.name)); map(cityId); }
@@ -310,7 +328,7 @@ const resolve = (id?: string) => {
   function mountBackFoot(anchor?: HTMLElement) {
     const foot = el("div", "", anchor ? "region-foot city-foot is-floating" : "region-foot city-foot");
     const row = el("div", "", "confirm-row region-row");
-    const back = el("button", "回大地图", "") as HTMLButtonElement;
+    const back = el("button", "回大地图", "map-back-ghost") as HTMLButtonElement;
     back.type = "button";
     back.onclick = () => openRegion(cityIdRef() || "salin");
     row.append(back);

@@ -3481,9 +3481,9 @@ dialog header {
 .overview-zone-box {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-height: 0 !important; padding: 6px !important;
-  border-radius: 14px; border: 2px solid rgba(255, 248, 226, 0.85) !important;
-  background: rgba(255, 248, 226, 0.10) !important;
-  box-shadow: inset 0 0 0 1px rgba(90, 65, 30, 0.18), 0 2px 10px rgba(40, 28, 12, 0.12) !important;
+  border-radius: 14px; border: 2px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #fffdf5 !important; cursor: pointer; z-index: 3;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
@@ -3497,10 +3497,12 @@ dialog header {
   background: rgba(45, 35, 22, 0.58); color: #fff8ea; white-space: nowrap;
 }
 .overview-zone-box:hover, .overview-zone-box:focus-visible {
-  background: rgba(255, 240, 190, 0.22) !important; border-color: #fff8dc !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 4px 16px rgba(40, 28, 12, 0.22) !important;
+  background: transparent !important; border-color: transparent !important;
+  box-shadow: none !important;
   transform: none !important;
 }
+.overview-zone-box:hover strong, .overview-zone-box:focus-visible strong { background: #5b7456; color: #fffdf5; }
+.overview-zone-box:hover small, .overview-zone-box:focus-visible small { background: rgba(91, 116, 86, 0.92); }
 /* 2027-01-02 用户 m03917：主地图点击进入区域地图界面，不要框套一堆小框。
    总览大图只放 5 枚居中的胶囊区名签（无边框大方块）；点进分区后切到该区专属区域图，只放小名签。 */
 .overview-zone-tag {
@@ -3657,18 +3659,20 @@ dialog:where(.place-detail-mode) { height: auto; max-height: 90dvh; }
 }
 .city-pin:hover,
 .city-pin:focus-visible,
-.city-pin.is-selected {
-  border-color: rgba(255, 252, 240, 0.92);
-  background: rgba(255, 250, 240, 0.16);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-    0 2px 10px rgba(74, 58, 42, 0.2);
-}
+.city-pin.is-selected,
 .city-pin.is-enter:hover,
 .city-pin.is-enter:focus-visible,
 .city-pin.is-enter.is-selected {
-  border-color: rgba(127, 168, 194, 0.9);
-  background: rgba(207, 226, 238, 0.2);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+/* 悬停/选中不画矩形框线，只点亮名字标签（与城内小屋 .hotspot 同一风格） */
+.city-pin:hover .city-pin-label,
+.city-pin:focus-visible .city-pin-label,
+.city-pin.is-selected .city-pin-label {
+  background: #5b7456;
+  color: #fffdf5;
 }
 .city-pin-label {
   position: absolute;
@@ -7819,3 +7823,77 @@ body:not(.in-market) .tools [data-room="market"] {
 .mh-meta { margin: 0; font-size: 12px; color: #6b563a; font-weight: 600; }
 .mh-locked-tip { margin: 0; font-size: 12px; color: #a65d2e; }
 .mh-home-btn { align-self: flex-start; min-height: 0; padding: 7px 16px; font-size: 13px; }
+
+/* v2.6.4 统一地图热区与返回按钮样式（放末尾压过前面同名规则）：
+   1) 所有地图点击热区默认不显示白色矩形框线，悬停/选中也不画框，只点亮名字签；
+   2) 返回按钮保留圆角胶囊外形，文字严格水平垂直居中。 */
+.city-pin,
+.city-pin:hover,
+.city-pin:active,
+.city-pin:focus,
+.city-pin:focus-visible,
+.city-pin.is-selected,
+.city-pin.is-enter,
+.city-pin.is-enter:hover,
+.map-subpin,
+.map-subpin:hover {
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.city-pin:hover .city-pin-label,
+.city-pin:active .city-pin-label,
+.city-pin:focus-visible .city-pin-label,
+.city-pin.is-selected .city-pin-label,
+.map-subpin:hover .map-subpin-dot {
+  background: #5b7456 !important;
+  color: #fffdf5 !important;
+  border-color: #5b7456 !important;
+}
+.region-foot .region-row button.map-back-ghost,
+.region-foot.city-foot .region-row button.map-back-ghost,
+.region-foot.city-foot button.map-back-ghost {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  min-height: 0 !important;
+  height: 28px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+  border: 1px solid #c3ab86 !important;
+  background: #fffaf0 !important;
+  color: #4f3c24 !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 6px rgba(40, 28, 12, 0.16) !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+.region-foot .region-row button.map-back-ghost:hover,
+.region-foot.city-foot button.map-back-ghost:hover {
+  background: #f4ead4 !important;
+  color: #4f3c24 !important;
+  text-decoration: none !important;
+}
+.region-foot.city-foot,
+.region-foot.city-foot.is-floating {
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.region-foot.city-foot .confirm-row.region-row {
+  display: flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  gap: 0 !important;
+}

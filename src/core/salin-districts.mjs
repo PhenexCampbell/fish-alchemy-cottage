@@ -1,6 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+export const SALIN_OVERVIEW_DEFAULT = [
+  { id: "royal", label: "王城学院区", x: 5, y: 2, w: 43, h: 32 },
+  { id: "central", label: "中央广场工房区", x: 44, y: 26, w: 24, h: 31 },
+  { id: "market", label: "商业街区", x: 27, y: 51, w: 40, h: 36 },
+  { id: "harbor", label: "海港码头区", x: 66, y: 42, w: 27, h: 51 },
+  { id: "island", label: "对岸小灯塔区", x: 80, y: 7, w: 19, h: 25 },
+];
+export function salinOverviewRects() {
+  const draft = new Map((readDrafts()["__salin_overview__"] || []).map((p) => [p.id, p]));
+  return SALIN_OVERVIEW_DEFAULT.map((r) => {
+    const d = draft.get(r.id);
+    return d ? { id: r.id, label: r.label, x: d.x, y: d.y, w: d.w, h: d.h } : { ...r };
+  });
+}
 import { SALIN_DISTRICTS, SALIN_NPCS, SALIN_EVENTS, SALIN_RESIDENT_EVENTS, SALIN_EVENT_CHAINS } from "./salin-districts-data.mjs";
 import { dayKey } from "./clock.mjs";
 
@@ -65,7 +79,7 @@ export function salinDistrictsSnapshot(cityId, w, now = Date.now()) {
       next: step ? { npcId: targetNpc?.id || step.npcId, npcName: targetNpc?.name || "居民", npcAlias: targetNpc?.alias || "", zoneId: zoneOfNpc?.id || "", zoneName: zoneOfNpc?.name || "", placeId: spot?.placeId || targetNpc?.placeId || step.placeId, placeLabel, whereText: `${zoneOfNpc?.name || "萨林"} · ${placeLabel}`, text: step.text } : null,
     };
   });
-  return { zones, events: salinAvailableEvents(w, now), claimed: { ...(w.salinEvents?.claimed || {}) }, chains: w.salinEvents?.chains || {}, chainList, tales: w.salinEvents?.tales || {}, npcTalks: w.salinEvents?.npcs || {} };
+  return { zones, overview: salinOverviewRects().map((r) => ({ id: r.id, label: r.label, x: r.x, y: r.y, w: r.w, h: r.h })), events: salinAvailableEvents(w, now), claimed: { ...(w.salinEvents?.claimed || {}) }, chains: w.salinEvents?.chains || {}, chainList, tales: w.salinEvents?.tales || {}, npcTalks: w.salinEvents?.npcs || {} };
 }
 
 function hourOf(now) { return new Date(now + 28800000).getUTCHours(); }
@@ -170,7 +184,7 @@ export function talkToSalinNpc(w, id, now = Date.now()) {
 }
 export function salinEditorZones(staticPlaces) {
   const base = new Map(staticPlaces.map((p) => [p.id, p]));
-  return SALIN_DISTRICTS.map((z) => ({ id: `__salin_${z.id}__`, name: `萨林 · ${z.name}`, kingdom: "萨林分区", places: z.places.map((p) => {
+  return SALIN_DISTRICTS.map((z) => ({ id: `__salin_${z.id}__`, name: z.name, kingdom: "萨林 · 各街区", places: z.places.map((p) => {
     const old = base.get(p.id) || {};
     const pos = PLACE_POSITIONS[p.id] || [old.x || 20, old.y || 20, old.w || 17, old.h || 20];
     return { id: p.id, label: p.label, x: p.x ?? pos[0], y: p.y ?? pos[1], w: p.w ?? pos[2], h: p.h ?? pos[3] };

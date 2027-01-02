@@ -86,11 +86,14 @@ async function loadDrafts() {
 }
 
 async function saveDrafts() {
-  const out = {};
+  const out = { ...(typeof saved !== "undefined" ? saved : {}) };
   for (const [id] of CITIES) {
-    const list = id === city ? rects : (saved[id] || DEFAULTS[id] || []);
-    out[id] = list.map(clean);
+    const key = storageKey(id);
+    const list = id === city ? rects : (saved[key] || DEFAULTS[id] || []);
+    out[key] = list.map(clean);
   }
+  // 确保 __salin_overview__ 键存在（萨林总览分区框的存储键）
+  out.__salin_overview__ = (city === "salin" ? rects : (saved.__salin_overview__ || DEFAULTS.salin || [])).map(clean);
   try {
     const res = await fetch("/api/rect-save", {
       method: "POST",
@@ -109,25 +112,29 @@ async function saveDrafts() {
   }
 }
 
+function storageKey(c) { return c === "salin" ? "__salin_overview__" : c; }
 function loadCity(c) {
-  if (city && rects.length && c !== city) saved[city] = rects.map(clean);
+  if (city && rects.length && c !== city) saved[storageKey(city)] = rects.map(clean);
   city = c;
-  const base = Array.isArray(saved[c]) ? saved[c] : (DEFAULTS[c] || []);
+  const key = storageKey(c);
+  const base = Array.isArray(saved[key]) ? saved[key] : (DEFAULTS[c] || []);
   rects = JSON.parse(JSON.stringify(base));
   sel = -1;
   const salinZone = c.match(/^__salin_(royal|central|market|harbor|island)__$/)?.[1];
-  art.src = c === "__airship__"
+  art.src = (c === "__airship__")
     ? "/assets/airship-cutaway.webp?v=" + Date.now()
-    : salinZone
-      ? "/assets/city-salin-" + salinZone + "-inside.webp?v=" + Date.now()
-      : "/assets/city-" + c + "-inside.webp?v=" + Date.now();
+    : (c === "salin" || c === "__salin_overview__")
+      ? "/assets/city-salin-overview.webp?v=" + Date.now()
+      : salinZone
+        ? "/assets/city-salin-" + salinZone + "-inside.webp?v=" + Date.now()
+        : "/assets/city-" + c + "-inside.webp?v=" + Date.now();
   $("#cityName").textContent = (CITIES.find((x) => x[0] === c) || [c, c])[1];
   renderRegions(); renderCities(); render(); drawGrid(); applyZoom();
 }
 
 function persist() {
   dirty = true;
-  saved[city] = rects.map(clean);
+  saved[storageKey(city)] = rects.map(clean);
   render(); updateState();
 }
 

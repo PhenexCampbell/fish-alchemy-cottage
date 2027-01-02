@@ -37,7 +37,7 @@ import {
 } from "./core/talent-tree-data.mjs";
 import { CITY_IDS, CITY, cityInfo, cityPlacesOf } from "./core/city.mjs";
 import { liveAirshipPlaces } from "./core/airship.mjs";
-import { salinEditorZones } from "./core/salin-districts.mjs";
+import { salinEditorZones, salinOverviewRects } from "./core/salin-districts.mjs";
 // 2026-11-19 用户 m00448 第 3 条：places 要吐 here（这一带是不是当前据点），
 // 判据就是 regionPlace(id).city —— 与 world.mjs 的 depart() 据点门同一份数据。
 import { regionPlace, isLiveSpot } from "./core/region.mjs";
@@ -819,6 +819,10 @@ export function makeServer(c = config(), { store, fetcher = fetch } = {}) {
           ok: true,
           cities: CITY_IDS.map((cid) => {
             const info = cityInfo(cid) || CITY;
+            // 2027-01-02 用户 m03419：萨林在编辑器里默认显示「主城总览图 + 5 个分区框」，不再显示旧 13 设施老图
+            if (cid === "salin") {
+              return { id: "salin", name: "萨林主城总览", kingdom: "托里斯汀王国", places: salinOverviewRects() };
+            }
             return {
               id: cid,
               name: info.name,

@@ -171,7 +171,7 @@ const resolve = (id?: string) => {
     mapWrap.append(art);
 
     for (const z of districtData.zones) {
-      const r = OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
+      const r = (districtData.overview || []).find((o: any) => o.id === z.id) || OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
       const isSel = z.id === zone.id;
       const zBtn = el("button", "", "city-pin is-zone" + (isSel ? " is-selected" : "")) as HTMLButtonElement;
       zBtn.type = "button";

@@ -7897,3 +7897,14 @@ body:not(.in-market) .tools [data-room="market"] {
   background: transparent !important;
   gap: 0 !important;
 }
+
+/* 统一城市/分区底图严格按 16:9 铺放（5 张分区图与总览图都是 1280x720 / 1200x675，即 16:9），
+   不再 flex 拉成竖长条导致下方露底色、热区错位；右侧栏高度跟随左图。 */
+.city-unified { align-items: flex-start !important; height: auto !important; }
+.city-map.is-unified {
+  flex: 0 1 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+}
+.city-unified .city-side { height: auto !important; max-height: 100%; }

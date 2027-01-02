@@ -150,15 +150,7 @@ const resolve = (id?: string) => {
       art.draggable = false;
       wrap.append(art);
       for (const p of city.places || []) {
-        const pin = el("button", "", "city-pin") as HTMLButtonElement;
-        pin.type = "button";
-        Object.assign(pin.style, { zIndex: "2", position: "absolute", left: p.x + "%", top: p.y + "%", width: (p.w ?? 16) + "%", height: (p.h ?? 14) + "%" });
-        if (p.id === selectedPlaceId) pin.classList.add("is-selected");
-        pin.dataset.place = p.id;
-        pin.title = p.label;
-        pin.append(el("span", p.label, "city-pin-label"));
-        pin.onclick = () => { selectedPlaceId = p.id; show(p.id); };
-        wrap.append(pin);
+        mountCityPin(wrap, p, p.label, () => { selectedPlaceId = p.id; show(p.id); }, p.id === selectedPlaceId);
       }
       body.append(wrap);
       mountBackFoot();
@@ -178,42 +170,18 @@ const resolve = (id?: string) => {
     mapWrap.append(art);
 
     if (!zoneView) {
-      // 第一层：主城总览图 —— 每个分区一个区域大框（坐标读城区编辑器总览框），框内显示分区名与人数，点大框进入该区域地图
+      // 第一层：主城总览图 —— 与普通城完全同一套 .city-pin 矩形热区（坐标读编辑器总览框），点片区进入区域地图
       for (const z of districtData.zones) {
         const r = (districtData.overview || []).find((o: any) => o.id === z.id) || OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
-        const box = el("button", "", "overview-zone-box") as HTMLButtonElement;
-        box.type = "button";
-        box.dataset.zone = z.id;
-        box.title = `${z.name}：${z.desc || ""}（点击进入区域地图）`;
-        box.append(el("strong", z.name), el("small", `${z.npcs?.length || 0}人在此 · ${(z.places || []).length} 处地点`));
-        box.onclick = () => { district = z.id; zoneView = true; renderDistrictPage(cityId); };
-        Object.assign(box.style, {
-          position: "absolute",
-          left: Number(r.x) + "%",
-          top: Number(r.y) + "%",
-          width: Number(r.w) + "%",
-          height: Number(r.h) + "%",
-        });
-        mapWrap.append(box);
+        mountCityPin(mapWrap, { id: z.id, x: r.x, y: r.y, w: r.w, h: r.h, desc: z.desc, zone: z.id }, z.name, () => {
+          district = z.id; zoneView = true; renderDistrictPage(cityId);
+        }, false);
       }
     } else {
-      // 第二层：该分区的区域地图 —— 画该区自己的建筑点位标签（小名签，不画大方框），点名字直接进设施详情
+      // 第二层：分区区域地图 —— 与普通城完全同一套 .city-pin 矩形热区，不再用单独的胶囊小标签样式
       for (const p of zone.places || []) {
-        const pin = el("button", "", "city-pin zone-place-pin") as HTMLButtonElement;
-        pin.type = "button";
-        pin.dataset.place = p.id;
-        Object.assign(pin.style, {
-          position: "absolute",
-          left: Math.max(1, Math.min(82, Number(p.x || 0) + 0.5)) + "%",
-          top: Math.max(2, Math.min(92, Number(p.y || 0) + 0.8)) + "%",
-        });
-        pin.title = p.label + (p.desc ? "：" + p.desc : "");
-        const label = el("span", p.label, "city-pin-label place-pin-label");
         const hasEv = ((city as any).events || []).some((e: any) => e.placeId === p.id && !e.done);
-        if (hasEv) label.append(el("em", " !", "pin-ev-mark"));
-        pin.append(label);
-        pin.onclick = () => show(p.id);
-        mapWrap.append(pin);
+        mountCityPin(mapWrap, p, p.label, () => { selectedPlaceId = p.id; show(p.id); }, p.id === selectedPlaceId, hasEv);
       }
     }
     layout.append(mapWrap);
@@ -305,6 +273,29 @@ const resolve = (id?: string) => {
     row.append(footBtn);
     foot.append(row);
     mapWrap.append(foot);
+  }
+
+  // 全地图统一的热区渲染：都用 .city-pin（矩形热区 x/y/w/h + 底部 .city-pin-label），各城/总览/分区不再有不同风格
+  function mountCityPin(container: HTMLElement, p: any, labelText: string, onClick: () => void, selected = false, hasEvent = false) {
+    const pin = el("button", "", "city-pin") as HTMLButtonElement;
+    pin.type = "button";
+    Object.assign(pin.style, {
+      zIndex: "2",
+      position: "absolute",
+      left: Number(p.x || 0) + "%",
+      top: Number(p.y || 0) + "%",
+      width: Number(p.w ?? 16) + "%",
+      height: Number(p.h ?? 14) + "%",
+    });
+    if (selected) pin.classList.add("is-selected");
+    pin.dataset.place = p.id;
+    if (p.zone) pin.dataset.zone = p.zone;
+    pin.title = p.desc ? `${labelText}：${p.desc}` : labelText;
+    const label = el("span", labelText, "city-pin-label");
+    if (hasEvent) label.append(el("em", " !", "pin-ev-mark"));
+    pin.append(label);
+    pin.onclick = onClick;
+    container.append(pin);
   }
 
   function renderDistrictPage(cityId?: string) {

@@ -136,7 +136,8 @@ const resolve = (id?: string) => {
       body.append(el("p", "地图暂时打不开。", "subtle"));
       return;
     }
-    const districtData = home && city.id === "salin" ? (world()?.city?.districts || null) : null;
+    // 萨林无论是不是当前据点（例如人在霜脊关，从城外图点萨林进城）都走新的主城总览 + 分区图，不再回落旧单张全城图。
+    const districtData = city.id === "salin" ? (city.districts || world()?.city?.districts || null) : null;
     if (!districtData) {
       // 非萨林（其它城）仍走原有的单张城内图 + 建筑热区
       body.append(el("p", `${city.name} · ${city.kingdom}。${city.desc}`, "subtle"));
@@ -324,7 +325,7 @@ const resolve = (id?: string) => {
   }
   function cityIdRef() { return viewing || (world()?.city?.id || "salin"); }
 
-  function districtDataOf() { return (world()?.city?.districts || null); }
+  function districtDataOf() { return (viewing && world()?.cities?.[viewing]?.districts) || world()?.city?.districts || null; }
   async function talkAndGetText(npcId: string, fallbackText: string): Promise<string> {
     try {
       const r = await (await fetch("/api/room-action", {
@@ -412,7 +413,7 @@ const resolve = (id?: string) => {
   // 单个地点：说明 + （工房/公会）进去 + （其他）逛一逛。
   function show(id: string) {
     const { city, home } = resolve(viewing || undefined);
-    const zonePlaces = home && city?.id === "salin" ? (districtDataOf()?.zones || []).find((z: any) => z.id === district)?.places || [] : [];
+    const zonePlaces = city?.id === "salin" ? (districtDataOf()?.zones || []).find((z: any) => z.id === district)?.places || [] : [];
     const p = city?.places?.find((x: any) => x.id === id) || zonePlaces.find((x: any) => x.id === id);
     if (!p) {
       map(viewing || undefined);
@@ -642,7 +643,7 @@ const resolve = (id?: string) => {
     body.append(split);
     // 2027-01-02 用户 m02180：「街坊邻居这种可以放到对应的设施内部加上人像」
     // 详情页下半部放「在这里能碰到的人」立绘卡，直接在这里聊，不用跑回地图找人。
-    if (home && city?.id === "salin") renderPlaceNpcs(id, body);
+    if (city?.id === "salin") renderPlaceNpcs(id, body);
   }
 
   return {

@@ -2468,6 +2468,7 @@ export function publicWorld(w, now) {
             desc: info.desc,
             mine: cid === (w.base || CITY.id),
             sandbox: !!w.sandbox?.allMaps,
+            districts: cid === "salin" ? salinDistrictsSnapshot("salin", w, now) : null,
             places: (cid === "salin" && salinDistrictsSnapshot("salin", w, now) ? salinDistrictsSnapshot("salin", w, now).zones.flatMap((z) => z.places) : cityPlacesOf(cid)).map((p) => ({
               id: p.id,
               label: p.label,

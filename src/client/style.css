@@ -3459,10 +3459,28 @@ dialog header {
 .city-map.is-unified { flex: 1 1 auto; width: auto; max-width: none; height: 100%; aspect-ratio: auto; margin: 0; position: relative; }
 .city-foot.is-floating { position: absolute; left: 10px; bottom: 8px; z-index: 8; margin: 0; }
 .city-foot.is-floating button { min-height: 0; height: 26px; padding: 0 11px; font-size: 11px; border-radius: 8px; background: rgba(255,250,238,0.92); }
-.city-map.is-unified .city-pin.is-zone { background: rgba(255, 248, 224, 0.04) !important; border: 1.5px solid rgba(255, 250, 232, 0.55) !important; }
-.city-map.is-unified .city-pin.is-zone.is-selected { background: rgba(255, 226, 140, 0.24) !important; border: 2px solid #ffe59a !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.7), 0 0 0 3px rgba(90,60,15,0.18); }
-.city-map.is-unified .city-pin.is-zone.is-selected .zone-pin-label { background: #4f6c53; color: #fffdf4; border-color: #3f5943; }
-.city-map.is-unified .zone-pin-label { bottom: auto; top: 6px; }
+/* 2027-01-02 用户 m03917：主地图点击进入区域地图界面，不要框套一堆小框。
+   总览大图只放 5 枚居中的胶囊区名签（无边框大方块）；点进分区后切到该区专属区域图，只放小名签。 */
+.overview-zone-tag {
+  transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 0 !important; height: 30px; padding: 0 13px !important;
+  border-radius: 999px; border: 1px solid rgba(255, 248, 226, 0.95) !important;
+  background: rgba(255, 250, 236, 0.94) !important; color: #4b3b26 !important;
+  box-shadow: 0 2px 10px rgba(50, 35, 15, 0.25), inset 0 0 0 1px rgba(150, 115, 65, 0.25);
+  font-size: 13px; font-weight: 600; cursor: pointer; z-index: 3; white-space: nowrap;
+}
+.overview-zone-tag small { font-size: 11px; color: #7a6545; font-weight: 400; }
+.overview-zone-tag:hover { background: #5b7456 !important; color: #fffdf5 !important; border-color: #5b7456 !important; transform: translate(-50%, -50%) scale(1.05); }
+.overview-zone-tag:hover small { color: #e8f0df; }
+.zone-place-pin { width: auto !important; height: auto !important; padding: 0 !important; min-height: 0 !important; background: transparent !important; box-shadow: none !important; z-index: 3; }
+.zone-place-pin .place-pin-label { position: static; transform: none; font-size: 11px; padding: 2px 7px; color: #4a3a26; background: rgba(255, 250, 236, 0.94); border: 1px solid rgba(160, 128, 82, 0.35); box-shadow: 0 1px 4px rgba(40, 25, 10, 0.18); }
+.zone-place-pin:hover .place-pin-label { background: #5b7456; color: #fffdf5; border-color: #5b7456; }
+.pin-ev-mark { font-style: normal; color: #d98a12; font-weight: 800; margin-left: 2px; }
+.side-back-overview { min-height: 0 !important; height: 28px; font-size: 12px; border-radius: 8px; border: 1px solid #c8b393; background: #f4ebd8; color: #5b472f; cursor: pointer; flex: 0 0 auto; }
+.side-zone-overview-note { margin-top: 2px; padding: 10px 11px; border: 1px dashed #d8c6a8; border-radius: 10px; background: #fdf8ec; font-size: 11.5px; color: #6a573d; line-height: 1.6; }
+.side-zone-overview-note strong { display: block; font-size: 12px; color: #4f3f2b; margin-bottom: 3px; }
+.side-zone-overview-note p { margin: 0; }
 .map-subpin { padding: 0 !important; min-height: 0 !important; min-width: 0 !important; border: 1px solid rgba(255,255,255,0.85) !important; border-radius: 8px !important; background: rgba(90, 140, 200, 0.22) !important; z-index: 4; cursor: pointer; }
 .map-subpin:hover { background: rgba(255, 245, 205, 0.45) !important; box-shadow: 0 0 0 2px #fff8dc !important; }
 .map-subpin-dot { position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; background: rgba(60,90,70,0.85); color: #fff; font-size: 9px; line-height: 12px; text-align: center; pointer-events: none; }

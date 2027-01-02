@@ -122,9 +122,11 @@ const resolve = (id?: string) => {
     return { city: w?.city, home: true };
   };
 
-  // 合并后的城区页（2027-01-02 用户 m03298）：
-  // 左侧固定萨林主城总览大图，右侧竖排 5 个分区卡；点地图区域或右侧卡就在同一张图上选中该区，
-  // 右侧直接展开该区建筑列表与事件/居民信息，不跳到另一张图。
+  // 2027-01-02 用户 m03917：「这个城区UI怎么奇奇怪怪的一堆框，主地图点击进入区域地图界面，不是框子里面加一堆小框中」
+  // 拆回干净的两层页面：
+  //   第一层 主城总览大图：不画大方框、不叠小建筑框，只有轻巧的分区名签 + 右侧分区列表卡；点区名或卡片直接进入该区域地图。
+  //   第二层 分区区域地图：这张图就是该区自己的街区插画与该区建筑点（只保留小点/标签，不画大方框），右侧该区详情/逛逛，顶部可切区或「回主城总览」。
+  let zoneView = false; // true = 正在看某分区的区域地图页；false = 主城总览图页
   function map(cityId?: string) {
     const { city, home } = resolve(cityId);
     viewing = cityId || null;
@@ -163,95 +165,97 @@ const resolve = (id?: string) => {
     district = zone.id;
 
     const layout = el("div", "", "city-unified");
-    // ── 左：图1 主城总览大图 ──
     const mapWrap = el("div", "", "city-map is-unified");
     const art = el("img", "", "city-art") as HTMLImageElement;
-    art.src = "/assets/city-salin-overview-small.webp";
-    art.alt = "萨林城全景总览地图";
+    art.src = zoneView ? zone.image : "/assets/city-salin-overview-small.webp";
+    art.alt = zoneView ? zone.name + "区域地图" : "萨林城全景总览地图";
     Object.assign(art.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" });
     art.draggable = false;
     mapWrap.append(art);
 
-    for (const z of districtData.zones) {
-      const r = (districtData.overview || []).find((o: any) => o.id === z.id) || OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
-      const isSel = z.id === zone.id;
-      const zBtn = el("button", "", "city-pin is-zone" + (isSel ? " is-selected" : "")) as HTMLButtonElement;
-      zBtn.type = "button";
-      zBtn.dataset.zone = z.id;
-      Object.assign(zBtn.style, { position: "absolute", left: r.x + "%", top: r.y + "%", width: r.w + "%", height: r.h + "%" });
-      zBtn.title = `${z.name}：${z.desc}`;
-      const label = el("span", z.name, "city-pin-label zone-pin-label");
-      if ((z.npcs || []).length) label.append(el("small", ` ${z.npcs.length}人在`, "zone-npc-count"));
-      zBtn.append(label);
-      zBtn.onclick = () => { district = z.id; open(cityTitle(city.name)); map(cityId); };
-      mapWrap.append(zBtn);
-
-      // 当前选中的分区里，把该区建筑按分区块位置映射到总览图上（小热区 + 悬浮提示）
-      if (isSel) {
-        for (const p of z.places || []) {
-          const lx = r.x + (Number(p.x || 0) / 100) * r.w;
-          const ly = r.y + (Number(p.y || 0) / 100) * r.h;
-          const lw = Math.max(5, (Number(p.w || 20) / 100) * r.w);
-          const lh = Math.max(5, (Number(p.h || 20) / 100) * r.h);
-          const bPin = el("button", "", "map-subpin") as HTMLButtonElement;
-          bPin.type = "button";
-          bPin.dataset.place = p.id;
-          bPin.title = p.label + (p.desc ? "：" + p.desc : "");
-          Object.assign(bPin.style, { position: "absolute", left: lx + "%", top: ly + "%", width: lw + "%", height: lh + "%" });
-          const hasEv = ((city as any).events || []).some((e: any) => e.placeId === p.id && !e.done);
-          const dot = el("span", hasEv ? "!" : "•", "map-subpin-dot" + (hasEv ? " has-ev" : ""));
-          bPin.append(dot);
-          bPin.onclick = (ev) => { ev.stopPropagation(); show(p.id); };
-          mapWrap.append(bPin);
-        }
+    if (!zoneView) {
+      // 第一层：主城总览图 —— 只放 5 枚干净的分区名签（可点直接进入该区），不画大方框、不叠小框
+      for (const z of districtData.zones) {
+        const r = (districtData.overview || []).find((o: any) => o.id === z.id) || OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
+        const tag = el("button", "", "overview-zone-tag") as HTMLButtonElement;
+        tag.type = "button";
+        tag.dataset.zone = z.id;
+        tag.title = `${z.name}：${z.desc || ""}（点击进入区域地图）`;
+        tag.append(el("span", z.name), el("small", `${z.npcs?.length || 0}人`));
+        tag.onclick = () => { district = z.id; zoneView = true; renderDistrictPage(cityId); };
+        const OVERVIEW_LABEL_POS: Record<string, [number, number]> = {
+          royal: [22, 36], central: [42, 64], market: [67, 52], harbor: [79, 79], island: [18, 83],
+        };
+        const [px, py] = OVERVIEW_LABEL_POS[z.id] || [r.x + r.w / 2, r.y + r.h / 2];
+        Object.assign(tag.style, { position: "absolute", left: px + "%", top: py + "%" });
+        mapWrap.append(tag);
+      }
+    } else {
+      // 第二层：该分区的区域地图 —— 画该区自己的建筑点位标签（小名签，不画大方框），点名字直接进设施详情
+      for (const p of zone.places || []) {
+        const pin = el("button", "", "city-pin zone-place-pin") as HTMLButtonElement;
+        pin.type = "button";
+        pin.dataset.place = p.id;
+        Object.assign(pin.style, {
+          position: "absolute",
+          left: Math.max(1, Math.min(82, Number(p.x || 0) + 0.5)) + "%",
+          top: Math.max(2, Math.min(92, Number(p.y || 0) + 0.8)) + "%",
+        });
+        pin.title = p.label + (p.desc ? "：" + p.desc : "");
+        const label = el("span", p.label, "city-pin-label place-pin-label");
+        const hasEv = ((city as any).events || []).some((e: any) => e.placeId === p.id && !e.done);
+        if (hasEv) label.append(el("em", " !", "pin-ev-mark"));
+        pin.append(label);
+        pin.onclick = () => show(p.id);
+        mapWrap.append(pin);
       }
     }
     layout.append(mapWrap);
 
-    // ── 右：5 张竖排分区卡 + 当前分区的建筑直达按钮 + 在这附近逛逛 ──
+    // ── 右侧：5 个分区导航卡（总览态只导航；区域态可切区）──
     const side = el("aside", "", "city-side");
-    const zList = el("div", "", "side-zone-list");
-    for (const z of districtData.zones) {
-      const isSel = z.id === zone.id;
-      const c = el("button", "", "overview-zone-card" + (isSel ? " is-on" : "")) as HTMLButtonElement;
-      c.type = "button";
-      c.dataset.zone = z.id;
-      const titleRow = el("div", "", "ozc-title");
-      titleRow.append(el("strong", z.name), el("span", `${z.npcs?.length || 0}人`, "ozc-count"));
-      c.append(titleRow, el("small", `${(z.places || []).length} 处地点`, "subtle"));
-      c.onclick = () => { district = z.id; open(cityTitle(city.name)); map(cityId); };
-      zList.append(c);
+    if (!zoneView) {
+      // 只在主城总览页显示 5 张分区导航卡；进了某个分区的区域地图后不再重复摆一排分区框
+      const zList = el("div", "", "side-zone-list");
+      for (const z of districtData.zones) {
+        const c = el("button", "", "overview-zone-card") as HTMLButtonElement;
+        c.type = "button";
+        c.dataset.zone = z.id;
+        const titleRow = el("div", "", "ozc-title");
+        titleRow.append(el("strong", z.name), el("span", `${z.npcs?.length || 0}人`, "ozc-count"));
+        c.append(titleRow, el("small", `${(z.places || []).length} 处地点 ›`, "subtle"));
+        c.onclick = () => { district = z.id; zoneView = true; open(cityTitle(city.name)); map(cityId); };
+        zList.append(c);
+      }
+      side.append(zList);
     }
-    side.append(zList);
 
-    // 当前分区的详情小盒：简介 + 建筑列表（右侧直达，不用再点地图上的小点）
-    const box = el("div", "", "side-zone-detail");
-    box.title = zone.desc;
-    box.append(el("h3", zone.name, "side-zone-title"), el("p", zone.desc, "side-zone-desc"));
-    const bList = el("div", "", "side-building-list");
-    for (const p of zone.places || []) {
-      const b = el("button", "", "side-building-btn") as HTMLButtonElement;
-      b.type = "button";
-      b.dataset.place = p.id;
-      const hasEv = ((city as any).events || []).some((e: any) => e.placeId === p.id && !e.done);
-      const left = el("span", p.label + (p.enter ? " ›" : ""), "sbb-label");
-      b.append(left);
-      if (hasEv) b.append(el("em", "!", "sbb-badge"));
-      b.title = p.desc || p.label;
-      b.onclick = () => show(p.id);
-      bList.append(b);
+    if (zoneView) {
+      const box = el("div", "", "side-zone-detail");
+      box.title = zone.desc;
+      box.append(el("h3", zone.name, "side-zone-title"), el("p", zone.desc, "side-zone-desc"));
+      const bList = el("div", "", "side-building-list");
+      for (const p of zone.places || []) {
+        const b = el("button", "", "side-building-btn") as HTMLButtonElement;
+        b.type = "button";
+        b.dataset.place = p.id;
+        const hasEv = ((city as any).events || []).some((e: any) => e.placeId === p.id && !e.done);
+        b.append(el("span", p.label + (p.enter ? " ›" : ""), "sbb-label"));
+        if (hasEv) b.append(el("em", "!", "sbb-badge"));
+        b.title = p.desc || p.label;
+        b.onclick = () => show(p.id);
+        bList.append(b);
+      }
+      box.append(bList);
+      side.append(box);
+    } else {
+      const hintBox = el("div", "", "side-zone-overview-note");
+      hintBox.append(
+        el("strong", "点击左侧区域名签或右侧分区卡"),
+        el("p", "进入对应区域的街区地图，查看并点击里面的建筑、商铺和街坊。"),
+      );
+      side.append(hintBox);
     }
-    box.append(bList);
-    // 「在这附近逛逛」：放在右侧盒内，不占底部纵向空间
-    const exBtn = el("button", "在这附近逛逛", "district-explore side-explore") as HTMLButtonElement;
-    exBtn.type = "button";
-    exBtn.onclick = async () => {
-      exBtn.disabled = true;
-      const ok = await command("salin_event", { eventId: `zone:${zone.id}` });
-      if (ok) showDistrictEvent(zone.id);
-      exBtn.disabled = false;
-    };
-    side.append(box);
 
     const activeChains = (districtData.chainList || []).filter((c: any) => c.done > 0);
     if (activeChains.length) {
@@ -262,7 +266,7 @@ const resolve = (id?: string) => {
         if (ch.done < ch.total && ch.next) {
           const goBtn = el("button", "前往", "chain-go-btn") as HTMLButtonElement;
           goBtn.type = "button";
-          goBtn.onclick = () => { district = ch.next.zoneId || district; show(ch.next.placeId); };
+          goBtn.onclick = () => { district = ch.next.zoneId || district; zoneView = true; show(ch.next.placeId); };
           line.append(" ", goBtn);
         }
         chainBox.append(line);
@@ -270,10 +274,37 @@ const resolve = (id?: string) => {
       side.append(chainBox);
     }
 
-    side.append(exBtn);
+    if (zoneView) {
+      const exBtn = el("button", "在这附近逛逛", "district-explore side-explore") as HTMLButtonElement;
+      exBtn.type = "button";
+      exBtn.onclick = async () => {
+        exBtn.disabled = true;
+        const ok = await command("salin_event", { eventId: `zone:${zone.id}` });
+        if (ok) showDistrictEvent(zone.id);
+        exBtn.disabled = false;
+      };
+      side.append(exBtn);
+    }
     layout.append(side);
     body.append(layout);
-    mountBackFoot(mapWrap);
+    // 总览页左下角「回大地图」（回城外）；区域页该位置放「回主城总览」
+    const foot = el("div", "", "region-foot city-foot is-floating");
+    const row = el("div", "", "confirm-row region-row");
+    const footBtn = el("button", zoneView ? "回主城总览" : "回大地图") as HTMLButtonElement;
+    footBtn.type = "button";
+    footBtn.onclick = () => {
+      if (zoneView) { zoneView = false; open(cityTitle(city.name)); map(cityId); }
+      else openRegion(cityIdRef() || "salin");
+    };
+    row.append(footBtn);
+    foot.append(row);
+    mapWrap.append(foot);
+  }
+
+  function renderDistrictPage(cityId?: string) {
+    // open() 会清空 body，随后 map() 重新挂载当前模式（zoneView 决定是否进入分区图）
+    open(cityTitle((resolve(cityId).city || {}).name || "萨林"));
+    map(cityId);
   }
 
   function mountBackFoot(anchor?: HTMLElement) {
@@ -611,6 +642,7 @@ const resolve = (id?: string) => {
 
   return {
     open(cityId?: string) {
+      zoneView = false; // 每次从导航点「城区」进来，先落干净的主城总览图
       const { city, home } = resolve(cityId);
       const name = city?.name || "萨林";
       open(cityTitle(name));

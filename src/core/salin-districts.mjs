@@ -68,7 +68,7 @@ export function salinDistrictsSnapshot(cityId, w, now = Date.now()) {
       return { ...original.get(p.id), ...p, ...box, ...positionOverride(p.id, z.id, p), enter: p.enter !== undefined ? p.enter : original.get(p.id)?.enter ?? null };
     });
     const extraPlaces = draftList.filter((d) => d && d.id && !knownIds.has(d.id)).map((d) => ({
-      id: d.id, label: d.label || d.id, kind: "point", desc: "萨林街区一角。",
+      id: d.id, label: d.label || (d.id === "spot4" && z.id === "market" ? "市场货摊街角" : d.id), kind: "point", desc: d.id === "spot4" && z.id === "market" ? "集市外沿多出来的一角小摊，老板把新到的杂货一箱箱码在路边，路人爱蹲在这儿挑小玩意。" : "萨林街区一角。",
       x: Number(d.x) || 0, y: Number(d.y) || 0, w: Number(d.w) || 18, h: Number(d.h) || 18,
       enter: null, placeId: d.id,
     }));

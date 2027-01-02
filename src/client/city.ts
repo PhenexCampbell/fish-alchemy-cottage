@@ -298,6 +298,12 @@ const resolve = (id?: string) => {
     container.append(pin);
   }
 
+  function zoneOfPlaceId(pid: string): string {
+    const zs = districtDataOf()?.zones || [];
+    const z = zs.find((zz: any) => (zz.places || []).some((pp: any) => pp.id === pid));
+    return z?.id || "overview";
+  }
+
   function renderDistrictPage(cityId?: string) {
     // open() 会清空 body，随后 map() 重新挂载当前模式（zoneView 决定是否进入分区图）
     open(cityTitle((resolve(cityId).city || {}).name || "萨林"));
@@ -432,6 +438,7 @@ const resolve = (id?: string) => {
       const chain = [
         `/assets/city-${city.id}-${id}.webp`,
         ...(p.img ? [`/assets/${p.img}`] : []),
+        `/assets/city-${city.id}-${zoneOfPlaceId(id)}.webp`,
         generic,
         `/assets/city-${city.id}-inside-small.webp`,
       ].filter((v, i, a) => a.indexOf(v) === i);

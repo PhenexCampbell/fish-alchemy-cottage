@@ -317,7 +317,8 @@ export function createGuildUI(deps: Deps) {
     }
 
     if (!finished && task.status === "ready") {
-      const b = el("button", "交任务", "primary") as HTMLButtonElement;
+      // 2027-01-02 用户 m02790：交任务按钮变小（同「去打工」）并放到卡片右上角对齐
+      const b = el("button", "交任务", "primary task-claim-btn") as HTMLButtonElement;
       b.type = "button";
       b.onclick = async () => {
         b.disabled = true;
@@ -327,6 +328,7 @@ export function createGuildUI(deps: Deps) {
         } else b.disabled = false;
       };
       row.append(b);
+      row.classList.add("has-claim-btn");
     } else if (!finished && task.status === "active") {
       row.append(el("small", "还差一些，接着弄。", "subtle"));
     } else if (!finished && task.status === "available") {

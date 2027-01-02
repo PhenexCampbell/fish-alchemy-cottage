@@ -1817,6 +1817,24 @@ dialog header {
   opacity: 0.66;
 }
 /* 「去X那边转转 / 办完拿到X交」这两行要能被扫到，但别跟奖励那行抢 */
+/* 2027-01-02 用户 m02790：交任务按钮缩小（同「去打工」尺寸）并固定到卡片右上角 */
+.task-row { position: relative; }
+.task-row.has-claim-btn > .quest-line-head { padding-right: 96px; flex-wrap: wrap; align-items: center; }
+.task-row > .task-claim-btn.task-claim-btn {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  width: auto;
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  font-size: 13px;
+  line-height: 1.35;
+  border-radius: 10px;
+  white-space: nowrap;
+}
 .task-where {
   color: #8a7a62;
 }

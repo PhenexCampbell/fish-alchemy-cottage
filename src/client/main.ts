@@ -4,6 +4,7 @@ import { createWorkshopUI } from "./workshop";
 import { createGuildUI } from "./guild";
 import { createPrincipalUI } from "./principal";
 import { createShipyardUI } from "./shipyard";
+import { createMageHomeUI } from "./magehome";
 import { createCityUI } from "./city";
 import { createGardenUI } from "./garden";
 import { createPondUI } from "./pond";
@@ -1078,6 +1079,10 @@ principalUIRef = principalUI;
 let shipyardUIRef: { show: () => void } | null = null;
 const shipyardUI = createShipyardUI({ open, body, command, notice, world: () => world });
 shipyardUIRef = shipyardUI;
+const mageHomeUI = createMageHomeUI({
+  open, body, command, notice, world: () => world,
+  setHome: () => command("set_home", { city: "skyport" }),
+});
 // 萨林城（用户 m10638）：点地图上的地点看说明，工房/公会可以直接进。
 const cityUI = createCityUI({
   open,
@@ -1115,6 +1120,10 @@ const cityUI = createCityUI({
     }
     if (room === "shipyard") {
       shipyardUIRef?.show();
+      return;
+    }
+    if (room === "magehome") {
+      mageHomeUI.show();
       return;
     }
     // 2026-12-27：学园宿舍已经设为家时，从城区点「回家」走的是和萨林一样的整套家场景
@@ -1305,7 +1314,8 @@ function syncInnScene() {
   const label = $("innCity");
   if (label) label.textContent = atDorm ? `${name} · 学园宿舍` : baseIsSky ? `${name} · 船坞住所` : name ? `${name} · 旅社` : "旅社";
   const hint = $("innHint");
-  const atSkyHome = (w?.region?.base || w?.city?.id || "salin") === "skyport" && (w?.region?.home || "salin") !== "skyport";
+  // 云港安家改为「魔导工房」任务链购买（magehome.ts），旅社不再直接卖云港的家
+  const atSkyHome = false;
   if (hint) hint.textContent = atDorm
     ? "学园宿舍 · 还不是你的家：床能睡觉，炼金锅能借（只烧这趟路上采的料）。点「设为家」就能住进来"
     : atSkyHome
@@ -2068,7 +2078,7 @@ for (const spot of document.querySelectorAll<HTMLButtonElement>(
     else if (what === "pack") workshopUI.show("chest");
     else if (what === "sethome") {
       const b = (world as any)?.region?.base || (world as any)?.city?.id || "salin";
-      if (!["manaliaacad", "skyport", "salin"].includes(b)) { notice("普通旅社不能设为家，只有马纳利亚宿舍和云港船坞住所可以。"); return; }
+      if (!["manaliaacad", "salin"].includes(b)) { notice("普通旅社不能设为家，只有马纳利亚宿舍和云港船坞住所可以。"); return; }
       void command("set_home", { city: b }, spot as HTMLButtonElement);
     }
     else innSleep();

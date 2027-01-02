@@ -74,6 +74,7 @@ import {
   atPrincipalOffice,
   isPrincipalChain,
   isShipyardChain,
+  isMageHomeChain,
 } from "./quests.mjs";
 import { commissionDayKey } from "./clock.mjs";
 import { placesForTag, sourcesOf, sourcePlan, tagReach, matReach, acquirePlan, tagTopPlaces, tagTopPlacesAnywhere } from "./sources.mjs";
@@ -1985,6 +1986,7 @@ export function questPanel(w) {
         // 2026-12-28 v2：多条件段（备料 / 积分门槛 / 开锅）逐项进度 + 炼金等级门槛 + 是否被等级锁着。
         minAlchemyLevel: Number(st.minAlchemyLevel) || 0,
         locked: isCurrent && pick ? !!pick.locked : false,
+        payGold: Number(st.payGold) || Number(pick?.payGold) || 0,
         conditions: isCurrent && pick && Array.isArray(pick.conditions)
           ? pick.conditions.map((c) => ({ label: c.label || "", progress: c.progress, need: c.need, ok: !!c.ok, kind: c.kind || "" }))
           : [],
@@ -2008,6 +2010,8 @@ export function questPanel(w) {
       principal: isPrincipalChain(chain),
       // 2026-12-28：船坞线（云海造船）由云港空港船坞接取与交付，公会那边同样不重复摆。
       shipyard: isShipyardChain(chain),
+      mageHome: isMageHomeChain(chain),
+      homeLine: chain.homeLine || "",
       needCity: chain.needCity || "",
       minLevel: Number(chain.minLevel) || 0,
       // 2026-12-28 v2：炼金等级开启（四叶草 35 / 云海造船 40）。
@@ -2065,6 +2069,12 @@ export function questTurnIn(w, args, now, events) {
     // 素材/击杀/通关/委托/头目这类条件：只核进度（交给任务系统算），不消耗成品。
     const check = stagePick(stage, w);
     if (!check.ok) throw Error(check.why);
+    const payGold = Number(stage?.payGold) || 0;
+    if (payGold > 0) {
+      if ((Number(s.gold) || 0) < payGold) throw Error(`房款还差 ${(payGold - (s.gold || 0)).toLocaleString()} 金币`);
+      s.gold -= payGold;
+      s.totalSpent = (Number(s.totalSpent) || 0) + payGold;
+    }
     if (stage.need.source === "all") {
       for (const part of stage.need.parts || []) {
         if (part?.source === "task" && part.need?.type === "gather" && part.need?.material) {
@@ -3488,6 +3498,7 @@ export function publicWorkshop(w, now) {
     principalChains: questPanel(w).filter((l) => l.principal),
     // 2026-12-28：船坞线（云海造船）单独给空港船坞面板用。
     shipyardChains: questPanel(w).filter((l) => l.shipyard),
+    mageHomeChains: questPanel(w).filter((l) => l.mageHome),
     achievements: achievementPanel(w),
     // 成就总览（2026-11-24 重做）：面板顶部「已领 12/34 · 可领 3」+ 分组进度条。
     achievementSummary: achievementSummary(w),

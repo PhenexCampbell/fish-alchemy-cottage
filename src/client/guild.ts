@@ -1301,7 +1301,7 @@ export function createGuildUI(deps: Deps) {
     // 跟上面每日/每周委托是两套：那两套按日期抽、有额度；这条线按顺序走，跨天都算。
     // 用户 m05506：四叶草 / 魔女两条线封存（等玛拉利亚地图），这里整块先不列出来。
     // 2026-12-26：校长室线（四叶草 / 学园线）只在校长办公室接取与交付，公会列表不重复摆。
-    const lines: any[] = (w.workshop.questLines || []).filter((l: any) => !l.sealed && !l.principal && !l.shipyard);
+    const lines: any[] = (w.workshop.questLines || []).filter((l: any) => !l.sealed && !l.principal && !l.shipyard && !l.mageHome);
     if (lines.length) {
       body.append(section("系列任务"));
       body.append(

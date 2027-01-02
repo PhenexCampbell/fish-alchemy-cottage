@@ -20,7 +20,8 @@ type Deps = {
       | "smith"
       | "harbor"
       | "principal"
-      | "shipyard",
+      | "shipyard"
+      | "magehome",
     placeId?: string,
   ) => void;
   // 旅社借锅炼金（用户 m03131「旅社可以炼金（需要带炼金套装）」）：
@@ -53,6 +54,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") 
 // 但和 recipeshop 不同的是：自己城的那个也能进（用户就是住在月镜镇、
 // 点月镜镇熔炉工房时发现进去变成自家大锅的）。
 const READY_ENTER = new Set([
+  "magehome",
   // 2026-12-26：校长办公室（学园学分兑换 + 四叶草任务链接取）。
   "principal",
   // 2026-12-28：空港船坞（浮空群岛主线「云海造船」接/交 + 船坞工票兑料包）。

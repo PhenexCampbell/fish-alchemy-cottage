@@ -2071,7 +2071,8 @@ export function apply(w, command, actor, now, events) {
     const target = String(args.city || "");
     // 2027-01-02 用户 m03179：「理论上只有主城的2个设施（玛拉利亚的宿舍/云港的船坞，其他是旅社不能设置）」
     // 萨林默认工房家 + 马纳利亚学园宿舍 + 云港船坞住所；其它城的普通旅社一律不能设为家。
-    if (!["salin", "manaliaacad", "skyport"].includes(target)) throw Error("普通旅社不能设为家：只有萨林工房、马纳利亚学园宿舍和云港船坞住所可以安家");
+    if (!["salin", "manaliaacad", "skyport"].includes(target)) throw Error("普通旅社不能设为家：只有萨林工房、马纳利亚学园宿舍和云港魔导工房可以安家");
+    if (target === "skyport" && !(w.workshop?.quests?.magehome?.done || []).includes("magehome-6")) throw Error("云港的魔导工房还不能直接安家：先完成「魔导工房的产权」任务并在魔导工房付清 10 万金币买下它");
     if (!w.visitedCities || typeof w.visitedCities !== "object") w.visitedCities = {};
     if (target !== (w.base || CITY.id) && !w.visitedCities[target]) throw Error("还没去过那边，先去一趟再安家");
     w.home = target;
@@ -2295,10 +2296,15 @@ export function apply(w, command, actor, now, events) {
 }
 // 2026-12-26：后院（草药园/鱼池）只属于「激活的家」——萨林工房 或 学园宿舍。
 // 在别的地方（别的城的旅社）不能远程种地、捞鱼。
+export function effectiveHome(w) {
+  const h = w?.home || "salin";
+  if (h === "skyport" && !(w?.workshop?.quests?.magehome?.done || []).includes("magehome-6")) return "salin";
+  return ["salin", "manaliaacad", "skyport"].includes(h) ? h : "salin";
+}
 function requireHomeYard(w) {
   // 飞空艇温室（2026-12-30 拍板 3A）：在自己的飞空艇上时可以直接用同一套后院田池，不要求基地=激活的家。
   if (onOwnAirship(w)) return;
-  const home = ["salin", "manaliaacad", "skyport"].includes(w.home) ? w.home : "salin";
+  const home = effectiveHome(w);
   const base = w.base || CITY.id;
   const label = home === "salin" ? "萨林炼金工房" : home === "skyport" ? "云港船坞住所" : "马纳利亚学园宿舍";
   if (base !== home) throw Error(`后院在${label}那边，得先回那儿`);
@@ -2610,7 +2616,7 @@ export function publicWorld(w, now) {
       name: REGION.name,
       desc: REGION.desc,
       // 2026-12-26：唯一激活的家（工房 / 学园宿舍），前端据此决定能不能去后院。
-      home: w.home || "salin",
+      home: effectiveHome(w),
       homeDefs: [
         { id: "salin", label: "萨林的炼金工房", city: "salin" },
         { id: "manaliaacad", label: "玛拉利亚学园宿舍", city: "manaliaacad" },

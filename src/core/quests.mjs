@@ -80,7 +80,7 @@ const stageNeed = (stage) => stage?.need?.source === "goods" ? stage.need : null
 // 2026-12-28 v2：算一项阶段条件的进度（备料 / 积分 / 开锅 / 交成品 / 旧式 task 条件）
 function evalStagePart(part, w) {
   if (part?.source === "task") {
-    const value = taskProgress(w, { need: part.need || {} });
+    const value = part.need?.type === "goldOnHand" ? (Number(w?.workshop?.gold) || 0) : taskProgress(w, { need: part.need || {} });
     const count = Number(part.count) || 1;
     return { ok: value >= count, progress: Math.min(value, count), need: count, label: part.label || "", kind: "task", type: part.need?.type || "" };
   }
@@ -108,7 +108,9 @@ export function stagePick(stage, w) {
   }
   if (needSpec.source === "task") {
     const c = evalStagePart(stage.need, w);
-    return { ok: c.ok && !locked, picked: [], progress: c.progress, why: lockWhy || (c.ok ? "" : `还需 ${c.need - c.progress}（${c.label || "进度"}）`), locked, conditions: [c] };
+    const payGold = Number(stage?.payGold) || 0;
+    const why = lockWhy || (c.ok ? "" : (payGold ? `手头金币不足 ${payGold.toLocaleString()}（还差 ${(payGold - c.progress).toLocaleString()}）` : `还需 ${c.need - c.progress}（${c.label || "进度"}）`));
+    return { ok: c.ok && !locked, picked: [], progress: c.progress, why, locked, payGold, conditions: [{ ...c, label: c.label || "手头金币" }] };
   }
   const chainId = stage.id.split("-")[0];
   const acceptedAt = w.workshop?.quests?.[chainId]?.acceptedAt || 0;
@@ -474,6 +476,86 @@ export const QUEST_CHAINS = [
 ];
 
 // 2027-01-01 方案②：21 城专属小剧情链（id 以 citystory_ 开头，走普通公会面板）
+
+// ── 魔导工房（云港可安家置业线，2027-01-02 用户 m03680）───────────────────
+// 用户原话：「可以把系泊塔那个建筑当成家，名字用魔导工房，加一个前置任务看看，
+// 不能直接获得，一堆任务最后10W金币购买，不是玛拉利亚宿舍那种可以直接获得的」
+// 建筑仍是云港的 tower（显示名改为「魔导工房」，enter = magehome）。
+// 这条线不进公会普通任务列表，也不进空港船坞列表，只在「魔导工房」专属面板接/交。
+{
+  const MH_STAGE_PREFIX = "magehome-";
+  QUEST_CHAINS.push({
+    id: "magehome",
+    name: "魔导工房的产权",
+    desc: "系泊塔底层那间废弃魔导工坊被港务局挂了出售牌。想把它盘下来当自己的家？先把塔里的积灰、旧锅炉、港务关系一项项打理妥当，最后付清 100,000 金币，房契就是你的了。",
+    unlock: null,
+    minAlchemyLevel: 35,
+    needCity: "skyport",
+    homeLine: "magehome",
+    stages: [
+      {
+        id: MH_STAGE_PREFIX + "1",
+        title: "给旧工坊通上电",
+        hint: "塔底的魔导灯和旧电闸都锈住了，先备一批魔石和山铜，再炼两卷魔导卷轴铺好导线。",
+        minAlchemyLevel: 35,
+        need: allOf(
+          gainedOf("core3", 20, "魔石"),
+          gainedOf("ore3", 20, "山铜"),
+          craftOf((g) => g.recipeId === "scroll_arcane", 2, "魔导卷轴"),
+        ),
+        reward: { gold: 1500, label: "1,500 金币" },
+      },
+      {
+        id: MH_STAGE_PREFIX + "2",
+        title: "换一台不漏气的锅炉",
+        hint: "工坊里那台铸铁大锅炉漏得像筛子，备足铁木和火晶把炉子重新砌起来。",
+        minAlchemyLevel: 37,
+        need: allOf(
+          gainedOf("wood3", 40, "铁木"),
+          gainedOf("fire3", 25, "火晶"),
+        ),
+        reward: { gold: 2000, dockTickets: 4, label: "2,000 金币 · 4 船坞工票" },
+      },
+      {
+        id: MH_STAGE_PREFIX + "3",
+        title: "在港务局挂上号",
+        hint: "空港的房子不能随便买，港务局要看你在云港跑过足够多的正经差事。累计完成 5 次公会委托。",
+        minAlchemyLevel: 38,
+        need: cond({ type: "commissions" }, 5, "累计完成公会委托"),
+        reward: { gold: 2500, label: "2,500 金币" },
+      },
+      {
+        id: MH_STAGE_PREFIX + "4",
+        title: "配齐净化与防护药剂",
+        hint: "塔顶常年受云气侵蚀，住进来之前得备好净化药液。炼成 12 份任意药水/药剂（终身制成计数，不扣成品）。",
+        minAlchemyLevel: 40,
+        need: craftOf((g) => String(g.recipeId || "").startsWith("potion_"), 12, "任意药水（炼成记录）"),
+        reward: { gold: 3500, dockTickets: 6, label: "3,500 金币 · 6 船坞工票" },
+      },
+      {
+        id: MH_STAGE_PREFIX + "5",
+        title: "清走盘踞塔周的野怪",
+        hint: "塔外的云瀑栈道和旧缆索塔一带野怪扎堆，出去替港里清剿累计 30 只魔物，再把炼金练到 Lv.40。",
+        minAlchemyLevel: 40,
+        need: allOf(
+          cond({ type: "counter", key: "hunt" }, 30, "累计击败魔物"),
+          cond({ type: "level", track: "alchemy" }, 40, "炼金等级达到"),
+        ),
+        reward: { gold: 5000, label: "5,000 金币" },
+      },
+      {
+        id: MH_STAGE_PREFIX + "6",
+        title: "付清房款：买下魔导工房",
+        hint: "手续全齐了。最后一笔房款 100,000 金币（交这一段时会从你的金币里扣掉 10 万），付完房契到手，这里就能设为你在云港的家。",
+        minAlchemyLevel: 40,
+        payGold: 100000,
+        need: { source: "task", need: { type: "goldOnHand" }, count: 100000, label: "手头持有金币（交时支付 10 万）" },
+        reward: { gold: 0, label: "魔导工房所有权（可在本页「设为家」）" },
+      },
+    ],
+  });
+}
+
 for (const c of CITY_STORY_CHAINS) {
   if (!QUEST_CHAINS.some((x) => x.id === c.id)) QUEST_CHAINS.push(c);
 }
@@ -545,9 +627,14 @@ const OFFICE_BY_CITY = {
 /** 这条线是不是「校长室线」（只能在学园城的校长办公室接/交）。 */
 export const isPrincipalChain = (chain) => !!chain && (chain.id === "clover" || chain.id === "acad" || (chain.needCity === "manaliaacad" && !String(chain.id || "").startsWith("citystory_")));
 /** 这条线是不是「船坞线」（只能在云港的空港船坞接/交）。 */
-export const isShipyardChain = (chain) => !!chain && (chain.id === "airship" || (chain.needCity === "skyport" && !String(chain.id || "").startsWith("citystory_")));
+export const isShipyardChain = (chain) => !!chain && !chain.homeLine && (chain.id === "airship" || (chain.needCity === "skyport" && !String(chain.id || "").startsWith("citystory_")));
+export const isMageHomeChain = (chain) => !!chain && chain.homeLine === "magehome";
 /** 校长室线的接取/交付额外要求：人就在学园城（在校长办公室逛过一次会 noteHere，这里只认据点城）。 */
 export function atPrincipalOffice(w, chain) {
+  if (isMageHomeChain(chain)) {
+    if ((w?.base || "salin") !== "skyport") return { ok: false, why: "这条线要去卡拉米尔云港的「魔导工房」办理" };
+    return { ok: true, why: "" };
+  }
   if (isShipyardChain(chain)) {
     if ((w?.base || "salin") !== "skyport")
       return { ok: false, why: "这条线要人在卡拉米尔云港、到空港船坞才办得了" };

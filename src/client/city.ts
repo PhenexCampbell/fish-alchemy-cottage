@@ -177,21 +177,23 @@ const resolve = (id?: string) => {
     mapWrap.append(art);
 
     if (!zoneView) {
-      // 第一层：主城总览图 —— 只放 5 枚干净的分区名签（可点直接进入该区），不画大方框、不叠小框
+      // 第一层：主城总览图 —— 每个分区一个区域大框（坐标读城区编辑器总览框），框内显示分区名与人数，点大框进入该区域地图
       for (const z of districtData.zones) {
         const r = (districtData.overview || []).find((o: any) => o.id === z.id) || OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
-        const tag = el("button", "", "overview-zone-tag") as HTMLButtonElement;
-        tag.type = "button";
-        tag.dataset.zone = z.id;
-        tag.title = `${z.name}：${z.desc || ""}（点击进入区域地图）`;
-        tag.append(el("span", z.name), el("small", `${z.npcs?.length || 0}人`));
-        tag.onclick = () => { district = z.id; zoneView = true; renderDistrictPage(cityId); };
-        const OVERVIEW_LABEL_POS: Record<string, [number, number]> = {
-          royal: [22, 36], central: [42, 64], market: [67, 52], harbor: [79, 79], island: [18, 83],
-        };
-        const [px, py] = OVERVIEW_LABEL_POS[z.id] || [r.x + r.w / 2, r.y + r.h / 2];
-        Object.assign(tag.style, { position: "absolute", left: px + "%", top: py + "%" });
-        mapWrap.append(tag);
+        const box = el("button", "", "overview-zone-box") as HTMLButtonElement;
+        box.type = "button";
+        box.dataset.zone = z.id;
+        box.title = `${z.name}：${z.desc || ""}（点击进入区域地图）`;
+        box.append(el("strong", z.name), el("small", `${z.npcs?.length || 0}人在此 · ${(z.places || []).length} 处地点`));
+        box.onclick = () => { district = z.id; zoneView = true; renderDistrictPage(cityId); };
+        Object.assign(box.style, {
+          position: "absolute",
+          left: Number(r.x) + "%",
+          top: Number(r.y) + "%",
+          width: Number(r.w) + "%",
+          height: Number(r.h) + "%",
+        });
+        mapWrap.append(box);
       }
     } else {
       // 第二层：该分区的区域地图 —— 画该区自己的建筑点位标签（小名签，不画大方框），点名字直接进设施详情
@@ -213,21 +215,6 @@ const resolve = (id?: string) => {
         mapWrap.append(pin);
       }
     }
-    // 顶部分区标签栏（用户 2027-01-02：「原来的区域选择是标签了，改回去」）：
-    // 主城总览图与 5 个分区区域图都常驻这排紧凑标签，一键切换；点图上分区名签同样可进分区图。
-    const tabs = el("div", "", "district-tabs");
-    const overviewTab = el("button", "全城总览", "district-tab district-tab-overview" + (!zoneView ? " is-on" : "")) as HTMLButtonElement;
-    overviewTab.type = "button";
-    overviewTab.onclick = () => { zoneView = false; renderDistrictPage(cityId); };
-    tabs.append(overviewTab);
-    for (const z of districtData.zones) {
-      const t = el("button", z.name, "district-tab" + (zoneView && z.id === zone.id ? " is-on" : "")) as HTMLButtonElement;
-      t.type = "button";
-      t.dataset.zone = z.id;
-      t.onclick = () => { district = z.id; zoneView = true; renderDistrictPage(cityId); };
-      tabs.append(t);
-    }
-    body.append(tabs);
     layout.append(mapWrap);
 
     // ── 右侧：5 个分区导航卡（总览态只导航；区域态可切区）──
@@ -269,7 +256,7 @@ const resolve = (id?: string) => {
     } else {
       const hintBox = el("div", "", "side-zone-overview-note");
       hintBox.append(
-        el("strong", "点击左侧区域名签或右侧分区卡"),
+        el("strong", "点击左侧地图上的区域大框或右侧分区卡"),
         el("p", "进入对应区域的街区地图，查看并点击里面的建筑、商铺和街坊。"),
       );
       side.append(hintBox);

@@ -3462,20 +3462,45 @@ dialog header {
 .city-foot.is-floating button.map-back-ghost:hover,
 .city-foot.is-floating button.map-back-ghost:active,
 .city-foot.is-floating button.map-back-ghost:focus {
-  min-height: 0; height: 26px; padding: 0 8px; font-size: 12px; font-weight: 600;
-  border-radius: 8px; border: 1px solid transparent; box-shadow: none;
-  background: transparent !important; color: #fffdf5 !important;
-  text-shadow: 0 1px 3px rgba(30, 22, 12, 0.85), 0 0 6px rgba(30, 22, 12, 0.55);
+  min-height: 0; height: 28px; padding: 0 13px; font-size: 12px; font-weight: 600;
+  border-radius: 999px; border: 1px solid rgba(160, 132, 90, 0.65);
+  box-shadow: 0 2px 8px rgba(35, 24, 10, 0.28);
+  background: rgba(255, 250, 238, 0.95) !important; color: #4d3b24 !important;
+  text-shadow: none;
 }
-.city-foot.is-floating button.map-back-ghost:hover { text-decoration: underline; }
+.city-foot.is-floating button.map-back-ghost:hover { background: #fff4da !important; border-color: #8d6d3e; }
 .city-foot:not(.is-floating) button.map-back-ghost,
 .city-foot:not(.is-floating) button.map-back-ghost:hover,
 .city-foot:not(.is-floating) button.map-back-ghost:focus {
-  min-height: 0; height: 28px; padding: 0 10px; font-size: 12px;
-  border: 1px solid transparent !important; background: transparent !important;
-  box-shadow: none !important; color: #5d4b36 !important;
+  min-height: 0; height: 30px; padding: 0 14px; font-size: 12px; font-weight: 600;
+  border-radius: 999px; border: 1px solid #c9b393 !important; background: #fffaf0 !important;
+  box-shadow: 0 1px 5px rgba(70, 50, 20, 0.08) !important; color: #5d4b36 !important;
 }
-.city-foot:not(.is-floating) button.map-back-ghost:hover { text-decoration: underline; }
+.city-foot:not(.is-floating) button.map-back-ghost:hover { background: #f5ead5 !important; }
+/* 主城总览图：5 个区域大框（位置尺寸来自编辑器 __salin_overview__ 坐标） */
+.overview-zone-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 0 !important; padding: 6px !important;
+  border-radius: 14px; border: 2px solid rgba(255, 248, 226, 0.85) !important;
+  background: rgba(255, 248, 226, 0.10) !important;
+  box-shadow: inset 0 0 0 1px rgba(90, 65, 30, 0.18), 0 2px 10px rgba(40, 28, 12, 0.12) !important;
+  color: #fffdf5 !important; cursor: pointer; z-index: 3;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.overview-zone-box strong {
+  font-size: 15px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
+  background: rgba(255, 250, 236, 0.94); color: #4a3720;
+  box-shadow: 0 2px 8px rgba(40, 25, 10, 0.22); white-space: nowrap;
+}
+.overview-zone-box small {
+  font-size: 11px; padding: 1px 8px; border-radius: 999px;
+  background: rgba(45, 35, 22, 0.58); color: #fff8ea; white-space: nowrap;
+}
+.overview-zone-box:hover, .overview-zone-box:focus-visible {
+  background: rgba(255, 240, 190, 0.22) !important; border-color: #fff8dc !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 4px 16px rgba(40, 28, 12, 0.22) !important;
+  transform: none !important;
+}
 /* 2027-01-02 用户 m03917：主地图点击进入区域地图界面，不要框套一堆小框。
    总览大图只放 5 枚居中的胶囊区名签（无边框大方块）；点进分区后切到该区专属区域图，只放小名签。 */
 .overview-zone-tag {

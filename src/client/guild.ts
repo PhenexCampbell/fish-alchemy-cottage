@@ -430,10 +430,18 @@ export function createGuildUI(deps: Deps) {
         }
       } else {
         const bits: string[] = [];
-        if (st.consumesGoods) bits.push(st.needDistinct ? `交 ${st.needCount} 件不重样` : `交 ${st.needCount} 件`);
-        // 2026-12-03：素材/击杀/通关/委托/头目这类条件，写成「后山的野兽 3/15」。
-        else if (st.needLabel) bits.push(`${st.needLabel} ${st.progress || 0}/${st.needCount}`);
-        else bits.push(`制成 ${st.progress || 0}/${st.needCount} 件（保留成品）`);
+        const prev: any[] = Array.isArray(st.previewConditions) ? st.previewConditions : [];
+        if (st.minAlchemyLevel) bits.push(`炼金等级 ≥ Lv.${st.minAlchemyLevel}`);
+        for (const pc of prev) {
+          if (pc.kindTag === "goods") bits.push(pc.label ? `${pc.label} ${pc.need} 件` : `交 ${pc.need} 件`);
+          else if (pc.kindTag === "crafted") bits.push(pc.label ? `炼成 ${pc.label} ×${pc.need}（保留成品）` : `制成 ${pc.need} 件`);
+          else if (pc.label) bits.push(`${pc.label} ×${pc.need}`);
+        }
+        if (!prev.length) {
+          if (st.consumesGoods) bits.push(st.needDistinct ? `交 ${st.needCount || 1} 件不重样` : `交 ${st.needCount || 1} 件`);
+          else if (st.needLabel) bits.push(`${st.needLabel} 0/${st.needCount || 1}`);
+          else if (!bits.length) bits.push(`制成 ${st.progress || 0}/${st.needCount || 1} 件（保留成品）`);
+        }
         info.append(el("small", bits.join(" · "), "subtle"));
       }
       if (st.reward?.label) info.append(el("small", `奖励 ${st.reward.label}`, "subtle"));

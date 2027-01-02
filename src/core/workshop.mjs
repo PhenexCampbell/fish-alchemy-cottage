@@ -1971,7 +1971,11 @@ export function questPanel(w) {
         index: i,
         title: st.title,
         hint: st.hint,
-        needCount: st.need.count,
+        needCount: Number(st.need?.count) || (st.need?.source === "all" ? (st.need.parts || []).reduce((a, p) => a + (Number(p.count) || 0), 0) : 1),
+        // 2027-01-02 用户 m03073：非当前阶段也要给静态条件清单，否则前端 conditions=[] 落到「制成 0/undefined 件」
+        previewConditions: st.need?.source === "all"
+          ? (st.need.parts || []).map((p) => ({ label: p.label || "", need: Number(p.count) || 1, kind: p.source || (p.type === "dockTicketsEarned" ? "task" : "task"), kindTag: p.source === "crafted" ? "crafted" : (p.type === "dockTicketsEarned" ? "task" : "task") }))
+          : [{ label: st.need?.label || "", need: Number(st.need?.count) || 1, kindTag: st.need?.source === "goods" ? "goods" : "crafted" }],
         needDistinct: !!st.need.distinct,
         // 2026-12-03：任务链条件可能是「素材/击杀/通关/委托/头目」，
         // 把这类条件的中文名给前端，面板上就能写成「还需 12（后山的野兽）」。

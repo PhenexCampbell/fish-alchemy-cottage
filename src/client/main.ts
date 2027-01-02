@@ -1295,6 +1295,7 @@ function syncInnScene() {
   const w = world as any;
   const name = w?.city?.name || "";
   const atDorm = (w?.region?.base || w?.city?.id || "salin") === "manaliaacad";
+  const baseIsSky = (w?.region?.base || w?.city?.id || "salin") === "skyport";
   const art = $("innArt") as HTMLImageElement | null;
   if (art) {
     // 学园宿舍：换成学园宿舍那张图；别的城仍是通用的旅社图。
@@ -1302,7 +1303,7 @@ function syncInnScene() {
     if (art.getAttribute("src") !== want) art.setAttribute("src", want);
   }
   const label = $("innCity");
-  if (label) label.textContent = atDorm ? `${name} · 学园宿舍` : name ? `${name} · 旅社` : "旅社";
+  if (label) label.textContent = atDorm ? `${name} · 学园宿舍` : baseIsSky ? `${name} · 船坞住所` : name ? `${name} · 旅社` : "旅社";
   const hint = $("innHint");
   const atSkyHome = (w?.region?.base || w?.city?.id || "salin") === "skyport" && (w?.region?.home || "salin") !== "skyport";
   if (hint) hint.textContent = atDorm

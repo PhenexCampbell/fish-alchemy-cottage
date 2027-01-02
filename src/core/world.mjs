@@ -2069,7 +2069,9 @@ export function apply(w, command, actor, now, events) {
     // 换家要人在这座城里、且已到过；别城的旅社不算家。
     if (w.travel.current) throw Error("她还在外面呢，先回来再换家");
     const target = String(args.city || "");
-    if (!["salin", "manaliaacad"].includes(target)) throw Error("只有萨林的炼金工房和玛拉利亚学园宿舍能安家");
+    // 2027-01-02 用户 m03179：「理论上只有主城的2个设施（玛拉利亚的宿舍/云港的船坞，其他是旅社不能设置）」
+    // 萨林默认工房家 + 马纳利亚学园宿舍 + 云港船坞住所；其它城的普通旅社一律不能设为家。
+    if (!["salin", "manaliaacad", "skyport"].includes(target)) throw Error("普通旅社不能设为家：只有萨林工房、马纳利亚学园宿舍和云港船坞住所可以安家");
     if (!w.visitedCities || typeof w.visitedCities !== "object") w.visitedCities = {};
     if (target !== (w.base || CITY.id) && !w.visitedCities[target]) throw Error("还没去过那边，先去一趟再安家");
     w.home = target;
@@ -2296,9 +2298,10 @@ export function apply(w, command, actor, now, events) {
 function requireHomeYard(w) {
   // 飞空艇温室（2026-12-30 拍板 3A）：在自己的飞空艇上时可以直接用同一套后院田池，不要求基地=激活的家。
   if (onOwnAirship(w)) return;
-  const home = ["salin", "manaliaacad"].includes(w.home) ? w.home : "salin";
+  const home = ["salin", "manaliaacad", "skyport"].includes(w.home) ? w.home : "salin";
   const base = w.base || CITY.id;
-  if (base !== home) throw Error(`后院在${home === "salin" ? "萨林炼金工房" : "学园宿舍"}那边，得先回那儿`);
+  const label = home === "salin" ? "萨林炼金工房" : home === "skyport" ? "云港船坞住所" : "马纳利亚学园宿舍";
+  if (base !== home) throw Error(`后院在${label}那边，得先回那儿`);
 }
 export function publicWorld(w, now) {
   const today = new Date(now + 28800000).toISOString().slice(0, 10);

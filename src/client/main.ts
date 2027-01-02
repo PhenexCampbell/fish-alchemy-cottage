@@ -1122,7 +1122,7 @@ const cityUI = createCityUI({
     if (room === "inn") {
       const reg = (world as any)?.region || {};
       const base = reg.base || (world as any)?.city?.id || "salin";
-      if (base !== "salin" && base === (reg.home || "salin")) {
+      if (["manaliaacad", "skyport"].includes(base) && base === (reg.home || "salin")) {
         showRoom("workshop");
         return;
       }
@@ -1221,8 +1221,22 @@ let roomBooted = false;
 // 换据点后「家」会换人（萨林工房 ↔ 别城旅社）。此刻若正站在家里，就跟过去；
 // 站在城区/公会/旅社对话框里则不动，免得手一抖把人从刚点开的面板里弹出去。
 let homeSlotSeen: Scene | null = null;
+let innBaseSeen = "";
 function applyHomeScene(w: World) {
   const want = homeScene();
+  const curBase = String((w as any)?.region?.base || (w as any)?.city?.id || "salin");
+  // 换城了但家和当前场景都还是 inn：也要刷新 inn 里的城名/提示/设为家按钮
+  if (innBaseSeen && innBaseSeen !== curBase && currentRoom === "inn") {
+    innBaseSeen = curBase;
+    homeSlotSeen = want;
+    syncInnScene();
+    return;
+  }
+  innBaseSeen = curBase;
+  if (currentRoom === "inn" && want === "workshop") {
+    showRoom("workshop");
+    return;
+  }
   if (homeSlotSeen === null) {
     homeSlotSeen = want;
     return;
@@ -1290,9 +1304,15 @@ function syncInnScene() {
   const label = $("innCity");
   if (label) label.textContent = atDorm ? `${name} · 学园宿舍` : name ? `${name} · 旅社` : "旅社";
   const hint = $("innHint");
+  const atSkyHome = (w?.region?.base || w?.city?.id || "salin") === "skyport" && (w?.region?.home || "salin") !== "skyport";
   if (hint) hint.textContent = atDorm
     ? "学园宿舍 · 还不是你的家：床能睡觉，炼金锅能借（只烧这趟路上采的料）。点「设为家」就能住进来"
-    : "床 · 炼金锅 · 壁炉（壁炉能送她去住过的城）";
+    : atSkyHome
+      ? "船坞住所 · 云港可设为家的住处：点右侧「设为家」就能搬进来（带自己的工房和后院）"
+      : "旅社 · 过路落脚的地方（普通旅社不能设为家）：床能睡觉，炼金锅能借（只烧这趟路上采的料）。";
+  // 2027-01-02 用户 m03179：只有马纳利亚宿舍 / 云港船坞住所显示「设为家」，普通旅社直接藏掉这颗按钮
+  const setHomeBtn = document.querySelector('[data-inn-spot="sethome"]') as HTMLElement | null;
+  if (setHomeBtn) setHomeBtn.hidden = !(atDorm || atSkyHome);
 }
 // 公会场景（用户 m16831「所有的冒险者工会进入后都恢复原来的背景图，还有点击区域」）。
 // 五座城共用同一张 600×800 竖图 + 四个图内热区（委托板 ×2 / 前台 / 小卖部），
@@ -1329,9 +1349,9 @@ function homeScene(): Scene {
   const base = w?.region?.base || w?.city?.id || "salin";
   if (base === "salin") return "workshop"; // 萨林的场景永远是工房（是不是「家」看 home）
   // 2026-12-27 用户：「房间炼金工房后院，仓库是全套的，和家一样」——
-  // 学园宿舍设为家时也是完整的三间屋子（房间/工房/后院），不再借用旅社的 #inn 外壳。
-  if (base === home && home === "manaliaacad") return "workshop";
-  return "inn"; // 学园宿舍(家时带后院)/别的旅社 都在 inn 场景里
+  // 学园宿舍 / 云港船坞住所设为家时也是完整三间（房间/工房/后院）。
+  if (base === home && (home === "manaliaacad" || home === "skyport")) return "workshop";
+  return "inn";
 }
 function syncSceneBar() {
   const bar = $("sceneBar");
@@ -2047,6 +2067,7 @@ for (const spot of document.querySelectorAll<HTMLButtonElement>(
     else if (what === "pack") workshopUI.show("chest");
     else if (what === "sethome") {
       const b = (world as any)?.region?.base || (world as any)?.city?.id || "salin";
+      if (!["manaliaacad", "skyport", "salin"].includes(b)) { notice("普通旅社不能设为家，只有马纳利亚宿舍和云港船坞住所可以。"); return; }
       void command("set_home", { city: b }, spot as HTMLButtonElement);
     }
     else innSleep();

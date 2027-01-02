@@ -3454,6 +3454,17 @@ dialog header {
 .district-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .district-tab { min-height: 0; height: 28px; line-height: 1; padding: 0 11px; border: 1px solid #cbbda4; border-radius: 8px; background: #fffaf0; color: #675a48; font-size: 12px; }
 .district-tab.is-on { background: #6b7b63; color: #fffdf4; border-color: #6b7b63; }
+.district-tab-overview { background: #efe6d4; font-weight: 600; }
+.overview-zone-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.overview-zone-card { min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; border: 1px solid #dcc9aa; border-radius: 10px; background: #fffaf0; color: #5c4830; text-align: left; cursor: pointer; }
+.overview-zone-card strong { font-size: 12px; }
+.overview-zone-card small { font-size: 10px; line-height: 1.35; color: #8b7a62; }
+.overview-zone-card:hover { background: #f3e7cf; border-color: #b9a078; }
+@media (max-width: 860px) { .overview-zone-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.city-pin.is-zone { background: rgba(255,250,232,0.12) !important; border: 1.5px solid rgba(255,250,232,0.75) !important; transition: background 0.15s; }
+.city-pin.is-zone:hover { background: rgba(255,236,180,0.28) !important; border-color: #fff8e6 !important; }
+.zone-pin-label { font-weight: 700; font-size: 13px; background: rgba(255,249,232,0.96); color: #523b20; border: 1px solid #c8aa7a; padding: 3px 10px; border-radius: 999px; box-shadow: 0 3px 10px rgba(40,25,10,0.32); }
+.zone-npc-count { font-size: 10px; font-weight: 400; color: #7a6344; margin-left: 3px; }
 .district-desc { margin: 4px 0 10px; line-height: 1.65; }
 .district-people-label { margin: 14px 0 7px; }
 .district-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }

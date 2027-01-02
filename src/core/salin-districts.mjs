@@ -51,17 +51,18 @@ export function salinDistrictsSnapshot(cityId, w, now = Date.now()) {
         : { x: pos[0] ?? original.get(p.id)?.x, y: pos[1] ?? original.get(p.id)?.y, w: pos[2] ?? original.get(p.id)?.w, h: pos[3] ?? original.get(p.id)?.h };
       return { ...original.get(p.id), ...p, ...box, ...positionOverride(p.id, z.id, p), enter: p.enter !== undefined ? p.enter : original.get(p.id)?.enter ?? null };
     }),
-    npcs: SALIN_NPCS.filter((n) => n.zoneId === z.id && npcAvailable(n, w, now)).map((n) => ({ id: n.id, name: n.name, alias: n.alias || "", role: n.role, placeId: n.placeId, focus: !!n.focus, desc: n.desc, portrait: npcPortrait(n.id) })),
+    npcs: SALIN_NPCS.map((n) => ({ n, spot: npcTodaySpot(n, w, now) })).filter((x) => x.spot && x.spot.zoneId === z.id).map(({ n, spot }) => ({ id: n.id, name: n.name, alias: n.alias || "", role: n.role, zoneId: spot.zoneId, homeZoneId: n.zoneId, placeId: spot.placeId, focus: !!n.focus, desc: n.desc, portrait: npcPortrait(n.id) })),
   }));
   const chainList = SALIN_EVENT_CHAINS.map((c) => {
     const done = Math.min(c.steps.length, Number(w.salinEvents?.chains?.[c.id] || 0));
     const step = c.steps[done];
     const targetNpc = step ? SALIN_NPCS.find((n) => n.id === step.npcId) : null;
-    const zoneOfNpc = targetNpc ? SALIN_DISTRICTS.find((z) => z.id === targetNpc.zoneId) : null;
-    const placeLabel = step ? (SALIN_DISTRICTS.flatMap((z) => z.places).find((p) => p.id === (targetNpc?.placeId || step.placeId))?.label || "") : "";
+    const spot = targetNpc ? npcTodaySpot(targetNpc, w, now) : null;
+    const zoneOfNpc = spot ? SALIN_DISTRICTS.find((z) => z.id === spot.zoneId) : null;
+    const placeLabel = step ? (SALIN_DISTRICTS.flatMap((z) => z.places).find((p) => p.id === (spot?.placeId || targetNpc?.placeId || step.placeId))?.label || "") : "";
     return {
       id: c.id, name: c.name, desc: c.desc, total: c.steps.length, done,
-      next: step ? { npcId: targetNpc?.id || step.npcId, npcName: targetNpc?.name || "居民", npcAlias: targetNpc?.alias || "", zoneId: zoneOfNpc?.id || "", zoneName: zoneOfNpc?.name || "", placeId: targetNpc?.placeId || step.placeId, placeLabel, whereText: `${zoneOfNpc?.name || "萨林"} · ${placeLabel}`, text: step.text } : null,
+      next: step ? { npcId: targetNpc?.id || step.npcId, npcName: targetNpc?.name || "居民", npcAlias: targetNpc?.alias || "", zoneId: zoneOfNpc?.id || "", zoneName: zoneOfNpc?.name || "", placeId: spot?.placeId || targetNpc?.placeId || step.placeId, placeLabel, whereText: `${zoneOfNpc?.name || "萨林"} · ${placeLabel}`, text: step.text } : null,
     };
   });
   return { zones, events: salinAvailableEvents(w, now), claimed: { ...(w.salinEvents?.claimed || {}) }, chains: w.salinEvents?.chains || {}, chainList, tales: w.salinEvents?.tales || {}, npcTalks: w.salinEvents?.npcs || {} };
@@ -78,7 +79,32 @@ function conditionOK(condition, w, now) {
   if (condition.title && w.titles?.worn !== condition.title) return false;
   return true;
 }
-export function npcAvailable(npc, w, now) { return conditionOK(npc.condition, w, now); }
+// 2027-01-02 用户 m02900：NPC 每天随机出没。
+// · 6 位重点居民（玛尔塔、埃德温、莉安、巴罗、罗莎、伊莲娜）常驻各自设施；
+// · 其余 14 位街坊按「当天日期 + 居民 id」哈希：约 62% 当天出门（58% 在自家设施，42% 去别的街角串门），38% 歇业不在；
+// · 值夜队长雷恩固定傍晚~深夜值班；若某位居民是未完成连锁故事的下一步目标，强制在岗不卡任务。
+function npcOnDutyToday(npc, w, now) {
+  const day = dayKey(now);
+  if (npc.id === "npc_guard_captain") {
+    const h = hourOf(now);
+    return h >= 17 || h <= 23;
+  }
+  if (npc.focus || npc.id === "npc_guild_clerk" || npc.id === "npc_librarian") return true;
+  for (const chain of SALIN_EVENT_CHAINS) {
+    const cur = Number(w.salinEvents?.chains?.[chain.id] || 0);
+    if (cur < chain.steps.length && chain.steps[cur]?.npcId === npc.id) return true;
+  }
+  return hash(`${day}:${npc.id}:on`) % 100 < 62;
+}
+export function npcAvailable(npc, w, now) { return npcOnDutyToday(npc, w, now); }
+export function npcTodaySpot(npc, w, now = Date.now()) {
+  if (!npcOnDutyToday(npc, w, now)) return null;
+  if (npc.focus || npc.id === "npc_guild_clerk" || npc.id === "npc_librarian") return { zoneId: npc.zoneId, placeId: npc.placeId };
+  const day = dayKey(now);
+  if (hash(`${day}:${npc.id}:out`) % 100 < 58) return { zoneId: npc.zoneId, placeId: npc.placeId };
+  const candidates = SALIN_DISTRICTS.flatMap((z) => z.places.map((p) => ({ zoneId: z.id, placeId: p.id })));
+  return candidates[hash(`${day}:${npc.id}:spot`) % candidates.length];
+}
 export function npcPortrait(id) { return `/assets/npc-${String(id).replace(/^npc_/, "")}.webp`; }
 export function salinNpcOf(id) { return SALIN_NPCS.find((n) => n.id === id) || null; }
 export function salinNpcLine(npc, w, now) {

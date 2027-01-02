@@ -84,6 +84,16 @@ export function createCityUI(deps: Deps) {
   const { open, body, command, notice, world, enter, cookInn, openRegion } = deps;
   let picked: string | null = null;
   let district = "central";
+  // 2027-01-02 用户 m02900：进萨林先看「主城总览大图」，点区域或下方卡片进入五个分区。
+  let overviewMode = true;
+  // 当前总览图上 5 个分区的热区（百分比 x/y/w/h，对着 overview 底图量过）
+  const OVERVIEW_ZONES: Record<string, { x: number; y: number; w: number; h: number }> = {
+    royal: { x: 5, y: 2, w: 43, h: 32 },
+    central: { x: 44, y: 26, w: 24, h: 31 },
+    market: { x: 27, y: 51, w: 40, h: 36 },
+    harbor: { x: 66, y: 42, w: 27, h: 51 },
+    island: { x: 80, y: 7, w: 19, h: 25 },
+  };
 
   // 当前正在看哪座城的街区图（用户 m08323）：不传就是据点那座城。
   // 传了就是城外图上点进来的那座城 —— 原来不管点哪座城都拿 world.city，
@@ -127,15 +137,63 @@ const resolve = (id?: string) => {
       ),
     );
     const districtData = home && city.id === "salin" ? (world()?.city?.districts || null) : null;
+    if (districtData && overviewMode) {
+      const wrap = el("div", "", "city-map is-overview");
+      wrap.style.aspectRatio = "16 / 8.4";
+      const art = el("img", "", "city-art") as HTMLImageElement;
+      art.src = "/assets/city-salin-overview-small.webp";
+      art.alt = "萨林城全景总览地图";
+      Object.assign(art.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" });
+      art.draggable = false;
+      wrap.append(art);
+      for (const z of districtData.zones) {
+        const r = OVERVIEW_ZONES[z.id] || { x: 30, y: 30, w: 20, h: 20 };
+        const pin = el("button", "", "city-pin is-zone") as HTMLButtonElement;
+        pin.type = "button";
+        Object.assign(pin.style, { position: "absolute", border: "1px dashed rgba(255,255,255,0.55)", background: "rgba(70,50,25,0.06)", zIndex: "3", left: r.x + "%", top: r.y + "%", width: r.w + "%", height: r.h + "%" });
+        pin.dataset.zone = z.id;
+        pin.title = `${z.name}：${z.desc}`;
+        const label = el("span", z.name, "city-pin-label zone-pin-label");
+        if ((z.npcs || []).length) label.append(el("small", ` ${z.npcs.length}人在`, "zone-npc-count"));
+        pin.append(label);
+        pin.onclick = () => { overviewMode = false; district = z.id; open(`${city.name} · ${z.name}`); map(cityId); };
+        wrap.append(pin);
+      }
+      body.append(wrap);
+      // 下方五张紧凑分区小卡，方便一眼知道每个区是干嘛的、今天有多少人在
+      const cards = el("div", "", "overview-zone-cards");
+      for (const z of districtData.zones) {
+        const c = el("button", "", "overview-zone-card") as HTMLButtonElement;
+        c.type = "button";
+        c.dataset.zone = z.id;
+        c.append(el("strong", z.name), el("small", `今天 ${z.npcs?.length || 0} 位居民在 · ${(z.places || []).length} 处地点`, "subtle"));
+        c.onclick = () => { overviewMode = false; district = z.id; open(`${city.name} · ${z.name}`); map(cityId); };
+        cards.append(c);
+      }
+      body.append(cards);
+      const foot0 = el("div", "", "region-foot city-foot");
+      const row0 = el("div", "", "confirm-row region-row");
+      const back0 = el("button", "回大地图", "") as HTMLButtonElement;
+      back0.type = "button";
+      back0.onclick = () => openRegion(city.id);
+      row0.append(back0);
+      foot0.append(row0);
+      body.append(foot0);
+      return;
+    }
     const zone = districtData?.zones?.find((z: any) => z.id === district) || districtData?.zones?.[0] || null;
     if (zone) district = zone.id;
     if (districtData && zone) {
       const tabs = el("div", "", "district-tabs");
+      const homeTab = el("button", "全城总览", "district-tab district-tab-overview") as HTMLButtonElement;
+      homeTab.type = "button";
+      homeTab.onclick = () => { overviewMode = true; open(cityTitle(city.name)); map(cityId); };
+      tabs.append(homeTab);
       for (const z of districtData.zones) {
         const b = el("button", z.name, "district-tab") as HTMLButtonElement;
         b.type = "button";
         b.classList.toggle("is-on", z.id === zone.id);
-        b.onclick = () => { district = z.id; open(`${city.name} · ${z.name}`); map(cityId); };
+        b.onclick = () => { overviewMode = false; district = z.id; open(`${city.name} · ${z.name}`); map(cityId); };
         tabs.append(b);
       }
       body.append(tabs, el("p", zone.desc, "district-desc subtle"));
@@ -579,7 +637,8 @@ const resolve = (id?: string) => {
 
   return {
     open(cityId?: string) {
-      const { city } = resolve(cityId);
+      const { city, home } = resolve(cityId);
+      overviewMode = !!(home && city?.id === "salin");
       const name = city?.name || "萨林";
       open(cityTitle(name));
       map(cityId);
